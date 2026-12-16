@@ -1,0 +1,386 @@
+/* Exams & Interviews simulator, Weaknesses & Reviews. */
+(function (root) {
+  'use strict';
+  var BI = root.BI = root.BI || {};
+  var views = BI.views = BI.views || {};
+  var T = function (k, v) { return BI.i18n.t(k, v); };
+  var esc = BI.util.esc, D = BI.dom, R = BI.rules, U = BI.util, UI = BI.ui, GP = BI.gradeprompt;
+  var St = function () { return BI.store; };
+  var C = function () { return St().content(); };
+
+  var MODES = [
+    { id: 'ctfl', en: 'ISTQB CTFL Mock', ar: 'امتحان ISTQB تجريبي', subjects: ['ctfl'], mcqOnly: true, full: 40, perQ: 1.5 },
+    { id: 'manual', en: 'Manual Testing Interview', ar: 'مقابلة Manual Testing', subjects: ['manual', 'design'], n: 6, perQ: 5 },
+    { id: 'api', en: 'API Testing Interview', ar: 'مقابلة API Testing', subjects: ['api'], n: 5, perQ: 5 },
+    { id: 'sql', en: 'SQL Interview', ar: 'مقابلة SQL', subjects: ['sql'], n: 6, perQ: 5 },
+    { id: 'java', en: 'Java & OOP Interview', ar: 'مقابلة Java وOOP', subjects: ['java'], n: 6, perQ: 5 },
+    { id: 'automation', en: 'Automation Interview', ar: 'مقابلة Automation', subjects: ['automation'], n: 5, perQ: 5 },
+    { id: 'iti', en: 'ITI Technical Interview Practice', ar: 'تدريب مقابلة ITI التقنية', subjects: ['ctfl', 'manual', 'design', 'api', 'sql', 'java'], n: 8, perQ: 4 },
+    { id: 'hr', en: 'HR Interview Practice', ar: 'تدريب مقابلة HR', subjects: ['capstone'], n: 3, perQ: 4 },
+    { id: 'mixed', en: 'Mixed Technical Assessment', ar: 'تقييم تقني مختلط', subjects: null, n: 10, perQ: 3 }
+  ];
+  function mode(id) { return MODES.filter(function (m) { return m.id === id; })[0]; }
+  function modeLabel(m) { return BI.i18n.lang() === 'ar' ? m.ar : m.en; }
+  function isMcq(q) { return q.options && q.options.length; }
+  function pool(m) {
+    return St().questions().filter(function (q) {
+      if (m.subjects && m.subjects.indexOf(q.subject) < 0) return false;
+      if (m.mcqOnly && !isMcq(q)) return false;
+      if (!q.modelEn && !isMcq(q)) return false; // need a reference to grade
+      return true;
+    });
+  }
+  function usedBefore(m) { var u = {}; St().list('exams').filter(function (e) { return e.mode === m.id; }).forEach(function (e) { e.questionIds.forEach(function (q) { u[q] = 1; }); }); return u; }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var tick = null;
+
+  function scoreOf(e, q) {
+    var g = (e.grades || {})[q.id];
+    if (isMcq(q)) return ((e.answers[q.id] || {}).option === q.correct) ? 10 : 0;
+    return g && g.rubric ? g.rubric.total : null;
+  }
+
+  views.exams = {
+    title: 'exams', onCoach: true,
+    render: function (params) {
+      if (tick) { clearInterval(tick); tick = null; }
+      if (params[0] === 'run') return this.run(params[1]);
+      if (params[0] === 'result') return this.result(params[1]);
+      var st = St(), running = st.list('exams').filter(function (e) { return e.status === 'running'; })[0];
+      var h = '<div class="page-head"><div><h1>' + esc(T('exams')) + '</h1><p>Numeric scores live here only · targets from ASSESSMENT.md · independent attempts are kept separate from assisted ones.</p></div></div>';
+      if (running) h += '<div class="callout warn" style="margin-bottom:12px">' + esc(modeLabel(mode(running.mode))) + ' — ' + esc(T('inProgress')) + ' <a class="btn btn-sm" href="#/exams/run/' + esc(running.id) + '">' + esc(T('resume')) + '</a></div>';
+      h += '<div class="grid cols-3">' + MODES.map(function (m) {
+        var p = pool(m), used = usedBefore(m), fresh = p.filter(function (q) { return !used[q.id]; }).length;
+        var n = m.mcqOnly ? Math.min(m.full, p.length) : Math.min(m.n, p.length);
+        return '<form class="panel" data-form="exam-start" data-mode="' + m.id + '"><h3>' + esc(modeLabel(m)) + '</h3><p class="small muted">' + p.length + ' in pool · ' + fresh + ' unseen' + (m.mcqOnly && p.length < m.full ? ' · ' + esc(T('notFullLength', { n: p.length })) : '') + '</p>' +
+          '<div class="form-grid"><div class="field"><label>' + esc(T('questionsCount')) + '</label><input type="number" name="n" min="1" max="' + Math.max(1, p.length) + '" value="' + Math.max(1, n) + '"></div>' +
+          '<div class="field"><label>' + esc(T('minutes')) + '</label><input type="number" name="minutes" min="1" max="240" value="' + Math.max(1, Math.round(n * m.perQ)) + '"></div></div>' +
+          '<label class="check"><input type="checkbox" name="independent" checked> ' + esc(T('independentDecl')) + '</label>' +
+          '<button class="btn-primary" type="submit"' + (p.length && !running ? '' : ' disabled') + '>' + esc(T('startExam')) + '</button></form>';
+      }).join('') + '</div>';
+      var done = st.list('exams').filter(function (e) { return e.status !== 'running'; }).sort(function (a, b) { return a.startedAt < b.startedAt ? 1 : -1; });
+      h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('results')) + '</h2>' + (done.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>' + esc(T('date')) + '</th><th>' + esc(T('mode')) + '</th><th>' + esc(T('questionsCount')) + '</th><th>' + esc(T('score')) + '</th><th>' + esc(T('independent')) + '</th><th>' + esc(T('status')) + '</th></tr></thead><tbody>' +
+        done.map(function (e) { return '<tr class="clickable" data-act="goto" data-href="#/exams/result/' + esc(e.id) + '"><td>' + esc((e.finishedAt || e.submittedAt || e.startedAt).slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(e.modeLabel) + (e.fullLength ? ' <span class="badge info">full length</span>' : '') + '</td><td>' + e.questionIds.length + '</td><td>' + (e.finalized ? e.scorePct + '%' : '—') + (e.gradedBySelf ? ' <span class="badge">self-graded</span>' : '') + '</td><td>' + esc(e.independent ? T('yes') : T('no')) + '</td><td>' + esc(e.finalized ? T('done') : T('gradeWritten')) + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' : UI.empty(T('noData'))) + '</section>';
+      return h;
+    },
+    run: function (id) {
+      var e = St().get('exams', id); if (!e) return UI.empty(T('notFound'));
+      if (e.status !== 'running') { location.hash = '#/exams/result/' + id; return ''; }
+      var i = Math.min(e.cur || 0, e.questionIds.length - 1), q = St().question(e.questionIds[i]), ans = e.answers[q.id] || {};
+      var h = '<div class="page-head"><div><h1>' + esc(e.modeLabel) + '</h1><p>' + esc(T('questionOf', { n: i + 1, m: e.questionIds.length })) + ' · ' + esc(e.independent ? T('independent') : T('assisted')) + '</p></div>' +
+        '<div class="panel tight" aria-live="polite"><span class="small muted">' + esc(T('timeLeft')) + '</span> <strong id="exam-left" class="big-timer" style="font-size:24px">--:--</strong></div></div>';
+      h += '<section class="panel qcard" data-exam="' + esc(id) + '"><div class="panel-head"><strong>' + esc(q.id) + '</strong>' + (e.flags && e.flags[q.id] ? '<span class="badge warn">⚑</span>' : '') + '</div>' +
+        '<div class="prompt-en ltr prose" lang="en">' + D.md(q.promptEn) + '</div>' + (q.promptAr ? '<div class="prompt-ar rtl prose" lang="ar">' + D.md(q.promptAr) + '</div>' : '') + '<hr class="divider">';
+      if (isMcq(q)) h += q.options.map(function (o) { return '<label class="option ltr"><input type="radio" name="ex-opt" value="' + esc(o.id) + '"' + (ans.option === o.id ? ' checked' : '') + ' data-change="ex-ans" data-q="' + esc(q.id) + '"> <span><strong>' + esc(o.id) + '.</strong> ' + esc(o.text) + '</span></label>'; }).join('');
+      else h += '<label for="ex-text" class="sr-only">' + esc(T('yourAnswer')) + '</label><textarea id="ex-text" class="answer" dir="auto" data-change="ex-ans" data-q="' + esc(q.id) + '">' + esc(ans.text || '') + '</textarea>';
+      h += '<div class="row between" style="margin-top:12px"><div class="row"><button data-act="ex-nav" data-d="-1"' + (i === 0 ? ' disabled' : '') + '>' + esc(T('previous')) + '</button><button data-act="ex-nav" data-d="1"' + (i === e.questionIds.length - 1 ? ' disabled' : '') + '>' + esc(T('next')) + '</button>' +
+        '<button data-act="ex-flag" data-q="' + esc(q.id) + '">⚑ ' + esc(T('flag')) + '</button></div><button class="btn-primary" data-act="ex-submit">' + esc(T('submitExam')) + '</button></div></section>';
+      h += '<nav class="row" style="margin-top:12px" aria-label="Questions">' + e.questionIds.map(function (qid, k) {
+        var a = e.answers[qid] || {}, answered = a.option || (a.text && a.text.trim());
+        return '<button class="btn-sm' + (k === i ? ' btn-primary' : '') + '" data-act="ex-go" data-i="' + k + '" aria-label="' + (k + 1) + '">' + (k + 1) + (answered ? ' ✓' : '') + (e.flags && e.flags[qid] ? ' ⚑' : '') + '</button>';
+      }).join('') + '</nav><p class="small muted">Answers are hidden until you submit. Leaving this page keeps the timer running.</p>';
+      return h;
+    },
+    mount: function (rootEl, params) {
+      if (params[0] !== 'run') return;
+      var id = params[1];
+      var upd = function () {
+        var e = St().get('exams', id); if (!e || e.status !== 'running') { clearInterval(tick); return; }
+        var left = Math.max(0, new Date(e.deadline) - Date.now());
+        var el = document.getElementById('exam-left'); if (el) el.textContent = BI.app.fmt(left);
+        if (left <= 0) { clearInterval(tick); submitExam(id, true); }
+      };
+      upd(); tick = setInterval(upd, 1000);
+    },
+    result: function (id) {
+      var st = St(), e = st.get('exams', id); if (!e) return UI.empty(T('notFound'));
+      var qs = e.questionIds.map(function (q) { return st.question(q); }).filter(Boolean);
+      var written = qs.filter(function (q) { return !isMcq(q); });
+      var h = '<div class="page-head"><div><a href="#/exams">← ' + esc(T('exams')) + '</a><h1>' + esc(e.modeLabel) + ' · ' + esc(T('results')) + '</h1><p>' + esc((e.submittedAt || '').slice(0, 16).replace('T', ' ')) + ' · ' + esc(e.independent ? T('independent') : T('assisted')) +
+        (e.autoSubmitted ? ' · auto-submitted (time up)' : '') + (e.fullLength ? ' · full length' : (e.mode === 'ctfl' ? ' · ' + esc(T('notFullLength', { n: qs.length })) : '')) + '</p></div>' +
+        (e.finalized ? '<div class="metric"><span class="label">' + esc(T('score')) + '</span><span class="value">' + e.scorePct + '%</span></div>' : '') + '</div>';
+      if (!e.finalized && written.length) {
+        var cs = BI.coach.status();
+        h += '<section class="panel" style="margin-bottom:12px"><h2>' + esc(T('gradeWritten')) + '</h2><p class="small muted">templates/rubric.md — accuracy 4 · completeness 3 · example/reasoning 2 · terminology 1</p>' +
+          '<div class="row"><button data-act="ex-copy" data-id="' + esc(id) + '">' + esc(T('copyPrompt')) + ' (' + written.length + ')</button><a class="btn btn-sm" href="https://claude.ai" target="_blank" rel="noopener noreferrer">claude.ai ↗</a>' +
+          (cs.available ? '<button data-act="ex-ai" data-id="' + esc(id) + '">' + esc(T('askCoach')) + '</button>' : '') + '</div><div id="ex-prompt-wrap"></div>' +
+          '<div class="field" style="margin-top:8px"><label for="ex-paste">' + esc(T('pasteReply')) + '</label><textarea id="ex-paste" class="ltr"></textarea></div><button class="btn-primary btn-sm" data-act="ex-paste" data-id="' + esc(id) + '">' + esc(T('applyGrading')) + '</button>' +
+          '<p class="small muted">' + esc(T('chatStep2')) + ' Suggested scores fill the rubric below; you confirm them with “' + esc(T('finalize')) + '”.</p></section>';
+      }
+      h += '<form data-form="ex-finalize" data-id="' + esc(id) + '">' + qs.map(function (q, k) {
+        var a = e.answers[q.id] || {}, g = (e.grades || {})[q.id] || {}, sc = scoreOf(e, q);
+        var r = g.rubric || {};
+        var block = '<section class="panel" style="margin-bottom:10px"><div class="panel-head"><strong>' + (k + 1) + '. ' + esc(q.id) + ' · <span dir="auto">' + esc(q.topic) + '</span></strong>' +
+          (sc != null ? '<span class="badge ' + (sc >= 7 ? 'ok' : sc >= 5 ? 'warn' : 'bad') + '">' + sc + '/10</span>' : '') + '</div>' + UI.bi(q.promptEn, q.promptAr);
+        if (isMcq(q)) block += q.options.map(function (o) { return '<div class="option ltr ' + (o.id === q.correct ? 'correct' : o.id === a.option ? 'wrong' : '') + '"><strong>' + esc(o.id) + '.</strong> ' + esc(o.text) + (o.id === a.option ? ' ← ' + esc(T('yourAnswer').split(' ')[0]) : '') + '</div>'; }).join('') + (q.rationale ? '<p class="small muted ltr">' + esc(q.rationale) + '</p>' : '');
+        else {
+          block += '<h3>' + esc(T('originalAnswer')) + '</h3><div class="answer-frozen" dir="auto">' + esc(a.text || '—') + '</div>';
+          if (g.feedback) block += '<div class="callout info" style="margin-top:8px"><div class="small"><strong>' + esc(g.by || '') + '</strong></div>' + (g.feedback.missing && g.feedback.missing.length ? '<div class="small"><strong>' + esc(T('missing')) + ':</strong> <span dir="auto">' + esc(g.feedback.missing.join('; ')) + '</span></div>' : '') + (g.feedback.explanationAr ? '<div class="rtl small">' + esc(g.feedback.explanationAr) + '</div>' : '') + '</div>';
+          if (!e.finalized) block += '<div class="row" style="margin-top:8px">' + [['accuracy', 4], ['completeness', 3], ['example', 2], ['terminology', 1]].map(function (x) {
+            return '<label class="small" style="font-weight:600">' + x[0] + ' /' + x[1] + ' <input type="number" name="' + esc(q.id) + '__' + x[0] + '" min="0" max="' + x[1] + '" step="0.5" value="' + (r[x[0]] != null ? r[x[0]] : '') + '" style="width:72px"></label>';
+          }).join('') + '</div>';
+        }
+        block += '<details style="margin-top:8px"><summary>' + esc(T('modelEn')) + ' / ' + esc(T('explainAr')) + '</summary>' + UI.bi(q.modelEn, q.explainAr) + '</details></section>';
+        return block;
+      }).join('');
+      if (!e.finalized) h += '<div class="row"><button class="btn-primary" type="submit">' + esc(T('finalize')) + '</button></div>';
+      h += '</form>';
+      if (e.finalized) {
+        var weak = qs.filter(function (q) { var s = scoreOf(e, q); return s != null && s < 7; });
+        var strong = qs.filter(function (q) { var s = scoreOf(e, q); return s != null && s >= 8; });
+        h += '<div class="grid cols-2"><section class="panel"><h2>' + esc(T('strengths')) + '</h2>' + (strong.length ? '<ul>' + strong.map(function (q) { return '<li dir="auto">' + esc(q.topic) + '</li>'; }).join('') + '</ul>' : UI.empty(T('none'))) + '</section>' +
+          '<section class="panel"><h2>' + esc(T('weakTopics')) + '</h2>' + (weak.length ? '<ul>' + weak.map(function (q) { return '<li dir="auto">' + esc(q.topic) + ' (' + scoreOf(e, q) + '/10)</li>'; }).join('') + '</ul>' +
+            (e.weaknessesCreated ? '<p class="small muted">✓ ' + esc(T('saved')) + '</p>' : '<button data-act="ex-weak" data-id="' + esc(id) + '">' + esc(T('createWeakFromMisses')) + '</button>') : UI.empty(T('none'))) +
+          '</section></div><div class="row" style="margin-top:12px"><form data-form="exam-start" data-mode="' + esc(e.mode) + '"><input type="hidden" name="n" value="' + e.questionIds.length + '"><input type="hidden" name="minutes" value="' + e.durationMin + '"><input type="hidden" name="independent" value="on"><button class="btn-primary" type="submit">' + esc(T('retest')) + '</button></form></div>';
+      }
+      return h;
+    },
+    actions: {
+      goto: function (el) { location.hash = el.dataset.href; },
+      'ex-nav': function (el) { return move(+el.dataset.d); },
+      'ex-go': function (el) { var e = cur(); saveCurrent(); e = cur(); e.cur = +el.dataset.i; return St().put('exams', e).then(function () { BI.app.render(); }); },
+      'ex-flag': function (el) { var e = cur(); saveCurrent(); e = cur(); e.flags = e.flags || {}; e.flags[el.dataset.q] = !e.flags[el.dataset.q]; return St().put('exams', e).then(function () { BI.app.render(); }); },
+      'ex-submit': function () {
+        saveCurrent(); var e = cur(); var un = e.questionIds.filter(function (q) { var a = e.answers[q] || {}; return !a.option && !(a.text && a.text.trim()); }).length;
+        return D.confirm(T('submitExam'), '<p>' + (un ? un + ' unanswered. ' : '') + 'Answers cannot be changed after submitting.</p>', T('submitExam')).then(function (ok) { if (ok) return submitExam(e.id, false); });
+      },
+      'ex-copy': function (el) {
+        var e = St().get('exams', el.dataset.id), items = writtenItems(e);
+        var text = GP.buildPrompt(items, 'scored');
+        document.getElementById('ex-prompt-wrap').innerHTML = '<div class="field" style="margin-top:8px"><label for="ex-prompt">' + esc(T('copyFallback')) + '</label><textarea id="ex-prompt" class="ltr" readonly style="min-height:120px;font-family:var(--mono);font-size:12px">' + esc(text) + '</textarea></div>';
+        return UI.copyText(text, 'ex-prompt').then(function (ok) { D.toast(ok ? T('copied') : T('copyFallback'), ok ? 'ok' : ''); });
+      },
+      'ex-paste': function (el) { return applyGrades(el.dataset.id, document.getElementById('ex-paste').value, 'Claude chat (pasted)'); },
+      'ex-ai': function (el) {
+        var e = St().get('exams', el.dataset.id); el.disabled = true; el.textContent = '…';
+        return BI.coach.ask('grade', { prompt: GP.buildPrompt(writtenItems(e), 'scored') }).then(function (r) { return applyGrades(e.id, r.text, 'AI coach · ' + (r.model || '')); })
+          .catch(function (err) { el.disabled = false; el.textContent = T('askCoach'); throw err; });
+      },
+      'ex-weak': function (el) {
+        var st = St(), e = st.get('exams', el.dataset.id);
+        var misses = e.questionIds.map(function (q) { return st.question(q); }).filter(function (q) { var s = scoreOf(e, q); return q && s != null && s < 7; });
+        var chain = Promise.resolve();
+        misses.forEach(function (q) {
+          chain = chain.then(function () {
+            var existing = st.list('weaknesses').filter(function (w) { return w.status !== 'Mastered' && (w.questionIds || []).indexOf(q.id) >= 0; })[0];
+            var p = existing ? st.linkWeakness(existing.id, { questionId: q.id, note: e.modeLabel + ' ' + e.id + ': ' + scoreOf(e, q) + '/10' }).then(function () { return existing.id; })
+              : st.createWeakness({ title: q.topic, questionIds: [q.id], description: 'Missed in ' + e.modeLabel + ' (' + scoreOf(e, q) + '/10)', correctExplanation: (q.modelEn || '') + '\n\n' + (q.explainAr || ''), priority: 'High' }).then(function (w) { return w.id; });
+            return p.then(function (wid) { return st.scheduleReviews({ originRef: e.id + '-' + q.id, weaknessIds: [wid], topic: q.topic }); });
+          });
+        });
+        return chain.then(function () { e.weaknessesCreated = true; return st.put('exams', e); }).then(function () { D.toast(T('saved'), 'ok'); BI.app.render(); });
+      }
+    },
+    forms: {
+      'exam-start': function (form) {
+        var f = D.formData(form), m = mode(form.dataset.mode), p = pool(m), used = usedBefore(m);
+        var n = Math.max(1, Math.min(p.length, parseInt(f.n, 10) || 1));
+        var fresh = shuffle(p.filter(function (q) { return !used[q.id]; })), seen = shuffle(p.filter(function (q) { return used[q.id]; }));
+        var pick = fresh.concat(seen).slice(0, n);
+        if (pick.some(function (q) { return used[q.id]; })) D.toast('Not enough unseen questions — some repeat. Repeats are not fresh evidence.', '');
+        var mins = Math.max(1, Math.min(240, parseInt(f.minutes, 10) || n));
+        var now = new Date();
+        var e = { id: 'EX-' + U.uid('e'), mode: m.id, modeLabel: m.en, questionIds: pick.map(function (q) { return q.id; }), answers: {}, flags: {}, cur: 0,
+          startedAt: now.toISOString(), durationMin: mins, deadline: new Date(now.getTime() + mins * 60000).toISOString(), status: 'running',
+          independent: f.independent === true || f.independent === 'on', fullLength: m.mcqOnly ? pick.length >= m.full : false,
+          repeats: pick.filter(function (q) { return used[q.id]; }).map(function (q) { return q.id; }) };
+        return St().put('exams', e).then(function () { St().log('exam', 'Started ' + e.modeLabel + ' (' + pick.length + ' q)', e.id); location.hash = '#/exams/run/' + e.id; });
+      },
+      'ex-finalize': function (form) {
+        var st = St(), e = Object.assign({}, st.get('exams', form.dataset.id)), f = D.formData(form);
+        var qs = e.questionIds.map(function (q) { return st.question(q); }).filter(Boolean);
+        e.grades = Object.assign({}, e.grades || {});
+        var missing = [];
+        qs.forEach(function (q) {
+          if (isMcq(q)) { e.grades[q.id] = { by: 'auto', rubric: { total: (e.answers[q.id] || {}).option === q.correct ? 10 : 0, max: 10 } }; return; }
+          var r = {}, sum = 0, ok = true;
+          [['accuracy', 4], ['completeness', 3], ['example', 2], ['terminology', 1]].forEach(function (x) {
+            var v = parseFloat(f[q.id + '__' + x[0]]);
+            if (!isFinite(v) || v < 0 || v > x[1]) ok = false; else { r[x[0]] = v; sum += v; }
+          });
+          if (!ok) { missing.push(q.id); return; }
+          r.total = sum; r.max = 10;
+          var prev = e.grades[q.id] || {};
+          var suggested = prev.rubric && prev.suggested && ['accuracy', 'completeness', 'example', 'terminology'].every(function (k) { return prev.rubric[k] === r[k]; });
+          e.grades[q.id] = Object.assign({}, prev, { rubric: r, by: suggested ? prev.by + ' (confirmed by learner)' : (prev.by ? prev.by + ' (adjusted by learner)' : 'self-graded'), suggested: false });
+        });
+        if (missing.length) return D.toast(T('required') + ': rubric ' + missing.join(', '), 'bad');
+        var total = qs.reduce(function (s, q) { return s + e.grades[q.id].rubric.total; }, 0);
+        e.scorePct = Math.round(1000 * total / (qs.length * 10)) / 10;
+        e.gradedBySelf = qs.some(function (q) { return !isMcq(q) && /self-graded/.test(e.grades[q.id].by); });
+        e.finalized = true; e.finishedAt = new Date().toISOString(); e.status = 'finalized';
+        // mirror every answer into the attempts history (scored, exam context)
+        var chain = Promise.resolve();
+        qs.forEach(function (q) {
+          chain = chain.then(function () {
+            var a = e.answers[q.id] || {};
+            return st.recordAttempt({ questionId: q.id, answer: a.text || '', selectedOption: a.option || null, hintUsed: !e.independent, context: 'exam:' + e.mode, checkpointLabel: e.modeLabel + ' ' + e.id })
+              .then(function (att) {
+                var g = e.grades[q.id];
+                return st.attachFeedback(att.id, { text: (g.feedback ? JSON.stringify(g.feedback) : ''), detail: g.feedback || null,
+                  assessment: { mode: 'scored', score: g.rubric.total, max: 10, gradedBy: g.by, independent: e.independent, examId: e.id } });
+              });
+          });
+        });
+        return chain.then(function () { return st.put('exams', e); }).then(function () { st.log('exam', 'Finalized ' + e.modeLabel + ': ' + e.scorePct + '%', e.id); BI.app.render(); });
+      }
+    },
+    changes: { 'ex-ans': function () { saveCurrent(); } }
+  };
+  function cur() { var id = (location.hash.split('/')[3] || ''); return Object.assign({}, St().get('exams', id)); }
+  function saveCurrent() {
+    var e = cur(); if (!e || e.status !== 'running') return;
+    var q = St().question(e.questionIds[e.cur || 0]); if (!q) return;
+    var a = {};
+    if (isMcq(q)) { var o = document.querySelector('input[name="ex-opt"]:checked'); if (o) a.option = o.value; }
+    else { var t = document.getElementById('ex-text'); if (t) a.text = t.value; }
+    e.answers = Object.assign({}, e.answers); e.answers[q.id] = a;
+    St().put('exams', e);
+  }
+  function move(d) { saveCurrent(); var e = cur(); e.cur = Math.max(0, Math.min(e.questionIds.length - 1, (e.cur || 0) + d)); return St().put('exams', e).then(function () { BI.app.render(); }); }
+  function submitExam(id, auto) {
+    var e = Object.assign({}, St().get('exams', id)); if (e.status !== 'running') return Promise.resolve();
+    e.status = 'submitted'; e.submittedAt = new Date().toISOString(); e.autoSubmitted = !!auto;
+    var qs = e.questionIds.map(function (q) { return St().question(q); });
+    if (qs.every(isMcq)) { // finalize immediately (auto-scored)
+      e.grades = {}; var total = 0;
+      qs.forEach(function (q) { var ok = (e.answers[q.id] || {}).option === q.correct; e.grades[q.id] = { by: 'auto', rubric: { total: ok ? 10 : 0, max: 10 } }; total += ok ? 10 : 0; });
+      e.scorePct = Math.round(1000 * total / (qs.length * 10)) / 10; e.finalized = true; e.finishedAt = e.submittedAt; e.status = 'finalized';
+      return St().put('exams', e).then(function () {
+        var chain = Promise.resolve();
+        qs.forEach(function (q) {
+          chain = chain.then(function () {
+            var a = e.answers[q.id] || {};
+            return St().recordAttempt({ questionId: q.id, answer: '', selectedOption: a.option || null, hintUsed: !e.independent, context: 'exam:' + e.mode, checkpointLabel: e.modeLabel + ' ' + e.id })
+              .then(function (att) { return St().attachFeedback(att.id, { text: '', assessment: { mode: 'scored', score: e.grades[q.id].rubric.total, max: 10, gradedBy: 'auto', independent: e.independent, examId: e.id } }); });
+          });
+        });
+        return chain;
+      }).then(function () { St().log('exam', 'Finished ' + e.modeLabel + ': ' + e.scorePct + '%', e.id); location.hash = '#/exams/result/' + id; });
+    }
+    return St().put('exams', e).then(function () { location.hash = '#/exams/result/' + id; });
+  }
+  function writtenItems(e) {
+    return e.questionIds.map(function (qid) { return St().question(qid); }).filter(function (q) { return q && !isMcq(q); })
+      .map(function (q) { var a = e.answers[q.id] || {}; return { ref: q.id, question: q, answer: a.text || '', hintUsed: !e.independent }; });
+  }
+  function applyGrades(id, text, by) {
+    var e = Object.assign({}, St().get('exams', id)), refs = writtenItems(e).map(function (x) { return x.ref; });
+    var res = GP.parseReply(text, refs, 'scored');
+    if (!res.ok) { D.toast(T('parseFailed') + ' (' + res.errors.concat(res.warnings).join(', ') + ')', 'bad'); return Promise.resolve(); }
+    e.grades = Object.assign({}, e.grades || {});
+    res.items.forEach(function (it) { if (it.rubric) e.grades[it.ref] = { rubric: it.rubric, by: by, suggested: true, feedback: { correct: it.correct, missing: it.missing, misconceptions: it.misconceptions, explanationAr: it.explanationAr } }; });
+    if (res.warnings.length) D.toast(res.warnings.join(', '));
+    return St().put('exams', e).then(function () { D.toast(T('gradingApplied'), 'ok'); BI.app.render(); });
+  }
+
+  // ================================================================= WEAKNESSES & REVIEWS
+  var STATUSES = ['Open', 'Needs Practice', 'Improving', 'Pending Reassessment', 'Mastered'];
+  views.weaknesses = {
+    title: 'weaknesses',
+    render: function (params) {
+      var tab = params[0] === 'reviews' ? 'reviews' : (params[0] ? 'detail' : 'list');
+      var due = St().dueReviews().length;
+      var h = '<div class="page-head"><div><h1>' + esc(T('weaknesses')) + '</h1><p>' + esc(T('masteryRule')) + '</p></div></div>' +
+        '<div class="tabs" role="tablist"><a role="tab" href="#/weaknesses" aria-selected="' + (tab !== 'reviews') + '">' + esc(T('weaknesses')) + '</a><a role="tab" href="#/weaknesses/reviews" aria-selected="' + (tab === 'reviews') + '">' + esc(T('reviewsTab')) + ' <span class="badge ' + (due ? 'warn' : '') + '">' + due + '</span></a></div>';
+      if (tab === 'reviews') return h + this.reviews();
+      if (tab === 'detail') return h + this.detail(params[0]);
+      var st = St(), f = st.get('kv', 'ui:wFilter') || {};
+      var ws = st.list('weaknesses').filter(function (w) { return (!f.status || w.status === f.status) && (!f.priority || w.priority === f.priority); }).sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+      var nextRev = {};
+      st.list('reviews').filter(function (r) { return r.status === 'Pending'; }).forEach(function (r) { (r.weaknessIds || []).forEach(function (w) { if (!nextRev[w] || r.due < nextRev[w]) nextRev[w] = r.due; }); });
+      h += '<form class="panel tight row" data-form="w-filter" style="margin-bottom:12px"><select name="status"><option value="">' + esc(T('status')) + ': ' + esc(T('all')) + '</option>' + STATUSES.map(function (s) { return '<option' + (f.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
+        '<select name="priority"><option value="">' + esc(T('priority')) + ': ' + esc(T('all')) + '</option>' + ['Very High', 'High', 'Medium', 'Low'].map(function (s) { return '<option' + (f.priority === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select><button type="submit">' + esc(T('filter')) + '</button></form>';
+      h += '<div class="table-wrap"><table class="data"><thead><tr><th>ID</th><th>' + esc(T('title')) + '</th><th>' + esc(T('priority')) + '</th><th>' + esc(T('status')) + '</th><th>' + esc(T('relatedQ')) + '</th><th>' + esc(T('nextReview')) + '</th><th>' + esc(T('reassessment')) + '</th></tr></thead><tbody>' +
+        ws.map(function (w) {
+          return '<tr class="clickable" data-act="goto" data-href="#/weaknesses/' + esc(w.id) + '"><td><a href="#/weaknesses/' + esc(w.id) + '">' + esc(w.id) + '</a></td><td dir="auto">' + esc(w.title) + '</td><td>' + UI.badge(w.priority) + '</td><td>' + UI.badge(w.status) + '</td><td>' + esc((w.questionIds || []).join(', ')) + '</td><td>' + esc(nextRev[w.id] || '—') + '</td><td>' + (w.reassessments || []).length + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+      return h;
+    },
+    detail: function (id) {
+      var st = St(), w = st.get('weaknesses', id); if (!w) return UI.empty(T('notFound'));
+      var canMaster = R.canMarkMastered(w);
+      var revs = st.list('reviews').filter(function (r) { return (r.weaknessIds || []).indexOf(id) >= 0; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
+      var h = '<div class="page-head"><div><a href="#/weaknesses">← ' + esc(T('weaknesses')) + '</a><h1>' + esc(w.id) + ' · <span dir="auto">' + esc(w.title) + '</span></h1><p>' + esc(w.source || '') + '</p></div><div class="row">' + UI.badge(w.priority) + UI.badge(w.status) +
+        '<button class="btn-primary" data-act="w-practice" data-id="' + esc(id) + '">' + esc(T('practiceNow')) + '</button><button data-act="w-flash" data-id="' + esc(id) + '">' + esc(T('makeFlashcard')) + '</button></div></div>';
+      h += '<div class="two-col"><div class="stack"><section class="panel"><dl class="kv"><dt>' + esc(T('relatedQ')) + '</dt><dd>' + (w.questionIds || []).map(function (q) { return '<a href="#/bank/' + esc(q) + '">' + esc(q) + '</a>'; }).join(', ') +
+        ((w.relatedQuestionIds || []).filter(function (q) { return w.questionIds.indexOf(q) < 0; }).length ? ' · related: ' + w.relatedQuestionIds.filter(function (q) { return w.questionIds.indexOf(q) < 0; }).join(', ') : '') + '</dd>' +
+        '<dt>' + esc(T('relatedTasks')) + '</dt><dd>' + ((w.taskIds || []).map(function (t) { return '<a href="#/labs/' + esc(t) + '">' + esc(t) + '</a>'; }).join(', ') || '—') + '</dd>' +
+        '<dt>' + esc(T('priority')) + '</dt><dd>' + esc(w.priority) + (w.priorityText ? ' — <span dir="auto">' + esc(w.priorityText) + '</span>' : '') + '</dd></dl></section>' +
+        '<section class="panel"><h3>' + esc(T('description')) + '</h3><div class="prose" dir="auto">' + D.md(w.description || '—') + '</div>' +
+        (w.originalMistake ? '<h3>' + esc(T('originalMistake')) + '</h3><div class="prose" dir="auto">' + D.md(w.originalMistake) + '</div>' : '') +
+        '<h3>' + esc(T('correctExplanation')) + '</h3><div class="prose" dir="auto">' + D.md(w.correctExplanation || '—') + '</div>' +
+        (w.reassessmentPlan ? '<h3>' + esc(T('recordReassessment')) + ' — plan</h3><div class="prose" dir="auto">' + D.md(w.reassessmentPlan) + '</div>' : '') + '</section>' +
+        '<section class="panel"><h3>' + esc(T('reassessment')) + '</h3>' + ((w.reassessments || []).length ? '<ul class="list">' + w.reassessments.map(function (r) {
+          return '<li class="small"><strong>' + esc((r.date || '') + ' · ' + (r.questionId || '')) + '</strong> ' + (r.score != null ? r.score + '/' + (r.max || 10) + ' ' : '') + (r.passed != null ? UI.badge(r.passed ? 'Passed' : 'Fail') : '') +
+            ' <span class="badge">' + esc(r.independent ? T('independent') : (r.assistance || T('assisted'))) + '</span>' + (r.source === 'log' ? ' <span class="badge">log</span>' : '') + (r.newScenario === false ? ' <span class="badge">same question</span>' : '') + (r.note ? '<div dir="auto" class="muted">' + esc(r.note) + '</div>' : '') + '</li>';
+        }).join('') + '</ul>' : UI.empty(T('none'))) + '</section>' +
+        '<section class="panel"><h3>' + esc(T('history')) + '</h3><ul class="list small">' + (w.history || []).map(function (x) { return '<li dir="auto"><span class="muted">' + esc((x.date || '—') + ' · ' + x.type) + '</span> — ' + esc(x.note || '') + '</li>'; }).join('') + '</ul>' +
+        (w.raw ? '<details><summary class="small">Original log section</summary><div class="prose small">' + D.md(w.raw) + '</div></details>' : '') + '</section></div>';
+      h += '<aside class="stack"><form class="panel tight" data-form="w-status" data-id="' + esc(id) + '"><h3>' + esc(T('status')) + '</h3><select name="status">' + STATUSES.map(function (s) { return '<option' + (w.status === s ? ' selected' : '') + (s === 'Mastered' && !canMaster ? ' disabled' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
+        '<p class="small muted">' + esc(canMaster ? '✓ independent pass on a new question recorded' : T('masteryRule')) + '</p><div class="field"><label>' + esc(T('notes')) + '</label><input type="text" name="note" dir="auto"></div><button type="submit">' + esc(T('save')) + '</button></form>' +
+        '<form class="panel tight" data-form="w-edit" data-id="' + esc(id) + '"><h3>' + esc(T('edit')) + '</h3><div class="field"><label>' + esc(T('title')) + '</label><input type="text" name="title" dir="auto" value="' + esc(w.title) + '"></div>' +
+        '<div class="field"><label>' + esc(T('priority')) + '</label><select name="priority">' + ['Very High', 'High', 'Medium', 'Low'].map(function (s) { return '<option' + (w.priority === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div><button type="submit">' + esc(T('save')) + '</button></form>' +
+        '<section class="panel tight"><h3>' + esc(T('reviewsTab')) + '</h3><ul class="list small">' + revs.map(function (r) { return '<li class="row between"><span>' + esc(r.due + ' · ' + r.interval) + '</span>' + UI.badge(R.reviewState(r, st.today())) + '</li>'; }).join('') + '</ul></section></aside></div>';
+      return h;
+    },
+    reviews: function () {
+      var st = St(), today = st.today(), all = st.list('reviews').sort(function (a, b) { return a.due < b.due ? -1 : 1; });
+      var groups = { Overdue: [], Due: [], Upcoming: [], Done: [] };
+      all.forEach(function (r) { var s = R.reviewState(r, today); (groups[s] || groups.Done).push(r); });
+      return Object.keys(groups).map(function (g) {
+        var rows = groups[g]; if (!rows.length) return '';
+        return '<section class="panel" style="margin-bottom:12px"><h2>' + esc(T({ Overdue: 'overdue', Due: 'due', Upcoming: 'upcoming', Done: 'done' }[g])) + ' (' + rows.length + ')</h2><div class="table-wrap"><table class="data"><thead><tr><th>' + esc(T('date')) + '</th><th>' + esc(T('topic')) + '</th><th>' + esc(T('weaknessId')) + '</th><th>Origin</th><th>Interval</th><th></th></tr></thead><tbody>' +
+          rows.slice(0, g === 'Upcoming' || g === 'Done' ? 30 : 200).map(function (r) {
+            return '<tr><td>' + esc(r.due) + '</td><td dir="auto">' + esc(r.topic) + '</td><td>' + (r.weaknessIds || []).map(function (w) { return '<a href="#/weaknesses/' + esc(w) + '">' + esc(w) + '</a>'; }).join(', ') + '</td><td class="small">' + esc(r.legacyId ? r.legacyId + ' · ' : '') + esc(r.originRef) + '</td><td class="small">' + esc(r.interval) + '</td><td>' +
+              (r.status === 'Pending' ? '<button class="btn-sm" data-act="review-now" data-id="' + esc(r.id) + '">' + esc(T('reviewNow')) + '</button>' : esc(r.status) + (r.evidence ? ' <span class="small muted" dir="auto">' + esc(r.evidence.slice(0, 60)) + '</span>' : '')) + '</td></tr>';
+          }).join('') + '</tbody></table></div></section>';
+      }).join('') || UI.empty(T('noDue'));
+    },
+    actions: {
+      goto: function (el, e) { if (e.target.tagName !== 'A') location.hash = el.dataset.href; },
+      'review-now': function (el) { BI.openReview(el.dataset.id); },
+      'w-flash': function (el) { var w = St().get('weaknesses', el.dataset.id); return BI.makeFlashcard(w.title + '\n' + (w.description || '').slice(0, 300), w.correctExplanation || '', '', w.id, w.id); },
+      'w-practice': function (el) {
+        // a fresh question → reassessment evidence
+        var st = St(), w = st.get('weaknesses', el.dataset.id);
+        var own = {}; (w.questionIds || []).concat(w.relatedQuestionIds || []).forEach(function (q) { own[q] = 1; });
+        var subj = {}; Object.keys(own).forEach(function (q) { var qq = st.question(q); if (qq) subj[qq.subject] = 1; }); if (!Object.keys(subj).length) subj.ctfl = 1;
+        var cands = st.questions().filter(function (q) { return subj[q.subject] && !own[q.id]; }).sort(function (a, b) { return st.attemptsFor(a.id).length - st.attemptsFor(b.id).length || (a.contentDay || 1) - (b.contentDay || 1); });
+        D.modal('<div class="modal-head"><h2 id="modal-title">' + esc(w.id) + ' · ' + esc(T('practiceNow')) + '</h2><button data-act="close-modal">' + esc(T('close')) + '</button></div><p class="small muted">' + esc(T('masteryRule')) + '</p>' +
+          '<div class="field"><label for="wp-q">' + esc(T('newQuestion')) + '</label><select id="wp-q">' + cands.slice(0, 40).map(function (q) { return '<option value="' + esc(q.id) + '">' + esc(q.id + ' — ' + q.topic + (st.attemptsFor(q.id).length ? ' (seen)' : '')) + '</option>'; }).join('') + '</select></div>' +
+          '<button class="btn-primary" data-act="wp-start" data-w="' + esc(w.id) + '">' + esc(T('start')) + '</button><div id="wp-area"></div>', { wide: true, sticky: true });
+      }
+    },
+    forms: {
+      'w-filter': function (form) { return St().put('kv', Object.assign({ id: 'ui:wFilter' }, D.formData(form))).then(function () { BI.app.render(); }); },
+      'w-status': function (form) {
+        var f = D.formData(form);
+        return St().setWeaknessStatus(form.dataset.id, f.status, f.note).then(function () { D.toast(T('saved'), 'ok'); BI.app.render(); }).catch(function (e) { D.toast(e.message === 'masteryEvidenceMissing' ? T('masteryRule') : e.message, 'bad'); });
+      },
+      'w-edit': function (form) {
+        var f = D.formData(form), w = Object.assign({}, St().get('weaknesses', form.dataset.id));
+        if (!f.title.trim()) return D.toast(T('required'), 'bad');
+        w.history = w.history.concat([{ id: U.uid('wh'), date: St().today(), type: 'edited', note: 'Title/priority edited' + (w.priority !== f.priority ? ' (' + w.priority + ' → ' + f.priority + ')' : '') }]);
+        w.title = f.title; w.priority = f.priority;
+        return St().put('weaknesses', w).then(function () { BI.app.render(); });
+      }
+    }
+  };
+  BI.comp.actions['wp-start'] = function (el) {
+    var wid = el.dataset.w, qid = document.getElementById('wp-q').value;
+    UI.qaStart('wprac', qid, { context: 'reassessment', label: 'Reassessment for ' + wid, onSaved: function (a) {
+      var passedDefault = a.assessment.mode === 'auto-mcq' ? a.assessment.correct : (a.assessment.missingPoints || []).length === 0;
+      document.getElementById('wp-area').insertAdjacentHTML('beforeend', '<form class="panel tight" data-form="wp-outcome" data-w="' + esc(wid) + '" data-attempt="' + esc(a.id) + '" data-q="' + esc(qid) + '" style="margin-top:10px">' +
+        '<label class="check"><input type="checkbox" name="passed"' + (passedDefault ? ' checked' : '') + '> ' + esc(T('passed')) + '</label><p class="small muted">' + esc(T('independent')) + ': ' + esc(a.assistance === 'independent' ? T('yes') : T('no') + ' (' + a.assistance + ')') + '</p><button class="btn-primary" type="submit">' + esc(T('recordReassessment')) + '</button></form>');
+    } });
+    document.getElementById('wp-area').innerHTML = UI.qaRender('wprac');
+  };
+  BI.comp.forms['wp-outcome'] = function (form) {
+    var a = St().get('attempts', form.dataset.attempt);
+    return St().addReassessment(form.dataset.w, { questionId: form.dataset.q, attemptId: a.id, passed: form.elements.passed.checked, independent: a.assistance === 'independent' })
+      .then(function () { D.closeModal(); D.toast(T('saved'), 'ok'); BI.app.render(); });
+  };
+  BI.examModes = MODES;
+})(typeof self !== 'undefined' ? self : this);

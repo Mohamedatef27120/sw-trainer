@@ -1,0 +1,9 @@
+Phase,Week,Domain,Target,Actual,Status,Evidence,Remediation
+1,4,CTFL,90%,,Pending,,
+1,4,Manual/design and reports,90%,,Pending,,
+1,4,API and SQL,85%,,Pending,,
+2,7,Technical foundations,85%,,Pending,,
+3,11,Programming and OOP,85%,,Pending,,
+4,15,Automation,85%,,Pending,,
+5,18,GenAI and extensions,85%,,Pending,,
+6,20,Capstone and interview,85%,,Pending,,

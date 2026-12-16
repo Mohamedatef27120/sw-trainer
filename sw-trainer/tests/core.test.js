@@ -1,0 +1,297 @@
+/* node --test tests/  — unit tests for pure core modules and the generated content. */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const util = require('../js/core/util.js');
+const rules = require('../js/core/rules.js');
+const lp = require('../js/core/logparser.js');
+const im = require('../js/core/importer.js');
+const ex = require('../js/core/exporters.js');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const vm = require('vm');
+const sandbox = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'data', 'content.js'), 'utf8'), sandbox);
+const content = JSON.parse(JSON.stringify(sandbox.window.BI_CONTENT));
+const gp = require('../js/core/gradeprompt.js');
+const LOG = fs.readFileSync(path.join(__dirname, 'fixtures', 'sample_interview_log.md'), 'utf8');
+const REAL_LOG_PATH = path.join(ROOT, 'state', 'Beyond_ITI_Interview_Log.md');
+const REAL_LOG = fs.existsSync(REAL_LOG_PATH) ? fs.readFileSync(REAL_LOG_PATH, 'utf8') : null;
+
+test('curriculum import keeps every block, day and minute', () => {
+  assert.equal(content.blocks.length, 360);
+  assert.equal(content.days.length, 100);
+  assert.equal(content.weeks.length, 20);
+  const total = content.blocks.reduce((s, b) => s + b.minutes, 0);
+  assert.equal(total, 36000, '600 planned hours');
+  const tracker = fs.readFileSync(path.join(ROOT, 'state', 'BLOCK_TRACKER.csv'), 'utf8').trim().split('\n').slice(1);
+  assert.equal(tracker.length, 360);
+  const ids = new Set(content.blocks.map(b => b.id));
+  tracker.forEach(l => assert.ok(ids.has(l.split(',')[0]), l.split(',')[0]));
+  content.blocks.forEach(b => assert.ok(b.text.length > 10, b.id + ' has a description'));
+});
+
+test('200 sessions × 180 minutes follow STUDY_3H.md', () => {
+  assert.equal(content.sessions.length, 200);
+  content.sessions.forEach(s => assert.equal(s.minutes, 180, s.id));
+  assert.equal(Math.max(...content.sessions.map(s => s.actualWeek)), 40);
+  const s41 = content.sessions.find(s => s.number === 41);
+  assert.deepEqual(s41.segments.map(x => [x.blockId, x.minutes, x.range || null]), [['D021-B01', 120, null], ['D021-B02', 60, [1, 60]]]);
+  const s42 = content.sessions.find(s => s.number === 42);
+  assert.deepEqual(s42.segments[0].range, [61, 120]);
+  assert.equal(content.sessions[1].day, 1); assert.equal(content.sessions[1].part, 'B');
+  assert.equal(content.sessions.filter(s => s.startsWithQuestions).length, 100, 'questions only open session A');
+  // every block minute is scheduled exactly once
+  const sched = {};
+  content.sessions.forEach(s => s.segments.forEach(g => { sched[g.blockId] = (sched[g.blockId] || 0) + g.minutes; }));
+  content.blocks.forEach(b => assert.equal(sched[b.id], b.minutes, b.id));
+  assert.deepEqual(content.meta.warnings, []);
+});
+
+test('log parser imports every attempt, weakness and checkpoint without loss (fixture)', () => {
+  const p = lp.parseLog(LOG);
+  assert.equal(p.round1.length, 3);
+  assert.deepEqual(p.round1.map(q => q.score), [7, 6.5, 9]);
+  assert.deepEqual(p.round1.map(q => q.assistance), ['unknown', 'hint', 'independent']);
+  assert.equal(p.round1[2].correct, 'C');
+  assert.deepEqual(p.weaknesses.map(w => [w.id, w.priority, w.status]), [['W-001', 'High', 'Open'], ['W-002', 'Very High', 'Improving']]);
+  assert.deepEqual(p.weaknesses[1].questionIds, ['Q002', 'Q003'], 'evidence after "دليل" is not a primary source');
+  assert.equal(p.round2.length, 1);
+  assert.equal(p.labAttempts.length, 1);
+  assert.equal(p.checkpoints.length, 2);
+  assert.ok(p.latestCheckpoint.title.includes('بعد مراجعة TC-001'));
+  assert.equal(p.latestCheckpoint.sessionId, '001A');
+  assert.equal(p.progress.nextQuestionId, 'Q004');
+  assert.ok(p.progress.nextQuestionAr.startsWith('اذكر'));
+  // originals are preserved verbatim
+  assert.equal(p.round1[0].fields.original, 'SAMPLE ANSWER ONE: testing finds bugs and checks requirements.');
+  assert.equal(p.round2[0].originalAnswer, 'SAMPLE ROUND TWO ANSWER');
+  assert.equal(p.labAttempts[0].learnerDraft, 'Title: SAMPLE DRAFT LOGIN');
+});
+
+test('arabic date extraction ignores interval numbers', () => {
+  assert.deepEqual(lp.extractDates('بعد يوم و3 و7 و14 يومًا (29 نوفمبر، 1 و5 و12 ديسمبر 2026)'), ['2026-11-29', '2026-12-01', '2026-12-05', '2026-12-12']);
+  assert.deepEqual(lp.extractDates('مراجعات مستهدفة 10 و12 و16 و23 ديسمبر 2026'), ['2026-12-10', '2026-12-12', '2026-12-16', '2026-12-23']);
+});
+
+test('canonical import is idempotent and keeps learner draft separate from coach review', () => {
+  const csv = 'Question_ID,Assistance\nQ001,Independent\n';
+  const imp = im.canonicalize(lp.parseLog(LOG), { questionLogRows: ex.parseCSV(csv) });
+  assert.equal(imp.attempts.find(a => a.questionId === 'Q001' && a.round === 1).assistance, 'independent', 'QUESTION_LOG fills unknown assistance');
+  const st = { attempts: [], weaknesses: [], reviews: [], questions: [], testCases: [] };
+  const r1 = im.merge(st, JSON.parse(JSON.stringify(imp))).report;
+  assert.equal(r1.added.attempts, 4);
+  const before = JSON.stringify(st);
+  const r2 = im.merge(st, JSON.parse(JSON.stringify(im.canonicalize(lp.parseLog(LOG), { questionLogRows: ex.parseCSV(csv) })))).report;
+  assert.equal(JSON.stringify(st), before, 'second import changes nothing');
+  assert.equal(r2.skipped.attempts, 4);
+  const tc = st.testCases[0];
+  assert.equal(tc.id, 'TC-001'); assert.equal(tc.status, 'Not Run'); assert.equal(tc.priority, 'High');
+  assert.equal(tc.learnerDraft.text, 'Title: SAMPLE DRAFT LOGIN');
+  assert.ok(tc.coachReview.en.includes('Verify successful login'));
+  assert.equal(tc.title, 'Verify successful login with valid credentials');
+  assert.equal(st.attempts.filter(a => a.round === 1 && a.assessment.mode === 'scored-historical').length, 3);
+  assert.equal(st.attempts.filter(a => a.round === 2 && a.assessment.score === null).length, 1);
+  const w2 = st.weaknesses.find(w => w.id === 'W-002');
+  assert.equal(w2.reassessments.length, 1); assert.equal(w2.reassessments[0].questionId, 'Q003');
+  assert.equal(rules.canMarkMastered(w2), false, 'imported notes are not app mastery evidence');
+  assert.equal(imp.checkpoint.lab.taskId, 'LAB-001');
+  assert.ok(imp.checkpoint.nextActionAr.startsWith('التالي'));
+});
+
+test('reviews from csv and log merge without duplicates', () => {
+  const csvRows = ex.parseCSV('Review_ID,Origin_ID,Topic,Due_Date,Interval,Status,Evidence\nR001,Q001,Objectives,2026-11-29,1 day,Pending,\nR099,Q009,Other,2026-12-30,1 day,Pending,\n');
+  const imp = im.canonicalize(lp.parseLog(LOG), { reviewQueueRows: csvRows });
+  const ids = imp.reviews.map(r => r.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(imp.reviews.find(r => r.originRef === 'Q001' && r.due === '2026-11-29').legacyId, 'R001');
+  assert.ok(imp.reviews.some(r => r.legacyId === 'R099'), 'csv-only rows kept');
+  assert.ok(imp.reviews.some(r => r.originRef === 'LAB-001/TC-001-A1' && r.due === '2026-12-24'));
+  assert.deepEqual(imp.reviews.find(r => r.originRef === 'Q003').weaknessIds, ['W-002'], 'explicit W reference wins');
+});
+
+test('real interview log (only when present locally) imports completely', { skip: !REAL_LOG && 'personal log not present (public repo)' }, () => {
+  const p = lp.parseLog(REAL_LOG);
+  assert.equal(p.round1.length, 14);
+  assert.equal(p.weaknesses.length, 11);
+  assert.equal(p.round2.length, 2);
+  assert.equal(p.labAttempts.length, 1);
+  const imp = im.canonicalize(p, {});
+  assert.equal(imp.attempts.length, 16);
+  assert.equal(imp.checkpoint.sessionId, '001A');
+});
+
+test('public build contains no learner answers', () => {
+  assert.equal(content.logImport.attempts.length, 0);
+  assert.equal(content.logImport.weaknesses.length, 0);
+  assert.equal(content.originalLogMarkdown, '');
+  assert.ok(content.meta.dataMode.startsWith('public'));
+  if (REAL_LOG) {
+    const answers = im.canonicalize(lp.parseLog(REAL_LOG), {}).attempts.map(a => a.originalAnswer).filter(x => x && x.length > 30);
+    const blob = JSON.stringify(content);
+    answers.forEach(a => assert.ok(!blob.includes(a.slice(0, 40)), 'answer leaked: ' + a.slice(0, 30)));
+  }
+});
+
+test('weakness mastery requires independent reassessment on a new question', () => {
+  const w = { questionIds: ['Q006'], relatedQuestionIds: [], reassessments: [] };
+  assert.equal(rules.canMarkMastered(w), false);
+  w.reassessments.push({ questionId: 'Q006', independent: true, score: 10, max: 10 });
+  assert.equal(rules.canMarkMastered(w), false, 'same question does not count');
+  w.reassessments.push({ questionId: 'CT-999', independent: false, score: 10, max: 10 });
+  assert.equal(rules.canMarkMastered(w), false, 'assisted does not count');
+  w.reassessments.push({ questionId: 'CT-999', independent: true, score: 6, max: 10 });
+  assert.equal(rules.canMarkMastered(w), false, 'failed does not count');
+  w.reassessments.push({ questionId: 'CT-999', independent: true, score: 9, max: 10 });
+  assert.equal(rules.canMarkMastered(w), true);
+  const fromLog = { questionIds: ['Q006'], reassessments: [{ questionId: 'Q011', independent: true, score: 9.5, max: 10, source: 'log' }] };
+  assert.equal(rules.canMarkMastered(fromLog), false, 'imported notes need app reassessment');
+});
+
+test('spaced review dates skip rest days', () => {
+  // Friday=5, Saturday=6 rest; 2026-12-16 is a Wednesday
+  assert.deepEqual(rules.reviewDates('2026-12-16', [5, 6]), ['2026-12-17', '2026-12-20', '2026-12-23', '2026-12-30']);
+  assert.equal(rules.nextStudyDay('2026-12-18', [5, 6]), '2026-12-20');
+  assert.equal(rules.reviewState({ status: 'Pending', due: '2026-12-10' }, '2026-12-16'), 'Overdue');
+});
+
+test('timer counts focus time only and survives pause/resume', () => {
+  let t = rules.newTimer();
+  t = rules.timerStart(t, 0, 'S001');
+  t = rules.timerPause(t, 60000);
+  assert.equal(rules.elapsedFocusMs(t, 999999), 60000);
+  t = rules.timerResume(t, 100000);
+  t = rules.timerSwitch(t, 'break', 160000); // +60s focus
+  assert.equal(rules.elapsedFocusMs(t, 400000), 120000);
+  assert.equal(rules.elapsedBreakMs(t, 220000), 60000);
+  t = rules.timerSwitch(t, 'focus', 220000);
+  const end = rules.timerEnd(t, 280000);
+  assert.equal(end.record.netMs, 180000);
+  assert.equal(end.record.breakMs, 60000);
+  assert.equal(end.timer.status, 'idle');
+  // serialisation round trip (reload)
+  const json = JSON.parse(JSON.stringify(rules.timerStart(rules.newTimer(), 1000)));
+  assert.equal(rules.elapsedFocusMs(json, 61000), 60000);
+});
+
+test('test case status rules block fake results', () => {
+  const tc = { id: 'TC-002', title: 'x', expected: 'Error shown', actual: '', executionDate: '', evidence: [] };
+  assert.deepEqual(rules.validateTestCaseStatus(tc, 'Pass'), ['actualRequired', 'executionDateRequired', 'evidenceRequired']);
+  tc.actual = 'Error "Email is required"'; tc.executionDate = '2026-12-16'; tc.evidenceNote = 'screenshot tc002.png';
+  assert.deepEqual(rules.validateTestCaseStatus(tc, 'Pass'), []);
+  assert.deepEqual(rules.validateTestCaseStatus(tc, 'Fail'), ['defectOrNoteRequired']);
+  assert.deepEqual(rules.validateTestCaseStatus({}, 'Blocked'), ['blockedReasonRequired']);
+  assert.ok(rules.validateTestCase({ id: 'bad id', title: '' }).includes('idFormat'));
+  assert.ok(rules.validateTestCase({ id: 'TC-1', title: 'a', requirementId: 'A01' }).includes('requirementFormat'));
+});
+
+test('bug validation distinguishes observed and hypothetical', () => {
+  assert.ok(rules.validateBug({ id: 'BUG-1', summary: 's', kind: 'observed' }).includes('evidenceRequired'));
+  assert.deepEqual(rules.validateBug({ id: 'BUG-2', summary: 's', kind: 'hypothetical' }), []);
+});
+
+test('flashcard scheduling', () => {
+  let c = rules.scheduleCard({ id: 'x' }, 'good', '2026-12-16');
+  assert.equal(c.interval, 1); assert.equal(c.due, '2026-12-17');
+  c = rules.scheduleCard(c, 'good', '2026-12-17'); assert.equal(c.interval, 6);
+  c = rules.scheduleCard(c, 'again', '2026-12-23'); assert.equal(c.interval, 1); assert.equal(c.reps, 0);
+  assert.throws(() => rules.scheduleCard(c, 'meh', '2026-12-23'));
+});
+
+test('opening questions: day 1 fixed, later days follow block subject and skip answered ones', () => {
+  const qs = content.questions;
+  assert.deepEqual(rules.pickOpeningQuestions(content, qs, 1, 2, [], 2), ['Q001', 'Q002']);
+  const d6 = rules.pickOpeningQuestions(content, qs, 6, 2, [], 2);
+  assert.equal(d6.length, 2);
+  d6.forEach(id => assert.equal(qs.find(q => q.id === id).subject, 'ctfl'));
+  const again = rules.pickOpeningQuestions(content, qs, 6, 2, [{ round: 2, questionId: d6[0] }], 2);
+  assert.ok(!again.includes(d6[0]));
+});
+
+test('keyword self-check handles Arabic normalisation', () => {
+  const r = rules.keyPointCheck('الاختبار بيقلل المخاطر ويزود الثقة', [{ en: 'risk', kw: ['مخاطر'] }, { en: 'confidence', kw: ['ثقة'] }, { en: 'x', kw: ['coverage'] }]);
+  assert.deepEqual(r.map(x => x.detected), [true, true, false]);
+});
+
+test('CSV round trip, formula guard and template columns', () => {
+  const rows = [{ id: 'TC-002', title: 'Empty email, "quoted", comma', steps: '1. a\n2. b', status: 'Not Run', evidence: [] }, { id: 'TC-3', title: '=cmd()' }];
+  const csv = ex.toCSV(rows, ex.TEST_CASE_COLUMNS);
+  const back = ex.parseCSV(csv);
+  assert.equal(back[0].Title, 'Empty email, "quoted", comma');
+  assert.equal(back[0].Steps, '1. a\n2. b');
+  assert.equal(back[1].Title, "'=cmd()");
+  const tpl = fs.readFileSync(path.join(ROOT, 'templates', 'test_cases.csv'), 'utf8').split('\n')[0].trim().split(',');
+  const ours = ex.TEST_CASE_COLUMNS.map(c => c.label);
+  tpl.forEach(h => assert.ok(ours.includes(h), 'template column ' + h));
+});
+
+test('interview log export keeps original text byte-for-byte and re-imports without duplicates', () => {
+  const appAttempt = { id: 'ATT-APP-x1', questionId: 'CT-301', round: 2, attemptNo: 1, timestamp: '2026-12-16T10:00:00', originalAnswer: 'my new answer', assessment: { mode: 'coaching' }, weaknessIds: [], source: 'SW Trainer' };
+  const md = ex.interviewLogMarkdown(LOG, [appAttempt], {}, [], { lines: ['الأسبوع الفعلي 01، الجلسة 003 A، D002-B01 (SW Trainer — Day 002 / A)', 'التالي: نفذ TC-002'] }, '2026-12-16');
+  assert.ok(md.startsWith(LOG.replace(/\s+$/, '')));
+  assert.ok(md.includes('### CT-301 — Attempt 01'));
+  const p = lp.parseLog(md);
+  assert.equal(p.round1.length, 3);
+  assert.equal(p.round2.length, 2);
+  assert.equal(p.latestCheckpoint.sessionId, '003A', 'exported checkpoint is parseable');
+  const st = { attempts: [appAttempt], weaknesses: [], reviews: [], questions: [], testCases: [] };
+  const rep = im.merge(st, im.canonicalize(p, {})).report;
+  assert.equal(st.attempts.filter(a => a.id === 'ATT-APP-x1').length, 1, 'app attempt not duplicated');
+  assert.equal(rep.added.attempts, 4);
+});
+
+test('grading prompt bridge: build and strict parse', () => {
+  const q = { id: 'CT-302', topic: 'System vs integration', promptEn: 'Explain…', keyPoints: [{ en: 'interfaces' }], modelEn: 'Integration…' };
+  const prompt = gp.buildPrompt([{ ref: 'ATT-1', question: q, answer: 'my answer', hintUsed: false }], 'coaching');
+  assert.ok(prompt.includes('ref: ATT-1') && prompt.includes('my answer') && prompt.includes(gp.MARK));
+  assert.ok(prompt.includes('Do NOT give a numeric score'));
+  const reply = 'Here you go:\n```\nBI-GRADE v1\n{"items":[{"ref":"ATT-1","correct":["ok"],"missing":["system level"],"misconceptions":[],"explanationAr":"شرح {مع أقواس}","followUpEn":"Why?","followUpAr":"ليه؟"}]}\n```';
+  const r = gp.parseReply(reply, ['ATT-1'], 'coaching');
+  assert.equal(r.ok, true); assert.deepEqual(r.items[0].missing, ['system level']); assert.equal(r.items[0].explanationAr, 'شرح {مع أقواس}');
+  // scored mode: clamp and recompute totals
+  const s = gp.parseReply('BI-GRADE v1 {"items":[{"ref":"Q1","rubric":{"accuracy":5,"completeness":2,"example":1.5,"terminology":1,"total":99}}]}', ['Q1'], 'scored');
+  assert.deepEqual(s.items[0].rubric, { accuracy: 4, completeness: 2, example: 1.5, terminology: 1, total: 8.5, max: 10 });
+  assert.ok(s.warnings.includes('rubric-clamped:Q1') && s.warnings.includes('total-recomputed:Q1'));
+  // coaching mode ignores scores; unknown refs rejected; garbage rejected
+  assert.equal(gp.parseReply('{"ref":"ATT-1","rubric":{"accuracy":4,"completeness":3,"example":2,"terminology":1}}', ['ATT-1'], 'coaching').items[0].rubric, undefined);
+  assert.equal(gp.parseReply('{"items":[{"ref":"ATT-9"}]}', ['ATT-1'], 'coaching').ok, false);
+  assert.equal(gp.parseReply('no json here', ['ATT-1'], 'coaching').ok, false);
+  // single object without ref maps to the only expected ref
+  assert.equal(gp.parseReply('{"correct":["a"]}', ['ATT-1'], 'coaching').items[0].ref, 'ATT-1');
+});
+
+test('question generation bridge validates MCQ structure', () => {
+  const pr = gp.buildQuestionPrompt({ subject: 'Selenium', topic: 'explicit waits', type: 'mcq', existing: ['What is a wait?'] });
+  assert.ok(pr.includes(gp.QMARK) && pr.includes('What is a wait?') && pr.includes('"options"'));
+  const ok = gp.parseQuestionReply('BI-QUESTION v1\n{"promptEn":"Q?","promptAr":"س؟","modelEn":"A","explainAr":"ش","keyPoints":[{"en":"x","ar":"س","kw":["X"]}],"options":[{"id":"A","text":"1"},{"id":"B","text":"2"},{"id":"C","text":"3"},{"id":"D","text":"4"}],"correct":"c"}', 'mcq');
+  assert.equal(ok.ok, true); assert.equal(ok.question.correct, 'C'); assert.deepEqual(ok.question.keyPoints[0].kw, ['x']);
+  assert.ok(gp.parseQuestionReply('{"promptEn":"Q?","modelEn":"A","options":[{"text":"1"},{"text":"2"}],"correct":"D"}', 'mcq').errors.includes('correct-missing'));
+  assert.ok(gp.parseQuestionReply('{"promptEn":"Q?"}', 'written').errors.includes('modelEn-missing'));
+});
+
+test('backup validation rejects foreign or malformed files', () => {
+  assert.deepEqual(ex.validateBackup({ app: 'sw-trainer', schema: 1, data: { attempts: [{ id: 'a' }] } }), []);
+  assert.ok(ex.validateBackup({ app: 'x', schema: 1, data: {} }).includes('wrongApp'));
+  assert.ok(ex.validateBackup({ app: 'sw-trainer', schema: 1, data: { evil: [] } }).includes('unknownStore:evil'));
+  assert.ok(ex.validateBackup({ app: 'sw-trainer', schema: 1, data: { attempts: [{}] } }).includes('missingId:attempts#0'));
+  assert.ok(ex.validateBackup(null).includes('notObject'));
+});
+
+test('util.hash is stable and esc escapes HTML', () => {
+  assert.equal(util.hash('abc'), util.hash('abc'));
+  assert.notEqual(util.hash('abc'), util.hash('abd'));
+  assert.equal(util.esc('<b a="1">&</b>'), '&lt;b a=&quot;1&quot;&gt;&amp;&lt;/b&gt;');
+});
+
+test('question bank integrity', () => {
+  const ids = content.questions.map(q => q.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(content.questions.length, 80);
+  content.questions.forEach(q => {
+    assert.ok(q.promptEn, q.id + ' prompt');
+    if (q.options && q.options.length) assert.ok(q.options.some(o => o.id === q.correct), q.id + ' correct option');
+    if (q.id !== 'Q015') assert.ok(q.modelEn, q.id + ' model answer');
+  });
+  ['Q007', 'Q008'].forEach(id => assert.equal(content.questions.find(q => q.id === id).type, 'mcq'));
+});

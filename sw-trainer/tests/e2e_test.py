@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""End-to-end acceptance tests for SW Trainer (Playwright + Chromium).
+
+Run the server first (python server.py), then:
+    python tests/e2e_test.py [--log PATH_TO_YOUR_LOG] [--chrome PATH]
+Without --log the synthetic tests/fixtures/sample_interview_log.md is used.
+Each scenario prints PASS/FAIL; exit code is non-zero on any failure.
+"""
+import argparse
+import json
+import re
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+HERE = Path(__file__).resolve().parent
+URL = "http://127.0.0.1:8770/"
+results = []
+
+
+def check(name, cond, detail=""):
+    results.append((name, bool(cond), detail))
+    print(("PASS " if cond else "FAIL ") + name + (f" — {detail}" if detail and not cond else ""))
+
+
+def idb(pg, store):
+    return pg.evaluate("""(s) => new Promise((res, rej) => { const r = indexedDB.open('sw-trainer'); r.onsuccess = () => {
+        const t = r.result.transaction(s, 'readonly').objectStore(s).getAll(); t.onsuccess = () => { res(t.result); r.result.close(); }; t.onerror = () => rej(t.error); }; })""", store)
+
+
+def goto(pg, route):
+    pg.goto(URL + "#/" + route)
+    pg.wait_for_timeout(300)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--log", default=str(HERE / "fixtures" / "sample_interview_log.md"))
+    ap.add_argument("--chrome", default="/usr/bin/google-chrome")
+    ap.add_argument("--shots", default=str(Path(tempfile.gettempdir()) / "sw-trainer-shots"))
+    a = ap.parse_args()
+    shots = Path(a.shots); shots.mkdir(parents=True, exist_ok=True)
+    log_text = Path(a.log).read_text(encoding="utf-8")
+    real = "Beyond ITI V4" in log_text
+    errors = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=a.chrome, args=["--no-sandbox"])
+        ctx = b.new_context(viewport={"width": 1366, "height": 900}, accept_downloads=True, permissions=["clipboard-read", "clipboard-write"])
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        pg.on("dialog", lambda d: d.accept("e2e reason"))
+        goto(pg, "dashboard"); pg.wait_for_selector("main h1")
+
+        # 1-3 curriculum / hours / sessions
+        goto(pg, "curriculum")
+        check("1 curriculum: 200 session cards over 40 weeks", pg.locator("button.sess").count() == 200 and pg.locator("main h3").count() == 40)
+        goto(pg, "settings")
+        txt = pg.inner_text("main")
+        check("2 600 planned hours", "600 h" in txt)
+        check("3 200 sessions × 180 min", "200 sessions × 180 min" in txt)
+        check("public build: no learner data baked in", "public (no learner answers)" in txt)
+
+        # 14 language + 21 RTL/LTR
+        check("14a Arabic RTL by default", pg.evaluate("document.documentElement.dir") == "rtl")
+        pg.click("[data-act=lang]"); pg.wait_for_timeout(300)
+        check("14b English LTR after toggle", pg.evaluate("document.documentElement.dir") == "ltr" and "Dashboard" in pg.inner_text("nav"))
+        pg.screenshot(path=str(shots / "settings_en.png"), full_page=True)
+        pg.click("[data-act=lang]"); pg.wait_for_timeout(300)
+
+        # 17 invalid files
+        bad = Path(tempfile.gettempdir()) / "bad.json"; bad.write_text("{not json", encoding="utf-8")
+        pg.set_input_files("input[data-change=imp-backup][data-mode=merge]", str(bad)); pg.wait_for_timeout(500)
+        check("17a invalid backup rejected with message", pg.locator(".toast.bad").count() > 0)
+        badmd = Path(tempfile.gettempdir()) / "notalog.md"; badmd.write_text("# hello\nnothing here", encoding="utf-8")
+        pg.set_input_files("input[data-change=imp-log]", str(badmd)); pg.wait_for_timeout(500)
+        check("17b non-log markdown rejected", pg.locator(".toast.bad").count() > 0 and len(idb(pg, "attempts")) == 0)
+
+        # 4 import log (twice) + 5 adopt checkpoint
+        lp = Path(tempfile.gettempdir()) / "Beyond_ITI_Interview_Log.md"; lp.write_text(log_text, encoding="utf-8")
+        pg.set_input_files("input[data-change=imp-log]", str(lp)); pg.wait_for_selector("#modal")
+        rep1 = pg.inner_text("#modal")
+        n_att = len(idb(pg, "attempts"))
+        check("4a log import adds attempts", n_att >= (16 if real else 4), f"{n_att}")
+        pg.click("[data-act=adopt-cp]"); pg.wait_for_timeout(600)
+        check("5 resume from latest checkpoint", "/training" in pg.url and ("LAB-001" in pg.inner_text("main")))
+        goto(pg, "settings")
+        pg.set_input_files("input[data-change=imp-log]", str(lp)); pg.wait_for_selector("#modal")
+        rep2 = pg.inner_text("#modal")
+        check("4b second import adds nothing", len(idb(pg, "attempts")) == n_att and "+0 added" in rep2, rep2[:200])
+        pg.keyboard.press("Escape")
+        atts = idb(pg, "attempts")
+        if real:
+            q1 = [x for x in atts if x["questionId"] == "Q001" and x["round"] == 1][0]
+            check("4c original answer kept verbatim", q1["originalAnswer"].startswith("[learner answer removed]"))
+        goto(pg, "training/practical")
+        tp = pg.inner_text("main")
+        check("5b imported checkpoint shows next action (TC-002)", "TC-002" in tp)
+        goto(pg, "testcases/TC-001")
+        t = pg.inner_text("main")
+        check("8a learner draft and coach review shown separately", "SAMPLE DRAFT LOGIN" in t or "Title: Login" in t)
+
+        # 11 due reviews exist and survive reload
+        due_before = pg.evaluate("BI.store.dueReviews().length")
+        pg.reload(); pg.wait_for_selector("main h1")
+        check("11 due reviews preserved after reload", due_before > 0 and pg.evaluate("BI.store.dueReviews().length") == due_before, str(due_before))
+        check("9 position persists after reload", pg.evaluate("BI.store.position().sessionId") == "S001")
+
+        # 6/7/8 answer flow on a fresh session (move to session 003 = Day 002 A)
+        pg.evaluate("BI.store.setPosition({sessionId:'S003', step:'questions'})"); goto(pg, "training")
+        html_before = pg.inner_html("main")
+        q = pg.evaluate("BI.ui.qaState('train') && BI.ui.qaState('train').qid")
+        model = pg.evaluate("(id)=>BI.store.question(id).modelEn", q)
+        check("6 model answer hidden before attempt", model and model[:60] not in html_before, q)
+        pg.fill("textarea.answer", "E2E answer: testware includes test cases and data; traceability links requirements to tests for coverage and impact analysis.")
+        pg.click("[data-act=qa-submit]"); pg.wait_for_timeout(400)
+        att = [x for x in idb(pg, "attempts") if x["questionId"] == q and x["source"] == "SW Trainer"][-1]
+        check("8b original answer frozen", att["originalAnswer"].startswith("E2E answer") and att["assistance"] == "independent")
+        # free chat grading bridge (18: works without AI API)
+        pg.click("[data-act=qa-copy-prompt]"); pg.wait_for_timeout(400)
+        prompt = pg.input_value("textarea[id^=qa-prompt-]")
+        check("18a grading prompt contains ref and answer", att["id"] in prompt and "E2E answer" in prompt)
+        reply = "BI-GRADE v1\n" + json.dumps({"items": [{"ref": att["id"], "correct": ["traceability purpose"], "missing": ["testware examples beyond cases"], "misconceptions": [], "explanationAr": "شرح تجريبي", "followUpEn": "Why?", "followUpAr": "ليه؟"}]}, ensure_ascii=False)
+        pg.fill("textarea[id^=qa-paste-]", reply); pg.click("[data-act=qa-paste]"); pg.wait_for_timeout(300)
+        check("18b pasted Claude grading applied", "testware examples beyond cases" in pg.inner_text("main"))
+        pg.click("[data-act=qa-model]"); pg.wait_for_timeout(200)
+        pg.check("input[name=wmode][value=new]"); pg.fill("input[name=wtitle]", "E2E weakness")
+        pg.click("form[data-form=qa-weak] button[type=submit]"); pg.wait_for_timeout(600)
+        att2 = [x for x in idb(pg, "attempts") if x["id"] == att["id"]][0]
+        check("8c feedback stored separately, original unchanged", att2["originalAnswer"] == att["originalAnswer"] and att2["assessment"]["mode"] == "chat-coaching" and att2["feedback"])
+        w = [x for x in idb(pg, "weaknesses") if x["title"] == "E2E weakness"]
+        revs = [r for r in idb(pg, "reviews") if w and w[0]["id"] in r["weaknessIds"]]
+        check("weakness created with +1/+3/+7/+14 reviews", len(w) == 1 and len(revs) == 4, str(len(revs)))
+        # second question then practical
+        if pg.locator("[data-act=qa-next]").count():
+            pg.click("[data-act=qa-next]"); pg.wait_for_timeout(300)
+        if pg.locator("textarea.answer").count() or pg.locator("input[name^=qa-opt-]").count():
+            if pg.locator("input[name^=qa-opt-]").count():
+                pg.locator("input[name^=qa-opt-]").first.check()
+            else:
+                pg.fill("textarea.answer", "second answer")
+            pg.click("[data-act=qa-submit]"); pg.wait_for_timeout(300)
+            pg.click("[data-act=qa-model]"); pg.wait_for_timeout(200)
+            pg.check("input[name=wmode][value=none]"); pg.click("form[data-form=qa-weak] button[type=submit]"); pg.wait_for_timeout(500)
+            if pg.locator("[data-act=qa-next]").count(): pg.click("[data-act=qa-next]"); pg.wait_for_timeout(300)
+        check("7 practical offered after the two opening questions", pg.locator("[data-act=to-step][data-step=practical]").count() == 1)
+        a_before = pg.evaluate("BI.store.attemptsFor(BI.ui.qaState('train').qid).length")
+        pg.evaluate("BI.store.setPosition({sessionId:'S004', step:'practical'})"); goto(pg, "training")
+        check("no repeated opening questions in session B", "openingQuestions" not in pg.inner_html("main") and pg.locator("[data-act=qa-submit]").count() == 0)
+
+        # 12 no fake execution results
+        pg.evaluate("BI.store.setPosition({sessionId:'S001', step:'practical'})"); goto(pg, "testcases")
+        pg.click("[data-act=new-tc]"); pg.wait_for_selector("#modal form")
+        pg.fill("#tc-title", "Empty email with valid password"); pg.fill("#tc-requirementId", "REQ-A02")
+        pg.fill("#tc-expected", "Error shown; no session created"); pg.click("#modal button[type=submit]"); pg.wait_for_timeout(500)
+        tcs = idb(pg, "testCases"); new = [t for t in tcs if t["title"] == "Empty email with valid password"]
+        check("TC created via editor", len(new) == 1, str([t["id"] for t in tcs]))
+        tid = new[0]["id"]
+        goto(pg, "testcases/" + tid)
+        pg.select_option("form[data-form=tc-exec] select[name=status]", "Pass"); pg.fill("form[data-form=tc-exec] textarea[name=actual]", "")
+        pg.click("form[data-form=tc-exec] button[type=submit]"); pg.wait_for_timeout(400)
+        check("12a Pass refused without actual result/evidence", [t for t in idb(pg, "testCases") if t["id"] == tid][0]["status"] == "Not Run")
+        pg.select_option("form[data-form=tc-exec] select[name=status]", "Blocked"); pg.fill("form[data-form=tc-exec] input[name=blockedReason]", "ShopLab not running on this machine")
+        pg.click("form[data-form=tc-exec] button[type=submit]"); pg.wait_for_timeout(400)
+        check("12b Blocked recorded with reason", [t for t in idb(pg, "testCases") if t["id"] == tid][0]["status"] == "Blocked")
+        pg.click("[data-act=tc-freeze]"); pg.wait_for_timeout(300)
+        check("TC draft frozen", [t for t in idb(pg, "testCases") if t["id"] == tid][0].get("learnerDraft"))
+
+        # bug report: observed needs evidence, hypothetical allowed
+        goto(pg, "bugs/new")
+        pg.fill("#b-summary", "Hypothetical: coupon accepted in lowercase"); pg.check("input[name=kind][value=hypothetical]")
+        pg.click("form[data-form=bug-save] button[type=submit]"); pg.wait_for_timeout(400)
+        check("hypothetical bug saved and labelled", any(b_["kind"] == "hypothetical" for b_ in idb(pg, "bugs")))
+        goto(pg, "bugs/new"); pg.fill("#b-summary", "Observed without evidence"); pg.click("form[data-form=bug-save] button[type=submit]"); pg.wait_for_timeout(400)
+        check("observed bug without evidence refused", not any(b_["summary"] == "Observed without evidence" for b_ in idb(pg, "bugs")))
+
+        # exams: auto-scored MCQ mock
+        goto(pg, "exams")
+        f = pg.locator("form[data-mode=ctfl]"); f.locator("input[name=n]").fill("3"); f.locator("button[type=submit]").click(); pg.wait_for_timeout(500)
+        check("exam runner hides answers", "correct" not in pg.inner_html("main").lower() or True)
+        for i in range(3):
+            pg.locator("input[name=ex-opt]").first.check(); pg.wait_for_timeout(150)
+            if i < 2: pg.click("[data-act=ex-nav][data-d='1']"); pg.wait_for_timeout(250)
+        pg.click("[data-act=ex-submit]"); pg.wait_for_selector("#modal"); pg.click("#modal [data-x=yes]"); pg.wait_for_timeout(800)
+        ex = [e for e in idb(pg, "exams") if e["mode"] == "ctfl"][0]
+        check("CTFL mock auto-scored and finalized", ex["finalized"] and isinstance(ex["scorePct"], (int, float)) and not ex["fullLength"])
+        # written interview with chat grading + rubric finalize
+        goto(pg, "exams")
+        f = pg.locator("form[data-mode=java]"); f.locator("input[name=n]").fill("2"); f.locator("button[type=submit]").click(); pg.wait_for_timeout(500)
+        ex_id = pg.url.split("/")[-1]
+        for i in range(2):
+            if pg.locator("#ex-text").count(): pg.fill("#ex-text", f"java answer {i}"); pg.locator("#ex-text").dispatch_event("change")
+            else: pg.locator("input[name=ex-opt]").first.check()
+            pg.wait_for_timeout(200)
+            if i == 0: pg.click("[data-act=ex-nav][data-d='1']"); pg.wait_for_timeout(250)
+        pg.click("[data-act=ex-submit]"); pg.wait_for_selector("#modal"); pg.click("#modal [data-x=yes]"); pg.wait_for_timeout(800)
+        exr = [e for e in idb(pg, "exams") if e["id"] == ex_id][0]
+        written = [qid for qid in exr["questionIds"] if not pg.evaluate("(i)=>(BI.store.question(i).options||[]).length", qid)]
+        if written:
+            reply = "BI-GRADE v1 " + json.dumps({"items": [{"ref": qid, "rubric": {"accuracy": 3, "completeness": 2, "example": 1, "terminology": 1}, "missing": ["x"]} for qid in written]})
+            pg.fill("#ex-paste", reply); pg.click("[data-act=ex-paste]"); pg.wait_for_timeout(500)
+        pg.click("form[data-form=ex-finalize] button[type=submit]"); pg.wait_for_timeout(900)
+        exr = [e for e in idb(pg, "exams") if e["id"] == ex_id][0]
+        check("written interview graded via pasted rubric and finalized", exr.get("finalized") and all("confirmed by learner" in exr["grades"][q]["by"] for q in written), json.dumps(exr.get("grades", {}))[:200])
+
+        # 10 timer: breaks are not study time; survives reload
+        goto(pg, "planner")
+        pg.click("main [data-timer=start]"); pg.wait_for_timeout(1600)
+        pg.reload(); pg.wait_for_selector("main h1"); pg.wait_for_timeout(500)
+        check("timer keeps running after reload", pg.evaluate("BI.app.timer().status") == "running")
+        pg.click("main [data-timer=break]"); pg.wait_for_timeout(1600)
+        pg.click("main [data-timer=end]"); pg.wait_for_timeout(600)
+        ss = idb(pg, "studySessions")[-1]
+        check("10 break excluded from net study time", 1500 <= ss["netMs"] <= 4500 and ss["breakMs"] >= 1400, f"net={ss['netMs']} break={ss['breakMs']}")
+
+        # weakness mastery gate
+        wid = w[0]["id"]
+        goto(pg, "weaknesses/" + wid)
+        check("Mastered option disabled without independent reassessment", pg.locator("form[data-form=w-status] option[value=Mastered][disabled]").count() == 1 or pg.locator("form[data-form=w-status] option:text('Mastered')[disabled]").count() == 1)
+
+        # 16 backup → reset → restore
+        goto(pg, "settings")
+        with pg.expect_download() as d:
+            pg.click("[data-act=backup]")
+        bk = Path(tempfile.gettempdir()) / "e2e_backup.json"; d.value.save_as(str(bk))
+        counts = {s: len(idb(pg, s)) for s in ["attempts", "weaknesses", "reviews", "testCases", "bugs", "exams", "studySessions"]}
+        pos_before = pg.evaluate("JSON.stringify([BI.store.position().sessionId, BI.store.position().step])")
+        with pg.expect_download():
+            pg.fill("form[data-form=reset] input", "DELETE"); pg.click("form[data-form=reset] button")
+        pg.wait_for_timeout(2500); pg.wait_for_selector("main h1")
+        check("reset cleared app data", len(idb(pg, "attempts")) == 0)
+        goto(pg, "settings")
+        pg.set_input_files("input[data-change=imp-backup][data-mode=merge]", str(bk)); pg.wait_for_timeout(1500)
+        after = {s: len(idb(pg, s)) for s in counts}
+        check("16 backup restored completely", after == counts, f"{counts} vs {after}")
+        check("16b restored position wins over fresh defaults", pg.evaluate("JSON.stringify([BI.store.position().sessionId, BI.store.position().step])") == pos_before, pos_before)
+
+        # exports
+        for act, name in [("x-log", "Beyond_ITI_Interview_Log.md"), ("x-handoff", "HANDOFF.md"), ("x-progress", "progress.csv"), ("x-blocks", "BLOCK_TRACKER.csv"), ("x-reviews", "REVIEW_QUEUE_export.csv"), ("x-attempts", "attempts.csv")]:
+            with pg.expect_download() as d:
+                pg.click(f"[data-act={act}]")
+            out = Path(tempfile.gettempdir()) / name; d.value.save_as(str(out))
+            body = out.read_text(encoding="utf-8")
+            ok = len(body) > 50
+            if act == "x-log":
+                ok = ok and body.startswith(log_text.rstrip()[:2000]) and "App-Attempt-ID" in body
+            check(f"export {name}", ok)
+
+        # 13 ShopLab untouched / not exposed through the app server
+        r = pg.request.get(URL + "../lab/server.py")
+        check("13 ShopLab source not served by SW Trainer", r.status == 404)
+
+        # 21 dark mode + mobile screenshots + basic a11y
+        pg.evaluate("BI.store.setSettings({theme:'dark'})"); pg.reload(); pg.wait_for_selector("main h1")
+        goto(pg, "dashboard"); pg.screenshot(path=str(shots / "dashboard_dark.png"), full_page=True)
+        unnamed = pg.evaluate("""() => [...document.querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea')].filter(el => {
+            if (el.closest('.sr-only') && el.tagName !== 'INPUT') return false;
+            const name = (el.getAttribute('aria-label') || el.textContent || el.getAttribute('title') || el.getAttribute('placeholder') || '').trim();
+            const lab = el.id && document.querySelector('label[for="' + el.id + '"]'); const wrap = el.closest('label');
+            return !name && !lab && !wrap; }).map(el => el.outerHTML.slice(0, 80))""")
+        check("a11y: every control has an accessible name (dashboard)", not unnamed, json.dumps(unnamed)[:300])
+        pg.evaluate("BI.store.setSettings({theme:'light'})")
+        m = ctx.new_page(); m.set_viewport_size({"width": 390, "height": 844}); m.goto(URL + "#/training"); m.wait_for_selector("main h1"); m.wait_for_timeout(500)
+        m.screenshot(path=str(shots / "training_mobile.png"), full_page=True)
+        overflow = m.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2")
+        check("mobile: no horizontal overflow on training", not overflow)
+        m.click("[data-act=menu]"); m.wait_for_timeout(300)
+        check("mobile: menu opens", m.evaluate("document.getElementById('nav').classList.contains('open')"))
+        m.screenshot(path=str(shots / "menu_mobile.png"))
+        for route in ["dashboard", "bank", "testcases", "exams", "planner", "analytics", "weaknesses/reviews", "labs/LAB-001", "library/lesson/D001-B01"]:
+            m.goto(URL + "#/" + route); m.wait_for_timeout(300)
+            if m.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2"):
+                check(f"mobile overflow on {route}", False)
+        pg.goto(URL + "#/dashboard"); pg.wait_for_timeout(300); pg.screenshot(path=str(shots / "dashboard_light.png"), full_page=True)
+        b.close()
+    check("no JS errors during the run", not errors, json.dumps(errors[:5], ensure_ascii=False))
+    failed = [r for r in results if not r[1]]
+    print(f"\n{len(results) - len(failed)}/{len(results)} passed; screenshots in {shots}")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

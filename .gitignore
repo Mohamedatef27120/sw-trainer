@@ -1,0 +1,31 @@
+# ---- Personal training data: never commit -------------------------------
+# Interview logs with your answers, scores and weaknesses
+state/Beyond_ITI_Interview_Log*.md
+state/INTERVIEW_LOG*.md
+*Interview_Log*.md
+!sw-trainer/tests/fixtures/sample_interview_log.md
+state/QUESTION_LOG.csv
+state/REVIEW_QUEUE.csv
+state/HANDOFF.md
+# Personal chat exports
+sources/Pasted text*.txt
+# App backups and exports
+sw-trainer-backup*.json
+*backup*.json
+progress_export*.csv
+attempts*.csv
+# A build that bakes in your log (tools/build_content.py --personal)
+sw-trainer/data/content.personal.js
+
+# ---- Secrets ---------------------------------------------------------------
+.env
+*.env
+!.env.example
+
+# ---- Runtime / tooling ----------------------------------------------------------
+lab/shoplab.sqlite
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+Thumbs.db
