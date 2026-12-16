@@ -287,11 +287,18 @@ test('util.hash is stable and esc escapes HTML', () => {
 test('question bank integrity', () => {
   const ids = content.questions.map(q => q.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(content.questions.length, 80);
+  const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'question_seed.json'), 'utf8'));
+  // 15 log questions (Q001–Q015) + every authored seed question, nothing lost or duplicated
+  assert.equal(content.questions.length, seed.questions.length + 15);
+  assert.ok(content.questions.length >= 190, 'reviewed v2 set present');
   content.questions.forEach(q => {
     assert.ok(q.promptEn, q.id + ' prompt');
     if (q.options && q.options.length) assert.ok(q.options.some(o => o.id === q.correct), q.id + ' correct option');
     if (q.id !== 'Q015') assert.ok(q.modelEn, q.id + ' model answer');
   });
   ['Q007', 'Q008'].forEach(id => assert.equal(content.questions.find(q => q.id === id).type, 'mcq'));
+  // reviewed v2 ids encode their curriculum day (e.g. AU-5903 → day 59); older ids are kept stable for history links
+  content.questions.filter(q => q.version === 'seed-2').forEach(q => {
+    assert.equal(q.id.replace(/^[A-Z]+-/, '').slice(0, -2), String(q.contentDay), q.id + ' day');
+  });
 });

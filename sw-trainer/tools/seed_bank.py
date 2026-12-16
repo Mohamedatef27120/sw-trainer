@@ -779,18 +779,39 @@ FLASHCARDS = [
 
 
 def main():
+    import importlib.util
+    here = Path(__file__).resolve().parent
+    spec = importlib.util.spec_from_file_location("seed_extra", here / "seed_extra.py")
+    extra = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(extra)
+    extra_questions = extra.build(q, kp, opts)
+    for x in extra_questions:
+        x["version"] = "seed-2"
+    questions = QUESTIONS + extra_questions
+    lessons = LESSONS + extra.LESSONS_V2
+    cards = FLASHCARDS + extra.FLASHCARDS_V2
     flash = [{"id": f"FC-{i + 1:03d}", "front": f, "back": b, "explainAr": a, "example": "", "topic": t, "source": "seed"}
-             for i, (f, b, a, t) in enumerate(FLASHCARDS)]
-    ids = [x["id"] for x in QUESTIONS]
+             for i, (f, b, a, t) in enumerate(cards)]
+    ids = [x["id"] for x in questions]
     assert len(ids) == len(set(ids)), "duplicate question ids"
-    for x in QUESTIONS:
-        if x["type"] in ("mcq",):
+    for x in questions:
+        if x["options"]:
             assert x["correct"] in [o["id"] for o in x["options"]], x["id"]
-    data = {"generator": "tools/seed_bank.py", "questions": QUESTIONS, "logQuestionAdditions": LOG_ADDITIONS,
-            "lessons": LESSONS, "flashcards": flash}
-    out = Path(__file__).resolve().parent.parent / "data/question_seed.json"
+        else:
+            assert x["correct"] is None, x["id"]
+        assert x["promptEn"] and x["promptAr"] and x["modelEn"] and x["explainAr"], x["id"]
+        if not x["options"] and x["type"] != "sql":
+            assert x["keyPoints"], "written question without key points: " + x["id"]
+    known = set(ids) | set(LOG_ADDITIONS) | {f"Q{i:03d}" for i in range(1, 16)}
+    for les in lessons:
+        for rq in les.get("relatedQuestions", []):
+            assert rq in known, f"lesson {les['id']} references unknown question {rq}"
+    data = {"generator": "tools/seed_bank.py + tools/seed_extra.py", "questions": questions, "logQuestionAdditions": LOG_ADDITIONS,
+            "lessons": lessons, "flashcards": flash, "practice": extra.PRACTICE}
+    out = here.parent / "data/question_seed.json"
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{len(QUESTIONS)} questions, {len(LESSONS)} lessons, {len(flash)} flashcards -> {out}")
+    print(f"{len(questions)} questions ({len(extra_questions)} reviewed v2), {len(lessons)} lessons, {len(flash)} flashcards, "
+          f"{len(extra.PRACTICE['tasks'])} external practice tasks -> {out}")
 
 
 if __name__ == "__main__":
