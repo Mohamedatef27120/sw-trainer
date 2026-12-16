@@ -197,6 +197,15 @@
         '<label class="btn btn-sm" style="margin-top:8px">' + esc(T('attachEvidence')) + '<input type="file" class="sr-only" data-change="lab-evidence" data-lab="' + esc(lab.id) + '" multiple></label>' +
         '<div class="field" style="margin-top:12px"><label for="pnotes">' + esc(T('practicalNotes')) + '</label><textarea id="pnotes" dir="auto" data-change="practical-notes">' + esc(notes ? notes.text : '') + '</textarea><div class="hint">Saved when you leave the field.</div></div>' +
         '<div class="row"><button class="btn-primary" data-act="to-step" data-step="blocks">' + esc(T('sessionBlocks')) + ' →</button></div></section>';
+      // optional external practice for this content week (unlocked up to today's content day)
+      var P = C().practice || { tasks: [] }, wk = Math.ceil(s.day / 5), ar = BI.i18n.lang() === 'ar';
+      var ext = P.tasks.filter(function (t) { return Math.ceil(t.day / 5) === wk && t.day <= s.day; });
+      if (ext.length) {
+        h += '<section class="panel tight" style="margin-top:12px" data-testid="ext-week"><h3>' + esc(T('extThisWeek')) + '</h3><ul class="list">' + ext.map(function (t) {
+          var rec = st.get('kv', 'ext:' + t.id) || { status: 'Not Started' };
+          return '<li class="row between"><a href="#/labs/ext/' + esc(t.id) + '"><strong>' + esc(t.id) + '</strong> <span dir="auto">' + esc(ar ? t.titleAr : t.titleEn) + '</span></a>' + UI.badge(rec.status) + '</li>';
+        }).join('') + '</ul><p class="small muted">' + esc(T('extIntroTitle')) + '</p></section>';
+      }
       return h;
     },
     step_blocks: function (s) {

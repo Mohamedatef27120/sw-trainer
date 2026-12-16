@@ -46,7 +46,7 @@ Numeric scores exist only in **Exams & Interviews**. Mastery gates (ASSESSMENT.m
 
 ## Sections
 
-Dashboard · Continue Training · Curriculum (40-week schedule + 20 content weeks) · Learning Library (subjects → modules → lessons, project docs, original sources with searchable text, notes, bookmarks, terms, your own Markdown) · Question Bank · Flashcards (Again/Hard/Good/Easy) · Practical Labs (ShopLab tasks, SQL notebook, API log) · Test Cases (CSV import/export, learner draft vs coach review, execution rules) · Bug Reports (observed vs hypothetical) · Exams & Interviews (9 modes, timer, one question at a time) · Weaknesses & Reviews (+1/+3/+7/+14, rest days skipped) · Study Planner (net timer, Pomodoro, projection) · Progress Analytics · Settings & Backup.
+Dashboard · Continue Training · Curriculum (40-week schedule + 20 content weeks) · Learning Library (subjects → modules → lessons, project docs, original sources with searchable text, notes, bookmarks, terms, your own Markdown) · Question Bank · Flashcards (Again/Hard/Good/Easy) · Practical Labs (ShopLab tasks, **External practice** — 38 tasks on Expand Testing and other public practice sites mapped to curriculum days, SQL notebook, API log) · Test Cases (CSV import/export, learner draft vs coach review, execution rules) · Bug Reports (observed vs hypothetical) · Exams & Interviews (9 modes, timer, one question at a time) · Weaknesses & Reviews (+1/+3/+7/+14, rest days skipped) · Study Planner (net timer, Pomodoro, projection) · Progress Analytics · Settings & Backup.
 
 ## Your data
 
@@ -65,6 +65,7 @@ sw-trainer/
   js/ai/       coach client (talks only to the local server)
   js/ui/       i18n, components, views
   data/        content.js (generated), question_seed.json, log_questions.json, sources_text.js (generated)
+  docs/        SOURCE_REVIEW.md (what to trust in the interview PDFs), PRACTICE_SITES.md (external practice guide)
   tools/       build_content.py, seed_bank.py
   tests/       core.test.js (node), test_server.py, e2e_test.py (Playwright), fixtures/
   server.py    static server + /api/health + /api/coach proxy
@@ -81,3 +82,10 @@ python server.py &  python tests/e2e_test.py [--log path/to/your/log.md]
 ```
 
 Internal training targets only — not ITI admission conditions; no acceptance or job outcome is predicted.
+
+## Question bank and sources
+
+* **192 questions**: 15 Day-1 questions from the training log (prompts and model answers only), 65 authored in the first release, and **112 reviewed v2 questions** (`tools/seed_extra.py`). The v2 set is written fresh from the topics in `sources/*.pdf`; where those PDFs are outdated or wrong (Selenium RC, "PUT responses are cacheable", "POST has no size limit", a muddled TDD definition, misstated testing principles…) the questions teach the corrected answer. See `docs/SOURCE_REVIEW.md`.
+* SQL expected results were executed against `lab/sql_practice.sql`.
+* **External practice** (`docs/PRACTICE_SITES.md`): functional practice only — no load, performance or security testing on public sites; use test accounts and synthetic data; with no written contract the page text is the oracle and everything else is an assumption or a PO question.
+

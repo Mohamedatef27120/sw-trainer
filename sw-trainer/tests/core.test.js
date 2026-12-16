@@ -302,3 +302,22 @@ test('question bank integrity', () => {
     assert.equal(q.id.replace(/^[A-Z]+-/, '').slice(0, -2), String(q.contentDay), q.id + ' day');
   });
 });
+
+test('external practice data is consistent and safe', () => {
+  const P = content.practice;
+  assert.ok(P.tasks.length >= 30 && P.sites.length >= 5);
+  const ids = P.tasks.map(t => t.id);
+  assert.equal(new Set(ids).size, ids.length);
+  const sites = new Set(P.sites.map(s => s.id)), qids = new Set(content.questions.map(q => q.id));
+  P.tasks.forEach(t => {
+    assert.ok(sites.has(t.site), t.id + ' site');
+    assert.ok(t.day >= 1 && t.day <= 100 && t.path.startsWith('/'), t.id + ' day/path');
+    assert.ok(t.titleAr && t.taskAr && t.deliverableAr && t.titleEn && t.taskEn, t.id + ' bilingual');
+    t.relatedQuestions.forEach(q => assert.ok(qids.has(q), t.id + ' → ' + q));
+    assert.ok(!/performance|load test|stress|security scan|penetration/i.test(t.kind), t.id + ' no load/security work on public sites');
+  });
+  P.sites.forEach(s => assert.match(s.url, /^https?:\/\//));
+  assert.ok(P.rules.some(r => /load/.test(r.en) && /security/.test(r.en) && /ShopLab/.test(r.en)), 'safety rule present');
+  ['DOC-SW-TRAINER-DOCS-SOURCE-REVIEW-MD', 'DOC-SW-TRAINER-DOCS-PRACTICE-SITES-MD'].forEach(id =>
+    assert.ok(content.documents.some(d => d.id === id), id));
+});

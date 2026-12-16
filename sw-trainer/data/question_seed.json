@@ -9751,8 +9751,8 @@
    "mistakes": [
     "Saying testing proves there are no defects (principle 1)",
     "Treating testing and debugging as the same thing",
-    "Mixing up principle 1 with the absence-of-defects fallacy (your W-001)",
-    "Listing only 'find bugs' as the objective (your W-002)"
+    "Mixing up principle 1 with the absence-of-defects fallacy",
+    "Listing only 'find bugs' as the objective"
    ],
    "interview": "Very common opening questions; interviewers expect objectives beyond defect finding and a concrete example.",
    "relatedQuestions": [
@@ -10412,11 +10412,1063 @@
    "example": "",
    "topic": "java",
    "source": "seed"
+  },
+  {
+   "id": "FC-026",
+   "front": "Is PUT cacheable because it is idempotent?",
+   "back": "No. Idempotent (same effect when repeated) ≠ cacheable. Responses to PUT are not cacheable; GET responses are cacheable by default.",
+   "explainAr": "الـidempotency حاجة والـcache حاجة تانية.",
+   "example": "",
+   "topic": "api",
+   "source": "seed"
+  },
+  {
+   "id": "FC-027",
+   "front": "Does POST have 'no size limit'?",
+   "back": "No. Servers and proxies enforce body limits; an oversized body is rejected (413 Content Too Large).",
+   "explainAr": "السيرفر بيحط حد للحجم.",
+   "example": "",
+   "topic": "api",
+   "source": "seed"
+  },
+  {
+   "id": "FC-028",
+   "front": "429",
+   "back": "Too Many Requests — rate limit exceeded; often with Retry-After.",
+   "explainAr": "عدّيت حد الطلبات.",
+   "example": "",
+   "topic": "api",
+   "source": "seed"
+  },
+  {
+   "id": "FC-029",
+   "front": "502 vs 503 vs 504",
+   "back": "502: invalid response from upstream. 503: service temporarily unavailable. 504: upstream did not answer in time.",
+   "explainAr": "رد غلط / الخدمة مش متاحة / مفيش رد في الوقت.",
+   "example": "",
+   "topic": "api",
+   "source": "seed"
+  },
+  {
+   "id": "FC-030",
+   "front": "201 vs 204",
+   "back": "201 Created: new resource (usually POST). 204 No Content: success without a body.",
+   "explainAr": "اتعمل جديد / نجح من غير body.",
+   "example": "",
+   "topic": "api",
+   "source": "seed"
+  },
+  {
+   "id": "FC-031",
+   "front": "Selenium RC / 'Firefox by default'?",
+   "back": "Outdated. Selenium 4 uses W3C WebDriver; every browser needs its driver, resolved automatically by Selenium Manager (since 4.6).",
+   "explainAr": "الشروحات دي قديمة.",
+   "example": "",
+   "topic": "automation",
+   "source": "seed"
+  },
+  {
+   "id": "FC-032",
+   "front": "findElement vs findElements (no match)",
+   "back": "findElement throws NoSuchElementException; findElements returns an empty list.",
+   "explainAr": "exception مقابل list فاضية.",
+   "example": "",
+   "topic": "automation",
+   "source": "seed"
+  },
+  {
+   "id": "FC-033",
+   "front": "close() vs quit()",
+   "back": "close(): current window. quit(): all windows + ends the session (use in teardown).",
+   "explainAr": "شباك واحد مقابل الـsession كلها.",
+   "example": "",
+   "topic": "automation",
+   "source": "seed"
+  },
+  {
+   "id": "FC-034",
+   "front": "Typed value of an input",
+   "back": "getDomProperty(\"value\") = live value; getDomAttribute(\"value\") = value in the HTML markup; getText() is empty for inputs.",
+   "explainAr": "الـproperty مقابل الـattribute.",
+   "example": "",
+   "topic": "automation",
+   "source": "seed"
+  },
+  {
+   "id": "FC-035",
+   "front": "Hard vs soft assert",
+   "back": "Hard stops at the first failure; SoftAssert collects failures — call assertAll() or they are lost.",
+   "explainAr": "لازم assertAll().",
+   "example": "",
+   "topic": "automation",
+   "source": "seed"
+  },
+  {
+   "id": "FC-036",
+   "front": "TestNG order",
+   "back": "BeforeSuite → BeforeTest → BeforeClass → BeforeMethod → Test → AfterMethod → AfterClass → AfterTest → AfterSuite.",
+   "explainAr": "من الأوسع للأضيق وبالعكس.",
+   "example": "",
+   "topic": "automation",
+   "source": "seed"
+  },
+  {
+   "id": "FC-037",
+   "front": "StaleElementReferenceException",
+   "back": "The DOM node you stored was replaced; re-locate after the change and keep By locators, not WebElements.",
+   "explainAr": "العنصر اتشال، دوّر عليه تاني.",
+   "example": "",
+   "topic": "automation",
+   "source": "seed"
+  },
+  {
+   "id": "FC-038",
+   "front": "TDD cycle",
+   "back": "Red (failing test) → Green (just enough code) → Refactor.",
+   "explainAr": "يفشل ← ينجح ← تحسين.",
+   "example": "",
+   "topic": "ctfl",
+   "source": "seed"
+  },
+  {
+   "id": "FC-039",
+   "front": "Error guessing vs exploratory testing",
+   "back": "Both experience-based. Error guessing anticipates defects from known past errors (e.g., fault attacks); exploratory testing designs, executes and learns at the same time, often with charters.",
+   "explainAr": "توقع العيوب مقابل الاستكشاف المتزامن.",
+   "example": "",
+   "topic": "ctfl",
+   "source": "seed"
+  },
+  {
+   "id": "FC-040",
+   "front": "Sanity test — ISTQB vs industry",
+   "back": "ISTQB glossary: synonym of smoke test. Many companies: a narrow check of a specific fix/change. Clarify which meaning your team uses.",
+   "explainAr": "المعنى بيختلف، اسأل فريقك.",
+   "example": "",
+   "topic": "manual",
+   "source": "seed"
+  },
+  {
+   "id": "FC-041",
+   "front": "Principle 1 (correct wording)",
+   "back": "Testing shows the presence, not the absence, of defects.",
+   "explainAr": "الاختبار بيثبت وجود العيوب، مش عدم وجودها.",
+   "example": "",
+   "topic": "ctfl",
+   "source": "seed"
+  },
+  {
+   "id": "FC-042",
+   "front": "Alpha vs beta testing",
+   "back": "Alpha: at the developer's site. Beta: by users at their own locations.",
+   "explainAr": "عند الشركة مقابل عند المستخدم.",
+   "example": "",
+   "topic": "ctfl",
+   "source": "seed"
+  },
+  {
+   "id": "FC-043",
+   "front": "QA vs testing (myth: 'QA audits all teams')",
+   "back": "QA = process-oriented and preventive across the lifecycle; testing = product-oriented quality control.",
+   "explainAr": "الـQA للعمليات، والاختبار للمنتج.",
+   "example": "",
+   "topic": "ctfl",
+   "source": "seed"
+  },
+  {
+   "id": "FC-044",
+   "front": "BETWEEN",
+   "back": "Inclusive on both ends: price BETWEEN 15 AND 90 includes 15 and 90.",
+   "explainAr": "شامل الحدين.",
+   "example": "",
+   "topic": "sql",
+   "source": "seed"
+  },
+  {
+   "id": "FC-045",
+   "front": "ALTER vs UPDATE",
+   "back": "ALTER TABLE changes structure (DDL); UPDATE changes row values (DML).",
+   "explainAr": "الشكل مقابل القيم.",
+   "example": "",
+   "topic": "sql",
+   "source": "seed"
+  },
+  {
+   "id": "FC-046",
+   "front": "Second highest value",
+   "back": "MAX(x) WHERE x < (SELECT MAX(x) …) — or ORDER BY x DESC with OFFSET 1; DENSE_RANK() for ties.",
+   "explainAr": "تاني أعلى قيمة.",
+   "example": "",
+   "topic": "sql",
+   "source": "seed"
+  },
+  {
+   "id": "FC-047",
+   "front": "chmod 754",
+   "back": "Owner rwx (7), group r-x (5), others r-- (4).",
+   "explainAr": "r=4، w=2، x=1.",
+   "example": "",
+   "topic": "foundations",
+   "source": "seed"
+  },
+  {
+   "id": "FC-048",
+   "front": "tail -f app.log | grep ERROR",
+   "back": "Follow a growing log and show only ERROR lines.",
+   "explainAr": "متابعة الـlog لايف.",
+   "example": "",
+   "topic": "foundations",
+   "source": "seed"
+  },
+  {
+   "id": "FC-049",
+   "front": "Authentication vs authorization",
+   "back": "AuthN: who you are (failure → 401). AuthZ: what you may do (denied → 403).",
+   "explainAr": "إنت مين مقابل مسموحلك بإيه.",
+   "example": "",
+   "topic": "foundations",
+   "source": "seed"
+  },
+  {
+   "id": "FC-050",
+   "front": "Exception vs Error (Java)",
+   "back": "Exceptions are conditions an application may handle; Errors (e.g., OutOfMemoryError) are serious JVM problems not normally handled.",
+   "explainAr": "اللي بيتعالج مقابل اللي مش بيتعالج.",
+   "example": "",
+   "topic": "java",
+   "source": "seed"
+  },
+  {
+   "id": "FC-051",
+   "front": "LinkedHashMap",
+   "back": "Keeps insertion order; HashMap has no order guarantee; TreeMap sorts by key.",
+   "explainAr": "بيحافظ على ترتيب الإضافة.",
+   "example": "",
+   "topic": "java",
+   "source": "seed"
   }
  ],
  "practice": {
-  "rules": [],
-  "sites": [],
-  "tasks": []
+  "version": "practice-2026-12-16",
+  "verified": "2026-12-16",
+  "rules": [
+   {
+    "en": "Functional practice only. No load, stress, performance or security testing (scanners, brute force, request floods) on public sites — they are shared and give no permission for it. Performance work stays on ShopLab (localhost).",
+    "ar": "اختبار وظيفي بس. ممنوع load أو stress أو performance أو security testing على المواقع العامة، زي الـscanners والـbrute force وإغراق الطلبات، لأنها مشتركة ومفيش إذن بكده. الـperformance على ShopLab على جهازك بس."
+   },
+   {
+    "en": "Use test accounts and synthetic data. Never enter real emails, passwords or personal data.",
+    "ar": "استخدم حسابات اختبار وبيانات مصطنعة، ومتدخلش أبدًا إيميلات أو باسوردات أو بيانات حقيقية."
+   },
+   {
+    "en": "These sites have no written requirements contract. What the page itself states is your oracle; everything else is an assumption or a PO question.",
+    "ar": "المواقع دي ملهاش عقد متطلبات مكتوب. اللي الصفحة نفسها بتقوله هو الـoracle، وأي حاجة غيره افتراض أو سؤال للـPO."
+   },
+   {
+    "en": "Design your own cases first; read the site's sample test cases and tips only afterwards, to compare.",
+    "ar": "صمّم حالاتك بنفسك الأول، وبعدين بس بص على الحالات والنصايح اللي في الموقع عشان تقارن."
+   },
+   {
+    "en": "Record date, browser and URL with your evidence — public sites change and may be down.",
+    "ar": "سجّل التاريخ والمتصفح والـURL مع الدليل، لأن المواقع العامة بتتغير وممكن تقع."
+   },
+   {
+    "en": "Clean up data you create, and keep automated runs light (no tight loops; modest CI schedules).",
+    "ar": "نضّف البيانات اللي بتعملها، وخلي التشغيل الأوتوماتيك خفيف: مفيش loops ضاغطة، والـCI بمواعيد معقولة."
+   }
+  ],
+  "sites": [
+   {
+    "id": "expand",
+    "name": "Expand Testing",
+    "url": "https://practice.expandtesting.com/",
+    "focus": "UI · API · apps",
+    "noteEn": "Free practice web app for UI and API testing: forms, login/register/OTP, tables, files, dialogs, frames, shadow DOM, dynamic and flaky pages, apps (Notes, WebPark, BookStore…) and Swagger-documented APIs (Notes API at /notes/api/api-docs/). Shared in the LinkedIn post you sent.",
+    "noteAr": "موقع مجاني للتدريب على اختبار الـUI والـAPI، وهو اللي في البوست اللي بعته. فيه فورمات، وlogin وregister وOTP، وجداول، وملفات، ونوافذ، وframes، وshadow DOM، وصفحات ديناميكية وflaky، وتطبيقات زي Notes وWebPark وBookStore، وAPIs موثقة بـSwagger."
+   },
+   {
+    "id": "expand-istqb",
+    "name": "Expand Testing — ISTQB mock exams",
+    "url": "https://istqb.expandtesting.com/",
+    "focus": "CTFL practice",
+    "noteEn": "Mock-exam site linked from Expand Testing's navigation. Its question quality is not verified here: use the official ISTQB sample exams first and check doubtful answers against the CTFL v4.0 syllabus.",
+    "noteAr": "موقع امتحانات تجريبية Expand Testing بيحط لينكه. جودة أسئلته مش متراجعة هنا، فابدأ بالامتحانات الرسمية بتاعة ISTQB، وأي إجابة تشك فيها راجعها على الـsyllabus."
+   },
+   {
+    "id": "internet",
+    "name": "The Internet (herokuapp)",
+    "url": "http://the-internet.herokuapp.com/",
+    "focus": "UI automation",
+    "noteEn": "Classic collection of common automation scenarios (frames, shadow DOM, key presses, complex DOM). A good second site to check that your helpers generalise.",
+    "noteAr": "مجموعة سيناريوهات automation مشهورة. استخدمه كموقع تاني تتأكد بيه إن الـhelpers بتاعتك بتشتغل في أي حتة."
+   },
+   {
+    "id": "uitap",
+    "name": "UI Testing Playground",
+    "url": "http://www.uitestingplayground.com/",
+    "focus": "Automation pitfalls",
+    "noteEn": "Pages built around automation pitfalls of modern web apps (dynamic IDs, delays, overlapping/hidden elements…).",
+    "noteAr": "صفحات معمولة مخصوص لمشاكل الـautomation المشهورة."
+   },
+   {
+    "id": "saucedemo",
+    "name": "Sauce Demo",
+    "url": "https://www.saucedemo.com/",
+    "focus": "UI · e-commerce",
+    "noteEn": "Online shop whose preset users change how the system behaves.",
+    "noteAr": "متجر تجريبي، وكل مستخدم جاهز فيه بيغيّر سلوك النظام."
+   },
+   {
+    "id": "restful-booker",
+    "name": "Restful Booker",
+    "url": "https://restful-booker.herokuapp.com/",
+    "focus": "API",
+    "noteEn": "Documented booking API with token authentication, deliberately containing bugs.",
+    "noteAr": "API حجوزات موثق بتوكن، وفيه bugs مقصودة."
+   },
+   {
+    "id": "parabank",
+    "name": "ParaBank",
+    "url": "https://parabank.parasoft.com/parabank/index.htm",
+    "focus": "UI · SOAP/REST",
+    "noteEn": "Banking demo for exploring SOAP, WSDL and WADL web services next to a web UI.",
+    "noteAr": "بنك تجريبي تشوف فيه SOAP وWSDL جنب الـREST."
+   },
+   {
+    "id": "apichallenges",
+    "name": "API Challenges (Evil Tester)",
+    "url": "https://apichallenges.eviltester.com",
+    "focus": "API",
+    "noteEn": "API challenges, tutorials and exercises.",
+    "noteAr": "تحديات وتمارين API."
+   }
+  ],
+  "tasks": [
+   {
+    "id": "EXT-01",
+    "site": "expand",
+    "path": "/login",
+    "day": 2,
+    "subject": "manual",
+    "kind": "Exploratory",
+    "minutes": 45,
+    "titleEn": "Explore a login page you have no spec for",
+    "titleAr": "استكشف صفحة login ملهاش مواصفات",
+    "taskEn": "Run a 30-minute exploratory session on /login with the charter: explore login with valid, invalid and boundary inputs to discover how errors are reported. What the page itself states (any demo credentials, rules or messages) is your only oracle. Compare with ShopLab REQ-A01…A05: which rules can you check here, and which are unknown?",
+    "taskAr": "اعمل exploratory session لمدة 30 دقيقة على /login بالـcharter ده: استكشف الـlogin بمدخلات صح وغلط وحدّية، عشان تعرف الأخطاء بتظهر إزاي. اللي الصفحة بتقوله هو الـoracle الوحيد. قارن بـREQ-A01 لـA05: أنهي قاعدة تقدر تتحقق منها هنا، وأنهي مجهولة؟",
+    "deliverableEn": "Session notes: charter, time, observations, PO questions, 5 candidate test conditions.",
+    "deliverableAr": "ملاحظات الـsession: الـcharter، والوقت، والملاحظات، وأسئلة للـPO، و5 test conditions.",
+    "relatedQuestions": [
+     "MN-102",
+     "MN-103",
+     "CT-903"
+    ]
+   },
+   {
+    "id": "EXT-02",
+    "site": "expand",
+    "path": "/otp-login",
+    "day": 3,
+    "subject": "manual",
+    "kind": "Test design",
+    "minutes": 40,
+    "titleEn": "OTP login: conditions and PO questions",
+    "titleAr": "OTP login: الحالات وأسئلة الـPO",
+    "taskEn": "Design test conditions for /otp-login (valid, invalid, expired, reused, resend, format, attempts). Execute what you can with the test data the page provides — never a personal email. Turn every unstated rule into a PO question.",
+    "taskAr": "صمّم test conditions لصفحة /otp-login: صح، وغلط، ومنتهي، ومستخدم قبل كده، وإعادة إرسال، والشكل، وعدد المحاولات. نفّذ اللي تقدر عليه ببيانات الاختبار اللي الصفحة بتديهالك، ومن غير إيميلك الشخصي. وأي قاعدة مش مكتوبة حوّلها لسؤال للـPO.",
+    "deliverableEn": "Condition list with expected result source (page text / assumption / PO question) + actual results.",
+    "deliverableAr": "قايمة الحالات، ومصدر كل نتيجة متوقعة (نص الصفحة أو افتراض أو سؤال)، والنتايج الفعلية.",
+    "relatedQuestions": [
+     "MN-302"
+    ]
+   },
+   {
+    "id": "EXT-03",
+    "site": "expand",
+    "path": "/notes/api/api-docs/",
+    "day": 4,
+    "subject": "api",
+    "kind": "API contract",
+    "minutes": 45,
+    "titleEn": "Read an API contract (Swagger)",
+    "titleAr": "اقرا عقد API بـSwagger",
+    "taskEn": "Open the Notes API Swagger page. List the endpoints, the authentication method, required fields and documented status codes. In Postman, call the health-check endpoint and assert status, body and response time.",
+    "taskAr": "افتح صفحة Swagger بتاعة Notes API، واكتب الـendpoints وطريقة الـauth والحقول المطلوبة والـstatus codes الموثقة. وفي Postman، نادي الـhealth-check واعمل assert على الـstatus والـbody وزمن الاستجابة.",
+    "deliverableEn": "Endpoint table + one Postman request with 3 assertions and its actual run result.",
+    "deliverableAr": "جدول الـendpoints، وrequest واحد فيه 3 assertions ونتيجة تشغيله الفعلية.",
+    "relatedQuestions": [
+     "API-404",
+     "API-202",
+     "API-301"
+    ]
+   },
+   {
+    "id": "EXT-04",
+    "site": "expand",
+    "path": "/form-validation",
+    "day": 6,
+    "subject": "design",
+    "kind": "EP / BVA",
+    "minutes": 60,
+    "titleEn": "Partitions and boundaries on a real form",
+    "titleAr": "الـpartitions والحدود على فورم حقيقي",
+    "taskEn": "List every field on /form-validation and the rules the page shows or enforces. Derive valid/invalid partitions and 2-value BVA values, then execute them. Where the page states no rule, write the expected result as an assumption to confirm.",
+    "taskAr": "اكتب كل حقول /form-validation والقواعد اللي الصفحة بتعرضها أو بتطبقها. طلّع الـpartitions الصح والغلط وقيم الـ2-value BVA، ونفّذها. ولو الصفحة مقالتش قاعدة، اكتب النتيجة المتوقعة كافتراض لازم يتأكد.",
+    "deliverableEn": "EP/BVA table (field, partition, value, expected, source, actual) + defects with evidence.",
+    "deliverableAr": "جدول EP/BVA فيه الحقل، والـpartition، والقيمة، والمتوقع، ومصدره، والفعلي. ومعاه العيوب بالدليل.",
+    "relatedQuestions": [
+     "CT-604",
+     "CT-603",
+     "CT-601"
+    ]
+   },
+   {
+    "id": "EXT-05",
+    "site": "expand",
+    "path": "/secure-password-checker",
+    "day": 7,
+    "subject": "design",
+    "kind": "Decision table",
+    "minutes": 45,
+    "titleEn": "Decision table from on-page rules",
+    "titleAr": "decision table من القواعد اللي في الصفحة",
+    "taskEn": "Read the password rules the page displays, build the full decision table, collapse it, and execute one test per rule. Any behaviour that contradicts the displayed rules is a defect — report it with evidence.",
+    "taskAr": "اقرا قواعد الباسورد اللي الصفحة بتعرضها، واعمل الـdecision table كامل، وبعدين اعمله collapse، ونفّذ اختبار لكل rule. أي سلوك مخالف للقواعد المعروضة هو defect، بلّغ عنه بالدليل.",
+    "deliverableEn": "Full and collapsed tables + execution results.",
+    "deliverableAr": "الجدول الكامل والمختصر، والنتايج.",
+    "relatedQuestions": [
+     "CT-702",
+     "CT-701"
+    ]
+   },
+   {
+    "id": "EXT-06",
+    "site": "expand",
+    "path": "/status-codes",
+    "day": 9,
+    "subject": "api",
+    "kind": "HTTP",
+    "minutes": 30,
+    "titleEn": "Status codes and redirects in DevTools",
+    "titleAr": "الـstatus codes والـredirects في DevTools",
+    "taskEn": "Open /status-codes and /redirector with DevTools → Network. For each code record the status line, key headers (e.g., Location on redirects) and what a client should do. Then explain 502 vs 503 vs 504 in your own words.",
+    "taskAr": "افتح /status-codes و/redirector وDevTools مفتوح على Network. لكل كود سجّل الـstatus line، والـheaders المهمة زي Location في الـredirect، والـclient المفروض يعمل إيه. وبعدين اشرح الفرق بين 502 و503 و504 بكلامك.",
+    "deliverableEn": "Table: code, meaning, headers seen, client action.",
+    "deliverableAr": "جدول: الكود، ومعناه، والـheaders، ورد فعل الـclient.",
+    "relatedQuestions": [
+     "API-902",
+     "API-201",
+     "API-302"
+    ]
+   },
+   {
+    "id": "EXT-07",
+    "site": "expand",
+    "path": "/dynamic-pagination-table",
+    "day": 9,
+    "subject": "manual",
+    "kind": "Test design",
+    "minutes": 40,
+    "titleEn": "Pagination, sorting and search in the UI",
+    "titleAr": "الصفحات والترتيب والبحث في الـUI",
+    "taskEn": "Design and run checks for paging (first/last/out of range, page-size options), sorting and search. Verify that no rows are duplicated or lost across pages.",
+    "taskAr": "صمّم ونفّذ checks للصفحات: الأولى والأخيرة واللي بره المدى، واختيارات حجم الصفحة. ومعاها الترتيب والبحث، واتأكد إن مفيش صف بيتكرر أو بيضيع بين الصفحات.",
+    "deliverableEn": "Checklist with actual results.",
+    "deliverableAr": "checklist بالنتايج الفعلية.",
+    "relatedQuestions": [
+     "API-903"
+    ]
+   },
+   {
+    "id": "EXT-08",
+    "site": "parabank",
+    "path": "/",
+    "day": 10,
+    "subject": "api",
+    "kind": "SOAP vs REST",
+    "minutes": 30,
+    "titleEn": "See SOAP next to REST",
+    "titleAr": "شوف SOAP جنب REST",
+    "taskEn": "Explore ParaBank's web services: compare a SOAP/WSDL description with a REST endpoint — format, contract and how errors look. Summarise the differences in five bullets.",
+    "taskAr": "استكشف الـweb services بتاعة ParaBank، وقارن وصف SOAP/WSDL بـendpoint بتاع REST: الشكل، والعقد، وشكل الأخطاء. لخّص الفرق في 5 نقط.",
+    "deliverableEn": "Five-bullet comparison with one example of each.",
+    "deliverableAr": "مقارنة في 5 نقط ومثال لكل واحد.",
+    "relatedQuestions": [
+     "API-102",
+     "API-303"
+    ]
+   },
+   {
+    "id": "EXT-09",
+    "site": "apichallenges",
+    "path": "/",
+    "day": 11,
+    "subject": "api",
+    "kind": "API",
+    "minutes": 45,
+    "titleEn": "API Challenges warm-up",
+    "titleAr": "تسخين بـAPI Challenges",
+    "taskEn": "Complete the first set of API Challenges in order and note one thing each challenge taught you (methods, status codes, headers).",
+    "taskAr": "حل أول مجموعة من API Challenges بالترتيب، واكتب حاجة واحدة اتعلمتها من كل تحدي: الـmethods، والـstatus codes، والـheaders.",
+    "deliverableEn": "Challenge log with lessons learned.",
+    "deliverableAr": "سجل التحديات واللي اتعلمته.",
+    "relatedQuestions": [
+     "API-101",
+     "API-202"
+    ]
+   },
+   {
+    "id": "EXT-10",
+    "site": "expand",
+    "path": "/notes/app",
+    "day": 12,
+    "subject": "manual",
+    "kind": "Exploratory",
+    "minutes": 60,
+    "titleEn": "Risk-based exploratory sessions on the Notes app",
+    "titleAr": "exploratory sessions حسب المخاطر على تطبيق Notes",
+    "taskEn": "With a dedicated test account (synthetic email), run two 25-minute sessions: (1) create/edit/complete/delete notes, (2) validation and error handling. Prioritise by risk, log observations, report only clear deviations, and delete the notes you created.",
+    "taskAr": "بحساب اختبار بإيميل مصطنع، اعمل sessionين كل واحدة 25 دقيقة: الأولى لإضافة وتعديل وإنهاء ومسح النوتس، والتانية للـvalidation والأخطاء. رتّب حسب المخاطر، وسجّل الملاحظات، وبلّغ عن الانحرافات الواضحة بس، وامسح النوتس اللي عملتها.",
+    "deliverableEn": "Two session sheets + any defect reports.",
+    "deliverableAr": "ورقتين session وأي تقارير عيوب.",
+    "relatedQuestions": [
+     "CT-1203",
+     "CT-903"
+    ]
+   },
+   {
+    "id": "EXT-11",
+    "site": "expand",
+    "path": "/broken-images",
+    "day": 14,
+    "subject": "manual",
+    "kind": "Bug reporting",
+    "minutes": 40,
+    "titleEn": "Reproducible reports for deliberate faults",
+    "titleAr": "تقارير قابلة للتكرار لعيوب مقصودة",
+    "taskEn": "Pages such as /broken-images, /javascript-error and /typos contain deliberate faults. Find them and write reproducible defect reports: title, environment, steps, expected vs actual with its source, severity and priority with reasons, and evidence (screenshot, console error or network entry).",
+    "taskAr": "صفحات زي /broken-images و/javascript-error و/typos فيها عيوب مقصودة. لاقيها واكتب تقارير قابلة للتكرار: العنوان، والبيئة، والخطوات، والمتوقع مقابل الفعلي ومصدره، والـseverity والـpriority بأسبابهم، والدليل (screenshot أو console error أو network).",
+    "deliverableEn": "Three defect reports with evidence.",
+    "deliverableAr": "3 تقارير عيوب بالدليل.",
+    "relatedQuestions": [
+     "CT-1401",
+     "CT-1402"
+    ]
+   },
+   {
+    "id": "EXT-12",
+    "site": "expand",
+    "path": "/notes/api/api-docs/",
+    "day": 15,
+    "subject": "api",
+    "kind": "Postman",
+    "minutes": 90,
+    "titleEn": "Notes API CRUD collection in Postman",
+    "titleAr": "collection كاملة لـNotes API في Postman",
+    "taskEn": "Build a collection: register/login a test user → save the token in an environment variable → create, read, update and delete a note → negative cases (no/invalid token, missing fields, another user's note). Add pm.test assertions, run it with the Collection Runner and a data file, then with Newman.",
+    "taskAr": "اعمل collection فيها:\n1. register وlogin بمستخدم اختبار.\n2. احفظ التوكن في environment variable.\n3. create وread وupdate وdelete لنوت.\n4. حالات سالبة: من غير توكن أو بتوكن غلط، وحقول ناقصة، ونوت مستخدم تاني.\n\nضيف assertions بـpm.test، وشغّلها بالـCollection Runner مع ملف بيانات، وبعدين بـNewman.",
+    "deliverableEn": "Exported collection + environment (no secrets) + Newman report.",
+    "deliverableAr": "الـcollection والـenvironment من غير أسرار، وتقرير Newman.",
+    "relatedQuestions": [
+     "API-1502",
+     "API-1501",
+     "API-601"
+    ]
+   },
+   {
+    "id": "EXT-13",
+    "site": "restful-booker",
+    "path": "/",
+    "day": 15,
+    "subject": "api",
+    "kind": "API",
+    "minutes": 60,
+    "titleEn": "Second API: Restful Booker",
+    "titleAr": "API تاني: Restful Booker",
+    "taskEn": "Read the Restful Booker docs, get a token from its auth endpoint and run a booking CRUD flow with assertions. It is deliberately buggy: compare the documentation with actual behaviour and report mismatches with evidence.",
+    "taskAr": "اقرا docs بتاعة Restful Booker، وخد توكن من الـauth، ونفّذ CRUD للحجوزات بـassertions. الـAPI ده فيه bugs مقصودة، فقارن الـdocs بالسلوك الفعلي وبلّغ عن أي اختلاف بالدليل.",
+    "deliverableEn": "Collection + mismatch list with request/response evidence.",
+    "deliverableAr": "collection وقايمة الاختلافات بدليل الطلب والرد.",
+    "relatedQuestions": [
+     "API-601",
+     "API-202"
+    ]
+   },
+   {
+    "id": "EXT-14",
+    "site": "expand-istqb",
+    "path": "/",
+    "day": 18,
+    "subject": "ctfl",
+    "kind": "Mock exam",
+    "minutes": 60,
+    "titleEn": "Extra CTFL mock exam",
+    "titleAr": "امتحان CTFL تجريبي إضافي",
+    "taskEn": "After the official ISTQB sample exam, take one extra mock exam from the site Expand Testing links to. For every answer you doubt, check the CTFL v4.0 syllabus and note the section.",
+    "taskAr": "بعد الامتحان التجريبي الرسمي بتاع ISTQB، امتحن امتحان زيادة من الموقع اللي Expand Testing بيحط لينكه. وأي إجابة تشك فيها، راجعها على CTFL v4.0 syllabus واكتب رقم الجزء.",
+    "deliverableEn": "Score + list of doubtful questions with syllabus references.",
+    "deliverableAr": "الدرجة، وقايمة الأسئلة المشكوك فيها بمراجعها.",
+    "relatedQuestions": [
+     "CT-1301"
+    ]
+   },
+   {
+    "id": "EXT-15",
+    "site": "expand",
+    "path": "/form-validation",
+    "day": 24,
+    "subject": "foundations",
+    "kind": "Web forms",
+    "minutes": 40,
+    "titleEn": "Client-side vs server-side validation",
+    "titleAr": "الـvalidation في المتصفح مقابل السيرفر",
+    "taskEn": "Inspect the form in DevTools: which rules come from HTML attributes (required, type, pattern, min/max) and which from scripts or the server response? Explain, from what you observed, why client-side validation alone is not enough.",
+    "taskAr": "افحص الفورم بـDevTools: أنهي قواعد جاية من attributes الـHTML زي required وtype وpattern وmin/max، وأنهي جاية من الـscripts أو رد السيرفر؟ واشرح من اللي شفته ليه الـvalidation في المتصفح لوحده مش كفاية.",
+    "deliverableEn": "Rule-source table + short explanation.",
+    "deliverableAr": "جدول مصدر كل قاعدة، وشرح قصير.",
+    "relatedQuestions": [
+     "FD-3002",
+     "FD-2101"
+    ]
+   },
+   {
+    "id": "EXT-16",
+    "site": "expand",
+    "path": "/http-headers",
+    "day": 27,
+    "subject": "foundations",
+    "kind": "HTTP / HTTPS",
+    "minutes": 30,
+    "titleEn": "Headers, HTTPS and Basic auth",
+    "titleAr": "الـheaders والـHTTPS والـBasic auth",
+    "taskEn": "Use /http-headers and /my-browser to see what your browser sends. Open /basic-auth with the credentials the page documents and inspect the Authorization header: why is Base64 not encryption, and why must Basic auth run over HTTPS?",
+    "taskAr": "استخدم /http-headers و/my-browser عشان تشوف المتصفح بيبعت إيه. افتح /basic-auth بالبيانات اللي الصفحة كاتباها وبص على الـAuthorization header: ليه الـBase64 مش تشفير؟ وليه الـBasic auth لازم يبقى على HTTPS؟",
+    "deliverableEn": "Annotated header list + two-sentence answer.",
+    "deliverableAr": "قايمة headers بشرح، وإجابة في جملتين.",
+    "relatedQuestions": [
+     "FD-2701",
+     "API-601"
+    ]
+   },
+   {
+    "id": "EXT-17",
+    "site": "expand",
+    "path": "/notes/app",
+    "day": 29,
+    "subject": "foundations",
+    "kind": "Session basics",
+    "minutes": 30,
+    "titleEn": "Observe session handling safely",
+    "titleAr": "راقب الـsession بأمان",
+    "taskEn": "Log in to the Notes app with a test account and inspect cookies/local storage in DevTools → Application. Log out and check whether protected pages and API calls are denied. Observation only — no attacks, scanners or brute force on a public site.",
+    "taskAr": "ادخل تطبيق Notes بحساب اختبار، وبص على الـcookies والـlocal storage في DevTools ← Application. اعمل logout واتأكد إن الصفحات والـAPI المحمية بترفض. ملاحظة بس: ممنوع أي هجوم أو scanner أو brute force على موقع عام.",
+    "deliverableEn": "Observation notes with screenshots.",
+    "deliverableAr": "ملاحظات بالـscreenshots.",
+    "relatedQuestions": [
+     "FD-2901",
+     "FD-3002",
+     "FD-2601"
+    ]
+   },
+   {
+    "id": "EXT-18",
+    "site": "expand",
+    "path": "/login",
+    "day": 56,
+    "subject": "automation",
+    "kind": "Selenium setup",
+    "minutes": 60,
+    "titleEn": "First Selenium test on a public page",
+    "titleAr": "أول اختبار Selenium على صفحة عامة",
+    "taskEn": "Create a Maven project (Selenium 4 + TestNG). Open /login, sign in with the credentials the page documents, assert the success message and URL, and add an invalid-password test. Quit the driver in teardown.",
+    "taskAr": "اعمل مشروع Maven فيه Selenium 4 وTestNG. افتح /login، وادخل بالبيانات اللي الصفحة كاتباها، واعمل assert على رسالة النجاح والـURL، وضيف اختبار بباسورد غلط. واقفل الـdriver بـquit() في الـteardown.",
+    "deliverableEn": "Test code + actual run output.",
+    "deliverableAr": "الكود ونتيجة التشغيل الفعلية.",
+    "relatedQuestions": [
+     "AU-5602",
+     "AU-5603"
+    ]
+   },
+   {
+    "id": "EXT-19",
+    "site": "expand",
+    "path": "/locators",
+    "day": 57,
+    "subject": "automation",
+    "kind": "Locators",
+    "minutes": 45,
+    "titleEn": "Locator drills: CSS, XPath, dynamic IDs",
+    "titleAr": "تمارين locators: CSS وXPath والـIDs المتغيرة",
+    "taskEn": "On /locators and /dynamic-id, write two locators per element (CSS and XPath), validate them in /xpath-css-tester, and make the dynamic-ID element stable without absolute paths or indexes.",
+    "taskAr": "على /locators و/dynamic-id، اكتب locatorين لكل عنصر (CSS وXPath)، وجربهم في /xpath-css-tester، وخلّي العنصر اللي الـID بتاعه بيتغير ثابت من غير مسار مطلق أو index.",
+    "deliverableEn": "Locator table with the reason for each choice.",
+    "deliverableAr": "جدول الـlocators وسبب كل اختيار.",
+    "relatedQuestions": [
+     "AU-5701",
+     "AU-5702",
+     "AU-5703",
+     "AU-5704"
+    ]
+   },
+   {
+    "id": "EXT-20",
+    "site": "expand",
+    "path": "/iframe",
+    "day": 58,
+    "subject": "automation",
+    "kind": "Frames & dialogs",
+    "minutes": 60,
+    "titleEn": "Frames, windows and JavaScript dialogs",
+    "titleAr": "الـframes والشبابيك والـJS dialogs",
+    "taskEn": "Automate /iframe (switch in, act, switch back), /windows (open, switch by handle, close, return) and /js-dialogs (accept, dismiss, prompt text). Assert the result text after each dialog.",
+    "taskAr": "اعمل automation لـ/iframe (ادخل، اشتغل، اخرج)، و/windows (افتح، انقل بالـhandle، اقفل، ارجع)، و/js-dialogs (accept وdismiss ونص الـprompt). واعمل assert على النتيجة بعد كل dialog.",
+    "deliverableEn": "Three passing tests + run output.",
+    "deliverableAr": "3 اختبارات ناجحة ونتيجة التشغيل.",
+    "relatedQuestions": [
+     "AU-5802",
+     "AU-5805"
+    ]
+   },
+   {
+    "id": "EXT-21",
+    "site": "expand",
+    "path": "/shadowdom",
+    "day": 58,
+    "subject": "automation",
+    "kind": "Shadow DOM",
+    "minutes": 30,
+    "titleEn": "Shadow DOM with getShadowRoot()",
+    "titleAr": "الـShadow DOM بـgetShadowRoot()",
+    "taskEn": "Locate and use the element inside the shadow root with getShadowRoot() and a CSS selector; explain why driver.findElement cannot see it.",
+    "taskAr": "حدد العنصر اللي جوه الـshadow root واستخدمه بـgetShadowRoot() وCSS selector، واشرح ليه الـdriver.findElement مش شايفه.",
+    "deliverableEn": "Passing test + explanation.",
+    "deliverableAr": "اختبار ناجح وشرح.",
+    "relatedQuestions": [
+     "AU-5804"
+    ]
+   },
+   {
+    "id": "EXT-22",
+    "site": "expand",
+    "path": "/upload",
+    "day": 58,
+    "subject": "automation",
+    "kind": "Files",
+    "minutes": 45,
+    "titleEn": "File upload and download",
+    "titleAr": "رفع وتنزيل الملفات",
+    "taskEn": "Upload a small synthetic file with sendKeys on input[type=file] and assert the confirmation; configure a download directory, download a file from /download and assert it exists and is not empty.",
+    "taskAr": "ارفع ملف صغير مصطنع بـsendKeys على input[type=file] واعمل assert على التأكيد. وظبط فولدر للتنزيل، ونزّل ملف من /download، واتأكد إنه موجود ومش فاضي.",
+    "deliverableEn": "Two passing tests.",
+    "deliverableAr": "اختبارين ناجحين.",
+    "relatedQuestions": [
+     "AU-7002",
+     "AU-5801"
+    ]
+   },
+   {
+    "id": "EXT-23",
+    "site": "expand",
+    "path": "/dynamic-loading",
+    "day": 59,
+    "subject": "automation",
+    "kind": "Waits",
+    "minutes": 45,
+    "titleEn": "Explicit waits on dynamic pages",
+    "titleAr": "الـexplicit waits في الصفحات الديناميكية",
+    "taskEn": "Automate /dynamic-loading and /dynamic-controls with explicit waits on meaningful conditions (visibility, invisibility, clickability) — no Thread.sleep. Run each test 10 times and record the pass count.",
+    "taskAr": "اعمل automation لـ/dynamic-loading و/dynamic-controls بـexplicit waits على شروط ليها معنى: الظهور، والاختفاء، وإن العنصر يبقى clickable. من غير Thread.sleep خالص. شغّل كل اختبار 10 مرات وسجّل عدد مرات النجاح.",
+    "deliverableEn": "Tests + 10-run pass counts.",
+    "deliverableAr": "الاختبارات وعدد النجاح في 10 مرات.",
+    "relatedQuestions": [
+     "AU-5903",
+     "AU-5901",
+     "AU-5601"
+    ]
+   },
+   {
+    "id": "EXT-24",
+    "site": "expand",
+    "path": "/entry-ad",
+    "day": 59,
+    "subject": "automation",
+    "kind": "Overlays",
+    "minutes": 30,
+    "titleEn": "Overlays and intercepted clicks",
+    "titleAr": "الـoverlays والضغطة اللي بتتعترض",
+    "taskEn": "On /entry-ad and /notification-message, reproduce an intercepted click, then fix it the way a user would (close the modal, wait for invisibility) instead of using a JavaScript click.",
+    "taskAr": "على /entry-ad و/notification-message، كرر مشكلة الضغطة اللي بتتعترض، وصلّحها زي ما المستخدم بيعمل: اقفل الـmodal واستنى يختفي، بدل الـJavaScript click.",
+    "deliverableEn": "Before/after code + explanation.",
+    "deliverableAr": "الكود قبل وبعد، وشرح.",
+    "relatedQuestions": [
+     "AU-5902"
+    ]
+   },
+   {
+    "id": "EXT-25",
+    "site": "uitap",
+    "path": "/",
+    "day": 59,
+    "subject": "automation",
+    "kind": "Pitfalls",
+    "minutes": 60,
+    "titleEn": "Automation pitfalls playground",
+    "titleAr": "ملعب مشاكل الـautomation",
+    "taskEn": "Work through UI Testing Playground pages on dynamic IDs, delays, AJAX data and overlapped/hidden elements; for each, note which wait or locator strategy solved it.",
+    "taskAr": "اشتغل على صفحات UI Testing Playground بتاعة الـIDs المتغيرة والتأخير وبيانات الـAJAX والعناصر المتغطية أو المستخبية، واكتب لكل صفحة أنهي wait أو locator حلّها.",
+    "deliverableEn": "Pitfall → solution table.",
+    "deliverableAr": "جدول المشكلة والحل.",
+    "relatedQuestions": [
+     "AU-5701",
+     "AU-5903",
+     "AU-5902"
+    ]
+   },
+   {
+    "id": "EXT-26",
+    "site": "expand",
+    "path": "/flaky-test",
+    "day": 60,
+    "subject": "automation",
+    "kind": "Reliability",
+    "minutes": 45,
+    "titleEn": "Investigate a flaky test",
+    "titleAr": "حقق في اختبار flaky",
+    "taskEn": "Automate /flaky-test, run it 20 times, record pass/fail and timings, find the cause and fix the test — or document why the page itself is non-deterministic. Do not hide failures with blind retries.",
+    "taskAr": "اعمل automation لـ/flaky-test وشغّله 20 مرة، وسجّل النجاح والفشل والأوقات. لاقي السبب وصلّح الاختبار، أو وثّق ليه الصفحة نفسها نتيجتها مش ثابتة. ومتخبيش الفشل بإعادة تشغيل عمياء.",
+    "deliverableEn": "Run log + root-cause note.",
+    "deliverableAr": "سجل التشغيل وملاحظة السبب.",
+    "relatedQuestions": [
+     "AU-6001"
+    ]
+   },
+   {
+    "id": "EXT-27",
+    "site": "internet",
+    "path": "/",
+    "day": 60,
+    "subject": "automation",
+    "kind": "Portability",
+    "minutes": 45,
+    "titleEn": "Re-run your patterns on a second site",
+    "titleAr": "جرّب نفس الأنماط على موقع تاني",
+    "taskEn": "Repeat your frame, dialog and dynamic-loading tests on The Internet (herokuapp). Note which locators and waits transferred unchanged and which needed changes — a check of how generic your helpers are.",
+    "taskAr": "كرر اختبارات الـframes والـdialogs والـdynamic loading على The Internet (herokuapp)، واكتب أنهي locators وwaits اشتغلت زي ما هي وأنهي احتاجت تعديل. ده بيقيس قد إيه الـhelpers بتاعتك عامة.",
+    "deliverableEn": "Comparison notes.",
+    "deliverableAr": "ملاحظات المقارنة.",
+    "relatedQuestions": [
+     "AU-5701",
+     "AU-5903"
+    ]
+   },
+   {
+    "id": "EXT-28",
+    "site": "expand",
+    "path": "/login",
+    "day": 62,
+    "subject": "automation",
+    "kind": "Data-driven",
+    "minutes": 45,
+    "titleEn": "DataProvider login matrix",
+    "titleAr": "مصفوفة login بالـDataProvider",
+    "taskEn": "Turn your login tests into a TestNG DataProvider with valid, wrong-password, empty and whitespace rows, each with its expected outcome taken from what the page documents (or marked as an assumption).",
+    "taskAr": "حوّل اختبارات الـlogin لـDataProvider فيه صفوف: صح، وباسورد غلط، وفاضي، ومسافات. ولكل صف نتيجته المتوقعة من كلام الصفحة، أو متعلّم عليها إنها افتراض.",
+    "deliverableEn": "DataProvider test + report.",
+    "deliverableAr": "الاختبار والتقرير.",
+    "relatedQuestions": [
+     "AU-6201"
+    ]
+   },
+   {
+    "id": "EXT-29",
+    "site": "expand",
+    "path": "/dynamic-table",
+    "day": 63,
+    "subject": "automation",
+    "kind": "Tables",
+    "minutes": 60,
+    "titleEn": "Read and verify a dynamic table",
+    "titleAr": "اقرا جدول ديناميكي واتحقق منه",
+    "taskEn": "Read /dynamic-table (and /tables) into a List<Map<String,String>>, find values by column name rather than index, and verify sorting on /tables. Handle re-rendering without StaleElementReferenceException.",
+    "taskAr": "اقرا /dynamic-table و/tables في List<Map<String,String>>، ودوّر على القيم باسم العمود مش بالـindex، واتحقق من الترتيب في /tables. واتعامل مع إعادة الرسم من غير StaleElementReferenceException.",
+    "deliverableEn": "Helper method + tests.",
+    "deliverableAr": "الـhelper والاختبارات.",
+    "relatedQuestions": [
+     "AU-6301",
+     "JV-5001"
+    ]
+   },
+   {
+    "id": "EXT-30",
+    "site": "saucedemo",
+    "path": "/",
+    "day": 64,
+    "subject": "automation",
+    "kind": "Cart flows",
+    "minutes": 60,
+    "titleEn": "Same flow, different users",
+    "titleAr": "نفس الـflow بمستخدمين مختلفين",
+    "taskEn": "Automate login → add to cart → checkout on Sauce Demo for the standard user, then run the same test with the other preset users listed on its login page. Report how behaviour differs, with evidence.",
+    "taskAr": "اعمل automation لـlogin ثم إضافة للسلة ثم checkout على Sauce Demo بالمستخدم العادي، وبعدين شغّل نفس الاختبار بباقي المستخدمين اللي في صفحة الدخول. وبلّغ عن اختلاف السلوك بالدليل.",
+    "deliverableEn": "Results per user + defect notes.",
+    "deliverableAr": "النتايج لكل مستخدم، وملاحظات العيوب.",
+    "relatedQuestions": [
+     "AU-6602",
+     "AU-6201"
+    ]
+   },
+   {
+    "id": "EXT-31",
+    "site": "expand",
+    "path": "/login",
+    "day": 65,
+    "subject": "automation",
+    "kind": "Suite & reporting",
+    "minutes": 45,
+    "titleEn": "Groups, headless runs and failure screenshots",
+    "titleAr": "الـgroups والتشغيل headless وscreenshots الفشل",
+    "taskEn": "Tag your Expand Testing tests as smoke/regression in testng.xml, run the smoke group headless, and add an ITestListener that saves a screenshot and the URL on failure. Make one test fail on purpose to prove it works, then revert.",
+    "taskAr": "قسّم اختبارات Expand Testing لـsmoke وregression في testng.xml، وشغّل الـsmoke ‏headless، وضيف ITestListener بيحفظ screenshot والـURL لما اختبار يفشل. فشّل اختبار عن قصد عشان تتأكد إنه شغال، وبعدين رجّعه.",
+    "deliverableEn": "testng.xml + listener + screenshot from the forced failure.",
+    "deliverableAr": "testng.xml والـlistener وscreenshot الفشل.",
+    "relatedQuestions": [
+     "AU-6501",
+     "AU-6502",
+     "AU-7302"
+    ]
+   },
+   {
+    "id": "EXT-32",
+    "site": "expand",
+    "path": "/notes/app",
+    "day": 66,
+    "subject": "automation",
+    "kind": "Page objects",
+    "minutes": 90,
+    "titleEn": "Page objects for the Notes app",
+    "titleAr": "Page objects لتطبيق Notes",
+    "taskEn": "Model the Notes app login, notes list and note form as page objects (private locators, intention methods, no assertions inside pages). Write create/edit/delete UI tests that clean up their data.",
+    "taskAr": "اعمل page objects لصفحة دخول Notes وقايمة النوتس وفورم النوت: الـlocators تبقى private، والـmethods بنية المستخدم، ومفيش assertions جوه الصفحات. واكتب اختبارات create وedit وdelete بتنضّف بياناتها.",
+    "deliverableEn": "Page classes + tests + run output.",
+    "deliverableAr": "الـclasses والاختبارات والنتيجة.",
+    "relatedQuestions": [
+     "AU-6602",
+     "AU-6601"
+    ]
+   },
+   {
+    "id": "EXT-33",
+    "site": "expand",
+    "path": "/webpark",
+    "day": 69,
+    "subject": "automation",
+    "kind": "BDD",
+    "minutes": 60,
+    "titleEn": "BDD scenarios for parking rules",
+    "titleAr": "سيناريوهات BDD لقواعد الركن",
+    "taskEn": "Read the parking rules shown on /webpark, write Gherkin scenarios with boundary values (Scenario Outline + Examples), then bind them with Cucumber step definitions.",
+    "taskAr": "اقرا قواعد الركن اللي في /webpark، واكتب سيناريوهات Gherkin بقيم حدّية (Scenario Outline وExamples)، واربطها بـstep definitions في Cucumber.",
+    "deliverableEn": "Feature file + steps + run output.",
+    "deliverableAr": "ملف الـfeature والـsteps والنتيجة.",
+    "relatedQuestions": [
+     "AU-6901",
+     "CT-305"
+    ]
+   },
+   {
+    "id": "EXT-34",
+    "site": "expand",
+    "path": "/notes/api/api-docs/",
+    "day": 71,
+    "subject": "automation",
+    "kind": "REST Assured",
+    "minutes": 90,
+    "titleEn": "Notes API with REST Assured",
+    "titleAr": "Notes API بـREST Assured",
+    "taskEn": "Port your Postman flow to REST Assured + TestNG: login → token → create/read/update/delete → negative auth and validation cases, asserting status, body fields and headers. Read the base URL and credentials from environment variables.",
+    "taskAr": "انقل الـflow بتاع Postman لـREST Assured مع TestNG: login ← توكن ← create/read/update/delete ← حالات سالبة للـauth والـvalidation. اعمل assert على الـstatus والحقول والـheaders، واقرا الـbase URL والبيانات من environment variables.",
+    "deliverableEn": "API test suite + report.",
+    "deliverableAr": "الـsuite والتقرير.",
+    "relatedQuestions": [
+     "AU-7101",
+     "API-1502"
+    ]
+   },
+   {
+    "id": "EXT-35",
+    "site": "expand",
+    "path": "/",
+    "day": 73,
+    "subject": "automation",
+    "kind": "CI",
+    "minutes": 60,
+    "titleEn": "Scheduled CI run",
+    "titleAr": "تشغيل CI بمواعيد",
+    "taskEn": "In a practice repository, create a GitHub Actions workflow that runs the smoke group headless on push and the full suite on a modest nightly schedule, uploads reports and screenshots as artifacts, and keeps credentials in repository secrets.",
+    "taskAr": "في repo تدريب، اعمل workflow على GitHub Actions يشغّل الـsmoke ‏headless مع كل push، والـsuite كلها بالليل بمعاد معقول. ويرفع التقارير والـscreenshots كـartifacts، والبيانات تبقى في الـrepository secrets.",
+    "deliverableEn": "Workflow file + link to a run.",
+    "deliverableAr": "ملف الـworkflow ولينك لتشغيلة.",
+    "relatedQuestions": [
+     "AU-7301",
+     "AU-7302"
+    ]
+   },
+   {
+    "id": "EXT-36",
+    "site": "expand",
+    "path": "/notes/app",
+    "day": 74,
+    "subject": "automation",
+    "kind": "Hybrid",
+    "minutes": 60,
+    "titleEn": "API setup, UI verification",
+    "titleAr": "تجهيز بالـAPI وتحقق بالـUI",
+    "taskEn": "Create a note through the API, then verify it in the UI (and the reverse). Explain when this hybrid approach is faster and more stable than pure UI tests.",
+    "taskAr": "اعمل نوت بالـAPI واتأكد منها في الـUI، والعكس. واشرح امتى الطريقة المختلطة دي أسرع وأثبت من اختبارات UI بس.",
+    "deliverableEn": "Two hybrid tests + explanation.",
+    "deliverableAr": "اختبارين مختلطين وشرح.",
+    "relatedQuestions": [
+     "AU-7401",
+     "API-1002"
+    ]
+   },
+   {
+    "id": "EXT-37",
+    "site": "expand",
+    "path": "/register",
+    "day": 78,
+    "subject": "genai",
+    "kind": "AI evaluation",
+    "minutes": 45,
+    "titleEn": "Evaluate AI-generated test cases",
+    "titleAr": "قيّم test cases طالعة من AI",
+    "taskEn": "Ask an AI assistant for test cases for /register using only what the page states. Review each case: traceable to a stated rule? invented rule? duplicate? executable? Compare with your own cases and record what you accepted, changed or rejected.",
+    "taskAr": "اطلب من مساعد AI يكتب test cases لـ/register بالاعتماد على كلام الصفحة بس. راجع كل حالة: مربوطة بقاعدة مكتوبة؟ مخترعة؟ مكررة؟ تتنفذ؟ قارنها بحالاتك وسجّل اللي قبلته واللي عدّلته واللي رفضته.",
+    "deliverableEn": "Review table + prompt used.",
+    "deliverableAr": "جدول المراجعة والبرومبت.",
+    "relatedQuestions": [
+     "GA-7801",
+     "GA-7602"
+    ]
+   },
+   {
+    "id": "EXT-38",
+    "site": "expand",
+    "path": "/login",
+    "day": 85,
+    "subject": "nonfunctional",
+    "kind": "Accessibility",
+    "minutes": 45,
+    "titleEn": "Keyboard-only and accessibility check",
+    "titleAr": "فحص بالكيبورد بس والـaccessibility",
+    "taskEn": "Complete /login and /form-validation using only the keyboard; check labels, focus visibility, error messages and contrast; run Lighthouse or axe once and compare its findings with your manual checklist.",
+    "taskAr": "خلّص /login و/form-validation بالكيبورد بس، وبص على الـlabels، وظهور الـfocus، ورسايل الخطأ، والتباين. وشغّل Lighthouse أو axe مرة واحدة، وقارن نتايجه بالـchecklist اليدوية بتاعتك.",
+    "deliverableEn": "Checklist results + tool report.",
+    "deliverableAr": "نتايج الـchecklist وتقرير الأداة.",
+    "relatedQuestions": [
+     "NF-8501"
+    ]
+   }
+  ]
  }
 }

@@ -157,6 +157,16 @@
     restoreTitle: ['Restore your progress', 'رجّع تقدّمك'],
     restoreBody: ['This copy contains no personal answers. Import your Beyond_ITI_Interview_Log.md once (Settings) to bring back your attempts, weaknesses, reviews and checkpoint.', 'النسخة دي مفيهاش إجاباتك الشخصية. استورد Beyond_ITI_Interview_Log.md مرة واحدة من الإعدادات، عشان ترجع محاولاتك ونقاط ضعفك ومراجعاتك ونقطة الاستكمال.'],
     labsSub: ['labs completed · {e}/{t} test cases executed with evidence', 'معمل خلص · {e}/{t} حالة اختبار اتنفذت بدليل'],
+    extPractice: ['External practice', 'تدريب خارجي'], extSite: ['Site', 'الموقع'], extDone: ['completed', 'خلصت'],
+    extIntroTitle: ['Public practice sites, mapped to your plan.', 'مواقع تدريب عامة مربوطة بخطتك.'],
+    extIntro: ['ShopLab stays your main lab (it has a written contract). These tasks add page types and API styles that interviews ask about. No written spec here: the page text is the oracle; anything else is an assumption or a PO question.',
+      'ShopLab هو المعمل الأساسي لأن ليه عقد مكتوب. المهام دي بتضيف أنواع صفحات وAPIs بيتسأل عليها في الإنترفيو. مفيش مواصفات مكتوبة هنا: كلام الصفحة هو الـoracle، وأي حاجة غيره افتراض أو سؤال للـPO.'],
+    extRules: ['Rules (read before you start)', 'القواعد (اقراها قبل ما تبدأ)'], extGuide: ['Practice sites guide', 'دليل مواقع التدريب'],
+    sourceReview: ['Source review (PDF corrections)', 'مراجعة المصادر (تصحيحات الـPDFs)'],
+    deliverable: ['Deliverable', 'المطلوب تسليمه'], openSite: ['Open the page', 'افتح الصفحة'], minutesShort: ['min', 'دقيقة'],
+    extNote: ['Observations / evidence / blocker', 'ملاحظاتك / الدليل / سبب التوقف'],
+    extNoteHint: ['What you did and saw, links or file names of evidence. Required for Completed or Blocked.', 'عملت إيه وشفت إيه، وأسماء ملفات الدليل أو لينكاتها. لازم تتكتب لو الحالة Completed أو Blocked.'],
+    extThisWeek: ['External practice this week (optional)', 'تدريب خارجي للأسبوع ده (اختياري)'],
     notFound: ['Not found', 'مش موجود'], empty: ['Nothing here yet', 'لسه مفيش حاجة هنا']
   };
   var lang = 'ar';

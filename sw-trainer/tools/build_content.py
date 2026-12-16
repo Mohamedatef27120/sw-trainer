@@ -255,6 +255,7 @@ DOC_FILES = [
     ("templates/rubric.md", "template"), ("templates/test_summary.md", "template"),
     ("templates/daily_lab_checkpoint.md", "template"), ("templates/test_cases.csv", "template"),
     ("templates/traceability.csv", "template"),
+    ("sw-trainer/docs/SOURCE_REVIEW.md", "review"), ("sw-trainer/docs/PRACTICE_SITES.md", "practice"),
 ]
 
 
@@ -388,7 +389,8 @@ def main():
                        "questions": len(questions), "logAttempts": len(imp["attempts"]),
                        "weaknesses": len(imp["weaknesses"]), "reviews": len(imp["reviews"]),
                        "testCases": len(imp["testCases"]), "labTasks": len(lab_tasks),
-                       "documents": 0, "lessons": len(seed.get("lessons", [])), "flashcards": len(seed.get("flashcards", []))},
+                       "documents": 0, "lessons": len(seed.get("lessons", [])), "flashcards": len(seed.get("flashcards", [])),
+                       "practiceTasks": len(seed.get("practice", {}).get("tasks", []))},
         },
         "subjects": subjects, "weeks": weeks, "days": days, "blocks": blocks, "sessions": sessions,
         "questions": questions, "logImport": {"attempts": imp["attempts"], "weaknesses": imp["weaknesses"],
@@ -397,6 +399,7 @@ def main():
         "gates": gates, "assessmentTargets": parse_assessment_targets(),
         "checkpoint": cp, "labTasks": lab_tasks, "documents": load_docs(), "sources": list_sources(),
         "lessons": seed.get("lessons", []), "flashcards": seed.get("flashcards", []),
+        "practice": seed.get("practice", {"rules": [], "sites": [], "tasks": []}),
     }
     content["meta"]["counts"]["documents"] = len(content["documents"])
     extract_sources_text()

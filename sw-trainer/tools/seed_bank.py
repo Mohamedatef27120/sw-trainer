@@ -687,7 +687,7 @@ LESSONS = [
      "conceptAr": "الاختبار مش بس إنك تدوّر على bugs. هو تقييم للجودة وتقليل للمخاطر وتوفير معلومة لصاحب القرار، وممكن يحصل من غير ما نشغّل البرنامج أصلًا (static).\n\nالـdebugging حاجة تانية: تكرار الفشل، وتشخيص السبب، وإصلاحه. وبعد الإصلاح: confirmation على الإصلاح نفسه، وregression على اللي حواليه.",
      "terms": ["Test objective", "Static testing", "Dynamic testing", "Debugging", "Confirmation testing", "Regression testing", "Verification", "Validation"],
      "example": "ShopLab: the coupon total shows 200 instead of 180. Testing reveals the failure and records it (with REQ-C04). The developer reproduces, finds the rounding bug and fixes it. The tester re-runs the original case (confirmation) and the cart/checkout totals (regression).",
-     "mistakes": ["Saying testing proves there are no defects (principle 1)", "Treating testing and debugging as the same thing", "Mixing up principle 1 with the absence-of-defects fallacy (your W-001)", "Listing only 'find bugs' as the objective (your W-002)"],
+     "mistakes": ["Saying testing proves there are no defects (principle 1)", "Treating testing and debugging as the same thing", "Mixing up principle 1 with the absence-of-defects fallacy", "Listing only 'find bugs' as the objective"],
      "interview": "Very common opening questions; interviewers expect objectives beyond defect finding and a concrete example.",
      "relatedQuestions": ["Q001", "Q002", "Q003", "Q006", "Q009", "Q010", "Q011", "Q012", "CT-201", "CT-202"],
      "relatedExercises": ["LAB-001", "LAB-002"], "references": ["ISTQB CTFL v4.0 syllabus, chapter 1", "state/Beyond_ITI_Interview_Log.md"]},
@@ -806,6 +806,18 @@ def main():
     for les in lessons:
         for rq in les.get("relatedQuestions", []):
             assert rq in known, f"lesson {les['id']} references unknown question {rq}"
+    pr = extra.PRACTICE
+    site_ids = {x["id"] for x in pr["sites"]}
+    task_ids = [t["id"] for t in pr["tasks"]]
+    assert len(task_ids) == len(set(task_ids)), "duplicate practice task ids"
+    for t in pr["tasks"]:
+        assert t["site"] in site_ids, t["id"]
+        assert 1 <= t["day"] <= 100 and t["path"].startswith("/"), t["id"]
+        assert t["titleEn"] and t["titleAr"] and t["taskEn"] and t["taskAr"], t["id"]
+        for rq in t["relatedQuestions"]:
+            assert rq in known, f"practice {t['id']} references unknown question {rq}"
+    for s_ in pr["sites"]:
+        assert s_["url"].startswith(("https://", "http://")), s_["id"]
     data = {"generator": "tools/seed_bank.py + tools/seed_extra.py", "questions": questions, "logQuestionAdditions": LOG_ADDITIONS,
             "lessons": lessons, "flashcards": flash, "practice": extra.PRACTICE}
     out = here.parent / "data/question_seed.json"

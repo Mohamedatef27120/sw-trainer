@@ -193,15 +193,35 @@
 
   // ================================================================= LABS
   function labStatusRec(id) { return St().get('kv', 'lab:' + id) || { status: 'Not Started' }; }
+  // external practice (public practice sites) — status lives in kv as ext:<task id>, so backups include it
+  var EXT_FILTER = { site: '', subject: '', status: '' };
+  function extRec(id) { return St().get('kv', 'ext:' + id) || { status: 'Not Started' }; }
+  function extUrl(t, sites) { var s = sites[t.site]; return s ? s.url.replace(/\/$/, '') + (t.path === '/' ? '/' : t.path) : '#'; }
+  function extItem(t, sites, open) {
+    var ar = BI.i18n.lang() === 'ar', rec = extRec(t.id), site = sites[t.site] || { name: t.site };
+    var qs = St().questions().reduce(function (o, q) { o[q.id] = 1; return o; }, {});
+    return '<details' + (open ? ' open' : '') + ' id="' + esc(t.id) + '" data-testid="ext-item"><summary class="row between" style="gap:8px"><span><strong>' + esc(t.id) + '</strong> · <span dir="auto">' + esc(ar ? t.titleAr : t.titleEn) + '</span> ' +
+      '<span class="small muted">' + esc(site.name) + ' · ' + esc(T('day')) + ' ' + U.pad3(t.day) + ' · ' + esc(t.kind) + ' · ' + t.minutes + ' ' + esc(T('minutesShort')) + '</span></span>' + UI.badge(rec.status) + '</summary>' +
+      '<div class="stack" style="margin-top:8px">' + UI.bi(t.taskEn, t.taskAr) +
+      '<p class="small"><strong>' + esc(T('deliverable')) + ':</strong> <span dir="auto">' + esc(ar ? t.deliverableAr : t.deliverableEn) + '</span></p>' +
+      '<p class="row wrap" style="gap:6px"><a class="btn btn-sm" href="' + esc(extUrl(t, sites)) + '" target="_blank" rel="noopener noreferrer">' + esc(T('openSite')) + ' ↗</a>' +
+      t.relatedQuestions.filter(function (id) { return qs[id]; }).map(function (id) { return '<a class="badge" href="#/bank/' + esc(id) + '">' + esc(id) + '</a>'; }).join('') + '</p>' +
+      '<form class="panel tight" data-form="ext-status" data-id="' + esc(t.id) + '"><div class="form-grid"><div class="field"><label>' + esc(T('status')) + '</label><select name="status">' +
+      ['Not Started', 'In Progress', 'Completed', 'Blocked'].map(function (s) { return '<option value="' + s + '"' + (rec.status === s ? ' selected' : '') + '>' + esc(UI.statusLabel(s)) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>' + esc(T('date')) + '</label><input type="date" name="date" value="' + esc(rec.date || St().today()) + '"></div>' +
+      '<div class="field full"><label>' + esc(T('extNote')) + '</label><textarea name="note" dir="auto" placeholder="' + esc(T('extNoteHint')) + '">' + esc(rec.note || '') + '</textarea></div></div>' +
+      '<button type="submit" class="btn-sm btn-primary">' + esc(T('save')) + '</button> <span class="small muted">' + esc(T('blockNoteRequired')) + '</span></form></div></details>';
+  }
   views.labs = {
     title: 'labs',
     render: function (params) {
       var tab = params[0] || 'list';
       var head = '<div class="page-head"><div><h1>' + esc(T('labs')) + '</h1><p>ShopLab · black-box · contract = oracle</p></div><a class="btn" href="' + esc(St().settings().shoplabUrl) + '" target="_blank" rel="noopener">' + esc(T('openShopLab')) + ' ↗</a></div>' +
-        '<div class="tabs" role="tablist">' + [['list', T('labs')], ['sql', T('sqlNotebook')], ['api', T('apiLog')], ['run', T('shoplabHow')]].map(function (t) {
+        '<div class="tabs" role="tablist">' + [['list', T('labs')], ['ext', T('extPractice')], ['sql', T('sqlNotebook')], ['api', T('apiLog')], ['run', T('shoplabHow')]].map(function (t) {
           return '<a role="tab" href="#/labs/' + t[0] + '" aria-selected="' + (tab === t[0] || (t[0] === 'list' && /^LAB-/.test(tab))) + '">' + esc(t[1]) + '</a>';
         }).join('') + '</div>';
       if (/^LAB-\d{3}$/.test(tab)) return head + this.lab(tab);
+      if (tab === 'ext') return head + this.ext(params[1]);
       if (tab === 'sql') return head + this.sql(params[1]);
       if (tab === 'api') return head + this.api();
       if (tab === 'run') return head + this.run();
@@ -230,6 +250,39 @@
         '<p class="small muted">' + esc(T('blockNoteRequired')) + '</p></form>' +
         '<section class="panel tight"><h3>' + esc(T('evidence')) + '</h3>' + UI.evidenceList(ev.map(function (e) { return e.file; })) +
         '<label class="btn btn-sm" style="margin-top:6px">' + esc(T('attachEvidence')) + '<input type="file" class="sr-only" multiple data-change="lab-ev" data-lab="' + esc(id) + '"></label></section></aside></div>';
+    },
+    ext: function (focusId) {
+      var P = C().practice || { rules: [], sites: [], tasks: [] }, ar = BI.i18n.lang() === 'ar';
+      if (!P.tasks.length) return UI.empty(T('extPractice'), ' — ' + T('empty'));
+      var sites = {}; P.sites.forEach(function (x) { sites[x.id] = x; });
+      var f = EXT_FILTER, cur = UI.currentSession(), curWeek = Math.ceil(cur.day / 5);
+      var done = P.tasks.filter(function (t) { return extRec(t.id).status === 'Completed'; }).length;
+      var list = P.tasks.filter(function (t) {
+        return (!f.site || t.site === f.site) && (!f.subject || t.subject === f.subject) && (!f.status || extRec(t.id).status === f.status);
+      });
+      var filtered = !!(f.site || f.subject || f.status);
+      var h = '<section class="callout info" style="margin-bottom:12px"><strong>' + esc(T('extIntroTitle')) + '</strong> ' + esc(T('extIntro')) +
+        ' <a href="#/library/doc/DOC-SW-TRAINER-DOCS-PRACTICE-SITES-MD">' + esc(T('extGuide')) + '</a> · <a href="#/library/doc/DOC-SW-TRAINER-DOCS-SOURCE-REVIEW-MD">' + esc(T('sourceReview')) + '</a>' +
+        '<details style="margin-top:8px"' + (done ? '' : ' open') + '><summary><strong>' + esc(T('extRules')) + '</strong></summary><ol class="small" dir="auto">' +
+        P.rules.map(function (r) { return '<li>' + esc(ar ? r.ar : r.en) + '</li>'; }).join('') + '</ol></details></section>';
+      h += '<form class="panel tight row" data-form="ext-filter" style="margin-bottom:12px" aria-label="' + esc(T('filter')) + '">' +
+        sel('site', P.sites.map(function (x) { return [x.id, x.name]; }), f.site, T('extSite') + ': ' + T('all')) +
+        sel('subject', subjOpts(), f.subject, T('subject') + ': ' + T('all')) +
+        sel('status', ['Not Started', 'In Progress', 'Completed', 'Blocked'].map(function (x) { return [x, UI.statusLabel(x)]; }), f.status, T('status') + ': ' + T('all')) +
+        '<button type="submit" class="btn-sm">' + esc(T('filter')) + '</button>' +
+        '<span class="badge ok" data-testid="ext-progress">' + done + ' / ' + P.tasks.length + ' ' + esc(T('extDone')) + '</span></form>';
+      var focus = focusId && P.tasks.filter(function (t) { return t.id === focusId; })[0];
+      if (focus) h += '<section class="panel" style="margin-bottom:12px;border-inline-start:4px solid var(--accent)">' + extItem(focus, sites, true) + '</section>';
+      var weeks = {}; list.forEach(function (t) { var w = Math.ceil(t.day / 5); (weeks[w] = weeks[w] || []).push(t); });
+      var keys = Object.keys(weeks).map(Number).sort(function (a, b) { return a - b; });
+      if (!keys.length) return h + UI.empty(T('empty'));
+      return h + keys.map(function (w) {
+        var items = weeks[w], wd = items.filter(function (t) { return extRec(t.id).status === 'Completed'; }).length;
+        var wk = C().weeks[w - 1] || { theme: '' };
+        return '<details class="panel tight" style="margin-bottom:10px"' + (filtered || w === curWeek ? ' open' : '') + '><summary><strong>' + esc(T('contentWeek')) + ' ' + w + '</strong> — <span dir="auto">' + esc(wk.theme) + '</span> ' +
+          (w === curWeek ? '<span class="badge accent">' + esc(T('current')) + '</span> ' : '') + '<span class="badge">' + wd + '/' + items.length + '</span></summary><ul class="list">' +
+          items.map(function (t) { return '<li>' + extItem(t, sites, false) + '</li>'; }).join('') + '</ul></details>';
+      }).join('');
     },
     sql: function (qid) {
       var st = St(), ex = st.questions().filter(function (q) { return q.type === 'sql'; });
@@ -281,6 +334,16 @@
         if (f.status === 'Completed' && !f.note.trim() && !ev) return D.toast(T('blockNoteRequired'), 'bad');
         if (f.status === 'Blocked' && !f.note.trim()) return D.toast(T('blockNoteRequired'), 'bad');
         return St().put('kv', { id: 'lab:' + id, status: f.status, note: f.note, date: St().today() }).then(function () { St().log('lab', id + ' → ' + f.status, id); D.toast(T('saved'), 'ok'); BI.app.render(); });
+      },
+      'ext-status': function (form) {
+        var f = D.formData(form), id = form.dataset.id;
+        if ((f.status === 'Completed' || f.status === 'Blocked') && !f.note.trim()) return D.toast(T('blockNoteRequired'), 'bad');
+        return St().put('kv', { id: 'ext:' + id, taskId: id, status: f.status, note: f.note, date: f.date || St().today() }).then(function () {
+          St().log('lab', id + ' → ' + f.status, id); D.toast(T('saved'), 'ok'); BI.app.render();
+        });
+      },
+      'ext-filter': function (form) {
+        var f = D.formData(form); EXT_FILTER.site = f.site || ''; EXT_FILTER.subject = f.subject || ''; EXT_FILTER.status = f.status || ''; BI.app.render();
       },
       'sql-run': function (form) {
         var f = D.formData(form);

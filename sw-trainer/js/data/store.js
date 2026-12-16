@@ -3,7 +3,7 @@
   'use strict';
   var BI = root.BI = root.BI || {};
   var U = BI.util, R = BI.rules, IM = BI.importer, LP = BI.logparser, EX = BI.exporters;
-  var SEED_VERSION = 'seed-2026-12-16-3h';
+  var SEED_VERSION = 'seed-2026-12-16-v2';
   var DEFAULT_SETTINGS = { id: 'settings', lang: 'ar', theme: 'auto', restDays: [5, 6], round: 2, dailyMinutes: 180, weeklyMinutes: 900,
     pomodoroFocus: 50, pomodoroBreak: 10, pomodoroEnabled: false, shoplabUrl: 'http://127.0.0.1:8765' };
 
@@ -69,6 +69,8 @@
       if (!meta) tasks.push(log('import', 'Curriculum loaded: ' + C.sessions.length + ' sessions, ' + C.questions.length + ' questions' +
         (C.logImport.attempts.length ? '; ' + C.logImport.attempts.length + ' log attempts, ' + C.logImport.weaknesses.length + ' weaknesses, ' + C.logImport.reviews.length + ' reviews from ' + C.meta.log
           : '; no personal log in this build (import it in Settings)')));
+      else tasks.push(log('import', 'Content updated (' + SEED_VERSION + '): ' + C.questions.length + ' questions, ' + (C.flashcards || []).length + ' flashcards, ' +
+        ((C.practice && C.practice.tasks) || []).length + ' external practice tasks'));
     }
     return Promise.all(tasks).then(function () { return res.report; });
   }

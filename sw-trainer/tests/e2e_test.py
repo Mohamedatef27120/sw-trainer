@@ -221,6 +221,25 @@ def main():
         goto(pg, "weaknesses/" + wid)
         check("Mastered option disabled without independent reassessment", pg.locator("form[data-form=w-status] option[value=Mastered][disabled]").count() == 1 or pg.locator("form[data-form=w-status] option:text('Mastered')[disabled]").count() == 1)
 
+        # external practice (Expand Testing & other public sites): rules shown, Completed needs notes, persists, backed up
+        goto(pg, "labs/ext/EXT-01")
+        check("ext: tasks mapped to weeks with safety rules", pg.locator("[data-testid=ext-item]").count() >= 30 and "load" in pg.inner_html("main"),
+              str(pg.locator("[data-testid=ext-item]").count()))
+        f = pg.locator("form[data-form=ext-status][data-id=EXT-01]").first
+        f.locator("select[name=status]").select_option("Completed"); f.locator("button[type=submit]").click(); pg.wait_for_timeout(400)
+        check("ext: Completed refused without observations", pg.evaluate("(BI.store.get('kv','ext:EXT-01')||{}).status || null") is None)
+        f = pg.locator("form[data-form=ext-status][data-id=EXT-01]").first
+        f.locator("select[name=status]").select_option("Completed"); f.locator("textarea[name=note]").fill("E2E: session notes saved")
+        f.locator("button[type=submit]").click(); pg.wait_for_timeout(500)
+        pg.reload(); pg.wait_for_selector("main h1"); goto(pg, "labs/ext")
+        check("ext: status persists after reload", pg.evaluate("(BI.store.get('kv','ext:EXT-01')||{}).status") == "Completed"
+              and pg.inner_text("[data-testid=ext-progress]").startswith("1 / "), pg.inner_text("[data-testid=ext-progress]"))
+        pg.screenshot(path=str(shots / "labs_external_practice.png"), full_page=True)
+        goto(pg, "library/doc/DOC-SW-TRAINER-DOCS-SOURCE-REVIEW-MD")
+        check("library: source review doc available", "Selenium RC" in pg.inner_text("main"))
+        goto(pg, "bank/AU-5803")
+        check("bank: reviewed v2 question present", "getDomProperty" in pg.inner_text("main"))
+
         # 16 backup → reset → restore
         goto(pg, "settings")
         with pg.expect_download() as d:
@@ -236,6 +255,7 @@ def main():
         pg.set_input_files("input[data-change=imp-backup][data-mode=merge]", str(bk)); pg.wait_for_timeout(1500)
         after = {s: len(idb(pg, s)) for s in counts}
         check("16 backup restored completely", after == counts, f"{counts} vs {after}")
+        check("16c external practice status restored", pg.evaluate("(BI.store.get('kv','ext:EXT-01')||{}).status") == "Completed")
         check("16b restored position wins over fresh defaults", pg.evaluate("JSON.stringify([BI.store.position().sessionId, BI.store.position().step])") == pos_before, pos_before)
 
         # exports
@@ -270,7 +290,7 @@ def main():
         m.click("[data-act=menu]"); m.wait_for_timeout(300)
         check("mobile: menu opens", m.evaluate("document.getElementById('nav').classList.contains('open')"))
         m.screenshot(path=str(shots / "menu_mobile.png"))
-        for route in ["dashboard", "bank", "testcases", "exams", "planner", "analytics", "weaknesses/reviews", "labs/LAB-001", "library/lesson/D001-B01"]:
+        for route in ["dashboard", "bank", "testcases", "exams", "planner", "analytics", "weaknesses/reviews", "labs/LAB-001", "labs/ext", "library/lesson/D001-B01"]:
             m.goto(URL + "#/" + route); m.wait_for_timeout(300)
             if m.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2"):
                 check(f"mobile overflow on {route}", False)

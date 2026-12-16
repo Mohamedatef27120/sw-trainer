@@ -19,6 +19,7 @@
     var label = STATUS_T[status] ? T(STATUS_T[status]) : status;
     return '<span class="badge ' + (STATUS_CLASS[status] || '') + ' ' + (extra || '') + '">' + esc(label) + '</span>';
   }
+  function statusLabel(status) { return STATUS_T[status] ? T(STATUS_T[status]) : status; }
   function bi(en, ar) {
     return (en ? '<div class="ltr prose" lang="en">' + D.md(en) + '</div>' : '') + (ar ? '<div class="rtl prose" lang="ar" style="margin-top:8px">' + D.md(ar) + '</div>' : '');
   }
@@ -363,6 +364,6 @@
     });
   };
 
-  BI.ui = { subjectName: subjectName, sessionLabel: sessionLabel, badge: badge, bi: bi, empty: empty, currentSession: currentSession,
+  BI.ui = { subjectName: subjectName, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
     qaStart: qaStart, qaRender: qaRender, chatBridge: chatBridge, openQuestionGen: openQuestionGen, copyText: copyText, attemptBridge: attemptBridge, qaState: function (i) { return QA[i]; }, evidenceList: evidenceList, openTcEditor: openTcEditor, nextTcId: nextTcId, resultTable: resultTable };
 })(typeof self !== 'undefined' ? self : this);
