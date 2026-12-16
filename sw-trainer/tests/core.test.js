@@ -297,10 +297,24 @@ test('question bank integrity', () => {
     if (q.id !== 'Q015') assert.ok(q.modelEn, q.id + ' model answer');
   });
   ['Q007', 'Q008'].forEach(id => assert.equal(content.questions.find(q => q.id === id).type, 'mcq'));
-  // reviewed v2 ids encode their curriculum day (e.g. AU-5903 → day 59); older ids are kept stable for history links
-  content.questions.filter(q => q.version === 'seed-2').forEach(q => {
+  // reviewed v2 and v3 ids encode their curriculum day (e.g. AU-5903 → day 59); older ids are kept stable for history links
+  content.questions.filter(q => q.version === 'seed-2' || q.version === 'seed-3').forEach(q => {
     assert.equal(q.id.replace(/^[A-Z]+-/, '').slice(0, -2), String(q.contentDay), q.id + ' day');
   });
+});
+
+test('v3 set from the LinkedIn posts is present and flashcard ids stay append-only', () => {
+  const v3 = content.questions.filter(q => q.version === 'seed-3');
+  assert.ok(v3.length >= 15, 'v3 questions present');
+  assert.ok(v3.every(q => /LinkedIn post/.test(q.source)), 'v3 questions name their source post');
+  assert.ok(v3.every(q => q.explainAr && q.promptAr), 'v3 questions are bilingual');
+  // earlier cards keep their ids; the v3 cards start right after FC-051
+  const fc = id => content.flashcards.find(f => f.id === id);
+  assert.equal(fc('FC-051').front, 'LinkedHashMap');
+  assert.equal(fc('FC-052').front, "'STLC' vs the CTFL test process");
+  // SQL Server claims that cannot run in SQLite are labelled as documented, not executed
+  ['SQL-2105', 'SQL-2402', 'SQL-2403'].forEach(id =>
+    assert.match(content.questions.find(q => q.id === id).source, /documented, not executed/, id));
 });
 
 test('external practice data is consistent and safe', () => {

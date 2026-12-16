@@ -1,7 +1,7 @@
 # مراجعة مصادر الأسئلة — تعتمد على إيه وتحذر من إيه
 
 > **تاريخ المراجعة:** 16 ديسمبر 2026.
-> **الملفات اللي اتراجعت:** خمس ملفات في `sources/`.
+> **اللي اتراجع:** خمس ملفات في `sources/`، وبوستين LinkedIn (القسمين 6 و7). البوستات مش متخزنة في الريبو.
 > **طريقة الشغل:** استخدمت الـPDFs كـ**قائمة مواضيع** بس. الأسئلة اللي في SW Trainer اتكتبت من جديد بصياغة أصلية، وفيه حاجات اتصححت لأنها غلط أو قديمة في الملفات. نتايج الـSQL اتنفذت فعلًا على `lab/sql_practice.sql`.
 
 ## الخلاصة
@@ -17,6 +17,7 @@
 **النتيجة في التطبيق:**
 - اتضاف **112 سؤال جديد** في كل المواد، علامتهم `seed-2`. كل سؤال ليه model answer بالإنجليزي، وشرح بالمصري، وkey points، وhint.
 - اتضاف **26 flashcard** بتصحح الأساطير اللي تحت.
+- من بوستات LinkedIn اتضاف **15 سؤال** علامتهم `seed-3` (4 manual و11 SQL)، و**14 flashcard** (FC-052…065). كل نتيجة SQL فيهم اتنفذت على SQLite، والاختبار `tests/test_sql_answers.py` بيعيد تشغيلها. سلوك SQL Server اللي مينفعش يشتغل على SQLite متعلّم إنه من docs مايكروسوفت ومش متنفذ.
 
 ## 1) API Testing PDF
 
@@ -62,8 +63,83 @@
 - **المهم:** البروشور بيطلب مراجعة كورسات MaharaTech قبل المقابلة، ومنها **C وOOP بـC++**. التطبيق بيعلّم الـOOP بـJava عن قصد، والأفكار نفسها بتتنقل، بس بص على أساسيات syntax الـC/C++ قبل الامتحان التقني.
 - **دايمًا اتأكد من iti.gov.eg**، لأن تفاصيل الدفعات بتتغير.
 
+## 6) بوست LinkedIn الأول: نوتس Manual Testing (الجزء الأول)
+
+**اللي وصلنا:** 15 صفحة من 32 (الغلاف، والفهرس، والمواضيع من 1 لـ13). الصفحات من 16 لـ32 (bug life cycle، وseverity وpriority، والـAPI، والـSQL، وأسئلة الإنترفيو) مش في البوست، وصاحبه بيقول إن الجزء التاني جاي.
+
+- **النوتس بتقول:** الـ"STLC" ست مراحل ورا بعض.
+  **الصح:** CTFL v4.0 فيه 7 مجموعات أنشطة، والـmonitoring and control شغال طول الوقت، والـclosure اسمها test completion، والأنشطة بتتداخل. **راجع `CT-203`.**
+- **النوتس بتقول:** الاختبار بيتعمل على 4 مستويات.
+  **الصح:** ده تقسيم CTFL القديم. في v4.0 خمس مستويات: component، وcomponent integration، وsystem، وsystem integration، وacceptance. **موجود في `CT-301` وFC-008.**
+- **النوتس بتقول:** الـverification مراجعات من غير تشغيل كود، والـvalidation على السوفتوير وهو شغال.
+  **الصح:** الفرق في المرجع اللي بتقارن بيه (المواصفات ولا احتياج المستخدم)، مش في تشغيل الكود. والـsyllabus بيقول إن الـstatic testing ينفع للاتنين. **راجع `CT-404`.**
+- **النوتس بتقول:** الـblack box للـtesters، والـwhite box للـdevelopers، والـgrey box نوع تالت.
+  **الصح:** الـblack-box والـwhite-box ينفعوا في أي مستوى، والـgrey box مش test type في الـsyllabus. **راجع `CT-308`.**
+- **قايمة "أنواع الاختبار" فيها Integration وSystem وUAT وExploratory.** دول مستويات وتكنيك، مش أنواع، والنوتس نفسها بتقول إن الأنواع حاجة والمستويات حاجة تانية. **راجع `CT-309`.**
+- **"Other techniques" فيها use case testing وpairwise.** الاتنين مش من تكنيكات CTFL v4.0 Foundation: الـuse case testing اتشال في v4.0، والـpairwise مش في المستوى ده. **فلاش كارد FC-056.**
+- **أسماء المبادئ:** "Pesticide paradox" اسمه في v4.0 ‏**"Tests wear out"**، و"Absence of errors fallacy" اسمه **"Absence-of-defects fallacy"**. **موجود في FC-002.**
+- **الـsanity كـ"narrow check بعد fix":** ده المعنى الشائع في الشركات، بس الـISTQB glossary بيعتبره مرادف للـsmoke. **موجود في `MN-1601` وFC-040.**
+- **الـalpha والـbeta كـ"UAT types":** دول أشكال acceptance testing جنب UAT وoperational وcontractual وregulatory. **موجود في `CT-307`.**
+- **الـbranch coverage كـ"every if / else path":** الأدق "كل branch". الـpath coverage حاجة تانية وأتقل بكتير.
+- **الكويس في النوتس:** أمثلة EP وBVA (بالـ3-value)، والـdecision tables، وحسبة الـpairwise (27 تركيبة تقل لـ9 صح)، والـtest case template، والـsmoke checklist.
+- **مواقع تدريب:** مفيش. اللينك الوحيد جروب واتساب لكورس Playwright بـJavaScript/TypeScript، ومش هيتضاف: مش موقع تدريب، وبره نطاق Java، وميعاده (7 نوفمبر) عدّى.
+
+## 7) بوست LinkedIn التاني: ملف "100 SQL Interview Questions"
+
+**عن الملف:** 68 صفحة مقسمة beginner وintermediate وadvanced، وبعدهم real-time scenarios ونصايح optimization. التقسيم كويس للمراجعة السريعة، بس الملف مكتوب لـ**MySQL** أساسًا، والـITI بيستخدم **SQL Server**، وفيه أخطاء لازم تعرفها:
+
+- **الملف بيقول:** الـUNIQUE بيقبل NULL واحدة بس "في أغلب قواعد البيانات".
+  **الصح:** ده سلوك SQL Server بس. MySQL وPostgreSQL وSQLite بيقبلوا أكتر من NULL. **راجع `SQL-2105`.**
+- **الملف بيقول:** الـTRUNCATE والـDROP مبيترجعوش.
+  **الصح:** ده صح في MySQL وOracle بس. في SQL Server وPostgreSQL الاتنين بيترجعوا جوه transaction. **راجع `SQL-2402`.**
+- **الملف بيقول:** الـUNION بيرتب النتيجة أوتوماتيك.
+  **الصح:** مفيش ترتيب مضمون من غير ORDER BY، ونفس الكلام في "أول 5 صفوف" و"آخر 3 صفوف". **راجع `SQL-2201` و`SQL-2202`.**
+- **سؤال 75 (الموظفين اللي مرتبهم أعلى من مديرهم):** الـoutput المعروض صف واحد، بس البيانات اللي في الملف نفسه بتطلّع **صفين**، واتنفذت على SQLite. **راجع `SQL-2303`.**
+- **الملف بيقول:** حساب السن بـ`DATEDIFF` على 365 دقيق.
+  **الصح:** بيغلط حوالين عيد الميلاد بسبب الأيام الكبيسة، وطريقة فرق السنين بـ`YEAR()` غلطانة أغلب السنة. **راجع `SQL-2504`.**
+- **الملف بيقول:** الـRANK أبطأ من الـDENSE_RANK، والـRANK بيدي "unique rank".
+  **الصح:** مفيش فرق سرعة معروف، والقيم المتساوية بتاخد نفس الرقم. **راجع `SQL-2503`.**
+- **الملف بيقول:** الـEXISTS أسرع من الـIN.
+  **الصح:** مش قاعدة. الفرق اللي بيغيّر النتيجة هو NOT IN لما يكون فيه NULL. **راجع `SQL-2302` و`SQL-2502`.**
+- **الملف بيقول:** استخدم NOLOCK أو Read Uncommitted عشان تتجنب الـdeadlocks.
+  **الصح:** ده بيجيب dirty reads، وصفوف ممكن تضيع أو تتقري مرتين. **راجع `SQL-2403`.**
+- **الملف بيقول:** الـsubquery بيتنفذ دايمًا قبل الـquery الأساسي.
+  **الصح:** الـoptimizer هو اللي بيقرر، والـcorrelated subquery منطقيًا بيتحسب لكل صف.
+- **الملف بيقول:** الـGROUP BY لازم يبقى معاه aggregate.
+  **الصح:** ينفع من غيره، وساعتها بيشتغل زي DISTINCT. اتنفذ على قاعدة التدريب.
+- **الـrunning total بـSUM():** لازم يبقى فيه ORDER BY جوه OVER()، ومن غيره هتطلع الإجمالي الكلي في كل صف. **فلاش كارد FC-065، واتنفذ.**
+- **الـCTE والـtemp table:**
+  - الملف بيقول إن الـCTE بيتستخدم مرة واحدة بس. الصح إنه ينفع تستدعيه أكتر من مرة جوه نفس الـstatement.
+  - وبيقول إن الـtemp table لازم يتمسح بإيدك، وده عكس كلامه هو في سؤال 35. الصح إنه بيتمسح لوحده آخر الـsession.
+  - ومقارنة السرعة اللي فيه ملهاش أساس.
+- **مثال الـnormalization المكتوب عليه "1NF & 2NF":** التقسيم اللي فيه بيشيل transitive dependency (القسم ← المكان)، يعني 3NF. **راجع `SQL-2104`.**
+- **الصفوف الفردية والزوجية بـ`MOD(EmpID, 2)`:** ده بيجيب الـIDs الفردية والزوجية، مش ترتيب الصفوف. الصح `ROW_NUMBER()` مع ORDER BY، والملف نفسه بيستخدمها في طريقة تانية.
+- **تبديل عمودين "بالطريقة الصح بـtemporary variable":** دي طريقة MySQL بس، لأن MySQL بيقيّم الـassignments من الشمال لليمين. في SQL Server والـstandard SQL، الجملة `SET a = b, b = a` بتبدّل صح، واتنفذت على SQLite.
+- **مسح الـduplicates بـ`SELECT DISTINCT *` في temp table:**
+  - لو كل صف ليه ID مختلف، مش هيمسح ولا صف. اتنفذت.
+  - الـTRUNCATE في MySQL بيعمل commit، فلو حصل خطأ في النص البيانات هتضيع.
+  - الـduplicate بيتحدد بالـbusiness key، زي الإيميل.
+- **الـINTERSECT في SQL Server وPostgreSQL بس:** معلومة قديمة. MySQL بيدعمه من إصدار 8.0.31.
+- **الملف بيقول:** الـSQL عملتها ANSI.
+  **الصح:** اتعملت في IBM، والـANSI والـISO عملولها standard.
+- **الـclustered index "أسرع"، والـnon-clustered "بيتعمل بالإيد بس":** مش دايمًا أسرع، والـUNIQUE constraint بيعمل non-clustered index لوحده. **راجع `SQL-2505`.**
+- **سؤال 100 عنوانه "What is Query Optimization?":** بس المحتوى مقارنة OLTP وOLAP، يعني العنوان غلط.
+- **الـsyntax بتاع MySQL وبديله في SQL Server:**
+  - LIMIT ← TOP أو OFFSET…FETCH
+  - IFNULL ← ISNULL أو COALESCE
+  - AUTO_INCREMENT ← IDENTITY
+  - BINARY ← COLLATE
+  - OPTIMIZE TABLE ← ALTER INDEX REBUILD أو REORGANIZE
+
+  **فلاش كارد FC-064.**
+- **الكويس في الملف:**
+  - تقسيم المستويات.
+  - الـscenarios العملية، زي الـduplicates، وتاني أعلى مرتب، والـself join، وعدد الموظفين في كل قسم.
+  - نصايح زي "متحطش functions على العمود في WHERE"، و"بص على الـexecution plan".
+- **مواقع تدريب:** مفيش.
+
 ## إزاي تستخدم ده
 
 - لما تذاكر من الـPDFs، **ابدأ بأسئلة SW Trainer** الأول، وبعدين اقرا الـPDF كتغطية زيادة.
-- لو لقيت تعارض بين الـPDF والتطبيق، **ارجع للـCTFL v4.0 syllabus** أو الـdocs الرسمية، زي RFC 9110 وSelenium docs.
+- لو لقيت تعارض بين الـPDF والتطبيق، **ارجع للـCTFL v4.0 syllabus** أو الـdocs الرسمية، زي RFC 9110 وSelenium docs وMicrosoft Learn لـSQL Server.
 - في الإنترفيو، **متقولش المعلومات القديمة** زي "Selenium RC" أو "Firefox افتراضي" على إنها حاجة حالية.

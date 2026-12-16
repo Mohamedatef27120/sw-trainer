@@ -787,9 +787,16 @@ def main():
     extra_questions = extra.build(q, kp, opts)
     for x in extra_questions:
         x["version"] = "seed-2"
-    questions = QUESTIONS + extra_questions
+    spec3 = importlib.util.spec_from_file_location("seed_v3", here / "seed_v3.py")
+    v3 = importlib.util.module_from_spec(spec3)
+    spec3.loader.exec_module(v3)
+    v3_questions = v3.build(q, kp, opts)
+    for x in v3_questions:
+        x["version"] = "seed-3"
+    questions = QUESTIONS + extra_questions + v3_questions
     lessons = LESSONS + extra.LESSONS_V2
-    cards = FLASHCARDS + extra.FLASHCARDS_V2
+    # Flashcard ids are positional (FC-001…): only ever append new lists at the end.
+    cards = FLASHCARDS + extra.FLASHCARDS_V2 + v3.FLASHCARDS_V3
     flash = [{"id": f"FC-{i + 1:03d}", "front": f, "back": b, "explainAr": a, "example": "", "topic": t, "source": "seed"}
              for i, (f, b, a, t) in enumerate(cards)]
     ids = [x["id"] for x in questions]
@@ -818,11 +825,11 @@ def main():
             assert rq in known, f"practice {t['id']} references unknown question {rq}"
     for s_ in pr["sites"]:
         assert s_["url"].startswith(("https://", "http://")), s_["id"]
-    data = {"generator": "tools/seed_bank.py + tools/seed_extra.py", "questions": questions, "logQuestionAdditions": LOG_ADDITIONS,
+    data = {"generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py", "questions": questions, "logQuestionAdditions": LOG_ADDITIONS,
             "lessons": lessons, "flashcards": flash, "practice": extra.PRACTICE}
     out = here.parent / "data/question_seed.json"
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{len(questions)} questions ({len(extra_questions)} reviewed v2), {len(lessons)} lessons, {len(flash)} flashcards, "
+    print(f"{len(questions)} questions ({len(extra_questions)} reviewed v2, {len(v3_questions)} v3), {len(lessons)} lessons, {len(flash)} flashcards, "
           f"{len(extra.PRACTICE['tasks'])} external practice tasks -> {out}")
 
 

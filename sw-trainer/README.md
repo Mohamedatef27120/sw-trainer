@@ -77,7 +77,7 @@ Rebuild data after changing the curriculum: `python tools/seed_bank.py && python
 
 ```
 node --test tests/core.test.js
-python -m unittest tests/test_server.py
+python -m unittest tests/test_server.py tests/test_sql_answers.py
 python server.py &  python tests/e2e_test.py [--log path/to/your/log.md]
 ```
 
@@ -85,7 +85,8 @@ Internal training targets only — not ITI admission conditions; no acceptance o
 
 ## Question bank and sources
 
-* **192 questions**: 15 Day-1 questions from the training log (prompts and model answers only), 65 authored in the first release, and **112 reviewed v2 questions** (`tools/seed_extra.py`). The v2 set is written fresh from the topics in `sources/*.pdf`; where those PDFs are outdated or wrong (Selenium RC, "PUT responses are cacheable", "POST has no size limit", a muddled TDD definition, misstated testing principles…) the questions teach the corrected answer. See `docs/SOURCE_REVIEW.md`.
-* SQL expected results were executed against `lab/sql_practice.sql`.
+* **207 questions**: 15 Day-1 questions from the training log (prompts and model answers only), 65 authored in the first release, **112 reviewed v2 questions** (`tools/seed_extra.py`) and **15 v3 questions** (`tools/seed_v3.py`) that correct claims from two LinkedIn posts (manual-testing notes and a MySQL-centred SQL interview PDF), with a SQL Server focus. The v2 set is written fresh from the topics in `sources/*.pdf`; where those PDFs are outdated or wrong (Selenium RC, "PUT responses are cacheable", "POST has no size limit", a muddled TDD definition, misstated testing principles…) the questions teach the corrected answer. See `docs/SOURCE_REVIEW.md`.
+* SQL expected results were executed against `lab/sql_practice.sql`; `tests/test_sql_answers.py` re-runs every stored SQL answer and the numbers quoted in the v3 questions. SQL Server behaviour that cannot run in SQLite (TRUNCATE rollback, UNIQUE + NULL, NOLOCK) is labelled as documented in Microsoft Learn, not executed.
+* 65 flashcards; ids are positional and append-only (v3 cards are FC-052…065).
 * **External practice** (`docs/PRACTICE_SITES.md`): functional practice only — no load, performance or security testing on public sites; use test accounts and synthetic data; with no written contract the page text is the oracle and everything else is an assumption or a PO question.
 

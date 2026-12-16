@@ -5,7 +5,36 @@
 **Last updated:** 2026-12-16
 **Source of truth:** `main`. The branch `wip/questions-v2` was merged and points at the same commit.
 
-## Last completed task: PDF review + external practice (v2)
+## Last completed task: LinkedIn posts 1 and 2 (v3)
+
+The learner pasted two of the LinkedIn posts that could not be read automatically.
+
+- **Post 1, "Manual Testing Notes" part 1:** 15 of 32 pages arrived.
+  - No practice sites. The only link is a WhatsApp group for a paid JS/TS Playwright course; it is not added (not a practice site, outside the Java-only scope, start date already passed).
+- **Post 2, "100 SQL interview questions" PDF:** 68 pages, MySQL-centred.
+  - No practice sites.
+- **Content added in `sw-trainer/tools/seed_v3.py`** (version `seed-3`; ids encode the curriculum day):
+  - 15 questions: 4 CTFL and 11 SQL. The SQL ones sit on days 21–25 with a SQL Server focus.
+  - 14 flashcards: FC-052…065. Flashcard ids are positional, so only ever append.
+  - Every question teaches the corrected answer. The full list of what is wrong in each post is in `docs/SOURCE_REVIEW.md`, sections 6–7.
+- **Honest data:**
+  - Every SQL result quoted in v3 was executed in SQLite.
+  - New `tests/test_sql_answers.py` re-runs all 13 stored SQL answers, the v3 numbers, and the claims in the source review. All the old v2 answers still match.
+  - SQL Server-only behaviour (TRUNCATE rollback, UNIQUE + NULL, NOLOCK) is labelled "documented, not executed" with Microsoft Learn as the source, and the learner is asked to confirm it in D024-B03.
+- **Seed version:** bumped to `seed-2026-12-16-v3`, so existing users get a "Content updated" activity line. New flashcards are added on the next load; questions come from content.js.
+- **Not committed:** the posts themselves (PDF and page images). They are third-party material and stay with the learner.
+- **Tests on a clean repo copy (2026-12-16):**
+
+  | Suite | Result |
+  |---|---|
+  | Unit | 24 pass + 1 skipped (needs the personal log) |
+  | Server | 5/5 |
+  | SQL answers (`tests/test_sql_answers.py`) | 8/8 |
+  | E2E | 55/55 |
+
+  The rebuild had no warnings. The privacy scan found no learner answers and no new third-party files.
+
+## Previous task: PDF review + external practice (v2)
 
 ### Done and merged to `main`
 
@@ -41,11 +70,16 @@
 
 ### Open items
 
-1. **LinkedIn posts.** `lnkd.in/p/e6d5Kdiq`, `lnkd.in/p/esXtQ_DC` and the LinkedIn activity post could not be read automatically (robots-blocked). If the user pastes their text, add any new resources to `PRACTICE` in `tools/seed_extra.py`:
-   - The data shape is `_SITES` and `_TASKS`.
-   - Keep each task's `day` aligned with the curriculum.
-   - Run `seed_bank.py`, which validates everything.
-2. **Optional ideas, not requested yet:**
+1. **LinkedIn posts:**
+   - Posts 1 and 2 are done (see above).
+   - **Still missing:** the LinkedIn *activity* post.
+   - Part 2 of the manual-testing notes (pages 16–32) may come later.
+   - If the learner pastes more, review it the same way:
+     - Corrections go into a source-review section and `seed_v3.py`, or a new `seed_v4.py` appended the same way.
+     - Practice sites go into `PRACTICE` in `tools/seed_extra.py` (`_SITES`/`_TASKS`, `day` aligned with the curriculum).
+     - Then run `seed_bank.py`, which validates everything.
+2. **Public repo with third-party material.** The repo is public. `sources/*.pdf` and `sw-trainer/data/sources_text.js` (their full extracted text) redistribute other people's PDFs. Owner decision pending: either make the repo private, or untrack those files and add them to `.gitignore`. A full purge needs a history rewrite.
+3. **Optional ideas, not requested yet:**
    - A CSV export of external-practice status.
    - An analytics tile for external practice.
 
@@ -55,7 +89,7 @@
 cd sw-trainer
 python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..
 node --test tests/*.test.js
-python3 -m unittest tests/test_server.py
+python3 -m unittest tests/test_server.py tests/test_sql_answers.py
 python3 server.py &            # then:
 python3 tests/e2e_test.py --chrome /usr/bin/google-chrome
 ```
