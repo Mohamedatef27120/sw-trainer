@@ -4,6 +4,7 @@
 
 **Last updated:** 2026-12-16
 **Source of truth:** `main`. The branch `wip/questions-v2` was merged and points at the same commit.
+**Commit identity:** commit as the repo owner, `Mohamedatef27120 <187138426+Mohamedatef27120@users.noreply.github.com>` (GitHub's private noreply address). Do not commit as Claude and do not add `Co-Authored-By` trailers. The owner removed Claude from the contributors list on 2026-12-16 by rewriting the author of every commit; commit hashes changed then, and content and dates did not.
 
 ## Last completed task: LinkedIn posts 1 and 2 (v3)
 
