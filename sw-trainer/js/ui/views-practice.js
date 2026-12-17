@@ -196,12 +196,17 @@
   // external practice (public practice sites) — status lives in kv as ext:<task id>, so backups include it
   var EXT_FILTER = { site: '', subject: '', status: '' };
   function extRec(id) { return St().get('kv', 'ext:' + id) || { status: 'Not Started' }; }
-  function extUrl(t, sites) { var s = sites[t.site]; return s ? s.url.replace(/\/$/, '') + (t.path === '/' ? '/' : t.path) : '#'; }
+  function extUrl(t, sites) {
+    var s = sites[t.site];
+    if (!s) return '#';
+    var base = t.site === 'shoplab' ? (St().settings().shoplabUrl || s.url) : s.url; // ShopLab lives wherever Settings says
+    return base.replace(/\/$/, '') + (t.path === '/' ? '/' : t.path);
+  }
   function extItem(t, sites, open) {
     var ar = BI.i18n.lang() === 'ar', rec = extRec(t.id), site = sites[t.site] || { name: t.site };
     var qs = St().questions().reduce(function (o, q) { o[q.id] = 1; return o; }, {});
     return '<details' + (open ? ' open' : '') + ' id="' + esc(t.id) + '" data-testid="ext-item"><summary class="row between" style="gap:8px"><span><strong>' + esc(t.id) + '</strong> · <span dir="auto">' + esc(ar ? t.titleAr : t.titleEn) + '</span> ' +
-      '<span class="small muted">' + esc(site.name) + ' · ' + esc(T('day')) + ' ' + U.pad3(t.day) + ' · ' + esc(t.kind) + ' · ' + t.minutes + ' ' + esc(T('minutesShort')) + '</span></span>' + UI.badge(rec.status) + '</summary>' +
+      '<span class="small muted">' + esc(site.name) + ' · ' + esc(T('day')) + ' ' + U.pad3(t.day) + ' · ' + esc(t.kind) + ' · ' + t.minutes + ' ' + esc(T('minutesShort')) + '</span>' + (t.supplementary ? ' <span class="badge info" data-testid="ext-supplementary">' + esc(T('supplementary')) + '</span>' : '') + '</span>' + UI.badge(rec.status) + '</summary>' +
       '<div class="stack" style="margin-top:8px">' + UI.bi(t.taskEn, t.taskAr) +
       '<p class="small"><strong>' + esc(T('deliverable')) + ':</strong> <span dir="auto">' + esc(ar ? t.deliverableAr : t.deliverableEn) + '</span></p>' +
       '<p class="row wrap" style="gap:6px"><a class="btn btn-sm" href="' + esc(extUrl(t, sites)) + '" target="_blank" rel="noopener noreferrer">' + esc(T('openSite')) + ' ↗</a>' +

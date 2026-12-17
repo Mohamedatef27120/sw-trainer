@@ -304,7 +304,7 @@
   {
    "id": "Q015",
    "subject": "ctfl",
-   "topic": "Test Implementation vs",
+   "topic": "Test Implementation vs. Test Execution",
    "type": "scenario",
    "difficulty": "Intermediate",
    "promptEn": "A tester creates test accounts, prepares test data, configures the environment, and arranges test cases into a test suite. The tester then runs the tests, compares actual and expected results, records the outcomes, and reports a defect. Which activities belong to test implementation and which belong to test execution? Explain why.",
@@ -314,7 +314,7 @@
    "modelEn": "",
    "explainAr": "",
    "keyPoints": [],
-   "source": "Beyond ITI coaching log — question text and coach model answer only (no learner answers)",
+   "source": "Beyond ITI coaching log — question text only. The log has no model answer for Q015; the model answer, key points and Arabic explanation were written for SW Trainer from CTFL v4.0.1 section 1.4.1 (2026-12-17).",
    "version": "log",
    "contentDay": 1,
    "chapter": "CTFL Ch.1"

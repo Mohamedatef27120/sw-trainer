@@ -55,6 +55,17 @@ def main():
         pg.on("dialog", lambda d: d.accept("e2e reason"))
         goto(pg, "dashboard"); pg.wait_for_selector("main h1")
 
+        # content correction: an old seeded FC-014 gets the corrected text; due date, reps and history stay
+        pg.evaluate("""() => { const c = BI.store.get('flashcards', 'FC-014');
+            return Promise.all([BI.store.put('flashcards', Object.assign({}, c, { back: 'Likelihood × impact.', explainAr: 'الاحتمال × الأثر.', reps: 3, due: '2030-01-01', history: [{ g: 'good' }] })),
+                                BI.store.put('kv', { id: 'seed', version: 'seed-2026-12-16-v3', at: '2026-12-16T00:00:00Z' })]); }""")
+        pg.reload(); pg.wait_for_selector("main h1"); pg.wait_for_timeout(400)
+        fc = [c for c in idb(pg, "flashcards") if c["id"] == "FC-014"][0]
+        check("content fix: old FC-014 text replaced, study history kept",
+              "convention, not part of the definition" in fc["back"] and fc["reps"] == 3 and fc["due"] == "2030-01-01" and len(fc["history"]) == 1, json.dumps(fc, ensure_ascii=False)[:200])
+        acts = [a_["text"] for a_ in idb(pg, "activity")]
+        check("content fix is logged with the card id", any("Flashcard text updated" in t and "FC-014" in t for t in acts))
+
         # 1-3 curriculum / hours / sessions
         goto(pg, "curriculum")
         check("1 curriculum: 200 session cards over 40 weeks", pg.locator("button.sess").count() == 200 and pg.locator("main h3").count() == 40)
@@ -95,7 +106,8 @@ def main():
         atts = idb(pg, "attempts")
         if real:
             q1 = [x for x in atts if x["questionId"] == "Q001" and x["round"] == 1][0]
-            check("4c original answer kept verbatim", q1["originalAnswer"].startswith("[learner answer removed]"))
+            # compared with the log itself, so no learner text is stored in this public file
+            check("4c original answer kept verbatim", len(q1["originalAnswer"]) > 20 and q1["originalAnswer"].strip()[:120] in log_text)
         goto(pg, "training/practical")
         tp = pg.inner_text("main")
         check("5b imported checkpoint shows next action (TC-002)", "TC-002" in tp)
@@ -235,10 +247,53 @@ def main():
         check("ext: status persists after reload", pg.evaluate("(BI.store.get('kv','ext:EXT-01')||{}).status") == "Completed"
               and pg.inner_text("[data-testid=ext-progress]").startswith("1 / "), pg.inner_text("[data-testid=ext-progress]"))
         pg.screenshot(path=str(shots / "labs_external_practice.png"), full_page=True)
+        check("ext: six supplementary tasks are labelled", pg.locator("[data-testid=ext-supplementary]").count() == 6, str(pg.locator("[data-testid=ext-supplementary]").count()))
+        pg.evaluate("BI.store.setSettings({shoplabUrl:'http://127.0.0.1:9999'})"); goto(pg, "labs/ext/EXT-40")
+        href = pg.locator("#EXT-40 a.btn").first.get_attribute("href")
+        check("ext: ShopLab task follows the ShopLab URL in Settings", href == "http://127.0.0.1:9999/", href)
+        pg.evaluate("BI.store.setSettings({shoplabUrl:'http://127.0.0.1:8765'})")
+
+        # job readiness: evidence only, nothing created
+        before = {s_: len(idb(pg, s_)) for s_ in ["attempts", "bugs", "testCases", "exams", "kv"]}
+        goto(pg, "readiness")
+        rows = pg.locator("[data-testid=readiness-row]")
+        status = {rows.nth(i).get_attribute("data-skill"): rows.nth(i).get_attribute("data-status") for i in range(rows.count())}
+        check("readiness: one row per market skill", rows.count() == 17 and pg.locator("[data-testid=readiness-rules]").count() == 1, str(rows.count()))
+        check("readiness: English is shown as not measurable", status.get("english") == "unmeasured")
+        check("readiness: designed test case and completed practice count as practice", status.get("testcases") in ("practiceOnly", "both"), str(status.get("testcases")))
+        check("readiness: hypothetical bug is not counted as evidence", status.get("defects") in ("none", "answersOnly") and pg.locator("[data-skill=defects] [data-info=bugsHypothetical][data-n='1']").count() == 1
+              and pg.locator("[data-skill=defects] [data-kind=bugsObserved][data-n='0']").count() == 1,
+              pg.inner_text("[data-skill=defects]")[:200])
+        check("readiness: no percentage score on the page", not re.search(r"\b\d{1,3}\s?%", pg.inner_text("main").split("\n", 2)[-1].replace("80%", "").replace("90%", "")))
+        after = {s_: len(idb(pg, s_)) for s_ in before}
+        check("readiness: opening the page creates or changes nothing", before == after, f"{before} vs {after}")
+        unnamed_r = pg.evaluate("""() => [...document.querySelectorAll('main a[href], main button')].filter(el => !(el.textContent || el.getAttribute('aria-label') || '').trim()).length""")
+        check("readiness: links and buttons have names", unnamed_r == 0)
+        pg.click("[data-act=lang]"); pg.wait_for_timeout(300)
+        check("readiness: English labels after toggle", "Job Readiness" in pg.inner_text("main h1") and pg.evaluate("document.documentElement.dir") == "ltr")
+        pg.screenshot(path=str(shots / "readiness_en.png"), full_page=True)
+        pg.click("[data-act=lang]"); pg.wait_for_timeout(300)
+        pg.screenshot(path=str(shots / "readiness_ar.png"), full_page=True)
+        goto(pg, "library/doc/DOC-REPORTS-JOB-MARKET-EGYPT-MD")
+        check("library: job market report available", "Selenium" in pg.inner_text("main") and "L01" in pg.inner_text("main"))
+        goto(pg, "bank/NF-8402")
+        check("bank: v4 mobile question present", "device mode" in pg.inner_text("main"))
         goto(pg, "library/doc/DOC-SW-TRAINER-DOCS-SOURCE-REVIEW-MD")
         check("library: source review doc available", "Selenium RC" in pg.inner_text("main"))
         goto(pg, "bank/AU-5803")
         check("bank: reviewed v2 question present", "getDomProperty" in pg.inner_text("main"))
+
+        # content upgrade keeps every learner record (simulates opening v4 over data saved by v3)
+        stores = ["attempts", "weaknesses", "reviews", "testCases", "bugs", "exams", "studySessions", "flashcards", "evidence"]
+        snap = {s_: sorted(json.dumps(r_, sort_keys=True, ensure_ascii=False) for r_ in idb(pg, s_)) for s_ in stores}
+        kv_before = {r_["id"]: r_ for r_ in idb(pg, "kv") if r_["id"].startswith(("ext:", "lab:", "position", "settings"))}
+        pg.evaluate("BI.store.put('kv', { id: 'seed', version: 'seed-2026-12-16-v3', at: '2026-12-16T00:00:00Z' })")
+        pg.reload(); pg.wait_for_selector("main h1"); pg.wait_for_timeout(500)
+        snap2 = {s_: sorted(json.dumps(r_, sort_keys=True, ensure_ascii=False) for r_ in idb(pg, s_)) for s_ in stores}
+        kv_after = {r_["id"]: r_ for r_ in idb(pg, "kv") if r_["id"] in kv_before}
+        changed = [s_ for s_ in stores if snap[s_] != snap2[s_]]
+        check("upgrade: every learner record unchanged after a content update", not changed and all(kv_after.get(k) == v for k, v in kv_before.items()), str(changed))
+        check("upgrade: a 'Content updated' line is logged", any("Content updated (seed-2026-12-17-v4)" in a_["text"] for a_ in idb(pg, "activity")))
 
         # 16 backup → reset → restore
         goto(pg, "settings")
@@ -290,7 +345,7 @@ def main():
         m.click("[data-act=menu]"); m.wait_for_timeout(300)
         check("mobile: menu opens", m.evaluate("document.getElementById('nav').classList.contains('open')"))
         m.screenshot(path=str(shots / "menu_mobile.png"))
-        for route in ["dashboard", "bank", "testcases", "exams", "planner", "analytics", "weaknesses/reviews", "labs/LAB-001", "labs/ext", "library/lesson/D001-B01"]:
+        for route in ["dashboard", "bank", "testcases", "exams", "planner", "analytics", "weaknesses/reviews", "labs/LAB-001", "labs/ext", "library/lesson/D001-B01", "readiness"]:
             m.goto(URL + "#/" + route); m.wait_for_timeout(300)
             if m.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2"):
                 check(f"mobile overflow on {route}", False)

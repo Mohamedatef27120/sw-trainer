@@ -14,9 +14,17 @@
     return d;
   }
   var REVIEW_OFFSETS = [1, 3, 7, 14];
-  /** ASSESSMENT.md: +1/+3/+7/+14 calendar days, moved to the next study day when needed. */
+  /** ASSESSMENT.md: +1/+3/+7/+14 calendar days, moved to the next study day when needed.
+   *  After a rest-day shift two offsets can land on the same day (from a Thursday with Fri/Sat off, +1 and +3 both
+   *  become Sunday). Every review is kept: a later one moves to the next study day after the review before it. */
   function reviewDates(fromIso, restDays) {
-    return REVIEW_OFFSETS.map(function (n) { return nextStudyDay(util.addDays(fromIso, n), restDays); });
+    var out = [];
+    REVIEW_OFFSETS.forEach(function (n) {
+      var d = nextStudyDay(util.addDays(fromIso, n), restDays);
+      if (out.length && d <= out[out.length - 1]) d = nextStudyDay(util.addDays(out[out.length - 1], 1), restDays);
+      out.push(d);
+    });
+    return out;
   }
   function reviewState(review, todayIso) {
     if (review.status !== 'Pending') return review.status;

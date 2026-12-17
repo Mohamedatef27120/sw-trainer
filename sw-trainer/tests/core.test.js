@@ -152,6 +152,17 @@ test('weakness mastery requires independent reassessment on a new question', () 
 test('spaced review dates skip rest days', () => {
   // Friday=5, Saturday=6 rest; 2026-12-16 is a Wednesday
   assert.deepEqual(rules.reviewDates('2026-12-16', [5, 6]), ['2026-12-17', '2026-12-20', '2026-12-23', '2026-12-30']);
+  // from a Thursday, +1 (Fri) and +3 (Sun) used to collapse into one Sunday review; all four stay now
+  assert.deepEqual(rules.reviewDates('2026-12-17', [5, 6]), ['2026-12-20', '2026-12-21', '2026-12-24', '2026-12-31']);
+  // four distinct, increasing study days from every weekday, with common rest-day settings
+  [[], [5], [5, 6], [6, 0], [0, 5, 6]].forEach(rest => {
+    for (let i = 0; i < 7; i++) {
+      const from = util.addDays('2026-12-14', i), ds = rules.reviewDates(from, rest);
+      assert.equal(new Set(ds).size, 4, from + ' ' + rest);
+      ds.forEach((d, k) => { assert.ok(rules.isStudyDay(d, rest), d); if (k) assert.ok(d > ds[k - 1], from + ' order'); });
+      assert.ok(ds[0] > from);
+    }
+  });
   assert.equal(rules.nextStudyDay('2026-12-18', [5, 6]), '2026-12-20');
   assert.equal(rules.reviewState({ status: 'Pending', due: '2026-12-10' }, '2026-12-16'), 'Overdue');
 });
@@ -294,11 +305,11 @@ test('question bank integrity', () => {
   content.questions.forEach(q => {
     assert.ok(q.promptEn, q.id + ' prompt');
     if (q.options && q.options.length) assert.ok(q.options.some(o => o.id === q.correct), q.id + ' correct option');
-    if (q.id !== 'Q015') assert.ok(q.modelEn, q.id + ' model answer');
+    assert.ok(q.modelEn, q.id + ' model answer');
   });
   ['Q007', 'Q008'].forEach(id => assert.equal(content.questions.find(q => q.id === id).type, 'mcq'));
-  // reviewed v2 and v3 ids encode their curriculum day (e.g. AU-5903 → day 59); older ids are kept stable for history links
-  content.questions.filter(q => q.version === 'seed-2' || q.version === 'seed-3').forEach(q => {
+  // reviewed v2, v3 and v4 ids encode their curriculum day (e.g. AU-5903 → day 59); older ids are kept stable for history links
+  content.questions.filter(q => ['seed-2', 'seed-3', 'seed-4'].includes(q.version)).forEach(q => {
     assert.equal(q.id.replace(/^[A-Z]+-/, '').slice(0, -2), String(q.contentDay), q.id + ' day');
   });
 });
@@ -315,6 +326,59 @@ test('v3 set from the LinkedIn posts is present and flashcard ids stay append-on
   // SQL Server claims that cannot run in SQLite are labelled as documented, not executed
   ['SQL-2105', 'SQL-2402', 'SQL-2403'].forEach(id =>
     assert.match(content.questions.find(q => q.id === id).source, /documented, not executed/, id));
+});
+
+test('Q015 has a model answer and says who wrote it', () => {
+  const q = content.questions.find(x => x.id === 'Q015');
+  assert.equal(q.topic, 'Test Implementation vs. Test Execution');
+  assert.match(q.source, /question text only/);
+  assert.match(q.source, /written for SW Trainer from CTFL v4\.0\.1/);
+  assert.ok(q.keyPoints.length >= 4 && q.explainAr && q.hint);
+});
+
+test('v4 set: market gaps, sourced, bilingual, append-only flashcards', () => {
+  const v4 = content.questions.filter(q => q.version === 'seed-4');
+  assert.deepEqual(v4.map(q => q.id).sort(), ['EN-3203', 'HR-9802', 'HR-9803', 'MN-1402', 'MN-1403', 'NF-8402', 'NF-8403', 'NF-8404']);
+  v4.forEach(q => {
+    assert.ok(q.promptAr && q.explainAr && q.modelEn, q.id + ' bilingual');
+    assert.match(q.source, /Authored/, q.id + ' says it was authored');
+  });
+  ['HR-9802', 'HR-9803'].forEach(id => assert.match(content.questions.find(q => q.id === id).source, /coaching guidance/));
+  const fc = id => content.flashcards.find(f => f.id === id);
+  assert.equal(fc('FC-065').front, 'Running total', 'v3 cards keep their ids');
+  assert.equal(fc('FC-066').front, 'Device mode = real device?');
+  assert.equal(content.flashcards.length, 71);
+});
+
+test('content corrections from the 2026-12-17 audit are in place', () => {
+  const q = id => content.questions.find(x => x.id === id);
+  const fc = id => content.flashcards.find(f => f.id === id);
+  assert.match(q('API-401').modelEn, /PATCH is not idempotent by definition \(RFC 5789\)/);
+  assert.doesNotMatch(q('AU-5901').modelEn, /never the right choice/);
+  assert.doesNotMatch(fc('FC-014').back, /^Likelihood × impact\.$/);
+  assert.match(fc('FC-014').back, /convention, not part of the definition/);
+  assert.match(fc('FC-040').back, /Check the current entry at glossary\.istqb\.org/);
+  assert.match(fc('FC-018').back, /PATCH and POST are not idempotent by definition/);
+});
+
+test('supplementary practice adds no hours and keeps the public-site rules', () => {
+  const sup = content.practice.tasks.filter(t => t.supplementary);
+  assert.deepEqual(sup.map(t => t.id), ['EXT-39', 'EXT-40', 'EXT-41', 'EXT-42', 'EXT-43', 'EXT-44']);
+  sup.forEach(t => {
+    assert.match(t.taskEn, /no extra hours/, t.id);
+    assert.match(t.taskAr, /من غير ساعات زيادة/, t.id);
+  });
+  const shop = content.practice.sites.find(s => s.id === 'shoplab');
+  assert.match(shop.url, /^http:\/\/127\.0\.0\.1:/, 'ShopLab stays local');
+  // throttling and emulation happen on ShopLab, never on a public site
+  sup.filter(t => /throttl|slower network/i.test(t.taskEn)).forEach(t => assert.equal(t.site, 'shoplab', t.id));
+  // nothing is passed without a real result
+  assert.match(content.practice.tasks.find(t => t.id === 'EXT-39').taskEn, /never mark it passed/);
+  assert.ok(content.practice.rules.some(r => /simulated/.test(r.en) && /Blocked/.test(r.en)));
+  // the 600-hour plan is untouched
+  assert.equal(content.blocks.reduce((s, b) => s + b.minutes, 0), 36000);
+  ['DOC-REPORTS-JOB-MARKET-EGYPT-MD', 'DOC-REPORTS-GAP-ANALYSIS-MD', 'DOC-REPORTS-SOURCES-REGISTER-MD'].forEach(id =>
+    assert.ok(content.documents.some(d => d.id === id), id));
 });
 
 test('external practice data is consistent and safe', () => {

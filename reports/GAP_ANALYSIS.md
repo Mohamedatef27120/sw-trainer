@@ -1,0 +1,71 @@
+# تحليل الفجوات: المنهج قصاد سوق الشغل وITI
+
+- التاريخ: 2026-12-17
+- المدخلات:
+  - `JOB_MARKET_EGYPT.md`: 25 إعلان حديث.
+  - بروشور ITI (يوليو 2026).
+  - `curriculum/WEEK_01.md` لحد `WEEK_20.md`.
+  - بنك الأسئلة ومهام التدريب الخارجي.
+
+## 0) الثوابت اللي متغيرتش
+
+- 600 ساعة: 360 بلوك، و200 جلسة كل واحدة 180 دقيقة، على 40 أسبوع (3 ساعات في اليوم، 5 أيام في الأسبوع). كل إضافة تحت متحطة جوه بلوكات موجودة، ومفيش ساعة زيادة.
+- الـManual قبل الـAutomation:
+  - أسابيع 1–4: CTFL وتصميم وتنفيذ على ShopLab.
+  - أسابيع 8–11: Java.
+  - Selenium من أسبوع 12.
+- البرمجة Java بس، من غير C/C++.
+- ShopLab متغيرش، وعيوبه المزروعة متذكرتش في أي مكان.
+
+## 1) المغطي فعلًا في المنهج
+
+| Skill | Where in the curriculum | Bank before this update |
+|---|---|---|
+| Test case design and techniques | Weeks 1–4, ShopLab labs | CT-601…CT-903, MN-1xx–3xx |
+| Defect reports, severity/priority | Day 14 (D014-B01, D014-B03) | CT-1401, CT-1402, MN-201, MN-203 |
+| SDLC/STLC, requirements, acceptance criteria | Weeks 1 and 7 (D031) | CT-203, CT-30x, CT-1001 |
+| SQL / SQL Server | Daily SQL blocks in weeks 1–4, week 5 | 32 questions + SQL Notebook |
+| API / Postman / REST Assured | Weeks 3, 5, 15 | 21 questions |
+| Java and OOP | Weeks 8–11 | 24 questions |
+| Selenium, TestNG, POM, Maven | Weeks 12–14 | 34 automation questions |
+| CI (GitHub Actions) | Week 15 | AU-7301, AU-7302 |
+| Git | Weeks 7, 15, 20 | EN-3201, EN-3103, EN-3301 |
+| Agile / Scrum | Week 7 (D031–D035) | EN-3101, EN-3102, EN-3202 |
+| CT-GenAI | Week 16 | 4 genai questions |
+| Performance (local), mobile, accessibility | Week 17 (days 81–85) | NF-8101, NF-8301, NF-8401, NF-8501 |
+| Security, Docker, Playwright | Weeks 6 and 18 | FD-3002 |
+| CV, LinkedIn, GitHub | Day 35 gate, day 98 | HR-9601…HR-9901 |
+
+## 2) فجوات اتلاقت واتقفلت
+
+| Gap | Market evidence | Added | Sits inside |
+|---|---|---|---|
+| Defect tracker workflow (Jira) | Named in 5 listings, and in Flash's tool list | MN-1402, FC-069, EXT-39, EXT-43, Jira site entry | D014-B03, D032-B03 |
+| Mobile test conditions; limits of emulation | 7 listings; the bank had no mobile question | NF-8402, NF-8403, FC-066, EXT-40, EXT-41 | D084-B02 |
+| Cross-browser evidence | 2 listings | NF-8404, EXT-42 | D084-B03 |
+| Daily Scrum per the 2020 Scrum Guide | Agile in 3 listings | EN-3203, FC-068 | D032 |
+| Acceptance-criteria formats, user story 3 C's | Requirements and acceptance criteria in 7 listings | FC-070, FC-071 | D031 |
+| Specific bug titles in English | Defect reporting in 13 listings | MN-1403 | D014 |
+| Honest CV and public portfolio | Degree barriers in several listings | HR-9802, HR-9803, EXT-44 | D098 |
+| Evidence view per market skill | — | Job Readiness page (Assess menu) | No study time |
+
+كل المهام الجديدة متعلّمة "تكميلي · من غير ساعات زيادة"، وكل مهمة مكتوب فيها البلوك اللي بتتعمل جواه.
+
+## 3) فجوات معروفة واتسابت عن قصد
+
+1. **C/C++.** بروشور ITI فيه OOP بـC++ في الـFundamentals، وكورسات ما قبل المقابلة فيها C وC++.
+   - ده قرارك، ومتسجل في `SOURCE_MAP.md` وفي درس `L-ITI-ADMISSION`، وSW Trainer بيعلّم الـOOP بـJava.
+   - **الخطر:** الامتحان التقني في ITI ممكن يبقى فيه syntax بتاع C/C++.
+   - المنهج مش هيتغير غير لو إنت قررت.
+2. **Appium وautomation للموبايل native.** تنافسي، ومش داخل في الـ600 ساعة. ممكن تبدأه بعد أول وظيفة.
+3. **Cypress وJavaScript.** ظهروا في 4 إعلانات. المسار Java، والـPlaywright بتاع أسبوع 18 مقدمة بس.
+4. **Python.** ظهرت في 5 إعلانات، أغلبها وظايف متخصصة (EDA وautomotive وAI). حسب قاعدتك، Python للتشغيل بس.
+5. **أدوات خاصة بشركات معينة:** LoadRunner وALM Octane وKatalon، والألماني، والـautomotive والـEDA. دي برا نطاق المنهج.
+6. **شرط المؤهل (CS أو هندسة).** المنهج ميقدرش يقفل الفجوة دي. اللي بيخفف أثرها: ITI، وportfolio بأدلة حقيقية، والتقديم على الوظايف اللي بتقبل خبرة عملية مكافئة.
+
+## 4) ترتيب الأولويات من غير ساعات زيادة
+
+1. خلّص الأساسي الأول: test cases بتتنفذ بدليل، وbug reports حقيقية، وإجابات مستقلة في CTFL.
+2. بعد كده الحاجات المتكررة: SQL وAPI وSelenium/Java.
+3. المهام التكميلية تتعمل في بلوكاتها: EXT-39 يوم 14، وEXT-43 يوم 32، وEXT-40 لـEXT-42 يوم 84، وEXT-44 يوم 98.
+4. صفحة الجاهزية بتوريك المهارة اللي فيها إجابات بس، أو شغل عملي بس، أو مفيهاش دليل خالص. ابدأ بالأساسي اللي مفيهوش دليل.

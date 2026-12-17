@@ -1,5 +1,5 @@
 {
- "generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py",
+ "generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py",
  "questions": [
   {
    "id": "CT-201",
@@ -937,7 +937,7 @@
    "hint": "",
    "keyPoints": [
     {
-     "en": "Likelihood × impact",
+     "en": "Likelihood and impact",
      "ar": "الاحتمال والأثر",
      "kw": [
       "likelihood",
@@ -1706,8 +1706,8 @@
      ]
     }
    ],
-   "modelEn": "PUT replaces the target resource with the representation sent; PATCH applies a partial modification. An operation is idempotent if repeating the same request has the same effect on server state as making it once (GET, PUT, DELETE are defined as idempotent). POST /api/checkout is not idempotent: a successful checkout creates an order and empties the cart; per REQ-O03 an immediate second checkout must fail and must not create another order.",
-   "explainAr": "الـPUT بيستبدل الـresource كله باللي بعته. الـPATCH بيعدّل جزء منه بس.\n\nالـidempotent معناها إنك لو كررت نفس الطلب أكتر من مرة، أثره على السيرفر يبقى زي ما عملته مرة واحدة. GET وPUT وDELETE متعرّفين إنهم idempotent.\n\nالـPOST /api/checkout مش idempotent: أول مرة بيعمل order ويفضّي السلة. وحسب REQ-O03، لو عملت checkout تاني على طول لازم يفشل وميعملش order جديد.",
+   "modelEn": "PUT creates or replaces the target resource with the representation sent; PATCH applies a partial modification. An operation is idempotent if repeating the same request has the same effect on server state as making it once: RFC 9110 defines PUT, DELETE and the safe methods (GET, HEAD, OPTIONS, TRACE) as idempotent. PATCH is not idempotent by definition (RFC 5789), although a particular PATCH request can be designed to be. POST /api/checkout is not idempotent: a successful checkout creates an order and empties the cart; per REQ-O03 an immediate second checkout must fail and must not create another order.",
+   "explainAr": "الـPUT بيستبدل الـresource كله باللي بعته. الـPATCH بيعدّل جزء منه بس.\n\nالـidempotent معناها إنك لو كررت نفس الطلب أكتر من مرة، أثره على السيرفر يبقى زي ما عملته مرة واحدة. حسب RFC 9110، الـPUT والـDELETE والـsafe methods (GET وHEAD وOPTIONS وTRACE) idempotent.\n\nالـPATCH مش idempotent بالتعريف (RFC 5789)، بس ممكن تصمم طلب PATCH معين يبقى idempotent.\n\nالـPOST /api/checkout مش idempotent: أول مرة بيعمل order ويفضّي السلة. وحسب REQ-O03، لو عملت checkout تاني على طول لازم يفشل وميعملش order جديد.",
    "example": "",
    "options": [],
    "correct": null,
@@ -7311,8 +7311,8 @@
    "promptAr": "امتى الـFluentWait (polling مخصص وignore لـexceptions) يبقى أحسن اختيار؟",
    "hint": "",
    "keyPoints": [],
-   "modelEn": "B — when you need to control the polling interval and ignore specific exceptions (e.g., StaleElementReferenceException) while waiting for a condition such as a slowly updating value. WebDriverWait is a FluentWait with sensible defaults; Thread.sleep is never the right choice.",
-   "explainAr": "الإجابة B: لما تحتاج تتحكم في فترة الـpolling، وتتجاهل exceptions معينة زي StaleElementReferenceException وإنت مستني شرط، زي قيمة بتتحدث ببطء. الـWebDriverWait أصلًا FluentWait بإعدادات جاهزة. والـThread.sleep عمره ما بيكون الاختيار الصح.",
+   "modelEn": "B — when you need to control the polling interval and ignore specific exceptions (e.g., StaleElementReferenceException) while waiting for a condition such as a slowly updating value. WebDriverWait is a FluentWait with sensible defaults. Thread.sleep only pauses for a fixed time and does not wait for a condition: too short and the test is flaky, too long and the suite is slow, so avoid it for synchronisation.",
+   "explainAr": "الإجابة B: لما تحتاج تتحكم في فترة الـpolling، وتتجاهل exceptions معينة زي StaleElementReferenceException وإنت مستني شرط، زي قيمة بتتحدث ببطء. الـWebDriverWait أصلًا FluentWait بإعدادات جاهزة. أما الـThread.sleep فبيوقف وقت ثابت ومش بيستنى شرط: لو قصير التست يبقى flaky، ولو طويل الـsuite تبطأ، فمتستخدموش للمزامنة.",
    "example": "",
    "options": [
     {
@@ -10027,6 +10027,536 @@
    "source": "Authored for SW Trainer — topic from LinkedIn post 2 (100 SQL interview questions PDF); answer corrected for SQL Server",
    "version": "seed-3",
    "chapter": "SQL Server indexes"
+  },
+  {
+   "id": "MN-1402",
+   "subject": "manual",
+   "topic": "A defect report in a tracker (Jira)",
+   "contentDay": 14,
+   "type": "scenario",
+   "difficulty": "Intermediate",
+   "promptEn": "Your team tracks defects in Jira. You observed a failure while running a test case on a practice site. Which items should the ticket contain according to CTFL v4.0.1 (5.5), and which parts depend on how your team configured Jira?",
+   "promptAr": "فريقك بيتابع العيوب على Jira، وإنت لقيت failure وإنت بتنفذ test case على موقع تدريب. التيكت لازم يبقى فيه إيه حسب CTFL v4.0.1 (5.5)؟ وإيه الأجزاء اللي بتعتمد على طريقة إعداد فريقك لـJira؟",
+   "hint": "ابدأ بقايمة CTFL 5.5، وبعدين فكّر: إيه اللي Jira بيفرضه، وإيه اللي فريقك اختاره؟",
+   "keyPoints": [
+    {
+     "en": "Reproducible description: steps, data, environment",
+     "ar": "وصف يتكرر: خطوات وبيانات وبيئة",
+     "kw": [
+      "steps",
+      "reproduc",
+      "environment",
+      "خطوات",
+      "بيئة"
+     ]
+    },
+    {
+     "en": "Expected vs actual results",
+     "ar": "المتوقع والفعلي",
+     "kw": [
+      "expected",
+      "actual",
+      "متوقع",
+      "فعلي"
+     ]
+    },
+    {
+     "en": "Severity and priority are separate",
+     "ar": "الـseverity غير الـpriority",
+     "kw": [
+      "severity",
+      "priority"
+     ]
+    },
+    {
+     "en": "References / traceability to the test case",
+     "ar": "ربط بالـtest case",
+     "kw": [
+      "reference",
+      "test case",
+      "trace",
+      "ربط"
+     ]
+    },
+    {
+     "en": "Workflow and fields are team-configured (Severity is a custom field in Jira)",
+     "ar": "الـworkflow والحقول بيحددها الفريق",
+     "kw": [
+      "workflow",
+      "custom",
+      "configur",
+      "team",
+      "فريق"
+     ]
+    }
+   ],
+   "modelEn": "Use the items CTFL v4.0.1 (5.5) lists for a defect report:\n- a unique identifier (the tracker assigns it) and a title that summarises the anomaly;\n- the date, the author and their role;\n- the test object and the test environment (build or version, browser, OS, URL);\n- the context: the test case being run, the test data, the technique;\n- a description that lets someone reproduce it: preconditions, numbered steps, logs, screenshots or a recording;\n- expected and actual results;\n- severity (impact), priority to fix, status;\n- references, such as the test case ID.\n\nTeam-specific: the workflow (statuses and transitions), which fields are mandatory, the severity and priority scales, components and labels. Jira has a built-in Priority field but no built-in Severity field; teams that need severity add it as a custom field. So ask how your team records impact versus urgency instead of assuming.\n\nGood habits: search for duplicates first, one failure per ticket, attach the evidence, and keep personal data out of screenshots.",
+   "explainAr": "استخدم عناصر الـdefect report اللي في CTFL v4.0.1 (5.5):\n- رقم مميز (الأداة بتديهوله) وعنوان بيلخص المشكلة.\n- التاريخ، ومين كتبه ودوره.\n- الـtest object والبيئة: الـbuild أو الإصدار، والمتصفح، ونظام التشغيل، والـURL.\n- السياق: الـtest case اللي كنت بتنفذها، والـtest data، والتكنيك.\n- وصف يخلي أي حد يكرر المشكلة: الشروط المسبقة، وخطوات مترقمة، وlogs أو screenshots أو تسجيل.\n- الـexpected والـactual.\n- الـseverity (الأثر)، والـpriority (أولوية الإصلاح)، والـstatus.\n- مراجع، زي رقم الـtest case.\n\nالحاجات اللي بتختلف من فريق للتاني: الـworkflow (الحالات والانتقالات)، والحقول الإجبارية، ومقياس الـseverity والـpriority، والـcomponents والـlabels.\n\nJira فيه حقل Priority جاهز، لكن مفيهوش حقل Severity جاهز. الفرق اللي محتاجاه بتضيفه كـcustom field. عشان كده اسأل فريقك بيسجلوا الأثر والاستعجال إزاي، متفترضش.\n\nعادات كويسة: دوّر على تيكت مكرر الأول، وكل failure في تيكت لوحده، وارفق الدليل، وشيل أي بيانات شخصية من الـscreenshots.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer — CTFL v4.0.1 section 5.5; Jira facts from Atlassian's issue tracker (JRASERVER-5500 'Severity field is not a default field') and Atlassian Community answers, checked 2026-12-17",
+   "version": "seed-4",
+   "chapter": "CTFL 5.5 · Defect tracking"
+  },
+  {
+   "id": "MN-1403",
+   "subject": "manual",
+   "topic": "Bug titles a developer understands",
+   "contentDay": 14,
+   "type": "written",
+   "difficulty": "Beginner",
+   "promptEn": "Rewrite these vague bug titles for a fictional online shop so a developer understands the problem from the title alone: (1) 'Login not working' (2) 'Cart bug' (3) 'Error on checkout'.",
+   "promptAr": "عندك 3 عناوين bugs مش واضحة لمتجر أونلاين وهمي. اكتبها من تاني بحيث المطور يفهم المشكلة من العنوان لوحده: (1) 'Login not working' (2) 'Cart bug' (3) 'Error on checkout'.",
+   "hint": "اسأل 3 أسئلة: فين؟ حصل إيه بالظبط؟ وامتى بيحصل؟",
+   "keyPoints": [
+    {
+     "en": "Where: feature or page",
+     "ar": "فين: الميزة أو الصفحة",
+     "kw": [
+      "login:",
+      "cart:",
+      "checkout:",
+      "page",
+      "feature"
+     ]
+    },
+    {
+     "en": "What happens (observed behaviour)",
+     "ar": "إيه اللي بيحصل",
+     "kw": [
+      "shows",
+      "resets",
+      "stays",
+      "displays",
+      "returns",
+      "بيظهر"
+     ]
+    },
+    {
+     "en": "Condition / trigger",
+     "ar": "الشرط أو المسبب",
+     "kw": [
+      "after",
+      "when",
+      "with",
+      "only",
+      "بعد",
+      "لما"
+     ]
+    },
+    {
+     "en": "Specific, no vague words",
+     "ar": "محدد ومن غير كلام عام",
+     "kw": [
+      "specific",
+      "vague",
+      "short",
+      "محدد"
+     ]
+    }
+   ],
+   "modelEn": "A good title names where it happens, what happens and under which condition, without vague words ('not working', 'bug', 'issue') or blame. Examples for a fictional shop:\n1. 'Login: valid email and password show \"Account locked\" for a newly registered account'\n2. 'Cart: quantity resets to 1 after page refresh'\n3. 'Checkout: \"Pay\" button stays disabled after a valid card is entered (Firefox only)'\n\nKeep it short (the description holds the steps, data and environment) and put one problem in each ticket. CTFL v4.0.1 (5.5) asks for a title with a short summary of the anomaly; the wording pattern here is common practice, not a standard.",
+   "explainAr": "العنوان الكويس بيقول المشكلة فين، وإيه اللي بيحصل، وتحت أنهي شرط، من غير كلام عام زي 'not working' أو 'bug' ومن غير لوم.\n\nأمثلة لمتجر وهمي:\n1. 'Login: valid email and password show \"Account locked\" for a newly registered account'\n2. 'Cart: quantity resets to 1 after page refresh'\n3. 'Checkout: \"Pay\" button stays disabled after a valid card is entered (Firefox only)'\n\nخليه قصير، لأن الخطوات والبيانات والبيئة مكانهم الوصف، وكل مشكلة في تيكت لوحدها. CTFL v4.0.1 (5.5) بيطلب عنوان فيه ملخص قصير للمشكلة، أما الصيغة دي فعُرف شائع مش standard.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer — CTFL v4.0.1 (2024-09-15), sections 4.5 and 5.5",
+   "version": "seed-4",
+   "chapter": "CTFL 5.5 · Bug reporting in English"
+  },
+  {
+   "id": "NF-8402",
+   "subject": "nonfunctional",
+   "topic": "What device mode cannot tell you",
+   "contentDay": 84,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "You tested ShopLab's cart in Chrome DevTools device mode with a phone preset. Which conclusion is NOT supported by that evidence alone?",
+   "promptAr": "اختبرت سلة ShopLab في device mode بتاع Chrome DevTools بإعداد موبايل. أنهي استنتاج الدليل ده لوحده ميدعموش؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — device mode is a first-order approximation. Chrome's documentation says it simulates the mobile experience from your desktop and does not run your code on a mobile device, and some aspects, such as the mobile CPU architecture, can never be simulated. The ISTQB Mobile Application Testing syllabus (4.3.1) makes the same point: an emulator cannot fully replace a device. Report device-mode results as 'emulated (Chrome DevTools, <preset>)' and confirm important behaviour on a real device. A, B and D are things device mode does show: the layout at that viewport, the emulated orientation and touch, and the media-query breakpoints.",
+   "explainAr": "الإجابة C. الـdevice mode تقريب أولي: توثيق Chrome بيقول إنه بيحاكي تجربة الموبايل من الكمبيوتر بتاعك ومش بيشغّل الكود على موبايل فعلًا، وفيه حاجات عمرها ما هتتحاكى، زي معمارية الـCPU بتاع الموبايل.\n\nمنهج ISTQB Mobile Application Testing (4.3.1) بيقول نفس الكلام: الـemulator مش بديل كامل للجهاز.\n\nاكتب نتايج الـdevice mode على إنها 'emulated' مع اسم الإعداد، واتأكد من السلوك المهم على جهاز حقيقي. A وB وD حاجات الـdevice mode بيوريها فعلًا: شكل الصفحة على المقاس ده، والاتجاه واللمس المتحاكيين، والـbreakpoints.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "How the cart is laid out at that viewport width and pixel ratio"
+    },
+    {
+     "id": "B",
+     "text": "How the page reacts to the orientation and touch settings you emulated"
+    },
+    {
+     "id": "C",
+     "text": "That the cart performs and behaves the same on a real phone"
+    },
+    {
+     "id": "D",
+     "text": "Which media-query breakpoints apply to the cart page"
+    }
+   ],
+   "correct": "C",
+   "rationale": "",
+   "source": "Authored for SW Trainer — ISTQB Mobile Application Testing syllabus v1.0 (2019), sections 2.1, 2.2, 2.3 and 4.3.1; Chrome DevTools documentation 'Simulate mobile devices with device mode' (checked 2026-12-17)",
+   "version": "seed-4",
+   "chapter": "Mobile testing"
+  },
+  {
+   "id": "NF-8403",
+   "subject": "nonfunctional",
+   "topic": "Mobile-specific test conditions",
+   "contentDay": 84,
+   "type": "scenario",
+   "difficulty": "Intermediate",
+   "promptEn": "ShopLab's requirements describe desktop behaviour only. List test conditions you would add for using the cart on a phone browser, and say how you would write their expected results.",
+   "promptAr": "متطلبات ShopLab بتوصف سلوك الديسكتوب بس. اكتب test conditions هتضيفها لاستخدام السلة من متصفح موبايل، وقول هتكتب الـexpected results بتاعتها إزاي.",
+   "hint": "فكّر في الحاجات اللي بتحصل للموبايل ومبتحصلش للابتوب على مكتب: إيه اللي بيقاطعك؟ وإيه اللي بيتغير وإنت ماشي؟",
+   "keyPoints": [
+    {
+     "en": "Orientation changes keep state",
+     "ar": "تغيير الاتجاه مع الحفاظ على الحالة",
+     "kw": [
+      "orientation",
+      "landscape",
+      "portrait",
+      "اتجاه"
+     ]
+    },
+    {
+     "en": "Interrupts (call, notification, app switch)",
+     "ar": "المقاطعات: مكالمة وإشعار",
+     "kw": [
+      "interrupt",
+      "call",
+      "notification",
+      "مقاطع",
+      "مكالمة",
+      "إشعار"
+     ]
+    },
+    {
+     "en": "Network loss or switch, no data loss",
+     "ar": "قطع أو تغيير الشبكة",
+     "kw": [
+      "network",
+      "offline",
+      "connectivity",
+      "شبكة",
+      "النت"
+     ]
+    },
+    {
+     "en": "Screen sizes and densities",
+     "ar": "مقاسات وكثافات الشاشة",
+     "kw": [
+      "screen",
+      "size",
+      "density",
+      "viewport",
+      "شاشة",
+      "مقاس"
+     ]
+    },
+    {
+     "en": "Expected results are assumptions / PO questions",
+     "ar": "الـexpected افتراض أو سؤال للـPO",
+     "kw": [
+      "assumption",
+      "po",
+      "افتراض"
+     ]
+    },
+    {
+     "en": "Label emulated vs real device",
+     "ar": "emulated ولا جهاز حقيقي",
+     "kw": [
+      "emulat",
+      "real device",
+      "حقيقي"
+     ]
+    }
+   ],
+   "modelEn": "Add conditions that desktop testing does not exercise. The ISTQB Mobile Application Testing syllabus v1.0 names them:\n1. Displays: the cart scales to different screen sizes and densities (2.1.2).\n2. Orientation: several portrait/landscape switches keep the cart's state (2.1.6).\n3. Interrupts: a call, a notification or switching apps does not lose the cart, its data or the session (2.1.7, 2.2.1).\n4. Connectivity: losing or switching the network causes no unexpected behaviour or data loss, and the user is told clearly when something is restricted (2.3).\n5. Permissions: the page asks only for permissions it needs (2.1.8).\n\nShopLab's contract does not define any of this, so each expected result is an assumption or a question for the PO (for example: 'Assumption: the cart survives a network drop — PO to confirm'), not a pass/fail oracle.\n\nDevice mode can emulate size, orientation, touch and a slower network. Interrupts and real network changes need a real device; ShopLab runs only on your computer, so use a public practice site for real-device checks. Label every result 'emulated' or 'real device: model, OS, browser'.",
+   "explainAr": "ضيف conditions الديسكتوب مش بيختبرها. منهج ISTQB Mobile Application Testing v1.0 بيذكرها:\n1. الشاشات: السلة بتتظبط على مقاسات وكثافات شاشات مختلفة (2.1.2).\n2. الاتجاه: كذا تحويل بين portrait وlandscape والسلة محافظة على حالتها (2.1.6).\n3. المقاطعات: مكالمة أو إشعار أو تبديل تطبيق ميضيعش السلة ولا البيانات ولا الـsession (2.1.7 و2.2.1).\n4. الشبكة: لو النت قطع أو اتغير، مفيش سلوك غريب ولا بيانات تضيع، والمستخدم يتقاله بوضوح لو فيه حاجة مش متاحة (2.3).\n5. الصلاحيات: الصفحة متطلبش غير الصلاحيات اللي محتاجاها (2.1.8).\n\nعقد ShopLab مش بيحدد أي حاجة من دول، فكل expected result يتكتب كافتراض أو سؤال للـPO، مثلًا: 'افتراض: السلة بتفضل بعد ما النت يقطع، محتاج تأكيد من الـPO'. ومينفعش يبقى oracle للـpass/fail.\n\nالـdevice mode بيحاكي المقاس والاتجاه واللمس والشبكة البطيئة. أما المقاطعات وتغيير الشبكة الحقيقي فمحتاجين جهاز حقيقي. وShopLab شغال على جهازك بس، فاستخدم موقع تدريب عام للفحص على موبايل حقيقي. واكتب على كل نتيجة 'emulated' أو 'real device' مع الموديل ونظام التشغيل والمتصفح.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer — ISTQB Mobile Application Testing syllabus v1.0 (2019), sections 2.1, 2.2, 2.3 and 4.3.1; Chrome DevTools documentation 'Simulate mobile devices with device mode' (checked 2026-12-17)",
+   "version": "seed-4",
+   "chapter": "Mobile testing"
+  },
+  {
+   "id": "NF-8404",
+   "subject": "nonfunctional",
+   "topic": "A difference between browsers: defect or observation?",
+   "contentDay": 84,
+   "type": "scenario",
+   "difficulty": "Intermediate",
+   "promptEn": "You ran the same five functional cases on Sauce Demo in Chrome and in Firefox. Suppose that in Firefox the product names wrap onto two lines while everything still works. Is it a defect? What do you record?",
+   "promptAr": "شغّلت نفس الـ5 test cases على Sauce Demo في Chrome وFirefox. افترض إن أسماء المنتجات في Firefox نزلت على سطرين، وكل حاجة لسه شغالة. ده defect؟ وهتسجل إيه؟",
+   "hint": "قبل ما تقول defect: إيه الـoracle اللي بيقول إن ده غلط؟",
+   "keyPoints": [
+    {
+     "en": "No contract, so it is an observation",
+     "ar": "مفيش عقد، فده observation",
+     "kw": [
+      "observation",
+      "oracle",
+      "contract",
+      "no requirement",
+      "عقد"
+     ]
+    },
+    {
+     "en": "Record browser versions, OS, window size, date",
+     "ar": "سجّل الإصدارات والبيئة",
+     "kw": [
+      "version",
+      "os",
+      "window",
+      "zoom",
+      "إصدار"
+     ]
+    },
+    {
+     "en": "Check functional impact",
+     "ar": "شوف الأثر الوظيفي",
+     "kw": [
+      "functional",
+      "impact",
+      "clickable",
+      "overlap",
+      "أثر"
+     ]
+    },
+    {
+     "en": "Expected result as assumption / PO question",
+     "ar": "الـexpected افتراض أو سؤال",
+     "kw": [
+      "assumption",
+      "question",
+      "po",
+      "افتراض",
+      "سؤال"
+     ]
+    },
+    {
+     "en": "Supported-browser list is the oracle in real projects",
+     "ar": "قايمة المتصفحات المدعومة",
+     "kw": [
+      "supported",
+      "browser list",
+      "مدعوم"
+     ]
+    }
+   ],
+   "modelEn": "Not automatically. A defect needs an oracle that the behaviour violates, and Sauce Demo publishes no requirements contract, so this is an observation.\n\nRecord: both browser names and versions, the OS, window size and zoom, the URL and the date, and a screenshot from each browser. Check whether anything functional is affected: truncated text, overlapping or unclickable controls, hidden prices. Write the expected result as an assumption or a question ('Should long names wrap or truncate? Which browsers are supported?').\n\nIn a real project the supported-browser list and the design are the oracle. If the difference breaks a stated layout rule or hides information from the user, report it with a severity that reflects the user impact.",
+   "explainAr": "مش بالضرورة. الـdefect محتاج oracle السلوك ده بيخالفه، وSauce Demo ملوش عقد متطلبات منشور، فده observation.\n\nسجّل: اسم وإصدار المتصفحين، ونظام التشغيل، ومقاس الشباك والـzoom، والـURL والتاريخ، وscreenshot من كل متصفح. واتأكد هل فيه حاجة وظيفية اتأثرت: نص مقطوع، أو أزرار فوق بعض أو مش بتتداس، أو سعر مستخبي. واكتب الـexpected كافتراض أو سؤال: 'الأسماء الطويلة تنزل سطر ولا تتقطع؟ وإيه المتصفحات المدعومة؟'.\n\nفي مشروع حقيقي، قايمة المتصفحات المدعومة والتصميم هما الـoracle. ولو الفرق كسر قاعدة مكتوبة أو خبّى معلومة عن المستخدم، سجّله بـseverity على قد أثره على المستخدم.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer — reasoning about oracles from CTFL v4.0.1; practice-site rules in docs/PRACTICE_SITES.md",
+   "version": "seed-4",
+   "chapter": "Compatibility testing"
+  },
+  {
+   "id": "EN-3203",
+   "subject": "engineering",
+   "topic": "The Daily Scrum in the 2020 Scrum Guide",
+   "contentDay": 32,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Which statement matches the 2020 Scrum Guide?",
+   "promptAr": "أنهي جملة متوافقة مع Scrum Guide 2020؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — the 2020 Scrum Guide describes the Daily Scrum as a 15-minute event for the Developers of the Scrum Team. Its purpose is to inspect progress toward the Sprint Goal and adapt the Sprint Backlog as necessary. The Developers choose the structure and techniques, as long as the event focuses on the Sprint Goal and produces an actionable plan for the next day; the three questions are a common technique, not a rule of the 2020 Guide. A tester who works on Sprint Backlog items is one of the Developers and takes part.\n\nA useful tester update says what moved toward the Sprint Goal (for example, 'checkout tests: 12 of 15 run, two defects logged'), what is next, and what is blocked.",
+   "explainAr": "الإجابة B. Scrum Guide 2020 بيوصف الـDaily Scrum على إنه event مدته 15 دقيقة للـDevelopers في الـScrum Team. هدفه إنهم يراجعوا التقدم ناحية الـSprint Goal ويعدلوا الـSprint Backlog لو محتاج.\n\nالـDevelopers بيختاروا الطريقة، بشرط التركيز على الـSprint Goal والخروج بخطة لليوم اللي بعده. الـ3 أسئلة المشهورة طريقة شائعة، مش قاعدة في نسخة 2020.\n\nالتستر اللي شغال على items في الـSprint Backlog هو واحد من الـDevelopers وبيحضر.\n\nتحديث التستر المفيد بيقول إيه اللي اتقدم ناحية الـSprint Goal، زي 'checkout tests: 12 of 15 run, two defects logged'، وإيه اللي جاي، وإيه اللي واقف.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "It is a status meeting run by the Scrum Master in which every person must answer the same three questions."
+    },
+    {
+     "id": "B",
+     "text": "It is a 15-minute event for the Developers to inspect progress toward the Sprint Goal and adapt the Sprint Backlog; they choose its structure."
+    },
+    {
+     "id": "C",
+     "text": "It is a 30-minute event that the Product Owner must lead."
+    },
+    {
+     "id": "D",
+     "text": "Testers report only at the Sprint Review, so they skip it."
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer — The 2020 Scrum Guide (Schwaber & Sutherland), section 'Daily Scrum'",
+   "version": "seed-4",
+   "chapter": "Scrum events"
+  },
+  {
+   "id": "HR-9802",
+   "subject": "capstone",
+   "topic": "A career change on your CV — without overstating",
+   "contentDay": 98,
+   "type": "written",
+   "difficulty": "Intermediate",
+   "promptEn": "You studied commerce (accounting) and are moving into software testing. How do you present this on your CV and LinkedIn so that every line survives an interviewer's follow-up questions?",
+   "promptAr": "إنت خريج تجارة (محاسبة) وداخل مجال الـsoftware testing. هتعرض ده في الـCV وLinkedIn إزاي، بحيث كل سطر يقدر يصمد قدام أسئلة الإنترفيور؟",
+   "hint": "لكل سطر في الـCV: لو الإنترفيور قال 'وريني'، هتوريه إيه؟",
+   "keyPoints": [
+    {
+     "en": "Target role and real skills first",
+     "ar": "الوظيفة والمهارات الحقيقية الأول",
+     "kw": [
+      "target",
+      "role",
+      "junior",
+      "وظيفة"
+     ]
+    },
+    {
+     "en": "Projects with evidence links",
+     "ar": "مشاريع بلينكات أدلة",
+     "kw": [
+      "project",
+      "evidence",
+      "link",
+      "portfolio",
+      "دليل",
+      "مشروع"
+     ]
+    },
+    {
+     "en": "Training is not job experience; certificates only when earned",
+     "ar": "التدريب مش خبرة، والشهادة بعد النجاح",
+     "kw": [
+      "training",
+      "certif",
+      "planned",
+      "تدريب",
+      "شهادة"
+     ]
+    },
+    {
+     "en": "Transferable accounting skills with examples",
+     "ar": "مهارات المحاسبة المفيدة بأمثلة",
+     "kw": [
+      "accounting",
+      "reconcil",
+      "detail",
+      "excel",
+      "محاسبة"
+     ]
+    },
+    {
+     "en": "Every line can be explained or shown",
+     "ar": "كل سطر تقدر تشرحه",
+     "kw": [
+      "explain",
+      "demonstrat",
+      "honest",
+      "remove",
+      "تشرح",
+      "صدق"
+     ]
+    }
+   ],
+   "modelEn": "Lead with the target role and what you can actually do, for example: 'Junior software tester — manual testing, API testing with Postman, SQL, Java + Selenium (training projects)'.\n\nPut a Projects section high up, with links to evidence you can show: test cases, bug reports, SQL queries with real outputs, automation code that runs.\n\nDescribe training as training ('ShopLab practice project', 'ITI programme — in progress'), never as job experience. List certificates only after you pass them; a booked exam can appear as 'ISTQB CTFL — exam planned, <month>'.\n\nTurn the accounting background into evidence of relevant habits, with an example each: reconciling and tracing figures (comparing expected with actual), attention to detail, Excel and data validation.\n\nMany listings ask for a CS or engineering degree. State your degree plainly and let the portfolio and the ITI training carry the technical claim; some employers accept equivalent practical experience. Rehearse every line: if you cannot explain or demonstrate it, remove it.",
+   "explainAr": "ابدأ بالوظيفة اللي عايزها واللي تقدر تعمله فعلًا، زي: 'Junior software tester — manual testing, API testing with Postman, SQL, Java + Selenium (training projects)'.\n\nحط قسم Projects فوق، وفيه لينكات لأدلة تقدر توريها: test cases، وbug reports، وqueries بنتايجها الحقيقية، وكود automation بيشتغل.\n\nالتدريب يتكتب تدريب: 'ShopLab practice project'، و'ITI programme — in progress'، وعمره ما يتكتب خبرة شغل. والشهادة متتكتبش غير بعد ما تنجح فيها، والامتحان المحجوز ممكن يتكتب 'ISTQB CTFL — exam planned' مع الشهر.\n\nحوّل خلفية المحاسبة لدليل على عادات مفيدة، وكل واحدة بمثال: مطابقة الأرقام وتتبعها (زي مقارنة الـexpected بالـactual)، والتركيز في التفاصيل، وExcel والتحقق من البيانات.\n\nإعلانات كتير بتطلب شهادة حاسبات أو هندسة. اكتب مؤهلك زي ما هو، وخلي الـportfolio وتدريب ITI هما اللي يثبتوا الجانب التقني، وفيه شركات بتقبل خبرة عملية مكافئة. واتمرن على كل سطر: لو مش هتقدر تشرحه أو توريه، شيله.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored coaching guidance for SW Trainer, based on reports/JOB_MARKET_EGYPT.md (degree and 'equivalent experience' wording in listings). Not an external standard.",
+   "version": "seed-4",
+   "chapter": "Career readiness"
+  },
+  {
+   "id": "HR-9803",
+   "subject": "capstone",
+   "topic": "A public QA portfolio on GitHub: what goes in, what stays out",
+   "contentDay": 98,
+   "type": "written",
+   "difficulty": "Intermediate",
+   "promptEn": "You are preparing a public GitHub profile for QA applications. What should be in it, and what must never be in it?",
+   "promptAr": "بتجهز بروفايل GitHub عام عشان تقدم على وظايف QA. إيه اللي لازم يبقى فيه؟ وإيه اللي عمره ما يتحط فيه؟",
+   "hint": "قسّمها لعمودين: يثبت مهارتك ومسموح بنشره، ولا لأ.",
+   "keyPoints": [
+    {
+     "en": "README: what, how to run, results with dates",
+     "ar": "README فيه إزاي يتشغل والنتايج",
+     "kw": [
+      "readme",
+      "run",
+      "result",
+      "تشغيل"
+     ]
+    },
+    {
+     "en": "Only work that runs / can be shown",
+     "ar": "شغل بيشتغل وينفع يتعرض",
+     "kw": [
+      "clean clone",
+      "runs",
+      "ci",
+      "evidence",
+      "بيشتغل"
+     ]
+    },
+    {
+     "en": "No personal logs or progress records",
+     "ar": "مفيش سجلات شخصية",
+     "kw": [
+      "personal",
+      "log",
+      "progress",
+      "private",
+      "شخصي"
+     ]
+    },
+    {
+     "en": "No secrets; revoke leaked keys",
+     "ar": "مفيش أسرار، والمفتاح المتسرب يتلغي",
+     "kw": [
+      "secret",
+      "key",
+      "token",
+      ".env",
+      "revoke",
+      "مفتاح"
+     ]
+    },
+    {
+     "en": "No employer data or unlicensed material",
+     "ar": "مفيش بيانات شركات أو مواد محمية",
+     "kw": [
+      "employer",
+      "client",
+      "copyright",
+      "confidential",
+      "شركة"
+     ]
+    }
+   ],
+   "modelEn": "In:\n- a pinned repository per project with a README: what was tested, how to run it (tools, versions, commands), what you found, with dates;\n- test cases and bug reports written for public practice sites;\n- automation code that runs from a clean clone, with a short test report;\n- a CI badge only if the pipeline really runs.\n\nOut:\n- anything personal or private: interview logs, progress records, backups (the same rule this repository follows);\n- secrets: .env files, API keys, tokens. If one was ever pushed, revoke it; deleting the file does not remove it from history;\n- employer or client data, and course material you have no right to share.\n\nCommit with your own name and an email you are happy to publish; GitHub's noreply address keeps your personal email private.",
+   "explainAr": "اللي يتحط:\n- repository مثبّت لكل مشروع فيه README: اختبرت إيه، وإزاي يتشغل (الأدوات والإصدارات والأوامر)، ولقيت إيه، بالتواريخ.\n- test cases وbug reports مكتوبين على مواقع التدريب العامة.\n- كود automation بيشتغل من clone نضيف، ومعاه تقرير قصير.\n- CI badge بس لو الـpipeline شغال فعلًا.\n\nاللي ميتحطش:\n- أي حاجة شخصية أو خاصة: سجل الإنترفيو، وسجلات التقدم، والـbackups. ودي نفس قاعدة الريبو ده.\n- الأسرار: ملفات .env والـAPI keys والـtokens. ولو واحد منهم اترفع قبل كده، الغيه، لأن مسح الملف مش بيشيله من الـhistory.\n- بيانات شركة أو عميل، أو مواد كورسات ملكش حق تنشرها.\n\nاعمل الـcommits باسمك وبإيميل مش مشكلة يبقى عام، وإيميل GitHub الـnoreply بيخبي إيميلك الشخصي.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored coaching guidance for SW Trainer. GitHub facts from GitHub Docs: 'Removing sensitive data from a repository' (revoke or rotate a pushed secret first) and 'Setting your commit email address' (noreply address), checked 2026-12-17.",
+   "version": "seed-4",
+   "chapter": "Career readiness"
   }
  ],
  "logQuestionAdditions": {
@@ -10379,6 +10909,66 @@
      ]
     }
    ]
+  },
+  "Q015": {
+   "modelEn": "Test implementation prepares everything execution needs (CTFL v4.0.1, 1.4.1):\n- Creating the test accounts and preparing the test data: creating or acquiring testware such as test data.\n- Configuring the environment: building the test environment and checking that it is set up correctly.\n- Arranging the test cases into a test suite: organising test cases into test procedures and suites, and placing them in the test execution schedule.\n\nTest execution runs the tests and deals with the outcome:\n- Running the tests (test runs, manual or automated) according to the schedule.\n- Comparing actual results with expected results.\n- Logging the results.\n- Analysing anomalies for their likely causes and reporting defects based on the failures observed (5.5).\n\nWhy: implementation produces the testware and the environment; execution uses them and produces results and defect reports. In iterative projects the activities can repeat or overlap, but each task in this scenario belongs to one of them.",
+   "explainAr": "الـtest implementation معناه إنك تجهز كل اللي التنفيذ محتاجه:\n- تعمل حسابات الاختبار وتجهز الـtest data.\n- تجهز البيئة وتتأكد إنها متظبطة صح.\n- ترتب الحالات في test suite وفي جدول التنفيذ.\n\nالـtest execution معناه إنك تشغّل الاختبارات وتتعامل مع النتيجة:\n- تشغّل الحالات حسب الجدول، يدوي أو أوتوماتيك.\n- تقارن الـactual بالـexpected.\n- تسجل النتايج.\n- تحلل أي anomaly، وتكتب defect report للـfailure اللي ظهر.\n\nالسبب: الـimplementation بيطلّع الـtestware والبيئة، والـexecution بيستخدمهم ويطلّع نتايج وتقارير عيوب. في الشغل الـiterative النشاطين ممكن يتكرروا ويتداخلوا، بس كل مهمة في السؤال ده تبع نشاط واحد بس.",
+   "keyPoints": [
+    {
+     "en": "Accounts and test data = implementation",
+     "ar": "الحسابات والـtest data = implementation",
+     "kw": [
+      "data",
+      "account",
+      "testware",
+      "بيانات",
+      "حساب"
+     ]
+    },
+    {
+     "en": "Environment set-up = implementation",
+     "ar": "تجهيز البيئة = implementation",
+     "kw": [
+      "environment",
+      "configur",
+      "بيئة"
+     ]
+    },
+    {
+     "en": "Suite and execution schedule = implementation",
+     "ar": "الـsuite وجدول التنفيذ = implementation",
+     "kw": [
+      "suite",
+      "schedule",
+      "procedure",
+      "جدول"
+     ]
+    },
+    {
+     "en": "Run, compare, log = execution",
+     "ar": "التشغيل والمقارنة والتسجيل = execution",
+     "kw": [
+      "run",
+      "compare",
+      "log",
+      "record",
+      "مقارنة",
+      "تسجيل",
+      "تشغيل"
+     ]
+    },
+    {
+     "en": "Analyse anomalies and report defects = execution",
+     "ar": "تحليل الـanomalies والإبلاغ = execution",
+     "kw": [
+      "anomal",
+      "defect",
+      "report",
+      "عيب"
+     ]
+    }
+   ],
+   "hint": "اسأل نفسك: الحاجة دي بتتعمل قبل أول test run عشان التشغيل يبقى ممكن، ولا بتحصل وقت التشغيل أو بسببه؟"
   },
   "Q013": {
    "keyPoints": [
@@ -11032,8 +11622,8 @@
   {
    "id": "FC-014",
    "front": "Risk level",
-   "back": "Likelihood × impact.",
-   "explainAr": "الاحتمال × الأثر.",
+   "back": "A measure of risk expressed by two factors: risk likelihood and risk impact (CTFL v4.0.1 5.2.1). Teams often score it as likelihood × impact, but that formula is a convention, not part of the definition.",
+   "explainAr": "بيتحدد من الاحتمال والأثر. الضرب طريقة شائعة للتقدير، مش جزء من التعريف.",
    "example": "",
    "topic": "ctfl",
    "source": "seed"
@@ -11068,7 +11658,7 @@
   {
    "id": "FC-018",
    "front": "Idempotent",
-   "back": "Repeating the same request has the same effect on server state as doing it once (GET, PUT, DELETE).",
+   "back": "Repeating the same request has the same effect on server state as doing it once. RFC 9110: PUT, DELETE and the safe methods (GET, HEAD, OPTIONS, TRACE). PATCH and POST are not idempotent by definition.",
    "explainAr": "تكرار الطلب نفس الأثر.",
    "example": "",
    "topic": "api",
@@ -11266,8 +11856,8 @@
   {
    "id": "FC-040",
    "front": "Sanity test — ISTQB vs industry",
-   "back": "ISTQB glossary: synonym of smoke test. Many companies: a narrow check of a specific fix/change. Clarify which meaning your team uses.",
-   "explainAr": "المعنى بيختلف، اسأل فريقك.",
+   "back": "ISTQB glossary (as reproduced by the German board and quoted by PractiTest): listed as a synonym of smoke test. Many companies: a narrow check of a specific fix or change. Check the current entry at glossary.istqb.org and ask which meaning your team uses.",
+   "explainAr": "في الـglossary مرادف للـsmoke، وفي الشركات غالبًا فحص ضيق لإصلاح معين. اسأل فريقك.",
    "example": "",
    "topic": "manual",
    "source": "seed"
@@ -11496,11 +12086,65 @@
    "example": "",
    "topic": "sql",
    "source": "seed"
+  },
+  {
+   "id": "FC-066",
+   "front": "Device mode = real device?",
+   "back": "No. Chrome DevTools device mode is a first-order approximation run on your desktop (mobile CPU architecture, for example, cannot be simulated). Label results 'emulated' and confirm key behaviour on a real device.",
+   "explainAr": "المحاكاة مش جهاز حقيقي، واكتب إنها emulated.",
+   "example": "",
+   "topic": "nonfunctional",
+   "source": "seed"
+  },
+  {
+   "id": "FC-067",
+   "front": "Is PATCH idempotent?",
+   "back": "Not by definition: RFC 5789 says PATCH is neither safe nor idempotent, although a particular PATCH can be designed to be. PUT and DELETE are idempotent by definition (RFC 9110).",
+   "explainAr": "الـPATCH مش idempotent بالتعريف.",
+   "example": "",
+   "topic": "api",
+   "source": "seed"
+  },
+  {
+   "id": "FC-068",
+   "front": "Daily Scrum (2020 Scrum Guide)",
+   "back": "15 minutes, for the Developers: inspect progress toward the Sprint Goal and adapt the Sprint Backlog. The Developers choose the structure; the three questions are optional.",
+   "explainAr": "15 دقيقة للـDevelopers، والشكل هم اللي بيختاروه.",
+   "example": "",
+   "topic": "engineering",
+   "source": "seed"
+  },
+  {
+   "id": "FC-069",
+   "front": "Severity in Jira",
+   "back": "Jira has a built-in Priority field but no built-in Severity field; teams that need it add a custom field. Ask how your team records impact versus urgency.",
+   "explainAr": "Jira فيه Priority جاهز، والـSeverity بيتضاف كـcustom field.",
+   "example": "",
+   "topic": "manual",
+   "source": "seed"
+  },
+  {
+   "id": "FC-070",
+   "front": "Acceptance criteria formats (CTFL 4.5.2)",
+   "back": "Scenario-oriented (Given/When/Then, as used in BDD) or rule-oriented (a bullet-point verification list, or a table mapping inputs to outputs).",
+   "explainAr": "شكلين: سيناريو أو قواعد.",
+   "example": "",
+   "topic": "ctfl",
+   "source": "seed"
+  },
+  {
+   "id": "FC-071",
+   "front": "User story: the 3 C's (CTFL 4.5.1)",
+   "back": "Card (where the story is written), Conversation (how the software will be used), Confirmation (the acceptance criteria). Good stories follow INVEST.",
+   "explainAr": "Card وConversation وConfirmation.",
+   "example": "",
+   "topic": "ctfl",
+   "source": "seed"
   }
  ],
  "practice": {
-  "version": "practice-2026-12-16",
-  "verified": "2026-12-16",
+  "version": "practice-2026-12-17",
+  "verified": "2026-12-17",
   "rules": [
    {
     "en": "Functional practice only. No load, stress, performance or security testing (scanners, brute force, request floods) on public sites — they are shared and give no permission for it. Performance work stays on ShopLab (localhost).",
@@ -11525,6 +12169,10 @@
    {
     "en": "Clean up data you create, and keep automated runs light (no tight loops; modest CI schedules).",
     "ar": "نضّف البيانات اللي بتعملها، وخلي التشغيل الأوتوماتيك خفيف: مفيش loops ضاغطة، والـCI بمواعيد معقولة."
+   },
+   {
+    "en": "Tool accounts (Jira, GitHub) are your own: keep practice projects private and keep personal data out of tickets and screenshots. If a step needs a real fix, a real device or a real teammate you do not have, mark it Blocked or label it 'simulated' — never as passed.",
+    "ar": "حسابات الأدوات زي Jira وGitHub حساباتك إنت: خلي مشاريع التدريب خاصة، وشيل أي بيانات شخصية من التيكتات والـscreenshots. ولو خطوة محتاجة إصلاح حقيقي أو جهاز حقيقي أو زميل مش موجود، علّمها Blocked أو اكتب إنها 'simulated'، وعمرها ما تتعلّم passed."
    }
   ],
   "sites": [
@@ -11591,6 +12239,30 @@
     "focus": "API",
     "noteEn": "API challenges, tutorials and exercises.",
     "noteAr": "تحديات وتمارين API."
+   },
+   {
+    "id": "shoplab",
+    "name": "ShopLab (your computer)",
+    "url": "http://127.0.0.1:8765/",
+    "focus": "Local lab · emulation and throttling",
+    "noteEn": "The training shop in lab/. It runs only on your computer, so it is the safe place for device-mode, throttling and performance practice. The link follows the ShopLab URL in Settings.",
+    "noteAr": "متجر التدريب اللي في فولدر lab/. شغال على جهازك بس، فهو المكان الآمن لتجارب الـdevice mode والـthrottling والأداء. واللينك بيتبع رابط ShopLab اللي في الإعدادات."
+   },
+   {
+    "id": "jira",
+    "name": "Jira (Free plan)",
+    "url": "https://www.atlassian.com/software/jira/pricing",
+    "focus": "Defect tracking · Scrum boards",
+    "noteEn": "Named in several Egyptian testing listings. Atlassian's Free plan allows up to 10 users and 2 GB of storage (checked 2026-12-17; plans change). Optional: it needs an account. Without one, use GitHub Issues and Projects in a private repository, or the Bugs page in this app.",
+    "noteAr": "اسمه موجود في كذا إعلان شغل في مصر. خطة Atlassian المجانية لحد 10 مستخدمين و2 GB تخزين (اتراجعت 2026-12-17، والخطط بتتغير). اختياري لأنه محتاج حساب. لو مش عايز، استخدم GitHub Issues وProjects في repository خاص، أو صفحة الـBugs في التطبيق."
+   },
+   {
+    "id": "github",
+    "name": "GitHub (docs)",
+    "url": "https://docs.github.com/en",
+    "focus": "Issues · Projects · portfolio",
+    "noteEn": "Free with your GitHub account. Keep practice tickets in a private repository so your training notes stay private.",
+    "noteAr": "مجاني بحساب GitHub بتاعك. خلي تيكتات التدريب في repository خاص عشان ملاحظاتك تفضل خاصة."
    }
   ],
   "tasks": [
@@ -12318,6 +12990,131 @@
     "relatedQuestions": [
      "NF-8501"
     ]
+   },
+   {
+    "id": "EXT-39",
+    "site": "jira",
+    "path": "/",
+    "day": 14,
+    "subject": "manual",
+    "kind": "Workflow",
+    "minutes": 45,
+    "titleEn": "Move one defect report through a tracker",
+    "titleAr": "مشّي defect report واحد في أداة تتبع",
+    "taskEn": "Inside block D014-B03 (no extra hours): take the defect report you wrote today and enter it in a tracker — a Jira Free project, or GitHub Issues in a private repository. Map every CTFL v4.0.1 (5.5) item to a field and note which fields the tool does not have (in Jira, Severity needs a custom field). Then walk the ticket through a workflow: Open → In Progress → Resolved → retest → Closed or Reopened, writing the reason for each transition. You are playing the developer's side too, so label those steps 'simulated'. There is no fixed build, so the retest stays Blocked: never mark it passed.",
+    "taskAr": "جوه بلوك D014-B03 (من غير ساعات زيادة): خد الـdefect report اللي كتبته النهارده ودخّله في أداة تتبع، مشروع Jira Free أو GitHub Issues في repository خاص. اربط كل عنصر من CTFL v4.0.1 (5.5) بحقل، واكتب الحقول اللي الأداة معندهاش (في Jira الـSeverity محتاجة custom field). وبعدين مشّي التيكت في workflow: Open ثم In Progress ثم Resolved ثم retest ثم Closed أو Reopened، واكتب سبب كل انتقال. إنت بتلعب دور المطور كمان، فاكتب على الخطوات دي 'simulated'. ومفيش build فيه إصلاح، فالـretest يفضل Blocked ومينفعش يتعلّم passed.",
+    "deliverableEn": "Ticket screenshot or link, the field mapping, and the transition log with reasons (simulated steps labelled).",
+    "deliverableAr": "screenshot أو لينك التيكت، وربط الحقول، وسجل الانتقالات بأسبابها، والخطوات الـsimulated متعلّمة.",
+    "relatedQuestions": [
+     "MN-1402",
+     "MN-1403",
+     "CT-1401",
+     "CT-1402"
+    ],
+    "supplementary": true
+   },
+   {
+    "id": "EXT-40",
+    "site": "shoplab",
+    "path": "/",
+    "day": 84,
+    "subject": "nonfunctional",
+    "kind": "Mobile",
+    "minutes": 45,
+    "titleEn": "Mobile checks on ShopLab in device mode",
+    "titleAr": "فحص موبايل على ShopLab بالـdevice mode",
+    "taskEn": "Inside block D084-B02 (no extra hours): open ShopLab in Chrome, turn on DevTools device mode (developer.chrome.com/docs/devtools/device-mode) and test login and the cart with two presets, one phone and one tablet. For each preset check the layout in portrait and landscape (switch several times: does the cart keep its state?), touch input, and adding to the cart on a slower network preset. ShopLab's contract does not define mobile behaviour, so write each expected result as an assumption or a PO question before you run. Label every result 'emulated: Chrome <version>, <preset>'.",
+    "taskAr": "جوه بلوك D084-B02 (من غير ساعات زيادة): افتح ShopLab في Chrome، وشغّل الـdevice mode من DevTools (developer.chrome.com/docs/devtools/device-mode)، واختبر الـlogin والسلة بإعدادين: موبايل وتابلت. لكل إعداد افحص الشكل في portrait وlandscape (حوّل كذا مرة: السلة محافظة على حالتها؟)، واللمس، وإضافة منتج للسلة على شبكة أبطأ. عقد ShopLab مش بيحدد سلوك الموبايل، فاكتب كل expected كافتراض أو سؤال للـPO قبل ما تشغّل. واكتب على كل نتيجة 'emulated' مع إصدار Chrome واسم الإعداد.",
+    "deliverableEn": "Table: condition, assumption or expected result, actual result, emulation settings; plus your PO questions.",
+    "deliverableAr": "جدول: الـcondition، والافتراض أو الـexpected، والـactual، وإعدادات المحاكاة، ومعاه أسئلتك للـPO.",
+    "relatedQuestions": [
+     "NF-8402",
+     "NF-8403"
+    ],
+    "supplementary": true
+   },
+   {
+    "id": "EXT-41",
+    "site": "saucedemo",
+    "path": "/",
+    "day": 84,
+    "subject": "nonfunctional",
+    "kind": "Mobile",
+    "minutes": 30,
+    "titleEn": "The same flow on a real phone",
+    "titleAr": "نفس الخطوات على موبايل حقيقي",
+    "taskEn": "Inside block D084-B02 (no extra hours). ShopLab runs only on your computer, so use Sauce Demo for a real-device check. In your phone's browser, log in with a user shown on the login page, add one product and complete checkout with made-up data. Repeat the same steps in device mode on your computer. Compare: what differed, and which differences matter to a user? Functional checks only — no load or security testing. Label results 'real device: model, OS, browser and version'. No phone available? Mark the task Blocked.",
+    "taskAr": "جوه بلوك D084-B02 (من غير ساعات زيادة). ShopLab شغال على جهازك بس، فاستخدم Sauce Demo للفحص على جهاز حقيقي. من متصفح الموبايل، ادخل بيوزر من اللي ظاهرين في صفحة الـlogin، وضيف منتج، وكمّل الـcheckout ببيانات وهمية. وبعدين كرر نفس الخطوات بالـdevice mode على الكمبيوتر. قارن: إيه اللي اختلف؟ وأنهي فرق يفرق مع المستخدم؟ فحص وظيفي بس، من غير load أو security testing. واكتب على النتايج 'real device' مع الموديل ونظام التشغيل والمتصفح وإصداره. مفيش موبايل؟ علّم المهمة Blocked.",
+    "deliverableEn": "Two-column comparison (real device vs emulated) with screenshots and device details.",
+    "deliverableAr": "مقارنة في عمودين (جهاز حقيقي مقابل emulated) بالـscreenshots وتفاصيل الجهاز.",
+    "relatedQuestions": [
+     "NF-8402",
+     "NF-8403"
+    ],
+    "supplementary": true
+   },
+   {
+    "id": "EXT-42",
+    "site": "saucedemo",
+    "path": "/",
+    "day": 84,
+    "subject": "nonfunctional",
+    "kind": "Compatibility",
+    "minutes": 45,
+    "titleEn": "Cross-browser run of five cases",
+    "titleAr": "تشغيل 5 حالات على متصفحين",
+    "taskEn": "Inside block D084-B03 (no extra hours), as part of the observations write-up: write five functional test cases for login, sorting, the cart and checkout first. Run them in two browsers you have (for example Chrome and Firefox, or Edge) at the same window size and zoom. Record browser and OS versions. Classify every difference as a functional failure, a layout observation or no difference. Sauce Demo has no requirements contract: differences are observations or PO questions unless something the page itself states breaks.",
+    "taskAr": "جوه بلوك D084-B03 (من غير ساعات زيادة) كجزء من كتابة الملاحظات: اكتب الأول 5 test cases وظيفية للـlogin والترتيب والسلة والـcheckout. وشغّلهم على متصفحين عندك، زي Chrome وFirefox أو Edge، بنفس مقاس الشباك والـzoom. سجّل إصدارات المتصفحات ونظام التشغيل. وصنّف كل فرق: failure وظيفي، ولا ملاحظة في الشكل، ولا مفيش فرق. Sauce Demo ملوش عقد متطلبات، فالفروق observations أو أسئلة للـPO، إلا لو حاجة الصفحة نفسها بتقولها اتكسرت.",
+    "deliverableEn": "Results table per browser with versions, screenshots of differences, and your classification.",
+    "deliverableAr": "جدول نتايج لكل متصفح بالإصدارات، وscreenshots للفروق، وتصنيفك.",
+    "relatedQuestions": [
+     "NF-8401",
+     "NF-8404"
+    ],
+    "supplementary": true
+   },
+   {
+    "id": "EXT-43",
+    "site": "jira",
+    "path": "/",
+    "day": 32,
+    "subject": "engineering",
+    "kind": "Agile",
+    "minutes": 45,
+    "titleEn": "Plan the sprint on a board",
+    "titleAr": "خطط الـsprint على board",
+    "taskEn": "Inside block D032-B03 (no extra hours): put today's sprint plan on a board — a Jira Free Scrum board, GitHub Projects, or paper. One card per user story with its acceptance criteria (scenario- or rule-oriented), test tasks under each story, and items for regression and defect retests. Write the Sprint Goal and the Definition of Done you used. Keep the board honest: nothing moves to Done without a real result.",
+    "taskAr": "جوه بلوك D032-B03 (من غير ساعات زيادة): حط خطة الـsprint بتاعة النهارده على board، سواء Jira Free Scrum board أو GitHub Projects أو ورقة. كارت لكل user story ومعاه الـacceptance criteria (سيناريو أو قواعد)، وتحت كل story مهام الاختبار، ومهام للـregression وإعادة اختبار العيوب. واكتب الـSprint Goal والـDefinition of Done اللي استخدمتهم. وخلي الـboard صادق: مفيش كارت يروح Done من غير نتيجة حقيقية.",
+    "deliverableEn": "Board screenshot, Sprint Goal and Definition of Done.",
+    "deliverableAr": "screenshot للـboard، والـSprint Goal، والـDefinition of Done.",
+    "relatedQuestions": [
+     "EN-3101",
+     "EN-3202",
+     "EN-3203",
+     "CT-1001"
+    ],
+    "supplementary": true
+   },
+   {
+    "id": "EXT-44",
+    "site": "github",
+    "path": "/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository",
+    "day": 98,
+    "subject": "capstone",
+    "kind": "Career",
+    "minutes": 60,
+    "titleEn": "Portfolio and CV claim audit",
+    "titleAr": "مراجعة ادعاءات الـCV والـportfolio",
+    "taskEn": "Inside the day-98 CV/GitHub/LinkedIn review (no extra hours): for every line on your CV and LinkedIn, link the evidence (repository, report, certificate) or delete the line. Check each public repository: a README with how to run and dated results; no personal log, progress or backups; no .env or keys (check the history too); no employer data or course PDFs you may not share. Use HR-9802 and HR-9803 as the checklist.",
+    "taskAr": "جوه مراجعة يوم 98 للـCV وGitHub وLinkedIn (من غير ساعات زيادة): لكل سطر في الـCV وLinkedIn، حط لينك الدليل (repository أو تقرير أو شهادة) أو امسح السطر. وراجع كل repository عام: فيه README بطريقة التشغيل والنتايج بالتواريخ، ومفيهوش سجل شخصي أو تقدم أو backups، ولا .env أو مفاتيح (وراجع الـhistory كمان)، ولا بيانات شركات أو PDFs كورسات ملكش حق تنشرها. استخدم HR-9802 وHR-9803 كقايمة مراجعة.",
+    "deliverableEn": "Claim → evidence table, and the list of what you removed.",
+    "deliverableAr": "جدول الادعاء ودليله، وقايمة باللي شلته.",
+    "relatedQuestions": [
+     "HR-9802",
+     "HR-9803",
+     "HR-9601"
+    ],
+    "supplementary": true
    }
   ]
  }

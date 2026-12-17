@@ -2,11 +2,22 @@
 
 > This file holds no learner answers or personal training data. Personal files stay out of this repo; see `.gitignore`.
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-17
 **Source of truth:** `main`. The branch `wip/questions-v2` was merged and points at the same commit.
 **Commit identity:** commit as the repo owner, `Mohamedatef27120 <187138426+Mohamedatef27120@users.noreply.github.com>` (GitHub's private noreply address). Do not commit as Claude and do not add `Co-Authored-By` trailers. The owner removed Claude from the contributors list on 2026-12-16 by rewriting the author of every commit; commit hashes changed then, and content and dates did not.
 
-## Last completed task: LinkedIn posts 1 and 2 (v3)
+## Last completed task: full audit, market review and v4 (2026-12-17)
+
+The learner asked for a full audit: scientific accuracy, the Egyptian job market, a gap analysis, a sources register, learning and engineering improvements, honest tests and reports. All deliverables are in `reports/` (index: `reports/README.md`).
+
+- **Content fixes:** API-401 and FC-018 (idempotent methods per RFC 9110; PATCH per RFC 5789), AU-5901 (no absolute claim about Thread.sleep), FC-014 and CT-1202 (risk level per CTFL v4.0.1 5.2.1; likelihood × impact is a convention), FC-040 (sanity/smoke glossary claim sourced and hedged), Q015 (model answer from CTFL v4.0.1 1.4.1 because the log had none; topic completed; source says so).
+- **v4 (`tools/seed_v4.py`, version `seed-4`):** 8 questions, 6 flashcards (FC-066…071), 3 practice sites (ShopLab local, Jira Free, GitHub docs), 6 supplementary tasks EXT-39…44 that sit inside existing blocks, and one practice rule (simulated steps are labelled, never passed).
+- **App:** Job Readiness page (`js/core/readiness.js` + view); corrected flashcard text reaches existing learners without touching study history; review dates no longer collapse (from a Thursday with Fri/Sat off, +1 and +3 both became Sunday and one review was lost); supplementary badge; ShopLab task links follow Settings.
+- **Server:** Host-header allowlist against DNS rebinding (GET and POST), Windows path variants refused, HEAD returns no body on `/api/` and `/sources/`.
+- **Seed version:** `seed-2026-12-17-v4`.
+- **Tests:** see `reports/TEST_RESULTS.md` (unit 40 = 39 pass + 1 skipped, server 8/8, SQL 8/8, E2E 69/69).
+
+## Earlier task: LinkedIn posts 1 and 2 (v3)
 
 The learner pasted two of the LinkedIn posts that could not be read automatically.
 
@@ -79,8 +90,9 @@ The learner pasted two of the LinkedIn posts that could not be read automaticall
      - Corrections go into a source-review section and `seed_v3.py`, or a new `seed_v4.py` appended the same way.
      - Practice sites go into `PRACTICE` in `tools/seed_extra.py` (`_SITES`/`_TASKS`, `day` aligned with the curriculum).
      - Then run `seed_bank.py`, which validates everything.
-2. **Public repo with third-party material.** The repo is public. `sources/*.pdf` and `sw-trainer/data/sources_text.js` (their full extracted text) redistribute other people's PDFs. Owner decision pending: either make the repo private, or untrack those files and add them to `.gitignore`. A full purge needs a history rewrite.
-3. **Optional ideas, not requested yet:**
+2. **Audit follow-ups (2026-12-17):** see `reports/LIMITATIONS.md` for the prioritised list (C/C++ decision, repo privacy, learner log import, real-device checks).
+3. **Public repo with third-party material.** The repo is public. `sources/*.pdf` and `sw-trainer/data/sources_text.js` (their full extracted text) redistribute other people's PDFs. Owner decision pending: either make the repo private, or untrack those files and add them to `.gitignore`. A full purge needs a history rewrite.
+4. **Optional ideas, not requested yet:**
    - A CSV export of external-practice status.
    - An analytics tile for external practice.
 

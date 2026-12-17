@@ -256,6 +256,7 @@ DOC_FILES = [
     ("templates/daily_lab_checkpoint.md", "template"), ("templates/test_cases.csv", "template"),
     ("templates/traceability.csv", "template"),
     ("sw-trainer/docs/SOURCE_REVIEW.md", "review"), ("sw-trainer/docs/PRACTICE_SITES.md", "practice"),
+    ("reports/JOB_MARKET_EGYPT.md", "report"), ("reports/GAP_ANALYSIS.md", "report"), ("reports/SOURCES_REGISTER.md", "report"),
 ]
 
 

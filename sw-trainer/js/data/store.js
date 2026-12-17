@@ -3,7 +3,7 @@
   'use strict';
   var BI = root.BI = root.BI || {};
   var U = BI.util, R = BI.rules, IM = BI.importer, LP = BI.logparser, EX = BI.exporters;
-  var SEED_VERSION = 'seed-2026-12-16-v3';
+  var SEED_VERSION = 'seed-2026-12-17-v4';
   var DEFAULT_SETTINGS = { id: 'settings', lang: 'ar', theme: 'auto', restDays: [5, 6], round: 2, dailyMinutes: 180, weeklyMinutes: 900,
     pomodoroFocus: 50, pomodoroBreak: 10, pomodoroEnabled: false, shoplabUrl: 'http://127.0.0.1:8765' };
 
@@ -57,6 +57,22 @@
       return Object.assign({}, f, { due: today(), ease: 2.5, interval: 0, reps: 0, history: [], seeded: true, updatedAt: new Date(0).toISOString() });
     });
     if (cards.length) tasks.push(putMany('flashcards', cards));
+    // Corrected card text reaches cards from earlier content versions. Only content fields change; due date, ease, reps,
+    // history and archived stay. A studied card has lost its 'seeded' flag (put() drops it), so the test is the id:
+    // content cards keep their FC-NNN id; learner cards are FC-U-… with source 'learner' and are never touched.
+    var FC_FIELDS = ['front', 'back', 'explainAr', 'example', 'topic'];
+    var corrected = (C.flashcards || []).map(function (f) {
+      var s = S.flashcards[f.id];
+      if (!s || s.source === 'learner' || /^FC-U-/.test(s.id)) return null;
+      if (!FC_FIELDS.some(function (k) { return (s[k] || '') !== (f[k] || ''); })) return null;
+      var n = Object.assign({}, s, { contentUpdatedAt: new Date().toISOString() });
+      FC_FIELDS.forEach(function (k) { n[k] = f[k] || ''; });
+      return n;
+    }).filter(Boolean);
+    if (corrected.length) {
+      tasks.push(putMany('flashcards', corrected));
+      tasks.push(log('import', 'Flashcard text updated from the content correction (study history kept): ' + corrected.map(function (c) { return c.id; }).join(', ')));
+    }
     if (!get('kv', 'position')) {
       var cp = C.checkpoint || {};
       tasks.push(put('kv', { id: 'position', sessionId: cp.studySessionId || 'S001', step: cp.lab ? 'practical' : 'questions',

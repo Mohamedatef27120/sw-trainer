@@ -28,6 +28,29 @@ PROJECT = HERE.parent
 SOURCES = PROJECT / "sources"
 MAX_BODY = 200_000
 DENY = {".env", "server.py", ".git"}
+# Names the browser may use for this server. Anything else in the Host header is refused, which blocks
+# DNS rebinding: a page on another domain that resolves to 127.0.0.1 still sends its own name in Host.
+LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def host_allowed(host_header):
+    """True when the Host header names this machine. A missing Host (HTTP/1.0 tools) is allowed; browsers always send one."""
+    if host_header is None:
+        return True
+    h = host_header.strip().lower()
+    if h.startswith("["):  # [::1]:8770
+        name = h[1:h.find("]")] if "]" in h else ""
+    elif h.count(":") == 1:
+        name = h.split(":", 1)[0]
+    else:
+        name = h
+    return name in LOCAL_HOSTS
+
+
+def path_denied(path):
+    """Hidden files, the server source, and Windows-only path tricks (backslashes, ':' streams) are never served."""
+    parts = [p for p in path.split("/") if p]
+    return any(p.lower() in DENY or p.startswith(".") or "\\" in p or ":" in p for p in parts)
 
 
 def load_env_file():
@@ -122,7 +145,15 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def refuse_host(self):
+        if host_allowed(self.headers.get("Host")):
+            return False
+        self.send_json(403, {"ok": False, "error": "host not allowed: open the app at http://127.0.0.1:%d" % PORT})
+        return True
+
     def do_GET(self):
+        if self.refuse_host():
+            return None
         path = unquote(urlparse(self.path).path)
         if path == "/api/health":
             return self.send_json(200, {"ok": True, "ai": bool(API_KEY), "model": MODEL if API_KEY else None,
@@ -130,13 +161,23 @@ class Handler(SimpleHTTPRequestHandler):
                                         "sources": SOURCES.is_dir()})
         if path.startswith("/sources/"):
             return self.serve_source(path[len("/sources/"):])
-        parts = [p for p in path.split("/") if p]
-        if any(p in DENY or p.startswith(".") for p in parts):
+        if path_denied(path):
             return self.send_error(HTTPStatus.NOT_FOUND)
         return super().do_GET()
 
     def do_HEAD(self):
-        return self.do_GET()
+        if self.refuse_host():
+            return None
+        path = unquote(urlparse(self.path).path)
+        if path.startswith(("/api/", "/sources/")):
+            self.send_response(405)
+            self.send_header("Allow", "GET" if path.startswith("/sources/") else "GET, POST")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
+        if path_denied(path):
+            return self.send_error(HTTPStatus.NOT_FOUND)
+        return super().do_HEAD()
 
     def serve_source(self, name):
         target = (SOURCES / name).resolve()
@@ -150,6 +191,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_POST(self):
+        if self.refuse_host():
+            return None
         path = urlparse(self.path).path
         if path != "/api/coach":
             return self.send_json(404, {"ok": False, "error": "not found"})

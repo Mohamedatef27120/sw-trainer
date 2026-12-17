@@ -382,5 +382,56 @@
     return St().addReassessment(form.dataset.w, { questionId: form.dataset.q, attemptId: a.id, passed: form.elements.passed.checked, independent: a.assistance === 'independent' })
       .then(function () { D.closeModal(); D.toast(T('saved'), 'ok'); BI.app.render(); });
   };
+
+  // ================================================================= JOB READINESS (evidence from saved records only)
+  var RS_CLASS = { both: 'ok', answersOnly: 'warn', practiceOnly: 'warn', answersNoPracticeSource: 'info', none: '', unmeasured: 'info' };
+  function readinessData() {
+    var st = St(), c = C(), kv = {};
+    st.list('kv').forEach(function (r) { kv[r.id] = r; });
+    return BI.readiness.compute({
+      questions: st.questions().map(function (q) { return { id: q.id, subject: q.subject }; }),
+      attempts: st.list('attempts'), exams: st.list('exams'), testCases: st.list('testCases'), bugs: st.list('bugs'),
+      sqlRuns: st.list('sqlRuns'), apiLogs: st.list('apiLogs'),
+      labTasks: (c.labTasks || []).map(function (l) { return { id: l.id, week: l.week }; }),
+      practiceTasks: ((c.practice && c.practice.tasks) || []).map(function (t) { return { id: t.id, subject: t.subject }; }),
+      kv: kv
+    }, { validateBug: R.validateBug });
+  }
+  function readinessRow(r, sample, ar) {
+    var practice = r.practice.length ? r.practice.map(function (p) { return '<li data-kind="' + esc(p.kind) + '" data-n="' + p.count + '">' + esc(T('pk_' + p.kind)) + ': <strong>' + p.count + '</strong></li>'; }).join('') : '<li class="muted">' + esc(T('pkNone')) + '</li>';
+    Object.keys(r.info).forEach(function (k) {
+      var v = r.info[k];
+      if (k === 'ctflGate') practice += '<li>' + esc(T('ctflGateLine')) + ': ' + esc(v ? T('gatePassed') : T('gateNotYet')) + '</li>';
+      else if (v) practice += '<li class="muted" data-info="' + esc(k) + '" data-n="' + v + '">' + esc(T('info_' + k, { n: v })) + '</li>';
+    });
+    var answers = r.status === 'unmeasured' ? '<span class="muted">—</span>' : esc(T('nOfM', { n: r.answers.passed, m: r.answers.pool }));
+    if (r.status === 'unmeasured') practice = '<li class="muted">' + esc(T('englishNote')) + '</li>';
+    return '<tr data-testid="readiness-row" data-skill="' + esc(r.id) + '" data-status="' + esc(r.status) + '"><td dir="auto"><strong>' + esc(ar ? r.ar : r.en) + '</strong></td>' +
+      '<td>' + (r.listings != null ? esc(T('nOfM', { n: r.listings, m: sample.listings })) : '—') + '</td><td>' + answers + '</td>' +
+      '<td><ul class="list small" style="margin:0">' + practice + '</ul></td>' +
+      '<td><span class="badge ' + (RS_CLASS[r.status] || '') + '">' + esc(T('rs_' + r.status)) + '</span></td>' +
+      '<td><a class="btn btn-sm" href="' + esc(r.href) + '">' + esc(T('readinessGo')) + '</a></td></tr>';
+  }
+  views.readiness = {
+    title: 'readiness',
+    render: function () {
+      var ar = BI.i18n.lang() === 'ar', res = readinessData(), sample = res.sample;
+      var h = '<div class="page-head"><div><h1>' + esc(T('readiness')) + '</h1><p>' + esc(T('readinessSub')) + '</p></div></div>';
+      h += '<section class="callout info" style="margin-bottom:12px" data-testid="readiness-rules"><strong>' + esc(T('readinessRulesTitle')) + '</strong><ul class="small">' +
+        '<li>' + esc(T('readinessRule1', { pct: Math.round(res.passRatio * 100) })) + '</li><li>' + esc(T('readinessRule2')) + '</li><li>' + esc(T('readinessRule3')) + '</li>' +
+        '<li>' + esc(T('readinessRule4', { h: res.historicalAttempts, a: res.assistedAttempts })) + '</li></ul></section>';
+      ['essential', 'frequent', 'competitive', 'applying'].forEach(function (tier) {
+        var rows = res.rows.filter(function (r) { return r.tier === tier; });
+        if (!rows.length) return;
+        h += '<section class="panel" style="margin-bottom:12px"><h2>' + esc(T('tier_' + tier)) + '</h2><p class="small muted">' + esc(T('tierNote_' + tier)) + '</p>' +
+          '<div class="table-wrap"><table class="data"><thead><tr><th>' + esc(T('skill')) + '</th><th>' + esc(T('marketListings')) + '</th><th>' + esc(T('indepAnswers')) + '</th><th>' +
+          esc(T('practicalEvidence')) + '</th><th>' + esc(T('status')) + '</th><th></th></tr></thead><tbody>' +
+          rows.map(function (r) { return readinessRow(r, sample, ar); }).join('') + '</tbody></table></div></section>';
+      });
+      h += '<p class="small muted">' + esc(T('readinessSource', { n: sample.listings, date: sample.date })) +
+        ' <a href="#/library/doc/DOC-REPORTS-JOB-MARKET-EGYPT-MD">' + esc(T('readinessReport')) + '</a> · <a href="#/library/doc/DOC-REPORTS-GAP-ANALYSIS-MD">' + esc(T('readinessGaps')) + '</a></p>';
+      return h;
+    }
+  };
   BI.examModes = MODES;
 })(typeof self !== 'undefined' ? self : this);

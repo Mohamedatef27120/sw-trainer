@@ -216,7 +216,7 @@ QUESTIONS = [
       "مستوى الخطر بيتحدد إزاي؟ وإزاي يأثر على أولوية الاختبار بين الـcheckout وترتيب المنتجات في ShopLab؟",
       "Risk level is determined by the likelihood of the risk occurring and its impact if it does. Higher-risk areas get earlier, more thorough testing and more rigorous techniques. Checkout (money, stock and order integrity; failures are costly and REQ-O02/O03 are complex) has higher impact than product sort order, so checkout tests are prioritised and given deeper coverage (decision tables, state checks, DB verification), while sorting gets lighter coverage.",
       "مستوى الخطر بيتحدد من عاملين: احتمال إنه يحصل (likelihood) وأثره لو حصل (impact).\n\nكل ما الخطر يعلى، بنختبر المنطقة دي بدري وبعمق وبتقنيات أقوى.\n\nالـcheckout فيه فلوس ومخزون وطلبات، وأي فشل فيه مكلف، فأثره أعلى من ترتيب المنتجات. عشان كده بناخده الأول وبتغطية أعمق: decision tables، وفحص الحالة، والتأكد من الـDB. ترتيب المنتجات بياخد تغطية أخف.",
-      key=[kp("Likelihood × impact", "الاحتمال والأثر", "likelihood", "probability", "impact", "احتمال", "أثر"),
+      key=[kp("Likelihood and impact", "الاحتمال والأثر", "likelihood", "probability", "impact", "احتمال", "أثر"),
            kp("Higher risk → earlier/more thorough testing", "الخطر الأعلى يتختبر بدري وبعمق", "prior", "earlier", "thorough", "أولوية", "بدري"),
            kp("Checkout is higher risk with reason", "الـcheckout خطره أعلى مع السبب", "checkout", "money", "stock", "فلوس", "مخزون")],
       chapter="CTFL 5.2"),
@@ -338,8 +338,8 @@ QUESTIONS = [
     q("API-401", "api", "PUT vs PATCH and idempotency", 4, "written", "Intermediate",
       "What is the difference between PUT and PATCH, and what does idempotent mean? Is POST /api/checkout idempotent?",
       "إيه الفرق بين PUT وPATCH؟ ومعنى idempotent إيه؟ وهل POST /api/checkout يعتبر idempotent؟",
-      "PUT replaces the target resource with the representation sent; PATCH applies a partial modification. An operation is idempotent if repeating the same request has the same effect on server state as making it once (GET, PUT, DELETE are defined as idempotent). POST /api/checkout is not idempotent: a successful checkout creates an order and empties the cart; per REQ-O03 an immediate second checkout must fail and must not create another order.",
-      "الـPUT بيستبدل الـresource كله باللي بعته. الـPATCH بيعدّل جزء منه بس.\n\nالـidempotent معناها إنك لو كررت نفس الطلب أكتر من مرة، أثره على السيرفر يبقى زي ما عملته مرة واحدة. GET وPUT وDELETE متعرّفين إنهم idempotent.\n\nالـPOST /api/checkout مش idempotent: أول مرة بيعمل order ويفضّي السلة. وحسب REQ-O03، لو عملت checkout تاني على طول لازم يفشل وميعملش order جديد.",
+      "PUT creates or replaces the target resource with the representation sent; PATCH applies a partial modification. An operation is idempotent if repeating the same request has the same effect on server state as making it once: RFC 9110 defines PUT, DELETE and the safe methods (GET, HEAD, OPTIONS, TRACE) as idempotent. PATCH is not idempotent by definition (RFC 5789), although a particular PATCH request can be designed to be. POST /api/checkout is not idempotent: a successful checkout creates an order and empties the cart; per REQ-O03 an immediate second checkout must fail and must not create another order.",
+      "الـPUT بيستبدل الـresource كله باللي بعته. الـPATCH بيعدّل جزء منه بس.\n\nالـidempotent معناها إنك لو كررت نفس الطلب أكتر من مرة، أثره على السيرفر يبقى زي ما عملته مرة واحدة. حسب RFC 9110، الـPUT والـDELETE والـsafe methods (GET وHEAD وOPTIONS وTRACE) idempotent.\n\nالـPATCH مش idempotent بالتعريف (RFC 5789)، بس ممكن تصمم طلب PATCH معين يبقى idempotent.\n\nالـPOST /api/checkout مش idempotent: أول مرة بيعمل order ويفضّي السلة. وحسب REQ-O03، لو عملت checkout تاني على طول لازم يفشل وميعملش order جديد.",
       key=[kp("PUT replaces whole resource", "PUT يستبدل الكل", "replace", "whole", "يستبدل"),
            kp("PATCH partial update", "PATCH تعديل جزئي", "partial", "جزئي"),
            kp("Idempotent definition", "تعريف idempotent", "same effect", "repeat", "نفس الأثر", "تكرار"),
@@ -674,6 +674,35 @@ LOG_ADDITIONS = {
     "Q012": {"keyPoints": [kp("Testing: product-oriented, QC", "الاختبار: المنتج وQC", "product", "control", "منتج"),
                            kp("QA: process-oriented, preventive", "الـQA: العمليات والوقاية", "process", "prevent", "عمليات", "وقائي"),
                            kp("Example", "مثال", "example", "مثال")]},
+    "Q015": {
+        "modelEn": "Test implementation prepares everything execution needs (CTFL v4.0.1, 1.4.1):\n"
+                   "- Creating the test accounts and preparing the test data: creating or acquiring testware such as test data.\n"
+                   "- Configuring the environment: building the test environment and checking that it is set up correctly.\n"
+                   "- Arranging the test cases into a test suite: organising test cases into test procedures and suites, and placing them in the test execution schedule.\n\n"
+                   "Test execution runs the tests and deals with the outcome:\n"
+                   "- Running the tests (test runs, manual or automated) according to the schedule.\n"
+                   "- Comparing actual results with expected results.\n"
+                   "- Logging the results.\n"
+                   "- Analysing anomalies for their likely causes and reporting defects based on the failures observed (5.5).\n\n"
+                   "Why: implementation produces the testware and the environment; execution uses them and produces results and defect reports. "
+                   "In iterative projects the activities can repeat or overlap, but each task in this scenario belongs to one of them.",
+        "explainAr": "الـtest implementation معناه إنك تجهز كل اللي التنفيذ محتاجه:\n"
+                     "- تعمل حسابات الاختبار وتجهز الـtest data.\n"
+                     "- تجهز البيئة وتتأكد إنها متظبطة صح.\n"
+                     "- ترتب الحالات في test suite وفي جدول التنفيذ.\n\n"
+                     "الـtest execution معناه إنك تشغّل الاختبارات وتتعامل مع النتيجة:\n"
+                     "- تشغّل الحالات حسب الجدول، يدوي أو أوتوماتيك.\n"
+                     "- تقارن الـactual بالـexpected.\n"
+                     "- تسجل النتايج.\n"
+                     "- تحلل أي anomaly، وتكتب defect report للـfailure اللي ظهر.\n\n"
+                     "السبب: الـimplementation بيطلّع الـtestware والبيئة، والـexecution بيستخدمهم ويطلّع نتايج وتقارير عيوب. "
+                     "في الشغل الـiterative النشاطين ممكن يتكرروا ويتداخلوا، بس كل مهمة في السؤال ده تبع نشاط واحد بس.",
+        "keyPoints": [kp("Accounts and test data = implementation", "الحسابات والـtest data = implementation", "data", "account", "testware", "بيانات", "حساب"),
+                      kp("Environment set-up = implementation", "تجهيز البيئة = implementation", "environment", "configur", "بيئة"),
+                      kp("Suite and execution schedule = implementation", "الـsuite وجدول التنفيذ = implementation", "suite", "schedule", "procedure", "جدول"),
+                      kp("Run, compare, log = execution", "التشغيل والمقارنة والتسجيل = execution", "run", "compare", "log", "record", "مقارنة", "تسجيل", "تشغيل"),
+                      kp("Analyse anomalies and report defects = execution", "تحليل الـanomalies والإبلاغ = execution", "anomal", "defect", "report", "عيب")],
+        "hint": "اسأل نفسك: الحاجة دي بتتعمل قبل أول test run عشان التشغيل يبقى ممكن، ولا بتحصل وقت التشغيل أو بسببه؟"},
     "Q013": {"keyPoints": [kp(a, a, *k) for a, k in [("Planning", ("planning", "تخطيط")), ("Monitoring & control", ("monitor", "control", "مراقبة")),
                                                        ("Analysis (what)", ("analysis", "what", "تحليل")), ("Design (how)", ("design", "how", "تصميم")),
                                                        ("Implementation", ("implement", "تجهيز")), ("Execution", ("execut", "تنفيذ")),
@@ -763,11 +792,11 @@ FLASHCARDS = [
     ("3-value BVA for 1–5", "0, 1, 2, 4, 5, 6", "قيم الحدود الثلاثية.", "design"),
     ("Decision table rule count", "n binary conditions → 2^n rules before collapsing.", "عدد القواعد.", "design"),
     ("100% branch ⇒ ?", "100% branch coverage guarantees 100% statement coverage (not vice versa).", "الفروع تضمن الأسطر.", "ctfl"),
-    ("Risk level", "Likelihood × impact.", "الاحتمال × الأثر.", "ctfl"),
+    ("Risk level", "A measure of risk expressed by two factors: risk likelihood and risk impact (CTFL v4.0.1 5.2.1). Teams often score it as likelihood × impact, but that formula is a convention, not part of the definition.", "بيتحدد من الاحتمال والأثر. الضرب طريقة شائعة للتقدير، مش جزء من التعريف.", "ctfl"),
     ("Product vs project risk", "Product: quality of the software (wrong totals). Project: management/control (late environment).", "خطر المنتج مقابل المشروع.", "ctfl"),
     ("Severity vs priority", "Severity = impact. Priority = urgency of fixing (business decision).", "الشدة مقابل الأولوية.", "manual"),
     ("401 vs 403", "401: not authenticated (no/invalid session). 403: authenticated but not allowed.", "مش متعرف عليك مقابل ممنوع.", "api"),
-    ("Idempotent", "Repeating the same request has the same effect on server state as doing it once (GET, PUT, DELETE).", "تكرار الطلب نفس الأثر.", "api"),
+    ("Idempotent", "Repeating the same request has the same effect on server state as doing it once. RFC 9110: PUT, DELETE and the safe methods (GET, HEAD, OPTIONS, TRACE). PATCH and POST are not idempotent by definition.", "تكرار الطلب نفس الأثر.", "api"),
     ("WHERE vs HAVING", "WHERE filters rows before grouping; HAVING filters groups after GROUP BY.", "قبل التجميع مقابل بعده.", "sql"),
     ("NULL comparison", "Use IS NULL / IS NOT NULL; = NULL is never true.", "استخدم IS NULL.", "sql"),
     ("LEFT JOIN", "All rows from the left table + matches; NULLs where no match.", "كل صفوف الشمال.", "sql"),
@@ -793,10 +822,23 @@ def main():
     v3_questions = v3.build(q, kp, opts)
     for x in v3_questions:
         x["version"] = "seed-3"
-    questions = QUESTIONS + extra_questions + v3_questions
+    spec4 = importlib.util.spec_from_file_location("seed_v4", here / "seed_v4.py")
+    v4 = importlib.util.module_from_spec(spec4)
+    spec4.loader.exec_module(v4)
+    v4_questions = v4.build(q, kp, opts)
+    for x in v4_questions:
+        x["version"] = "seed-4"
+    questions = QUESTIONS + extra_questions + v3_questions + v4_questions
     lessons = LESSONS + extra.LESSONS_V2
     # Flashcard ids are positional (FC-001…): only ever append new lists at the end.
-    cards = FLASHCARDS + extra.FLASHCARDS_V2 + v3.FLASHCARDS_V3
+    cards = FLASHCARDS + extra.FLASHCARDS_V2 + v3.FLASHCARDS_V3 + v4.FLASHCARDS_V4
+    # External practice: v2 sites/tasks/rules plus the v4 supplementary set (copied, so seed_extra stays unchanged).
+    practice = dict(extra.PRACTICE)
+    practice["version"] = "practice-2026-12-17"
+    practice["verified"] = "2026-12-17"
+    practice["sites"] = list(extra.PRACTICE["sites"]) + v4.SITES_V4
+    practice["rules"] = list(extra.PRACTICE["rules"]) + [{"en": e, "ar": a} for e, a in v4.RULES_V4]
+    practice["tasks"] = list(extra.PRACTICE["tasks"]) + v4.tasks(extra._t)
     flash = [{"id": f"FC-{i + 1:03d}", "front": f, "back": b, "explainAr": a, "example": "", "topic": t, "source": "seed"}
              for i, (f, b, a, t) in enumerate(cards)]
     ids = [x["id"] for x in questions]
@@ -813,7 +855,7 @@ def main():
     for les in lessons:
         for rq in les.get("relatedQuestions", []):
             assert rq in known, f"lesson {les['id']} references unknown question {rq}"
-    pr = extra.PRACTICE
+    pr = practice
     site_ids = {x["id"] for x in pr["sites"]}
     task_ids = [t["id"] for t in pr["tasks"]]
     assert len(task_ids) == len(set(task_ids)), "duplicate practice task ids"
@@ -825,12 +867,12 @@ def main():
             assert rq in known, f"practice {t['id']} references unknown question {rq}"
     for s_ in pr["sites"]:
         assert s_["url"].startswith(("https://", "http://")), s_["id"]
-    data = {"generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py", "questions": questions, "logQuestionAdditions": LOG_ADDITIONS,
-            "lessons": lessons, "flashcards": flash, "practice": extra.PRACTICE}
+    data = {"generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py", "questions": questions,
+            "logQuestionAdditions": LOG_ADDITIONS, "lessons": lessons, "flashcards": flash, "practice": practice}
     out = here.parent / "data/question_seed.json"
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{len(questions)} questions ({len(extra_questions)} reviewed v2, {len(v3_questions)} v3), {len(lessons)} lessons, {len(flash)} flashcards, "
-          f"{len(extra.PRACTICE['tasks'])} external practice tasks -> {out}")
+    print(f"{len(questions)} questions ({len(extra_questions)} reviewed v2, {len(v3_questions)} v3, {len(v4_questions)} v4), {len(lessons)} lessons, "
+          f"{len(flash)} flashcards, {len(practice['tasks'])} external practice tasks -> {out}")
 
 
 if __name__ == "__main__":

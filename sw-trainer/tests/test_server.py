@@ -88,6 +88,35 @@ class ServerTest(unittest.TestCase):
         for path in ["/server.py", "/.env", "/.env.example", "/../lab/server.py", "/sources/..%2Fstate%2FHANDOFF.md", "/sources/missing.pdf"]:
             self.assertEqual(self.get(self.off, path)[0], 404, path)
 
+    def test_windows_style_paths_are_refused(self):
+        for path in ["/SERVER.PY", "/Server.Py", "/server.py::$DATA", "/js%5C..%5Cserver.py", "/%2e%2e/lab/server.py", "/.git/config"]:
+            self.assertEqual(self.get(self.off, path)[0], 404, path)
+
+    def test_dns_rebinding_guard(self):
+        port = self.off.rsplit(":", 1)[1]
+        def get_with_host(host, path="/"):
+            req = urllib.request.Request(self.off + path, headers={"Host": host})
+            try:
+                return urllib.request.urlopen(req, timeout=5).status
+            except urllib.error.HTTPError as e:
+                return e.code
+        self.assertEqual(get_with_host(f"evil.example:{port}"), 403)
+        self.assertEqual(get_with_host(f"evil.example:{port}", "/data/content.js"), 403)
+        self.assertEqual(get_with_host(f"127.0.0.1.evil.example:{port}"), 403)
+        self.assertEqual(get_with_host(f"localhost:{port}"), 200)
+        self.assertEqual(get_with_host(f"127.0.0.1:{port}"), 200)
+        # a rebinding page sends a matching Origin and Host; the Host check still refuses it
+        s, j = self.post(self.on, {"task": "evaluate", "payload": {}}, headers={"Host": "evil.example:1", "Origin": "http://evil.example:1"})
+        self.assertEqual(s, 403); self.assertIn("host not allowed", j["error"])
+
+    def test_head_requests(self):
+        req = urllib.request.Request(self.off + "/api/health", method="HEAD")
+        with self.assertRaises(urllib.error.HTTPError) as cm:
+            urllib.request.urlopen(req, timeout=5)
+        self.assertEqual(cm.exception.code, 405)
+        r = urllib.request.urlopen(urllib.request.Request(self.off + "/index.html", method="HEAD"), timeout=5)
+        self.assertEqual(r.status, 200); self.assertEqual(r.read(), b"")
+
     def test_health_reports_ai_state_without_leaking_key(self):
         s, body, _ = self.get(self.on, "/api/health")
         j = json.loads(body)

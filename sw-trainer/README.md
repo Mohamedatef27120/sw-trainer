@@ -60,14 +60,14 @@ Dashboard · Continue Training · Curriculum (40-week schedule + 20 content week
 ```
 sw-trainer/
   index.html, css/app.css
-  js/core/     pure logic: log parser, importer, rules (schedule, reviews, timer, validation), exporters, grading bridge
+  js/core/     pure logic: log parser, importer, rules (schedule, reviews, timer, validation), exporters, grading bridge, readiness (evidence per market skill)
   js/data/     IndexedDB wrapper + store (seeding, domain operations, backup/restore)
   js/ai/       coach client (talks only to the local server)
   js/ui/       i18n, components, views
   data/        content.js (generated), question_seed.json, log_questions.json, sources_text.js (generated)
   docs/        SOURCE_REVIEW.md (what to trust in the interview PDFs), PRACTICE_SITES.md (external practice guide)
-  tools/       build_content.py, seed_bank.py
-  tests/       core.test.js (node), test_server.py, e2e_test.py (Playwright), fixtures/
+  tools/       build_content.py, seed_bank.py (+ seed_extra.py, seed_v3.py, seed_v4.py)
+  tests/       core.test.js, readiness.test.js, i18n.test.js (node), test_server.py, test_sql_answers.py, e2e_test.py (Playwright), fixtures/
   server.py    static server + /api/health + /api/coach proxy
 ```
 
@@ -76,7 +76,7 @@ Rebuild data after changing the curriculum: `python tools/seed_bank.py && python
 ## Tests
 
 ```
-node --test tests/core.test.js
+node --test tests/*.test.js
 python -m unittest tests/test_server.py tests/test_sql_answers.py
 python server.py &  python tests/e2e_test.py [--log path/to/your/log.md]
 ```
@@ -85,8 +85,10 @@ Internal training targets only — not ITI admission conditions; no acceptance o
 
 ## Question bank and sources
 
-* **207 questions**: 15 Day-1 questions from the training log (prompts and model answers only), 65 authored in the first release, **112 reviewed v2 questions** (`tools/seed_extra.py`) and **15 v3 questions** (`tools/seed_v3.py`) that correct claims from two LinkedIn posts (manual-testing notes and a MySQL-centred SQL interview PDF), with a SQL Server focus. The v2 set is written fresh from the topics in `sources/*.pdf`; where those PDFs are outdated or wrong (Selenium RC, "PUT responses are cacheable", "POST has no size limit", a muddled TDD definition, misstated testing principles…) the questions teach the corrected answer. See `docs/SOURCE_REVIEW.md`.
+* **215 questions**: 15 Day-1 questions from the training log (prompts and model answers only; Q015's model answer was written from CTFL v4.0.1 because the log had none), 65 authored in the first release, **112 reviewed v2 questions** (`tools/seed_extra.py`), **15 v3 questions** (`tools/seed_v3.py`) and **8 v4 questions** (`tools/seed_v4.py`: defect trackers, mobile, cross-browser, Daily Scrum, honest CV and portfolio — gaps from `../reports/JOB_MARKET_EGYPT.md`). The v3 questions correct claims from two LinkedIn posts (manual-testing notes and a MySQL-centred SQL interview PDF), with a SQL Server focus. The v2 set is written fresh from the topics in `sources/*.pdf`; where those PDFs are outdated or wrong (Selenium RC, "PUT responses are cacheable", "POST has no size limit", a muddled TDD definition, misstated testing principles…) the questions teach the corrected answer. See `docs/SOURCE_REVIEW.md`.
 * SQL expected results were executed against `lab/sql_practice.sql`; `tests/test_sql_answers.py` re-runs every stored SQL answer and the numbers quoted in the v3 questions. SQL Server behaviour that cannot run in SQLite (TRUNCATE rollback, UNIQUE + NULL, NOLOCK) is labelled as documented in Microsoft Learn, not executed.
-* 65 flashcards; ids are positional and append-only (v3 cards are FC-052…065).
+* 71 flashcards; ids are positional and append-only (v3 cards are FC-052…065, v4 cards FC-066…071). Corrected card text reaches existing learners on the next load; due dates, reps and history stay.
+* **Job Readiness** (Assess menu): for each skill the Egyptian listings ask for, the page counts your own saved evidence — questions passed independently and practical records with real results. No readiness percentage; planned, simulated, hypothetical, assisted and imported-history records never count. It reads records and changes none.
+* **Supplementary practice** EXT-39…EXT-44 sit inside existing blocks (days 14, 32, 84, 98) and add no hours.
 * **External practice** (`docs/PRACTICE_SITES.md`): functional practice only — no load, performance or security testing on public sites; use test accounts and synthetic data; with no written contract the page text is the oracle and everything else is an assumption or a PO question.
 
