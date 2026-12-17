@@ -77,6 +77,7 @@
 - **توزيع الأسئلة في الامتحانات المختلطة:** الـmixed وتدريب ITI بقوا بياخدوا من كل subject بالدور، عشان الـ160 سؤال CTFL ميغطوش على الباقي.
 - **bug في الترجمة:** لو نفس الـplaceholder موجود مرتين في النص، كان بيتبدل أول مرة بس. اتصلح، وعليه test.
 - **اختبار السيرفر** كان سايب sockets مفتوحة (ResourceWarning)، واتقفلت.
+- **لوحة المتابعة والتحليلات:** تدريب الـIQ والإنجليزي مبقاش بيظهر كـ"أداء مثبت" ولا كـ"جاهزية للمقابلة". ده bug ظهر مع الامتحانات الجديدة، واتصلح قبل الـpush.
 
 ### الاختبارات الجديدة
 
@@ -87,7 +88,7 @@
 | `tests/core.test.js` | Every day has a question and every week a lesson, GenAI LOs on all 5 chapters, admission practice kept out of daily picks, balanced picking, end-of-day grading selection, backup reminder rule, English writing tasks and speaking drills |
 | `tests/readiness.test.js` | English stays unmeasured; speaking and writing counts are information only |
 | `tests/i18n.test.js` | Keys built at run time, repeated placeholders |
-| `tests/e2e_test.py` | Today screen, full CTFL mock, official sample records and the gate, IQ practice, end-of-day grading, speaking drill, backup reminder |
+| `tests/e2e_test.py` | Today screen, full CTFL mock, official sample records and the gate, IQ practice kept off the dashboard's results, end-of-day grading, speaking drill, backup reminder; the written-interview step now uses the Manual pool so it never draws only auto-scored questions |
 
 ## المراجعة الشاملة وv4 (2026-12-17)
 

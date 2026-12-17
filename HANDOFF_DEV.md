@@ -21,7 +21,8 @@ After the audit the learner asked for an honest score; it came out at 68/100 wit
 Other: subject-balanced picking for mixed modes (`rules.balancedPick`), `i18n.t()` now replaces repeated placeholders, `tests/test_server.py` closes its sockets.
 
 - **Seed version:** `seed-2026-12-17-v5` (an identifier; the work finished on 2026-12-18).
-- **Tests:** see `reports/TEST_RESULTS.md`.
+- **Tests (isolated clone of `c32f95d`):** unit 58 = 57 pass + 1 skipped, server 8/8, SQL 8/8, Java 1/1 (4 snippets), E2E 97/97 twice. Details in `reports/TEST_RESULTS.md`.
+- **Fixed during v5:** `i18n.t()` replaced only the first copy of a placeholder; the dashboard showed IQ practice as interview readiness. Both have tests now.
 
 ## Earlier task: full audit, market review and v4 (2026-12-17)
 
