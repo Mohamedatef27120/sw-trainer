@@ -12,6 +12,9 @@
   function labFor(day) { return C().labTasks.filter(function (l) { return l.day === day; })[0]; }
   function labStatus(id) { var r = St().get('kv', 'lab:' + id); return r ? r.status : 'Not Started'; }
   function pct(a, b) { return b ? Math.round(1000 * a / b) / 10 : 0; }
+  // Admission practice (IQ & English) is general practice, never evidence of technical skill.
+  var ADMISSION_MODES = { iq: 1, english: 1 };
+  var INTERVIEW_MODES = { manual: 1, api: 1, sql: 1, java: 1, automation: 1, iti: 1, hr: 1, mixed: 1 };
   function examsDone(filter) { return St().list('exams').filter(function (e) { return e.finalized && (!filter || filter(e)); }).sort(function (a, b) { return a.finishedAt < b.finishedAt ? -1 : 1; }); }
   BI.metrics = {
     coverage: function () {
@@ -32,6 +35,8 @@
       return { n: a.length, score: s, max: a.length * 10, pct: pct(s, a.length * 10) };
     },
     examsDone: examsDone,
+    isAdmission: function (e) { return !!ADMISSION_MODES[e.mode]; },
+    isInterview: function (e) { return !!INTERVIEW_MODES[e.mode]; },
     gate: function (g) {
       var dom = g.Domain;
       if (dom === 'CTFL') return BI.ctfl.gate(St().list('exams')).passed ? 'Passed' : 'Pending';
@@ -95,8 +100,8 @@
       var weak = st.list('weaknesses').filter(function (w) { return w.status !== 'Mastered'; }).sort(function (a, b) { return (PRIO[a.priority] - PRIO[b.priority]) || (a.id < b.id ? -1 : 1); });
       var cp = st.get('checkpoints', 'CP-IMPORTED');
       var lastCp = st.list('checkpoints').filter(function (c) { return c.type === 'session-end'; }).sort(function (a, b) { return a.updatedAt < b.updatedAt ? 1 : -1; })[0];
-      var exams = BI.metrics.examsDone(function (e) { return e.independent; });
-      var interview = exams.filter(function (e) { return e.mode !== 'ctfl'; }).slice(-1)[0];
+      var exams = BI.metrics.examsDone(function (e) { return e.independent && !BI.metrics.isAdmission(e); });
+      var interview = exams.filter(BI.metrics.isInterview).slice(-1)[0];
       var r2 = st.list('attempts').filter(function (a) { return a.round === 2; });
       var subj = R.progressBySubject(C(), st.blockStatus());
       var h = '<div class="page-head"><div><h1>' + esc(T('dashboard')) + '</h1><p>' + esc(C().meta.app) + ' · ' + esc(C().meta.sourcePack) + '</p></div></div>';
@@ -133,11 +138,11 @@
       h += '<section class="panel"><h2>' + esc(T('pastResults')) + '</h2><div class="grid cols-2"><div><h3>' + esc(T('theory')) + '</h3><dl class="kv">' +
         '<dt>' + esc(T('historicalRound1')) + '</dt><dd>' + r1.score + '/' + r1.max + ' (' + r1.pct + '%) · ' + r1.n + ' answers</dd>' +
         '<dt>' + esc(T('round2Coaching')) + '</dt><dd>' + r2.length + ' · ' + r2.filter(function (a) { return a.assistance === 'independent'; }).length + ' ' + esc(T('independent')) + '</dd>' +
-        '<dt>' + esc(T('demonstrated')) + '</dt><dd>' + (exams.length ? exams.slice(-3).map(function (e) { return esc(e.modeLabel) + ' ' + e.scorePct + '%'; }).join('<br>') : esc(T('demonstratedNone'))) + '</dd></dl></div>' +
+        '<dt>' + esc(T('demonstrated')) + '</dt><dd data-testid="demonstrated">' + (exams.length ? exams.slice(-3).map(function (e) { return esc(e.modeLabel) + ' ' + e.scorePct + '%'; }).join('<br>') : esc(T('demonstratedNone'))) + '</dd></dl></div>' +
         '<div><h3>' + esc(T('practical')) + '</h3><dl class="kv"><dt>' + esc(T('testcases')) + '</dt><dd>' + pr.tcs + ' · Pass ' + pr.pass + ' · Fail ' + pr.fail + ' · Blocked ' + pr.blockedTc + '</dd>' +
         '<dt>' + esc(T('bugs')) + '</dt><dd>' + pr.bugsObserved + ' ' + esc(T('observed')) + ' · ' + pr.bugsHypo + ' ' + esc(T('hypothetical')) + '</dd>' +
         '<dt>' + esc(T('labs')) + '</dt><dd>' + pr.labsDone + '/' + pr.labs + '</dd></dl></div></div>' +
-        '<hr class="divider"><h3>' + esc(T('interviewReadiness')) + '</h3><p>' + (interview ? esc(interview.modeLabel) + ': ' + interview.scorePct + '% (target 85%) · ' + esc(interview.finishedAt.slice(0, 10)) : esc(T('notAssessed'))) + '</p></section></div>';
+        '<hr class="divider"><h3>' + esc(T('interviewReadiness')) + '</h3><p data-testid="interview-readiness">' + (interview ? esc(interview.modeLabel) + ': ' + interview.scorePct + '% (target 85%) · ' + esc(interview.finishedAt.slice(0, 10)) : esc(T('notAssessed'))) + '</p></section></div>';
       h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>' + esc(T('gates')) + '</h2><div class="table-wrap"><table class="data"><thead><tr><th>Phase</th><th>Week</th><th>Domain</th><th>Target</th><th>' + esc(T('status')) + '</th></tr></thead><tbody>' +
         C().gates.map(function (g) { return '<tr><td>' + esc(g.Phase) + '</td><td>' + esc(g.Week) + '</td><td>' + esc(g.Domain) + '</td><td>' + esc(g.Target) + '</td><td>' + UI.badge(BI.metrics.gate(g) === 'Passed' ? 'Passed' : 'Pending') + '</td></tr>'; }).join('') +
         '</tbody></table></div><p class="small muted">Internal training targets from ASSESSMENT.md — not ITI admission conditions.</p></section>';

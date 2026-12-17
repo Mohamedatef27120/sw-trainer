@@ -244,6 +244,10 @@ def main():
         iq = [e for e in idb(pg, "exams") if e["mode"] == "iq"]
         check("IQ practice auto-scored, never counted as a CTFL result", len(iq) == 1 and iq[0]["finalized"] and not iq[0]["fullLength"]
               and all(pg.evaluate("(i)=>BI.store.question(i).subject", q) == "aptitude" for q in iq[0]["questionIds"]))
+        goto(pg, "dashboard")
+        check("IQ practice is not shown as demonstrated skill or interview readiness",
+              "IQ" not in pg.inner_text("[data-testid=demonstrated]") and "IQ" not in pg.inner_text("[data-testid=interview-readiness]")
+              and "official sample" in pg.inner_text("[data-testid=demonstrated]"))
         # written interview with chat grading + rubric finalize
         # Manual mode: its pool has no auto-scored questions, so the exam always waits for the rubric
         # (a Java draw of two auto-scored questions finalizes on submit and has nothing to grade)

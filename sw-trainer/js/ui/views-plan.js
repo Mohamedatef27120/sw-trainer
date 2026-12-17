@@ -124,7 +124,7 @@
       var perWeek = weeks.map(function (w) { var end = U.addDays(w, 7); return st.netMinutes(function (r) { return r.date >= w && r.date < end; }) / 60; });
       h += '<div class="grid cols-2"><section class="panel"><h2>' + esc(T('studyHoursWeek')) + '</h2>' + (perWeek.some(function (x) { return x > 0; }) ? D.barChart(weeks.map(function (w, k) { return { label: w.slice(5), value: perWeek[k], display: perWeek[k].toFixed(1) + 'h' }; }), { max: 15, label: T('studyHoursWeek') }) : UI.empty(T('noData'))) + '</section>';
       var cov = BI.metrics.coverage(), pr = BI.metrics.practical();
-      var ex = BI.metrics.examsDone(function (e) { return e.independent; });
+      var ex = BI.metrics.examsDone(function (e) { return e.independent && !BI.metrics.isAdmission(e); });
       var demo = ex.length ? ex.reduce(function (s, e) { return s + e.scorePct; }, 0) / ex.length : 0;
       h += '<section class="panel"><h2>' + esc(T('coverageVs')) + '</h2>' +
         '<div style="margin-bottom:10px"><div class="row between small"><span>' + esc(T('coverage')) + '</span><span>' + cov.pct + '%</span></div>' + D.bar(cov.pct) + '</div>' +
