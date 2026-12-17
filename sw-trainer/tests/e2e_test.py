@@ -245,11 +245,13 @@ def main():
         check("IQ practice auto-scored, never counted as a CTFL result", len(iq) == 1 and iq[0]["finalized"] and not iq[0]["fullLength"]
               and all(pg.evaluate("(i)=>BI.store.question(i).subject", q) == "aptitude" for q in iq[0]["questionIds"]))
         # written interview with chat grading + rubric finalize
+        # Manual mode: its pool has no auto-scored questions, so the exam always waits for the rubric
+        # (a Java draw of two auto-scored questions finalizes on submit and has nothing to grade)
         goto(pg, "exams")
-        f = pg.locator("form[data-mode=java]"); f.locator("input[name=n]").fill("2"); f.locator("button[type=submit]").click(); pg.wait_for_timeout(500)
+        f = pg.locator("form[data-mode=manual]"); f.locator("input[name=n]").fill("2"); f.locator("button[type=submit]").click(); pg.wait_for_timeout(500)
         ex_id = pg.url.split("/")[-1]
         for i in range(2):
-            if pg.locator("#ex-text").count(): pg.fill("#ex-text", f"java answer {i}"); pg.locator("#ex-text").dispatch_event("change")
+            if pg.locator("#ex-text").count(): pg.fill("#ex-text", f"manual answer {i}"); pg.locator("#ex-text").dispatch_event("change")
             else: pg.locator("input[name=ex-opt]").first.check()
             pg.wait_for_timeout(200)
             if i == 0: pg.click("[data-act=ex-nav][data-d='1']"); pg.wait_for_timeout(250)
@@ -261,7 +263,7 @@ def main():
             pg.fill("#ex-paste", reply); pg.click("[data-act=ex-paste]"); pg.wait_for_timeout(500)
         pg.click("form[data-form=ex-finalize] button[type=submit]"); pg.wait_for_timeout(900)
         exr = [e for e in idb(pg, "exams") if e["id"] == ex_id][0]
-        check("written interview graded via pasted rubric and finalized", exr.get("finalized") and all("confirmed by learner" in exr["grades"][q]["by"] for q in written), json.dumps(exr.get("grades", {}))[:200])
+        check("written interview graded via pasted rubric and finalized", exr.get("finalized") and len(written) == 2 and all("confirmed by learner" in exr["grades"][q]["by"] for q in written), json.dumps(exr.get("grades", {}))[:200])
 
         # end-of-day grading: one prompt for several written answers, originals unchanged
         made = pg.evaluate("""() => Promise.all([
