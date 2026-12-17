@@ -42,6 +42,8 @@ SUBJECTS = [
     ("genai", "GenAI in Testing (CT-GenAI)", "الذكاء التوليدي في الاختبار"),
     ("nonfunctional", "Performance, Mobile, Accessibility, Security, Docker, Playwright", "الأداء والموبايل والإتاحة والأمان وDocker وPlaywright"),
     ("capstone", "Capstone, Interviews & Career", "مشروع التخرج والمقابلات والتجهيز المهني"),
+    ("aptitude", "Admission practice: IQ & problem solving", "تدريب القبول: IQ وحل المشكلات"),
+    ("english", "Admission practice: English", "تدريب القبول: الإنجليزي"),
 ]
 TRACK_EARLY = {"CTFL": "ctfl", "Manual": "manual", "Test design": "design", "API": "api",
                "SQL": "sql", "Java OOP": "java"}
@@ -391,7 +393,8 @@ def main():
                        "weaknesses": len(imp["weaknesses"]), "reviews": len(imp["reviews"]),
                        "testCases": len(imp["testCases"]), "labTasks": len(lab_tasks),
                        "documents": 0, "lessons": len(seed.get("lessons", [])), "flashcards": len(seed.get("flashcards", [])),
-                       "practiceTasks": len(seed.get("practice", {}).get("tasks", []))},
+                       "practiceTasks": len(seed.get("practice", {}).get("tasks", [])),
+                       "speakingDrills": len(seed.get("speaking", []))},
         },
         "subjects": subjects, "weeks": weeks, "days": days, "blocks": blocks, "sessions": sessions,
         "questions": questions, "logImport": {"attempts": imp["attempts"], "weaknesses": imp["weaknesses"],
@@ -401,6 +404,7 @@ def main():
         "checkpoint": cp, "labTasks": lab_tasks, "documents": load_docs(), "sources": list_sources(),
         "lessons": seed.get("lessons", []), "flashcards": seed.get("flashcards", []),
         "practice": seed.get("practice", {"rules": [], "sites": [], "tasks": []}),
+        "speaking": seed.get("speaking", []),
     }
     content["meta"]["counts"]["documents"] = len(content["documents"])
     extract_sources_text()

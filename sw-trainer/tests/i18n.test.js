@@ -24,7 +24,7 @@ test('every static T(key) used by the UI exists', () => {
   const missing = [];
   files.forEach(f => {
     const s = fs.readFileSync(path.join(ROOT, f), 'utf8');
-    for (const m of s.matchAll(/\bT\('([A-Za-z0-9_]+)'\)/g)) if (!D[m[1]]) missing.push(f + ': ' + m[1]);
+    for (const m of s.matchAll(/\bT\('([A-Za-z0-9_]+)'[,)]/g)) if (!D[m[1]]) missing.push(f + ': ' + m[1]);
   });
   assert.deepEqual(missing, []);
 });
@@ -36,4 +36,24 @@ test('dynamic readiness keys exist for every status, tier, evidence kind and not
   const infos = [...new Set(R.SKILLS.flatMap(s => s.info || []))].filter(k => k !== 'ctflGate');
   const need = statuses.map(s => 'rs_' + s).concat(tiers.map(t => 'tier_' + t), tiers.map(t => 'tierNote_' + t), kinds.map(k => 'pk_' + k), infos.map(k => 'info_' + k));
   assert.deepEqual(need.filter(k => !D[k]), []);
+});
+
+test('dynamic CTFL keys exist for every gate reason and every official-record error', () => {
+  const C = require('../js/core/ctfl.js');
+  const reasons = ['gateWhyUnfinished', 'gateWhyMode', 'gateWhyAssisted', 'gateWhyShort', 'gateWhyRepeats', 'gateWhyUntimed', 'gateWhyRepeatSet', 'gateWhyScore'];
+  const src = fs.readFileSync(path.join(ROOT, 'js/core/ctfl.js'), 'utf8');
+  const used = [...src.matchAll(/'(gateWhy[A-Za-z]+|offErr[A-Za-z]+)'/g)].map(m => m[1]);
+  assert.deepEqual([...new Set(used)].sort(), [...new Set(reasons.concat(['offErrSet', 'offErrDate', 'offErrScore', 'offErrMinutes']))].sort());
+  assert.deepEqual(used.filter(k => !D[k]), []);
+  assert.deepEqual(C.officialRecord({}, '2026-12-17').errors.filter(k => !D[k]), []);
+});
+
+test('placeholders are filled everywhere they appear', () => {
+  const I = sb.self.BI.i18n;
+  I.setLang('en');
+  const out = I.t('ctflOfficialInfo', { q: 40, min: 60, nn: 75, pass: 26, pct: 65, gate: 90 });
+  assert.match(out, /^Official exam: 40 questions .* pass mark 26\/40 \(65%\)/);
+  assert.doesNotMatch(out, /\{[a-z]+\}/);
+  I.setLang('ar');
+  assert.doesNotMatch(I.t('ctflOfficialInfo', { q: 40, min: 60, nn: 75, pass: 26, pct: 65, gate: 90 }), /\{[a-z]+\}/);
 });

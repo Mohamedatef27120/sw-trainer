@@ -1,20 +1,109 @@
-# ملخص التصحيحات والإضافات (2026-12-17)
+# ملخص التصحيحات والإضافات (2026-12-17 و2026-12-18)
 
 كل التعديلات على فرع `wip/questions-v2`، ومتعملة باسمك كصاحب الريبو.
 
-## تصحيحات في المحتوى
+## تحديث v5 (2026-12-18): السبع نواقص
+
+- اتعملوا بالترتيب اللي اتفقنا عليه.
+- المحتوى الجديد في `sw-trainer/tools/seed_v5.py` وفولدر `sw-trainer/tools/v5/`.
+- إصدار المحتوى بقى `seed-2026-12-17-v5`، وده بيسجل "Content updated" في الـactivity log من غير ما يلمس سجلاتك.
+- بنك الأسئلة كان 215 سؤال، وبقى **498** (283 سؤال جديد).
+
+### 1) CTFL: بنك mocks حقيقي، وتسجيل الـsample exams الرسمية
+
+- **137 سؤال MCQ جديد** على 64 learning objective من CTFL v4.0.1:
+  - ‏K1: ‏27، وK2: ‏85، وK3: ‏25.
+  - الـmock pool بقى 160 سؤال، موزعين 32/24/16/44/36/8 على الست فصول. يعني **4 mocks كاملين من غير ولا سؤال متكرر**، بالتوزيع الرسمي 8/6/4/11/9/2.
+  - كل إجابة K3 بتتحسب تاني بالكود وقت الـbuild، ولو طلعت مختلفة الـbuild بيقف. ده بيشمل EP وBVA والـdecision tables والـstate transitions والـstatement/branch coverage والـthree-point estimation والـprioritisation والـrisk.
+  - الإجابة الصح موزعة بالتساوي: A وB وC وD كل واحدة 40 مرة.
+  - كل سؤال مكتوب عليه "Not an ISTQB sample question".
+- **الـmock الكامل:** 40 سؤال في 60 دقيقة بالتوزيع الرسمي. الأسئلة اللي شفتها قبل كده متجيش غير لما الجديد يخلص.
+- **الـofficial sample exams (A–D):**
+  - بتنزلهم من istqb.org، وتحلهم بتايمر، وتصححهم بالمفتاح الرسمي.
+  - بعد كده تسجل الدرجة في صفحة الامتحانات. التسجيل متعلّم "self-reported"، والتاريخ اللي في المستقبل بيترفض.
+- **الـgate بتاع `ASSESSMENT.md` (‏90%) بقى بيتحسب زي ما هو مكتوب:**
+  - نتيجتين ≥ 90% في يومين مختلفين.
+  - كل نتيجة لازم تبقى mock كامل جديد، أو أول محاولة في sample set رسمي.
+  - بتايمر (75 دقيقة بالكتير)، ومن غير مساعدة.
+  - صفحة النتيجة بتقولك ليه النتيجة اتحسبت أو لأ، وبتوريك درجتك في كل فصل.
+
+### 2) تدريب أول مرحلة في قبول ITI (IQ والإنجليزي)
+
+- **40 سؤال IQ:** متسلسلات، وأكواد، ونسب، وشغل وسرعة، ومنطق، وتقويم، وزاوية الساعة. كل إجابة بتتحسب بالكود.
+- **40 سؤال إنجليزي:** ‏20 grammar، و10 vocabulary، و10 reading.
+- **امتحانين جداد** في صفحة الامتحانات: "تدريب القبول: IQ" و"تدريب القبول: الإنجليزي"، لحد 20 سؤال في المرة.
+- الصفحة بتقول بوضوح إنهم **مش أسئلة ITI**. ITI بتقول إن أول مرحلة IQ & English، بس مش بتنشر شكل الامتحان ولا عدد الأسئلة ولا الوقت.
+- مش بيدخلوا في الـmixed interview ولا في أسئلة التدريب اليومي، ومش بيتحسبوا في الـCTFL gate.
+
+### 3) فجوات المحتوى وربط الـGenAI
+
+- **30 سؤال جديد** للأيام اللي مكانش ليها ولا سؤال (10 MCQ و20 written). الأيام دي كانت 32، وبقت صفر.
+  - مخرجات الـJava في JV-3701 وJV-4001 وJV-4301 وJV-4901 اتشغلت فعلًا بـjavac وjava.
+  - فيه test بيعيد تشغيلها كل مرة: `tests/test_java_answers.py`.
+- **10 دروس جديدة:**
+  - الدروس كانت 9 وبقت 19، والأيام اللي ليها درس كانت 23 وبقت 81.
+  - الأسابيع اللي مكانش فيها ولا درس كانت 11، وبقت صفر.
+  - الأمثلة templates إنت اللي تملاها، ومفيش فيها نتايج مخترعة.
+- **CT-GenAI:**
+  - 28 سؤال جديد، فبقوا 32.
+  - كلهم مربوطين بـlearning objective على الخمس فصول، ما عدا GA-7905 عن الـprompt injection، ومصدره OWASP LLM01:2025.
+  - فيه امتحان GenAI جديد من 10 أسئلة.
+
+### 4) تصحيح آخر اليوم مرة واحدة
+
+- صفحة جديدة "تصحيح آخر اليوم" (`#/grade`). بتجمع إجاباتك المكتوبة اللي لسه متصححتش، بتاعة النهارده أو الأسبوع.
+- زرار واحد بيطلع prompt واحد فيه لحد 12 إجابة. تلصقه في شات Claude، وتلصق الرد كله مرة واحدة.
+- الـfeedback بيتحط على كل إجابة لوحدها، وإجابتك الأصلية مبتتغيرش.
+
+### 5) تذكير الـbackup كل أسبوع
+
+- لو عندك بيانات تدريب، ومعملتش backup خالص أو بقالك 7 أيام، بيظهر تنبيه في "النهارده" وفي لوحة المتابعة.
+- زرار التنبيه بينزّل الـbackup على طول ويسجّل التاريخ.
+
+### 6) شاشة "النهارده"
+
+- بقت أول شاشة بتفتح.
+- فيها 3 حاجات بس: خطوة التدريب الجاية، والمراجعات والبطاقات المستحقة، وتمرين عملي واحد.
+- تحتهم: وقت المذاكرة النهارده، ولينك للإجابات اللي مستنية تصحيح.
+
+### 7) الكتابة والكلام بالإنجليزي
+
+- **8 تمارين كتابة:** زي bug report وstatus update وإيميل. كل تمرين ليه model answer وأخطاء شائعة، وملاحظات تصحيح للإنجليزي بتدخل في الـgrading prompt.
+- **10 تدريبات كلام** (صفحة "تدريبات الكلام"): وقت تحضير ووقت كلام بتايمر، وبعدها self-checklist. التطبيق مش بيسجل صوتك ولا بيقيّمه.
+- **صفحة الجاهزية:** الإنجليزي لسه "مش بيتقاس في التطبيق". بس بقت بتعرض عدد تمارين الكتابة اللي خدت feedback وعدد تدريبات الكلام، كمعلومة مش كدليل.
+
+### تعديلات تانية
+
+- **توزيع الأسئلة في الامتحانات المختلطة:** الـmixed وتدريب ITI بقوا بياخدوا من كل subject بالدور، عشان الـ160 سؤال CTFL ميغطوش على الباقي.
+- **bug في الترجمة:** لو نفس الـplaceholder موجود مرتين في النص، كان بيتبدل أول مرة بس. اتصلح، وعليه test.
+- **اختبار السيرفر** كان سايب sockets مفتوحة (ResourceWarning)، واتقفلت.
+
+### الاختبارات الجديدة
+
+| File | What it covers |
+|---|---|
+| `tests/ctfl.test.js` (new) | Chapter quotas, 4 disjoint full mocks then repeats, the 160-question pool (chapters, 64 LOs, answer letters), official record validation, gate rules |
+| `tests/test_java_answers.py` (new) | Compiles and runs the Java snippets; the output must match the marked option |
+| `tests/core.test.js` | Every day has a question and every week a lesson, GenAI LOs on all 5 chapters, admission practice kept out of daily picks, balanced picking, end-of-day grading selection, backup reminder rule, English writing tasks and speaking drills |
+| `tests/readiness.test.js` | English stays unmeasured; speaking and writing counts are information only |
+| `tests/i18n.test.js` | Keys built at run time, repeated placeholders |
+| `tests/e2e_test.py` | Today screen, full CTFL mock, official sample records and the gate, IQ practice, end-of-day grading, speaking drill, backup reminder |
+
+## المراجعة الشاملة وv4 (2026-12-17)
+
+### تصحيحات في المحتوى
 
 | Item | Before | After | Source |
 |---|---|---|---|
 | API-401 | "GET, PUT, DELETE are defined as idempotent" | PUT, DELETE and the safe methods are idempotent; PATCH is not by definition but can be designed to be | RFC 9110; RFC 5789 |
 | FC-018 | (GET, PUT, DELETE) | Full RFC 9110 list; PATCH and POST not idempotent by definition | RFC 9110 |
 | AU-5901 | "Thread.sleep is never the right choice" | Explains why a fixed sleep is slow or flaky for synchronisation | Selenium waits guidance |
-| FC-014 | "Likelihood × impact." | Risk level is expressed by likelihood and impact; × is a common scoring convention | CTFL v4.0.1 §5.2.1 |
+| FC-014 | "Likelihood × impact." | Risk level is expressed by likelihood and impact (5.2.1); quantitative approach: likelihood × impact; qualitative approach: risk matrix (5.2.3) | CTFL v4.0.1 §5.2.1, §5.2.3 |
 | CT-1202 key point | "Likelihood × impact" | "Likelihood and impact" | CTFL v4.0.1 §5.2.1 |
 | FC-040 | "ISTQB glossary: synonym of smoke test" | Says where the claim comes from and asks to check the current glossary | Board reproductions of the glossary |
 | Q015 | No model answer; topic "Test Implementation vs" | Model answer, 5 key points, Arabic explanation, hint; topic completed; source says the answer was written for SW Trainer | CTFL v4.0.1 §1.4.1 |
 
-## محتوى جديد (v4، `tools/seed_v4.py`)
+### محتوى جديد (v4، `tools/seed_v4.py`)
 
 **8 أسئلة:**
 
@@ -57,7 +146,7 @@
 
 **قاعدة تدريب جديدة:** أي خطوة محتاجة إصلاح أو جهاز أو زميل مش موجود تتعلّم Blocked أو simulated، وعمرها ما تتعلّم passed.
 
-## تعديلات في التطبيق
+### تعديلات في التطبيق
 
 - **صفحة "الجاهزية للشغل"** في قايمة التقييم (`js/core/readiness.js` و`views.readiness`):
   - لكل مهارة من مهارات السوق، الصفحة بتعد الإجابات المستقلة الناجحة والأدلة العملية الحقيقية بس.
@@ -73,13 +162,13 @@
 - **المكتبة:** فيها دلوقتي تقرير السوق، وتحليل الفجوات، وسجل المصادر.
 - **الترجمة:** 47 مفتاح جديد بالعربي والإنجليزي. الأرقام بتظهر "9 من 25" بدل "9 / 25" عشان متتقلبش في الـRTL.
 
-## تعديلات في السيرفر
+### تعديلات في السيرفر
 
 - **Host allowlist** ضد الـDNS rebinding: 127.0.0.1 وlocalhost و::1 بس.
 - **مسارات Windows:** الأسماء بحروف كبيرة، والـ`::$DATA`، والـbackslash، كلهم بيترفضوا.
 - **HEAD:** على `/api/` و`/sources/` بيرجع 405 من غير body.
 
-## الاختبارات
+### الاختبارات
 
 | File | What it covers |
 |---|---|
@@ -89,7 +178,7 @@
 | `tests/test_server.py` | DNS rebinding, Windows paths, HEAD |
 | `tests/e2e_test.py` | Flashcard text update keeps history, content upgrade keeps every record, readiness page, supplementary tasks, ShopLab link; the learner text fragment was removed |
 
-## المستندات
+### المستندات
 
 - `reports/`: العشر مستندات المطلوبين. الفهرس في `reports/README.md`.
 - `sw-trainer/README.md` و`HANDOFF_DEV.md`: اتحدثوا.

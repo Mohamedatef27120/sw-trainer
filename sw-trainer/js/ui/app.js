@@ -8,13 +8,13 @@
   var state = { view: null, params: [], storage: null, timerTick: null, targetNotifiedFor: null };
 
   var NAV = [
-    ['navLearn', [['dashboard', '#/dashboard'], ['continueTraining', '#/training'], ['curriculum', '#/curriculum'], ['library', '#/library']]],
-    ['navPractice', [['bank', '#/bank'], ['flashcards', '#/flashcards'], ['labs', '#/labs'], ['testcases', '#/testcases'], ['bugs', '#/bugs']]],
-    ['navAssess', [['exams', '#/exams'], ['weaknesses', '#/weaknesses'], ['readiness', '#/readiness']]],
+    ['navLearn', [['today', '#/today'], ['dashboard', '#/dashboard'], ['continueTraining', '#/training'], ['curriculum', '#/curriculum'], ['library', '#/library']]],
+    ['navPractice', [['bank', '#/bank'], ['flashcards', '#/flashcards'], ['labs', '#/labs'], ['testcases', '#/testcases'], ['bugs', '#/bugs'], ['speaking', '#/speaking']]],
+    ['navAssess', [['exams', '#/exams'], ['grade', '#/grade'], ['weaknesses', '#/weaknesses'], ['readiness', '#/readiness']]],
     ['navPlan', [['planner', '#/planner'], ['analytics', '#/analytics'], ['settings', '#/settings']]]
   ];
-  var ROUTES = { dashboard: 'dashboard', training: 'training', curriculum: 'curriculum', library: 'library', bank: 'bank', flashcards: 'flashcards',
-    labs: 'labs', testcases: 'testcases', bugs: 'bugs', exams: 'exams', weaknesses: 'weaknesses', planner: 'planner', analytics: 'analytics', settings: 'settings', readiness: 'readiness' };
+  var ROUTES = { today: 'today', dashboard: 'dashboard', training: 'training', curriculum: 'curriculum', library: 'library', bank: 'bank', flashcards: 'flashcards',
+    labs: 'labs', testcases: 'testcases', bugs: 'bugs', exams: 'exams', weaknesses: 'weaknesses', planner: 'planner', analytics: 'analytics', settings: 'settings', readiness: 'readiness', grade: 'grade', speaking: 'speaking' };
 
   // ---------------------------------------------------------------- timer (persisted in localStorage for reload safety)
   var TKEY = 'bi.timer.v1';
@@ -106,9 +106,9 @@
   }
 
   function parseHash() {
-    var h = (location.hash || '#/dashboard').replace(/^#\/?/, '');
+    var h = (location.hash || '#/today').replace(/^#\/?/, '');
     var parts = h.split('/').map(decodeURIComponent);
-    var name = ROUTES[parts[0]] || 'dashboard';
+    var name = ROUTES[parts[0]] || 'today';
     return { name: name, params: parts.slice(1) };
   }
 

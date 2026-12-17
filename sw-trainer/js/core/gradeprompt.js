@@ -41,6 +41,7 @@
         lines.push('Correct option: ' + (q.correct || '?') + ' | My choice: ' + (it.selectedOption || '—'));
       }
       if (q.keyPoints && q.keyPoints.length) lines.push('Key points expected:\n' + bullet(q.keyPoints.map(function (k) { return k.en; })));
+      if (q.rubricNote) lines.push('Extra grading notes: ' + q.rubricNote);
       if (q.modelEn) lines.push('Reference answer (EN): ' + q.modelEn);
       if (q.explainAr) lines.push('Reference explanation (AR): ' + q.explainAr);
       lines.push('Hint used before answering: ' + (it.hintUsed ? 'yes' : 'no'));

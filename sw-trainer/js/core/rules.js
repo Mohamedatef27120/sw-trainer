@@ -160,6 +160,57 @@
     return pool.slice(0, max).map(function (q) { return q.id; });
   }
 
+  /**
+   * Pick n questions spread evenly over their subjects (round robin, subjects in random order).
+   * Inside each subject unseen questions come first. Used by multi-subject interview practice, so one
+   * large subject (for example the CTFL MCQs) cannot crowd out the others.
+   */
+  function balancedPick(pool, n, used, rand) {
+    rand = rand || Math.random; used = used || {};
+    function sh(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    var groups = {}, order = [];
+    pool.forEach(function (q) { if (!groups[q.subject]) { groups[q.subject] = []; order.push(q.subject); } groups[q.subject].push(q); });
+    order.forEach(function (s) { groups[s] = sh(groups[s].filter(function (q) { return !used[q.id]; })).concat(sh(groups[s].filter(function (q) { return used[q.id]; }))); });
+    order = sh(order);
+    var out = [];
+    while (out.length < n) {
+      var added = false;
+      for (var i = 0; i < order.length && out.length < n; i++) { var g = groups[order[i]]; if (g.length) { out.push(g.shift()); added = true; } }
+      if (!added) break;
+    }
+    return out;
+  }
+
+  /**
+   * Weekly backup reminder. Data lives in one browser, so remind when the learner has their own records and
+   * the last backup is missing or at least `days` old. Returns {due, daysSince (null if never)}.
+   */
+  function backupDue(lastBackupIso, nowIso, hasLearnerData, days) {
+    days = days || 7;
+    if (!hasLearnerData) return { due: false, daysSince: lastBackupIso ? Math.floor((Date.parse(nowIso) - Date.parse(lastBackupIso)) / 86400000) : null };
+    if (!lastBackupIso || isNaN(Date.parse(lastBackupIso))) return { due: true, daysSince: null };
+    var since = Math.floor((Date.parse(nowIso) - Date.parse(lastBackupIso)) / 86400000);
+    return { due: since >= days, daysSince: since };
+  }
+
+  /** At most this many answers go into one end-of-day grading prompt, so the chat reply stays complete. */
+  var BATCH_LIMIT = 12;
+  /**
+   * Written answers that still wait for feedback: the learner's own attempts (not imported) on written
+   * questions, with an answer, and with no chat or AI feedback yet (pending or keyword self-check only).
+   * sinceIso (optional) keeps attempts recorded at or after that instant. Oldest first.
+   */
+  function ungradedWritten(attempts, questionOf, sinceIso) {
+    return (attempts || []).filter(function (a) {
+      if (!a || a.historical || !String(a.originalAnswer || '').trim()) return false;
+      var q = questionOf(a.questionId);
+      if (!q || (q.options && q.options.length)) return false;
+      var m = (a.assessment || {}).mode;
+      if (a.feedbackDetail || (m !== 'pending' && m !== 'self-check')) return false;
+      return !sinceIso || String(a.timestamp || '') >= sinceIso;
+    }).sort(function (x, y) { return x.timestamp < y.timestamp ? -1 : x.timestamp > y.timestamp ? 1 : 0; });
+  }
+
   // ------------------------------------------------------------ keyword self-check (offline heuristic)
   function normalizeForMatch(s) {
     return String(s || '').toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
@@ -193,6 +244,7 @@
     validateTestCaseStatus: validateTestCaseStatus, validateTestCase: validateTestCase, validateBug: validateBug,
     masteryEvidence: masteryEvidence, canMarkMastered: canMarkMastered,
     sessionById: sessionById, nextSession: nextSession, dayOf: dayOf, blockById: blockById, pickOpeningQuestions: pickOpeningQuestions,
-    keyPointCheck: keyPointCheck, normalizeForMatch: normalizeForMatch, progressBySubject: progressBySubject
+    keyPointCheck: keyPointCheck, normalizeForMatch: normalizeForMatch, progressBySubject: progressBySubject, balancedPick: balancedPick,
+    ungradedWritten: ungradedWritten, BATCH_LIMIT: BATCH_LIMIT, backupDue: backupDue
   };
 });

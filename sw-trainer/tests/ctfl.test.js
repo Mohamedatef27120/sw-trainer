@@ -1,0 +1,126 @@
+/* node --test tests/ — CTFL mocks follow the official chapter mix, use unseen questions first, and the
+   CTFL gate only counts unseen, full, timed, independent results (ASSESSMENT.md). */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const C = require('../js/core/ctfl.js');
+
+const sandbox = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'data', 'content.js'), 'utf8'), sandbox);
+const content = JSON.parse(JSON.stringify(sandbox.window.BI_CONTENT));
+const pool = content.questions.filter(q => q.subject === 'ctfl' && (q.options || []).length);
+
+function seeded(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+test('quotas follow the official 8/6/4/11/9/2 mix and always add up', () => {
+  assert.deepEqual(C.quotas(40), { 1: 8, 2: 6, 3: 4, 4: 11, 5: 9, 6: 2 });
+  for (let n = 0; n <= 80; n++) assert.equal(Object.values(C.quotas(n)).reduce((a, b) => a + b, 0), n, 'n=' + n);
+  assert.deepEqual(C.quotas(20), { 1: 4, 2: 3, 3: 2, 4: 6, 5: 4, 6: 1 });
+});
+
+test('every CTFL MCQ has a chapter, and the bank holds four full mocks per chapter', () => {
+  assert.equal(pool.length, 160);
+  const per = {};
+  pool.forEach(q => { const c = C.chapterOf(q); assert.ok(c >= 1 && c <= 6, q.id + ' ' + q.chapter); per[c] = (per[c] || 0) + 1; });
+  assert.deepEqual(per, { 1: 32, 2: 24, 3: 16, 4: 44, 5: 36, 6: 8 });
+  assert.equal(C.chapterOf({ chapter: 'CTFL Ch.1' }), 1);
+  assert.equal(C.chapterOf({ chapter: 'CTFL 1.1 / 3.1' }), 1);
+  assert.equal(C.chapterOf({ lo: 'FL-4.2.2', chapter: '' }), 4);
+  assert.equal(C.chapterOf({ chapter: 'SQL' }), 0);
+});
+
+test('the v5 items cover all 64 learning objectives with the official K-level spread available', () => {
+  const v5 = pool.filter(q => q.version === 'seed-5');
+  assert.equal(v5.length, 137);
+  assert.equal(new Set(v5.map(q => q.lo)).size, 64);
+  v5.forEach(q => {
+    assert.match(q.lo, /^FL-[1-6]\.\d\.\d$/, q.id);
+    assert.match(q.kLevel, /^K[123]$/, q.id);
+    assert.equal(C.chapterOf(q), +q.lo[3], q.id);
+    assert.match(q.source, /Not an ISTQB sample question/, q.id);
+    assert.equal(q.options.length, 4, q.id);
+    assert.ok(q.modelEn.startsWith(q.correct + ' — '), q.id);
+    assert.ok(q.explainAr.startsWith('الإجابة ' + q.correct + '.'), q.id);
+  });
+  const letters = {};
+  pool.forEach(q => { letters[q.correct] = (letters[q.correct] || 0) + 1; });
+  assert.deepEqual(letters, { A: 40, B: 40, C: 40, D: 40 }, 'answer letters are balanced across the CTFL pool');
+});
+
+test('four mocks in a row are full, unseen and disjoint; the fifth repeats and says so', () => {
+  const used = {}, rand = seeded(7), seen = [];
+  for (let k = 0; k < 4; k++) {
+    assert.equal(C.freshMocksLeft(pool, used, 40), 4 - k);
+    const m = C.pickMock(pool, 40, used, rand);
+    assert.equal(m.questions.length, 40);
+    assert.ok(C.isOfficialMix(m.mix), JSON.stringify(m.mix));
+    assert.deepEqual(m.repeats, []);
+    const chs = m.questions.map(C.chapterOf);
+    assert.deepEqual(chs, chs.slice().sort((a, b) => a - b), 'ordered by chapter');
+    m.questions.forEach(q => { assert.ok(!seen.includes(q.id), 'disjoint ' + q.id); seen.push(q.id); used[q.id] = 1; });
+  }
+  assert.equal(seen.length, 160);
+  assert.equal(C.freshMocksLeft(pool, used, 40), 0);
+  const fifth = C.pickMock(pool, 40, used, rand);
+  assert.equal(fifth.repeats.length, 40);
+  assert.ok(C.isOfficialMix(fifth.mix));
+});
+
+test('a partly used bank still keeps the mix and puts unseen questions first', () => {
+  const used = {};
+  pool.filter(q => C.chapterOf(q) === 4).slice(0, 40).forEach(q => { used[q.id] = 1; });
+  const m = C.pickMock(pool, 40, used, seeded(3));
+  assert.ok(C.isOfficialMix(m.mix));
+  assert.equal(m.repeats.length, 7, 'chapter 4 has 4 unseen left, so 7 of its 11 repeat');
+  const small = C.pickMock(pool, 3, {}, seeded(1));
+  assert.equal(small.questions.length, 3);
+  assert.equal(C.isOfficialMix(small.mix), false);
+});
+
+test('chapter breakdown counts correct answers per chapter', () => {
+  const qs = [{ id: 'a', lo: 'FL-1.1.1', correct: 'A' }, { id: 'b', lo: 'FL-1.2.1', correct: 'B' }, { id: 'c', lo: 'FL-4.2.1', correct: 'C' }];
+  assert.deepEqual(C.chapterBreakdown(qs, { a: { option: 'A' }, b: { option: 'C' }, c: { option: 'C' } }),
+    [{ chapter: 1, correct: 1, total: 2, official: 8 }, { chapter: 4, correct: 1, total: 1, official: 11 }]);
+});
+
+test('official sample results are validated and never trusted blindly', () => {
+  const ok = C.officialRecord({ set: 'b', date: '2026-12-10', score: '37', minutesUsed: '70', nonNative: true, independent: true }, '2026-12-17');
+  assert.deepEqual(ok.errors, []);
+  assert.equal(ok.record.officialSet, 'B');
+  assert.equal(ok.record.scorePct, 92.5);
+  assert.equal(ok.record.limitMin, 75);
+  assert.equal(ok.record.withinTime, true);
+  assert.equal(ok.record.passedOfficial, true);
+  assert.equal(ok.record.selfReported, true);
+  assert.equal(ok.record.finishedAt.slice(0, 10), '2026-12-10');
+  assert.equal(C.officialRecord({ set: 'B', date: '2026-12-10', score: 37, minutesUsed: 70, nonNative: false, independent: true }, '2026-12-17').record.withinTime, false, '70 > 60 for a native-language exam');
+  const bad = (o, key) => assert.ok(C.officialRecord(Object.assign({ set: 'A', date: '2026-12-10', score: 30, minutesUsed: 60 }, o), '2026-12-17').errors.includes(key), key);
+  bad({ set: 'E' }, 'offErrSet');
+  bad({ date: '2026-12-18' }, 'offErrDate');
+  bad({ date: '2026-02-30' }, 'offErrDate');
+  bad({ score: 41 }, 'offErrScore');
+  bad({ score: 36.5 }, 'offErrScore');
+  bad({ score: '' }, 'offErrScore');
+  bad({ minutesUsed: 0 }, 'offErrMinutes');
+});
+
+test('the CTFL gate counts only unseen, full, timed, independent results >= 90% on two different days', () => {
+  const mock = (id, day, pct, o) => Object.assign({ id, mode: 'ctfl', finalized: true, independent: true, fullLength: true, repeats: [], durationMin: 60, scorePct: pct, finishedAt: day + 'T10:00:00Z' }, o);
+  const off = (id, set, day, score, o) => Object.assign({ id }, C.officialRecord({ set, date: day, score, minutesUsed: 60, nonNative: true, independent: true }, '2030-01-01').record, o);
+  assert.equal(C.gate([mock('m1', '2026-12-01', 92), mock('m2', '2026-12-03', 95)]).passed, true);
+  assert.equal(C.gate([mock('m1', '2026-12-01', 92), mock('m2', '2026-12-01', 95)]).passed, false, 'same day');
+  assert.equal(C.gate([mock('m1', '2026-12-01', 92), mock('m2', '2026-12-03', 95, { repeats: ['CT-101'] })]).passed, false, 'repeats');
+  assert.equal(C.gate([mock('m1', '2026-12-01', 92), mock('m2', '2026-12-03', 95, { durationMin: 120 })]).passed, false, 'untimed');
+  assert.equal(C.gate([mock('m1', '2026-12-01', 92), mock('m2', '2026-12-03', 95, { fullLength: false })]).passed, false, 'short');
+  assert.equal(C.gate([mock('m1', '2026-12-01', 92), off('o1', 'A', '2026-12-04', 37)]).passed, true, 'official sample counts');
+  assert.equal(C.gate([off('o1', 'A', '2026-12-01', 30), off('o2', 'A', '2026-12-04', 38), mock('m1', '2026-12-05', 92)]).passed, false, 'a repeated set is not fresh');
+  assert.equal(C.gate([off('o1', 'A', '2026-12-01', 37), off('o2', 'B', '2026-12-04', 38, { withinTime: false })]).passed, false, 'over time');
+  assert.equal(C.gate([off('o1', 'A', '2026-12-01', 37), off('o2', 'B', '2026-12-04', 38, { independent: false })]).passed, false, 'assisted');
+  assert.equal(C.gate([off('o1', 'A', '2026-12-01', 35), off('o2', 'B', '2026-12-04', 38)]).passed, false, '35/40 = 87.5%');
+  const first = C.firstOfficialIds([off('o2', 'A', '2026-12-04', 38), off('o1', 'A', '2026-12-01', 30)]);
+  assert.equal(first.A, 'o1', 'the earliest attempt of a set is the fresh one, whatever the entry order');
+  assert.equal(C.gateReason(off('o2', 'A', '2026-12-04', 38), first), 'gateWhyRepeatSet');
+  assert.equal(C.gateReason(mock('m', '2026-12-01', 80)), 'gateWhyScore');
+});

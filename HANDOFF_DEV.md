@@ -2,11 +2,28 @@
 
 > This file holds no learner answers or personal training data. Personal files stay out of this repo; see `.gitignore`.
 
-**Last updated:** 2026-12-17
+**Last updated:** 2026-12-18
 **Source of truth:** `main`. The branch `wip/questions-v2` was merged and points at the same commit.
 **Commit identity:** commit as the repo owner, `Mohamedatef27120 <187138426+Mohamedatef27120@users.noreply.github.com>` (GitHub's private noreply address). Do not commit as Claude and do not add `Co-Authored-By` trailers. The owner removed Claude from the contributors list on 2026-12-16 by rewriting the author of every commit; commit hashes changed then, and content and dates did not.
 
-## Last completed task: full audit, market review and v4 (2026-12-17)
+## Last completed task: v5, the seven gaps (2026-12-18)
+
+After the audit the learner asked for an honest score; it came out at 68/100 with seven gaps, and the learner asked to fix all seven in order. Content is in `sw-trainer/tools/seed_v5.py` and `sw-trainer/tools/v5/` (version `seed-5`); the full list is in `reports/CHANGES.md`.
+
+1. **CTFL mocks and official samples:** 137 new MCQs over 64 CTFL v4.0.1 learning objectives (K1 27, K2 85, K3 25). The pool of CTFL questions with options is 160, spread 32/24/16/44/36/8, so four full mocks in the official 8/6/4/11/9/2 mix never repeat. `seed_v5.check_ctfl()` recomputes every K3 answer at build time. `js/core/ctfl.js` picks mocks, validates self-reported official sample results (sets A–D) and decides the 90% gate from `ASSESSMENT.md`: two results on different days, each a fresh full mock or the first attempt of a set, timed (75 min at most), independent.
+2. **ITI stage 1 practice:** 40 IQ questions (answers computed in `tools/v5/aptitude.py`) and 40 English questions, as two exam modes. Labelled as general practice because ITI does not publish that exam's format; kept out of daily picks and mixed interviews.
+3. **Content gaps:** 30 questions so every curriculum day has one (32 days had none), 10 lessons so every week has one (11 weeks had none), 28 CT-GenAI questions; 31 of the 32 GenAI questions carry a learning objective. Java outputs are verified by `tests/test_java_answers.py`.
+4. **End-of-day grading:** `#/grade` builds one Claude-chat prompt for up to 12 ungraded written answers and attaches the pasted feedback to each attempt; originals never change (`rules.ungradedWritten`, `rules.BATCH_LIMIT`).
+5. **Weekly backup reminder** on Today and the Dashboard (`rules.backupDue`, `UI.backupReminder`, kv `lastBackup`).
+6. **Today screen** (`#/today`, the default route): next step, due reviews and cards, one practice item.
+7. **English:** 8 writing tasks with English-specific grading notes (`rubricNote` reaches the grading prompt) and 10 timed speaking drills (`#/speaking`, self-checklist saved as kv `speak:*`, nothing recorded). The readiness page keeps English unmeasured and shows these counts as information only.
+
+Other: subject-balanced picking for mixed modes (`rules.balancedPick`), `i18n.t()` now replaces repeated placeholders, `tests/test_server.py` closes its sockets.
+
+- **Seed version:** `seed-2026-12-17-v5` (an identifier; the work finished on 2026-12-18).
+- **Tests:** see `reports/TEST_RESULTS.md`.
+
+## Earlier task: full audit, market review and v4 (2026-12-17)
 
 The learner asked for a full audit: scientific accuracy, the Egyptian job market, a gap analysis, a sources register, learning and engineering improvements, honest tests and reports. All deliverables are in `reports/` (index: `reports/README.md`).
 
@@ -14,8 +31,8 @@ The learner asked for a full audit: scientific accuracy, the Egyptian job market
 - **v4 (`tools/seed_v4.py`, version `seed-4`):** 8 questions, 6 flashcards (FC-066…071), 3 practice sites (ShopLab local, Jira Free, GitHub docs), 6 supplementary tasks EXT-39…44 that sit inside existing blocks, and one practice rule (simulated steps are labelled, never passed).
 - **App:** Job Readiness page (`js/core/readiness.js` + view); corrected flashcard text reaches existing learners without touching study history; review dates no longer collapse (from a Thursday with Fri/Sat off, +1 and +3 both became Sunday and one review was lost); supplementary badge; ShopLab task links follow Settings.
 - **Server:** Host-header allowlist against DNS rebinding (GET and POST), Windows path variants refused, HEAD returns no body on `/api/` and `/sources/`.
-- **Seed version:** `seed-2026-12-17-v4`.
-- **Tests:** see `reports/TEST_RESULTS.md` (unit 40 = 39 pass + 1 skipped, server 8/8, SQL 8/8, E2E 69/69).
+- **Seed version then:** `seed-2026-12-17-v4`.
+- **Tests then:** unit 40 = 39 pass + 1 skipped, server 8/8, SQL 8/8, E2E 71/71.
 
 ## Earlier task: LinkedIn posts 1 and 2 (v3)
 
@@ -87,7 +104,7 @@ The learner pasted two of the LinkedIn posts that could not be read automaticall
    - **Still missing:** the LinkedIn *activity* post.
    - Part 2 of the manual-testing notes (pages 16–32) may come later.
    - If the learner pastes more, review it the same way:
-     - Corrections go into a source-review section and `seed_v3.py`, or a new `seed_v4.py` appended the same way.
+     - Corrections go into a source-review section and a new `seed_v6.py`, appended the same way as `seed_v3.py`…`seed_v5.py`.
      - Practice sites go into `PRACTICE` in `tools/seed_extra.py` (`_SITES`/`_TASKS`, `day` aligned with the curriculum).
      - Then run `seed_bank.py`, which validates everything.
 2. **Audit follow-ups (2026-12-17):** see `reports/LIMITATIONS.md` for the prioritised list (C/C++ decision, repo privacy, learner log import, real-device checks).
@@ -95,6 +112,8 @@ The learner pasted two of the LinkedIn posts that could not be read automaticall
 4. **Optional ideas, not requested yet:**
    - A CSV export of external-practice status.
    - An analytics tile for external practice.
+5. **CT-GenAI v1.1:** the learning-objective numbers in `tools/v5/genai.py` follow the v1.0 syllabus. v1.1 (effective 2026-04-27) is a minor update; check that the numbering did not change and update `LO_MAP` and the item `lo` fields if it did.
+6. **v5 follow-ups:** see `reports/LIMITATIONS.md` items 6 and 10–15 (authored CTFL items are not ISTQB questions, self-reported official results, admission practice is not ITI's format, English is practice and not measurement).
 
 ## How to rebuild and verify
 
@@ -102,7 +121,7 @@ The learner pasted two of the LinkedIn posts that could not be read automaticall
 cd sw-trainer
 python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..
 node --test tests/*.test.js
-python3 -m unittest tests/test_server.py tests/test_sql_answers.py
+python3 -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py   # the Java test needs a JDK; it skips without one
 python3 server.py &            # then:
 python3 tests/e2e_test.py --chrome /usr/bin/google-chrome
 ```

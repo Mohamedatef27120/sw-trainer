@@ -63,7 +63,7 @@
       var inst = UI.qaState('bank');
       if (inst && inst.qid === id) h += '<div style="margin-bottom:14px">' + UI.qaRender('bank') + '</div>';
       else h += '<section class="panel">' + UI.bi(q.promptEn, q.promptAr) + (q.options && q.options.length ? '<ul class="ltr">' + q.options.map(function (o) { return '<li>' + esc(o.id + '. ' + o.text) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
-      h += '<section class="panel" style="margin-top:14px"><dl class="kv"><dt>' + esc(T('source')) + '</dt><dd>' + esc(q.source || '') + '</dd><dt>Version</dt><dd>' + esc(q.version || '') + '</dd><dt>' + esc(T('day')) + '</dt><dd>' + esc(q.contentDay || '') + '</dd>' +
+      h += '<section class="panel" style="margin-top:14px"><dl class="kv"><dt>' + esc(T('source')) + '</dt><dd dir="auto">' + esc(q.source || '') + '</dd><dt>Version</dt><dd>' + esc(q.version || '') + '</dd><dt>' + esc(T('day')) + '</dt><dd>' + esc(q.contentDay || '') + '</dd>' +
         '<dt>' + esc(T('keyPoints')) + '</dt><dd>' + ((q.keyPoints || []).length || '—') + '</dd></dl></section>';
       h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('attempts')) + ' (' + atts.length + ')</h2>' + (atts.length ? atts.map(function (a) {
         var sc = a.assessment && a.assessment.score != null ? a.assessment.score + '/' + a.assessment.max : (a.assessment && a.assessment.mode === 'auto-mcq' ? (a.assessment.correct ? T('correct') : T('incorrect')) : (a.assessment ? a.assessment.mode : ''));
@@ -146,6 +146,88 @@
   };
 
   // ================================================================= FLASHCARDS
+  // ================================================================= SPEAKING DRILLS (timer + self-checklist; nothing is recorded)
+  var SPK = { id: null, phase: 'idle', endsAt: 0 }, spkTick = null;
+  function drills() { return C().speaking || []; }
+  function drillById(id) { return drills().filter(function (d) { return d.id === id; })[0]; }
+  function drillLog(id) {
+    return St().list('kv').filter(function (r) { return /^speak:/.test(r.id) && (!id || r.drillId === id); }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  }
+  function mmss(ms) { var sec = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
+  function spkPaint() {
+    var el = document.getElementById('spk-clock'), ph = document.getElementById('spk-phase');
+    if (!el || !ph) { if (spkTick) { clearInterval(spkTick); spkTick = null; } return; }
+    var d = drillById(SPK.id), left = SPK.endsAt - Date.now();
+    if ((SPK.phase === 'prep' || SPK.phase === 'speak') && left <= 0) {
+      if (SPK.phase === 'prep') { SPK.phase = 'speak'; SPK.endsAt = Date.now() + d.speakSec * 1000; left = d.speakSec * 1000; }
+      else { SPK.phase = 'done'; D.toast(T('timeUpSpeak'), 'ok'); }
+    }
+    ph.textContent = T('spk_' + SPK.phase);
+    ph.parentNode.setAttribute('data-phase', SPK.phase);
+    el.textContent = SPK.phase === 'prep' || SPK.phase === 'speak' ? mmss(left) : SPK.phase === 'done' ? '0:00' : mmss((SPK.phase === 'idle' ? d.prepSec : 0) * 1000);
+  }
+  views.speaking = {
+    title: 'speaking',
+    render: function (params) {
+      if (spkTick) { clearInterval(spkTick); spkTick = null; }
+      var ar = BI.i18n.lang() === 'ar';
+      if (params[0] && drillById(params[0])) return this.drill(drillById(params[0]), ar);
+      var h = '<div class="page-head"><div><h1>' + esc(T('speaking')) + '</h1><p>' + esc(T('speakingIntro')) + '</p></div></div>';
+      h += '<div class="grid cols-3">' + drills().slice().sort(function (a, b) { return (a.day - b.day) || (a.id < b.id ? -1 : 1); }).map(function (d) {
+        var log = drillLog(d.id), last = log[0];
+        return '<a class="panel" style="text-decoration:none;color:inherit" href="#/speaking/' + esc(d.id) + '" data-testid="drill-card" data-id="' + esc(d.id) + '"><h3 dir="auto">' + esc(ar ? d.titleAr : d.titleEn) + '</h3>' +
+          '<p class="small muted">' + esc(T('drillTimes', { p: d.prepSec, s: d.speakSec })) + ' · ' + esc(T('day')) + ' ' + U.pad3(d.day) + '</p>' +
+          '<p class="small">' + (last ? esc(T('drillLast', { n: last.checked.length, m: last.total, date: last.date })) : esc(T('drillNever'))) + '</p></a>';
+      }).join('') + '</div>';
+      return h;
+    },
+    drill: function (d, ar) {
+      if (SPK.id !== d.id) SPK = { id: d.id, phase: 'idle', endsAt: 0 };
+      var h = '<div class="page-head"><div><a href="#/speaking">← ' + esc(T('speaking')) + '</a><h1 dir="auto">' + esc(ar ? d.titleAr : d.titleEn) + '</h1><p>' + esc(T('drillTimes', { p: d.prepSec, s: d.speakSec })) + '</p></div></div>';
+      h += '<section class="panel">' + UI.bi(d.promptEn, d.promptAr) + '<p class="small muted">' + esc(T('speakNoRecord')) + '</p></section>';
+      h += '<section class="panel" style="margin-top:12px" data-testid="drill-timer" data-phase="' + SPK.phase + '"><div class="row between"><strong id="spk-phase">' + esc(T('spk_' + SPK.phase)) + '</strong>' +
+        '<strong id="spk-clock" class="big-timer" style="font-size:28px" aria-live="polite">' + mmss(d.prepSec * 1000) + '</strong></div>' +
+        '<div class="row" style="margin-top:8px"><button class="btn-primary" data-act="spk-start" data-id="' + esc(d.id) + '">' + esc(T('startDrill')) + '</button>' +
+        '<button data-act="spk-skip" data-id="' + esc(d.id) + '">' + esc(T('skipPrep')) + '</button><button data-act="spk-reset" data-id="' + esc(d.id) + '">' + esc(T('resetDrill')) + '</button></div></section>';
+      h += '<form class="panel" style="margin-top:12px" data-form="spk-check" data-id="' + esc(d.id) + '"><h2>' + esc(T('selfCheck')) + '</h2><p class="small muted">' + esc(T('selfCheckNote')) + '</p>' +
+        d.checklist.map(function (c, i) { return '<label class="check"><input type="checkbox" name="c' + i + '"> <span dir="auto">' + esc(ar ? c.ar : c.en) + '</span></label>'; }).join('') +
+        '<div class="field full"><label for="spk-note">' + esc(T('notes')) + '</label><textarea id="spk-note" name="note" dir="auto" style="min-height:60px"></textarea></div>' +
+        '<button class="btn-primary" type="submit">' + esc(T('saveSelfCheck')) + '</button></form>';
+      var log = drillLog(d.id);
+      h += '<section class="panel" style="margin-top:12px"><h2>' + esc(T('drillHistory')) + '</h2>' + (log.length ? '<ul class="list" data-testid="drill-history">' + log.slice(0, 10).map(function (r) {
+        return '<li><strong>' + r.checked.length + '/' + r.total + '</strong> · ' + esc(r.date) + (r.note ? '<div class="small muted" dir="auto">' + esc(r.note) + '</div>' : '') + '</li>';
+      }).join('') + '</ul>' : UI.empty(T('drillNever'))) + '</section>';
+      return h;
+    },
+    mount: function (rootEl, params) {
+      if (!params[0] || !drillById(params[0])) return;
+      spkPaint();
+      if (SPK.phase === 'prep' || SPK.phase === 'speak') spkTick = setInterval(spkPaint, 250);
+    },
+    actions: {
+      'spk-start': function (el) {
+        var d = drillById(el.dataset.id);
+        SPK = { id: d.id, phase: 'prep', endsAt: Date.now() + d.prepSec * 1000, startedAt: Date.now() };
+        BI.app.render();
+      },
+      'spk-skip': function (el) {
+        var d = drillById(el.dataset.id);
+        SPK = { id: d.id, phase: 'speak', endsAt: Date.now() + d.speakSec * 1000, startedAt: Date.now() };
+        BI.app.render();
+      },
+      'spk-reset': function (el) { SPK = { id: el.dataset.id, phase: 'idle', endsAt: 0 }; BI.app.render(); }
+    },
+    forms: {
+      'spk-check': function (form) {
+        var d = drillById(form.dataset.id), f = D.formData(form), checked = [];
+        d.checklist.forEach(function (c, i) { if (f['c' + i] === true) checked.push(i); });
+        var rec = { id: 'speak:' + U.uid('s'), drillId: d.id, date: St().today(), at: new Date().toISOString(), checked: checked, total: d.checklist.length,
+          note: String(f.note || '').trim().slice(0, 500), phase: SPK.id === d.id ? SPK.phase : 'idle' };
+        return St().put('kv', rec).then(function () { St().log('speaking', 'Speaking drill ' + d.id + ' self-check ' + checked.length + '/' + d.checklist.length, rec.id); D.toast(T('saved'), 'ok'); BI.app.render(); });
+      }
+    }
+  };
+
   var flashState = { showing: false, currentId: null };
   views.flashcards = {
     title: 'flashcards',

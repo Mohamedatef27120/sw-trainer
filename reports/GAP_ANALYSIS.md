@@ -69,3 +69,22 @@
 2. بعد كده الحاجات المتكررة: SQL وAPI وSelenium/Java.
 3. المهام التكميلية تتعمل في بلوكاتها: EXT-39 يوم 14، وEXT-43 يوم 32، وEXT-40 لـEXT-42 يوم 84، وEXT-44 يوم 98.
 4. صفحة الجاهزية بتوريك المهارة اللي فيها إجابات بس، أو شغل عملي بس، أو مفيهاش دليل خالص. ابدأ بالأساسي اللي مفيهوش دليل.
+
+## 5) فجوات اتقفلت في v5 (2026-12-18)
+
+كلها جوه البلوكات الموجودة، ومفيش ساعة زيادة. التفاصيل في `CHANGES.md`.
+
+| Gap | Before v5 | After v5 |
+|---|---|---|
+| Unseen full CTFL mocks for the 90% gate | 23 CTFL questions with options; no full mock possible | 160 in the pool: 4 disjoint full mocks in the official 8/6/4/11/9/2 mix |
+| Official ISTQB sample exams | Nowhere to record them | Self-reported, timed records for sets A–D; first attempt per set counts |
+| ITI stage 1 (IQ & English) | No practice | 40 IQ and 40 English questions, labelled as general practice |
+| Days with no question | 32 | 0 |
+| Weeks with no lesson | 11 | 0 |
+| CT-GenAI learning objectives | 4 generic questions | 32 questions; 31 mapped to LOs on all 5 chapters |
+| English writing and speaking | Not practised in the app | 8 writing tasks graded in Claude chat; 10 timed speaking drills with a self-checklist |
+| Grading load for written answers | One copy/paste per answer | One prompt for up to 12 answers at the end of the day |
+| Lost progress risk | Backup only if you remembered | Reminder after 7 days without a backup |
+| Where to start each day | Dashboard with many panels | "Today": next step, due reviews, one practice item |
+
+**لسه برا النطاق عن قصد:** C/C++، وAppium، وCypress، وPython، والأدوات الخاصة بشركات معينة (زي ما هي في القسم 3).

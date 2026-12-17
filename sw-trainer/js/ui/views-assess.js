@@ -15,9 +15,12 @@
     { id: 'sql', en: 'SQL Interview', ar: 'مقابلة SQL', subjects: ['sql'], n: 6, perQ: 5 },
     { id: 'java', en: 'Java & OOP Interview', ar: 'مقابلة Java وOOP', subjects: ['java'], n: 6, perQ: 5 },
     { id: 'automation', en: 'Automation Interview', ar: 'مقابلة Automation', subjects: ['automation'], n: 5, perQ: 5 },
+    { id: 'genai', en: 'CT-GenAI practice', ar: 'تدريب CT-GenAI', subjects: ['genai'], n: 10, perQ: 2 },
     { id: 'iti', en: 'ITI Technical Interview Practice', ar: 'تدريب مقابلة ITI التقنية', subjects: ['ctfl', 'manual', 'design', 'api', 'sql', 'java'], n: 8, perQ: 4 },
     { id: 'hr', en: 'HR Interview Practice', ar: 'تدريب مقابلة HR', subjects: ['capstone'], n: 3, perQ: 4 },
-    { id: 'mixed', en: 'Mixed Technical Assessment', ar: 'تقييم تقني مختلط', subjects: null, n: 10, perQ: 3 }
+    { id: 'mixed', en: 'Mixed Technical Assessment', ar: 'تقييم تقني مختلط', subjects: null, exclude: ['aptitude', 'english'], n: 10, perQ: 3 },
+    { id: 'iq', en: 'Admission practice: IQ & problem solving', ar: 'تدريب القبول: IQ وحل المشكلات', subjects: ['aptitude'], mcqOnly: true, full: 20, perQ: 1.5, admission: true },
+    { id: 'english', en: 'Admission practice: English', ar: 'تدريب القبول: الإنجليزي', subjects: ['english'], mcqOnly: true, full: 20, perQ: 1.5, admission: true }
   ];
   function mode(id) { return MODES.filter(function (m) { return m.id === id; })[0]; }
   function modeLabel(m) { return BI.i18n.lang() === 'ar' ? m.ar : m.en; }
@@ -25,6 +28,7 @@
   function pool(m) {
     return St().questions().filter(function (q) {
       if (m.subjects && m.subjects.indexOf(q.subject) < 0) return false;
+      if (m.exclude && m.exclude.indexOf(q.subject) >= 0) return false;
       if (m.mcqOnly && !isMcq(q)) return false;
       if (!q.modelEn && !isMcq(q)) return false; // need a reference to grade
       return true;
@@ -52,15 +56,23 @@
       h += '<div class="grid cols-3">' + MODES.map(function (m) {
         var p = pool(m), used = usedBefore(m), fresh = p.filter(function (q) { return !used[q.id]; }).length;
         var n = m.mcqOnly ? Math.min(m.full, p.length) : Math.min(m.n, p.length);
-        return '<form class="panel" data-form="exam-start" data-mode="' + m.id + '"><h3>' + esc(modeLabel(m)) + '</h3><p class="small muted">' + p.length + ' in pool · ' + fresh + ' unseen' + (m.mcqOnly && p.length < m.full ? ' · ' + esc(T('notFullLength', { n: p.length })) : '') + '</p>' +
+        var extra = '';
+        if (m.id === 'ctfl') {
+          var O = BI.ctfl.OFFICIAL, left = BI.ctfl.freshMocksLeft(p, used, O.questions);
+          extra = '<p class="small" data-testid="ctfl-official-info">' + esc(T('ctflOfficialInfo', { q: O.questions, min: O.minutes, nn: O.minutesNonNative, pass: O.passMark, pct: O.passPct, gate: BI.ctfl.GATE_PCT })) + '</p>' +
+            '<p class="small muted" data-testid="ctfl-fresh-left" data-n="' + left + '">' + esc(T('ctflFreshLeft', { n: left })) + '</p>';
+        }
+        if (m.admission) extra = '<p class="small" data-testid="admission-note">' + esc(T('admissionNote')) + '</p>';
+        return '<form class="panel" data-form="exam-start" data-mode="' + m.id + '"><h3>' + esc(modeLabel(m)) + '</h3><p class="small muted">' + esc(T('poolLine', { n: p.length, f: fresh })) + (m.mcqOnly && p.length < m.full ? ' · ' + esc(T('notFullLength', { n: p.length })) : '') + '</p>' + extra +
           '<div class="form-grid"><div class="field"><label>' + esc(T('questionsCount')) + '</label><input type="number" name="n" min="1" max="' + Math.max(1, p.length) + '" value="' + Math.max(1, n) + '"></div>' +
           '<div class="field"><label>' + esc(T('minutes')) + '</label><input type="number" name="minutes" min="1" max="240" value="' + Math.max(1, Math.round(n * m.perQ)) + '"></div></div>' +
           '<label class="check"><input type="checkbox" name="independent" checked> ' + esc(T('independentDecl')) + '</label>' +
           '<button class="btn-primary" type="submit"' + (p.length && !running ? '' : ' disabled') + '>' + esc(T('startExam')) + '</button></form>';
       }).join('') + '</div>';
+      h += officialPanel();
       var done = st.list('exams').filter(function (e) { return e.status !== 'running'; }).sort(function (a, b) { return a.startedAt < b.startedAt ? 1 : -1; });
       h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('results')) + '</h2>' + (done.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>' + esc(T('date')) + '</th><th>' + esc(T('mode')) + '</th><th>' + esc(T('questionsCount')) + '</th><th>' + esc(T('score')) + '</th><th>' + esc(T('independent')) + '</th><th>' + esc(T('status')) + '</th></tr></thead><tbody>' +
-        done.map(function (e) { return '<tr class="clickable" data-act="goto" data-href="#/exams/result/' + esc(e.id) + '"><td>' + esc((e.finishedAt || e.submittedAt || e.startedAt).slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(e.modeLabel) + (e.fullLength ? ' <span class="badge info">full length</span>' : '') + '</td><td>' + e.questionIds.length + '</td><td>' + (e.finalized ? e.scorePct + '%' : '—') + (e.gradedBySelf ? ' <span class="badge">self-graded</span>' : '') + '</td><td>' + esc(e.independent ? T('yes') : T('no')) + '</td><td>' + esc(e.finalized ? T('done') : T('gradeWritten')) + '</td></tr>'; }).join('') +
+        done.map(function (e) { return '<tr class="clickable" data-act="goto" data-href="#/exams/result/' + esc(e.id) + '"><td>' + esc((e.finishedAt || e.submittedAt || e.startedAt).slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(e.modeLabel) + (e.fullLength ? ' <span class="badge info">full length</span>' : '') + (e.selfReported ? ' <span class="badge">' + esc(T('selfReported')) + '</span>' : '') + '</td><td>' + (e.mode === 'ctfl-official' ? e.max : e.questionIds.length) + '</td><td>' + (e.finalized ? e.scorePct + '%' : '—') + (e.gradedBySelf ? ' <span class="badge">self-graded</span>' : '') + '</td><td>' + esc(e.independent ? T('yes') : T('no')) + '</td><td>' + esc(e.finalized ? T('done') : T('gradeWritten')) + '</td></tr>'; }).join('') +
         '</tbody></table></div>' : UI.empty(T('noData'))) + '</section>';
       return h;
     },
@@ -95,6 +107,7 @@
     },
     result: function (id) {
       var st = St(), e = st.get('exams', id); if (!e) return UI.empty(T('notFound'));
+      if (e.mode === 'ctfl-official') return officialResult(e);
       var qs = e.questionIds.map(function (q) { return st.question(q); }).filter(Boolean);
       var written = qs.filter(function (q) { return !isMcq(q); });
       var h = '<div class="page-head"><div><a href="#/exams">← ' + esc(T('exams')) + '</a><h1>' + esc(e.modeLabel) + ' · ' + esc(T('results')) + '</h1><p>' + esc((e.submittedAt || '').slice(0, 16).replace('T', ' ')) + ' · ' + esc(e.independent ? T('independent') : T('assisted')) +
@@ -108,6 +121,7 @@
           '<div class="field" style="margin-top:8px"><label for="ex-paste">' + esc(T('pasteReply')) + '</label><textarea id="ex-paste" class="ltr"></textarea></div><button class="btn-primary btn-sm" data-act="ex-paste" data-id="' + esc(id) + '">' + esc(T('applyGrading')) + '</button>' +
           '<p class="small muted">' + esc(T('chatStep2')) + ' Suggested scores fill the rubric below; you confirm them with “' + esc(T('finalize')) + '”.</p></section>';
       }
+      if (e.mode === 'ctfl' && e.finalized) h += ctflSummary(e, qs);
       h += '<form data-form="ex-finalize" data-id="' + esc(id) + '">' + qs.map(function (q, k) {
         var a = e.answers[q.id] || {}, g = (e.grades || {})[q.id] || {}, sc = scoreOf(e, q);
         var r = g.rubric || {};
@@ -132,12 +146,19 @@
         h += '<div class="grid cols-2"><section class="panel"><h2>' + esc(T('strengths')) + '</h2>' + (strong.length ? '<ul>' + strong.map(function (q) { return '<li dir="auto">' + esc(q.topic) + '</li>'; }).join('') + '</ul>' : UI.empty(T('none'))) + '</section>' +
           '<section class="panel"><h2>' + esc(T('weakTopics')) + '</h2>' + (weak.length ? '<ul>' + weak.map(function (q) { return '<li dir="auto">' + esc(q.topic) + ' (' + scoreOf(e, q) + '/10)</li>'; }).join('') + '</ul>' +
             (e.weaknessesCreated ? '<p class="small muted">✓ ' + esc(T('saved')) + '</p>' : '<button data-act="ex-weak" data-id="' + esc(id) + '">' + esc(T('createWeakFromMisses')) + '</button>') : UI.empty(T('none'))) +
-          '</section></div><div class="row" style="margin-top:12px"><form data-form="exam-start" data-mode="' + esc(e.mode) + '"><input type="hidden" name="n" value="' + e.questionIds.length + '"><input type="hidden" name="minutes" value="' + e.durationMin + '"><input type="hidden" name="independent" value="on"><button class="btn-primary" type="submit">' + esc(T('retest')) + '</button></form></div>';
+          '</section></div>' + (mode(e.mode) ? '<div class="row" style="margin-top:12px"><form data-form="exam-start" data-mode="' + esc(e.mode) + '"><input type="hidden" name="n" value="' + e.questionIds.length + '"><input type="hidden" name="minutes" value="' + e.durationMin + '"><input type="hidden" name="independent" value="on"><button class="btn-primary" type="submit">' + esc(T('retest')) + '</button></form></div>' : '');
       }
       return h;
     },
     actions: {
       goto: function (el) { location.hash = el.dataset.href; },
+      'off-del': function (el) {
+        var e = St().get('exams', el.dataset.id); if (!e || e.mode !== 'ctfl-official') return;
+        return D.confirm(T('offDelete'), '<p>' + esc(T('offDeleteBody', { set: e.officialSet, date: e.finishedAt.slice(0, 10) })) + '</p>', T('offDelete'), true).then(function (ok) {
+          if (!ok) return;
+          return St().del('exams', e.id).then(function () { St().log('exam', 'Deleted official sample exam record ' + e.officialSet + ' (' + e.finishedAt.slice(0, 10) + ')', e.id); location.hash = '#/exams'; });
+        });
+      },
       'ex-nav': function (el) { return move(+el.dataset.d); },
       'ex-go': function (el) { var e = cur(); saveCurrent(); e = cur(); e.cur = +el.dataset.i; return St().put('exams', e).then(function () { BI.app.render(); }); },
       'ex-flag': function (el) { var e = cur(); saveCurrent(); e = cur(); e.flags = e.flags || {}; e.flags[el.dataset.q] = !e.flags[el.dataset.q]; return St().put('exams', e).then(function () { BI.app.render(); }); },
@@ -175,17 +196,29 @@
     forms: {
       'exam-start': function (form) {
         var f = D.formData(form), m = mode(form.dataset.mode), p = pool(m), used = usedBefore(m);
-        var n = Math.max(1, Math.min(p.length, parseInt(f.n, 10) || 1));
-        var fresh = shuffle(p.filter(function (q) { return !used[q.id]; })), seen = shuffle(p.filter(function (q) { return used[q.id]; }));
-        var pick = fresh.concat(seen).slice(0, n);
+        var n = Math.max(1, Math.min(p.length, parseInt(f.n, 10) || 1)), pick, mix = null;
+        if (m.id === 'ctfl') {
+          var mk = BI.ctfl.pickMock(p, n, used); pick = mk.questions; mix = mk.mix;
+        } else {
+          pick = R.balancedPick(p, n, used);
+        }
         if (pick.some(function (q) { return used[q.id]; })) D.toast('Not enough unseen questions — some repeat. Repeats are not fresh evidence.', '');
         var mins = Math.max(1, Math.min(240, parseInt(f.minutes, 10) || n));
         var now = new Date();
         var e = { id: 'EX-' + U.uid('e'), mode: m.id, modeLabel: m.en, questionIds: pick.map(function (q) { return q.id; }), answers: {}, flags: {}, cur: 0,
           startedAt: now.toISOString(), durationMin: mins, deadline: new Date(now.getTime() + mins * 60000).toISOString(), status: 'running',
-          independent: f.independent === true || f.independent === 'on', fullLength: m.mcqOnly ? pick.length >= m.full : false,
+          independent: f.independent === true || f.independent === 'on',
+          fullLength: m.id === 'ctfl' ? pick.length >= m.full && !!mix && BI.ctfl.isOfficialMix(mix) : false,
           repeats: pick.filter(function (q) { return used[q.id]; }).map(function (q) { return q.id; }) };
+        if (mix) e.chapterMix = mix;
         return St().put('exams', e).then(function () { St().log('exam', 'Started ' + e.modeLabel + ' (' + pick.length + ' q)', e.id); location.hash = '#/exams/run/' + e.id; });
+      },
+      'ctfl-official': function (form) {
+        var f = D.formData(form);
+        var res = BI.ctfl.officialRecord({ set: f.set, date: f.date, score: f.score, minutesUsed: f.minutesUsed, nonNative: f.nonNative === true, independent: f.independent === true, note: f.note }, St().today());
+        if (res.errors.length) return D.toast(res.errors.map(function (k) { return T(k); }).join(' · '), 'bad');
+        var e = Object.assign({ id: 'EX-' + U.uid('o'), modeLabel: 'ISTQB CTFL official sample exam ' + res.record.officialSet, createdAt: new Date().toISOString() }, res.record);
+        return St().put('exams', e).then(function () { St().log('exam', 'Recorded official sample exam ' + e.officialSet + ': ' + e.score + '/' + e.max + ' (self-reported)', e.id); location.hash = '#/exams/result/' + e.id; });
       },
       'ex-finalize': function (form) {
         var st = St(), e = Object.assign({}, st.get('exams', form.dataset.id)), f = D.formData(form);
@@ -228,6 +261,45 @@
     },
     changes: { 'ex-ans': function () { saveCurrent(); } }
   };
+  function officialPanel() {
+    var O = BI.ctfl.OFFICIAL, today = St().today();
+    return '<section class="panel" style="margin-top:14px" data-testid="ctfl-official-panel"><h2>' + esc(T('offTitle')) + '</h2><p class="small muted">' + esc(T('offIntro', { q: O.questions, min: O.minutes, nn: O.minutesNonNative })) + '</p>' +
+      '<form data-form="ctfl-official"><div class="form-grid">' +
+      '<div class="field"><label for="off-set">' + esc(T('offSet')) + '</label><select id="off-set" name="set">' + BI.ctfl.SAMPLE_SETS.map(function (x) { return '<option value="' + x + '">' + x + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="off-date">' + esc(T('date')) + '</label><input id="off-date" type="date" name="date" value="' + esc(today) + '" max="' + esc(today) + '" required></div>' +
+      '<div class="field"><label for="off-score">' + esc(T('offScore', { q: O.questions })) + '</label><input id="off-score" type="number" name="score" min="0" max="' + O.questions + '" step="1" required></div>' +
+      '<div class="field"><label for="off-min">' + esc(T('offMinutes')) + '</label><input id="off-min" type="number" name="minutesUsed" min="1" max="240" step="1" value="' + O.minutes + '" required></div></div>' +
+      '<label class="check"><input type="checkbox" name="nonNative" checked> ' + esc(T('offNonNative', { nn: O.minutesNonNative, min: O.minutes })) + '</label>' +
+      '<label class="check"><input type="checkbox" name="independent" checked> ' + esc(T('offIndependent')) + '</label>' +
+      '<div class="field full"><label for="off-note">' + esc(T('notes')) + '</label><textarea id="off-note" name="note" dir="auto" style="min-height:60px"></textarea></div>' +
+      '<button class="btn-primary" type="submit">' + esc(T('offRecord')) + '</button></form></section>';
+  }
+  function gateLine(e) {
+    var why = BI.ctfl.gateReason(e, BI.ctfl.firstOfficialIds(St().list('exams')));
+    return '<p data-testid="gate-line" data-counts="' + (why ? 'no' : 'yes') + '"><strong>' + esc(T('ctflGateLine')) + ':</strong> ' +
+      (why ? esc(T('gateNoCount')) + ' — ' + esc(T(why)) : '<span class="badge ok">' + esc(T('gateCounts')) + '</span>') + '</p>';
+  }
+  function officialResult(e) {
+    var O = BI.ctfl.OFFICIAL;
+    var h = '<div class="page-head"><div><a href="#/exams">← ' + esc(T('exams')) + '</a><h1>' + esc(T('offTitleOne', { set: e.officialSet })) + '</h1><p>' + esc(e.finishedAt.slice(0, 10)) + ' · ' + esc(T('selfReported')) + ' · ' + esc(e.independent ? T('independent') : T('assisted')) + '</p></div>' +
+      '<div class="metric"><span class="label">' + esc(T('score')) + '</span><span class="value">' + e.score + '/' + e.max + '</span></div></div>';
+    h += '<section class="panel" data-testid="official-result"><dl class="kv">' +
+      '<dt>' + esc(T('score')) + '</dt><dd>' + e.score + '/' + e.max + ' (' + e.scorePct + '%)</dd>' +
+      '<dt>' + esc(T('offPassMark')) + '</dt><dd>' + O.passMark + '/' + O.questions + ' (' + O.passPct + '%) — ' + esc(e.passedOfficial ? T('offPassed') : T('offNotPassed')) + '</dd>' +
+      '<dt>' + esc(T('offMinutes')) + '</dt><dd>' + e.minutesUsed + ' / ' + e.limitMin + ' min — ' + esc(e.withinTime ? T('offWithinTime') : T('offOverTime')) + '</dd>' +
+      (e.note ? '<dt>' + esc(T('notes')) + '</dt><dd dir="auto">' + esc(e.note) + '</dd>' : '') + '</dl>' + gateLine(e) +
+      '<p class="small muted">' + esc(T('offHonesty')) + '</p>' +
+      '<button class="btn-sm" data-act="off-del" data-id="' + esc(e.id) + '">' + esc(T('offDelete')) + '</button></section>';
+    return h;
+  }
+  function ctflSummary(e, qs) {
+    var O = BI.ctfl.OFFICIAL, rows = BI.ctfl.chapterBreakdown(qs, e.answers || {}), correct = rows.reduce(function (s, r) { return s + r.correct; }, 0);
+    return '<section class="panel" style="margin-bottom:12px" data-testid="ctfl-summary"><h2>' + esc(T('byChapter')) + '</h2>' +
+      '<p>' + esc(T('offPassMark')) + ': ' + O.passMark + '/' + O.questions + ' (' + O.passPct + '%) · ' + esc(T('yourResult')) + ': ' + correct + '/' + qs.length + '</p>' + gateLine(e) +
+      '<div class="table-wrap"><table class="data"><thead><tr><th>' + esc(T('chapter')) + '</th><th>' + esc(T('correctOfTotal')) + '</th><th>' + esc(T('officialShare')) + '</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr data-chapter="' + r.chapter + '"><td>' + (r.chapter || '?') + '</td><td>' + r.correct + '/' + r.total + '</td><td>' + r.official + '/' + O.questions + '</td></tr>'; }).join('') +
+      '</tbody></table></div><p class="small muted">' + esc(T('byChapterHint')) + '</p></section>';
+  }
   function cur() { var id = (location.hash.split('/')[3] || ''); return Object.assign({}, St().get('exams', id)); }
   function saveCurrent() {
     var e = cur(); if (!e || e.status !== 'running') return;
@@ -274,6 +346,77 @@
     if (res.warnings.length) D.toast(res.warnings.join(', '));
     return St().put('exams', e).then(function () { D.toast(T('gradingApplied'), 'ok'); BI.app.render(); });
   }
+
+  // ================================================================= END-OF-DAY GRADING (one chat prompt for many answers)
+  function localMidnightIso(daysBack) { var d = U.parseISO(U.addDays(St().today(), -(daysBack || 0))); return d.toISOString(); }
+  function ungraded(scope) { return R.ungradedWritten(St().list('attempts'), function (id) { return St().question(id); }, localMidnightIso(scope === 'week' ? 6 : 0)); }
+  function batchItem(a) { return { ref: a.id, question: St().question(a.questionId) || { id: a.questionId }, answer: a.originalAnswer, selectedOption: a.selectedOption, hintUsed: a.hintUsed }; }
+  views.grade = {
+    title: 'grade',
+    render: function (params) {
+      var scope = params[0] === 'week' ? 'week' : 'today', all = ungraded(scope), batch = all.slice(0, R.BATCH_LIMIT);
+      var nToday = ungraded('today').length, nWeek = ungraded('week').length, pending = St().get('kv', 'grade:batch');
+      var h = '<div class="page-head"><div><h1>' + esc(T('grade')) + '</h1><p>' + esc(T('gradeIntro')) + '</p></div></div>';
+      h += '<div class="row" style="margin-bottom:12px" role="tablist">' +
+        '<a class="btn btn-sm' + (scope === 'today' ? ' btn-primary' : '') + '" href="#/grade/today" data-testid="grade-today" data-n="' + nToday + '">' + esc(T('gradeToday', { n: nToday })) + '</a>' +
+        '<a class="btn btn-sm' + (scope === 'week' ? ' btn-primary' : '') + '" href="#/grade/week" data-testid="grade-week" data-n="' + nWeek + '">' + esc(T('gradeWeek', { n: nWeek })) + '</a></div>';
+      if (!batch.length && !(pending && pending.ids && pending.ids.length)) return h + UI.empty(T('gradeNone'));
+      if (batch.length) {
+        h += '<section class="panel"><h2>' + esc(T('gradeBatch', { n: batch.length })) + '</h2>' + (all.length > batch.length ? '<p class="small muted">' + esc(T('gradeMore', { n: all.length - batch.length, max: R.BATCH_LIMIT })) + '</p>' : '') +
+          '<ul class="list" data-testid="grade-list">' + batch.map(function (a) {
+            var q = St().question(a.questionId) || {};
+            return '<li data-ref="' + esc(a.id) + '"><strong>' + esc(a.questionId) + '</strong> · <span dir="auto">' + esc(q.topic || '') + '</span> <span class="small muted">' + esc(U.isoDate(new Date(a.timestamp))) + '</span>' +
+              '<div class="small muted" dir="auto">' + esc(String(a.originalAnswer).slice(0, 140)) + (String(a.originalAnswer).length > 140 ? '…' : '') + '</div></li>';
+          }).join('') + '</ul>' +
+          '<div class="row" style="margin-top:8px"><button class="btn-primary" data-act="bg-copy" data-scope="' + scope + '">' + esc(T('gradeCopy', { n: batch.length })) + '</button>' +
+          '<a class="btn btn-sm" href="https://claude.ai" target="_blank" rel="noopener noreferrer">claude.ai ↗</a></div><div id="bg-prompt-wrap"></div></section>';
+      }
+      if (pending && pending.ids && pending.ids.length) {
+        h += '<section class="panel" style="margin-top:12px" data-testid="grade-paste"><h2>' + esc(T('pasteReply')) + '</h2><p class="small muted">' + esc(T('gradePending', { n: pending.ids.length, date: String(pending.at || '').slice(0, 16).replace('T', ' ') })) + '</p>' +
+          '<div class="field"><label for="bg-paste">' + esc(T('pasteReply')) + '</label><textarea id="bg-paste" class="ltr"></textarea></div>' +
+          '<button class="btn-primary btn-sm" data-act="bg-apply">' + esc(T('applyGrading')) + '</button>' +
+          '<p class="small muted">' + esc(T('gradeOriginals')) + '</p></section>';
+      }
+      return h;
+    },
+    actions: {
+      'bg-copy': function (el) {
+        var batch = ungraded(el.dataset.scope).slice(0, R.BATCH_LIMIT);
+        if (!batch.length) return;
+        var text = GP.buildPrompt(batch.map(batchItem), 'coaching');
+        var now = new Date().toISOString(), chain = Promise.resolve();
+        batch.forEach(function (a) { chain = chain.then(function () { return St().put('attempts', Object.assign({}, St().get('attempts', a.id), { modelShown: true, gradingPromptAt: now })); }); });
+        return chain.then(function () { return St().put('kv', { id: 'grade:batch', ids: batch.map(function (a) { return a.id; }), at: now }); }).then(function () {
+          BI.app.render();
+          var box = document.getElementById('bg-prompt-wrap');
+          if (box) box.innerHTML = '<div class="field" style="margin-top:8px"><label for="bg-prompt">' + esc(T('copyFallback')) + '</label><textarea id="bg-prompt" class="ltr" readonly style="min-height:140px;font-family:var(--mono);font-size:12px">' + esc(text) + '</textarea></div>';
+          return UI.copyText(text, 'bg-prompt').then(function (ok) { D.toast(ok ? T('copied') : T('copyFallback'), ok ? 'ok' : ''); });
+        });
+      },
+      'bg-apply': function () {
+        var st = St(), pending = st.get('kv', 'grade:batch') || {}, ids = pending.ids || [];
+        var res = GP.parseReply((document.getElementById('bg-paste') || {}).value || '', ids, 'coaching');
+        if (!res.ok) { D.toast(T('parseFailed') + ' (' + res.errors.concat(res.warnings).join(', ') + ')', 'bad'); return; }
+        var chain = Promise.resolve(), done = [];
+        res.items.forEach(function (it) {
+          if (!st.get('attempts', it.ref)) return;
+          var summary = [it.correct.length ? 'Correct: ' + it.correct.join('; ') : '', it.missing.length ? 'Missing: ' + it.missing.join('; ') : '',
+            it.misconceptions.length ? 'Misconceptions: ' + it.misconceptions.join('; ') : '', it.explanationAr].filter(Boolean).join('\n\n');
+          chain = chain.then(function () {
+            return st.attachFeedback(it.ref, { text: summary, detail: it, assessment: { mode: 'chat-coaching', missingPoints: it.missing, batch: pending.at || true } }).then(function () { done.push(it.ref); });
+          });
+        });
+        return chain.then(function () {
+          var left = ids.filter(function (x) { return done.indexOf(x) < 0; });
+          return st.put('kv', { id: 'grade:batch', ids: left, at: pending.at }).then(function () {
+            st.log('grading', 'End-of-day chat feedback applied to ' + done.length + ' answer(s)' + (left.length ? '; ' + left.length + ' not in the reply' : ''), done.join(','));
+            D.toast(T('gradeApplied', { n: done.length }) + (left.length ? ' · ' + T('gradeLeft', { n: left.length }) : ''), left.length ? '' : 'ok');
+            BI.app.render();
+          });
+        });
+      }
+    }
+  };
 
   // ================================================================= WEAKNESSES & REVIEWS
   var STATUSES = ['Open', 'Needs Practice', 'Improving', 'Pending Reassessment', 'Mastered'];
@@ -389,7 +532,7 @@
     var st = St(), c = C(), kv = {};
     st.list('kv').forEach(function (r) { kv[r.id] = r; });
     return BI.readiness.compute({
-      questions: st.questions().map(function (q) { return { id: q.id, subject: q.subject }; }),
+      questions: st.questions().map(function (q) { return { id: q.id, subject: q.subject, type: q.type }; }),
       attempts: st.list('attempts'), exams: st.list('exams'), testCases: st.list('testCases'), bugs: st.list('bugs'),
       sqlRuns: st.list('sqlRuns'), apiLogs: st.list('apiLogs'),
       labTasks: (c.labTasks || []).map(function (l) { return { id: l.id, week: l.week }; }),
@@ -399,13 +542,14 @@
   }
   function readinessRow(r, sample, ar) {
     var practice = r.practice.length ? r.practice.map(function (p) { return '<li data-kind="' + esc(p.kind) + '" data-n="' + p.count + '">' + esc(T('pk_' + p.kind)) + ': <strong>' + p.count + '</strong></li>'; }).join('') : '<li class="muted">' + esc(T('pkNone')) + '</li>';
+    var info = '';
     Object.keys(r.info).forEach(function (k) {
       var v = r.info[k];
-      if (k === 'ctflGate') practice += '<li>' + esc(T('ctflGateLine')) + ': ' + esc(v ? T('gatePassed') : T('gateNotYet')) + '</li>';
-      else if (v) practice += '<li class="muted" data-info="' + esc(k) + '" data-n="' + v + '">' + esc(T('info_' + k, { n: v })) + '</li>';
+      if (k === 'ctflGate') info += '<li>' + esc(T('ctflGateLine')) + ': ' + esc(v ? T('gatePassed') : T('gateNotYet')) + '</li>';
+      else if (v) info += '<li class="muted" data-info="' + esc(k) + '" data-n="' + v + '">' + esc(T('info_' + k, { n: v })) + '</li>';
     });
     var answers = r.status === 'unmeasured' ? '<span class="muted">—</span>' : esc(T('nOfM', { n: r.answers.passed, m: r.answers.pool }));
-    if (r.status === 'unmeasured') practice = '<li class="muted">' + esc(T('englishNote')) + '</li>';
+    practice = (r.status === 'unmeasured' ? '<li class="muted">' + esc(T('englishNote')) + '</li>' : practice) + info;
     return '<tr data-testid="readiness-row" data-skill="' + esc(r.id) + '" data-status="' + esc(r.status) + '"><td dir="auto"><strong>' + esc(ar ? r.ar : r.en) + '</strong></td>' +
       '<td>' + (r.listings != null ? esc(T('nOfM', { n: r.listings, m: sample.listings })) : '—') + '</td><td>' + answers + '</td>' +
       '<td><ul class="list small" style="margin:0">' + practice + '</ul></td>' +

@@ -792,7 +792,7 @@ FLASHCARDS = [
     ("3-value BVA for 1–5", "0, 1, 2, 4, 5, 6", "قيم الحدود الثلاثية.", "design"),
     ("Decision table rule count", "n binary conditions → 2^n rules before collapsing.", "عدد القواعد.", "design"),
     ("100% branch ⇒ ?", "100% branch coverage guarantees 100% statement coverage (not vice versa).", "الفروع تضمن الأسطر.", "ctfl"),
-    ("Risk level", "A measure of risk expressed by two factors: risk likelihood and risk impact (CTFL v4.0.1 5.2.1). Teams often score it as likelihood × impact, but that formula is a convention, not part of the definition.", "بيتحدد من الاحتمال والأثر. الضرب طريقة شائعة للتقدير، مش جزء من التعريف.", "ctfl"),
+    ("Risk level", "A measure of risk expressed by two factors: risk likelihood and risk impact (CTFL v4.0.1 5.2.1). In the quantitative approach the risk level is likelihood × impact; in the qualitative approach it is read from a risk matrix (5.2.3).", "بيتحدد من عاملين: الاحتمال (likelihood) والأثر (impact) (5.2.1). في الطريقة الكمية الـrisk level = likelihood × impact، وفي الطريقة النوعية بيتحدد من risk matrix (5.2.3).", "ctfl"),
     ("Product vs project risk", "Product: quality of the software (wrong totals). Project: management/control (late environment).", "خطر المنتج مقابل المشروع.", "ctfl"),
     ("Severity vs priority", "Severity = impact. Priority = urgency of fixing (business decision).", "الشدة مقابل الأولوية.", "manual"),
     ("401 vs 403", "401: not authenticated (no/invalid session). 403: authenticated but not allowed.", "مش متعرف عليك مقابل ممنوع.", "api"),
@@ -828,8 +828,23 @@ def main():
     v4_questions = v4.build(q, kp, opts)
     for x in v4_questions:
         x["version"] = "seed-4"
-    questions = QUESTIONS + extra_questions + v3_questions + v4_questions
-    lessons = LESSONS + extra.LESSONS_V2
+    spec5 = importlib.util.spec_from_file_location("seed_v5", here / "seed_v5.py")
+    v5 = importlib.util.module_from_spec(spec5)
+    spec5.loader.exec_module(v5)
+    v5_questions = v5.build(q, kp, opts)
+    for x in v5_questions:
+        x["version"] = "seed-5"
+    questions = QUESTIONS + extra_questions + v3_questions + v4_questions + v5_questions
+    for x in questions:                      # v5: learning objectives for the four older GenAI questions
+        if x["id"] in v5.lo_map():
+            x["lo"] = v5.lo_map()[x["id"]]
+    v5_lessons, day_additions = v5.lessons()
+    lessons = [dict(les) for les in LESSONS + extra.LESSONS_V2] + v5_lessons
+    for les in lessons:
+        if les["id"] in day_additions:
+            les["contentDays"] = sorted(set(les["contentDays"]) | set(day_additions[les["id"]]))
+    lesson_ids = [les["id"] for les in lessons]
+    assert len(lesson_ids) == len(set(lesson_ids)), "duplicate lesson ids"
     # Flashcard ids are positional (FC-001…): only ever append new lists at the end.
     cards = FLASHCARDS + extra.FLASHCARDS_V2 + v3.FLASHCARDS_V3 + v4.FLASHCARDS_V4
     # External practice: v2 sites/tasks/rules plus the v4 supplementary set (copied, so seed_extra stays unchanged).
@@ -867,11 +882,12 @@ def main():
             assert rq in known, f"practice {t['id']} references unknown question {rq}"
     for s_ in pr["sites"]:
         assert s_["url"].startswith(("https://", "http://")), s_["id"]
-    data = {"generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py", "questions": questions,
-            "logQuestionAdditions": LOG_ADDITIONS, "lessons": lessons, "flashcards": flash, "practice": practice}
+    data = {"generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py + tools/seed_v5.py", "questions": questions,
+            "logQuestionAdditions": LOG_ADDITIONS, "lessons": lessons, "flashcards": flash, "practice": practice,
+            "speaking": v5.speaking_drills()}
     out = here.parent / "data/question_seed.json"
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{len(questions)} questions ({len(extra_questions)} reviewed v2, {len(v3_questions)} v3, {len(v4_questions)} v4), {len(lessons)} lessons, "
+    print(f"{len(questions)} questions ({len(extra_questions)} reviewed v2, {len(v3_questions)} v3, {len(v4_questions)} v4, {len(v5_questions)} v5), {len(lessons)} lessons, "
           f"{len(flash)} flashcards, {len(practice['tasks'])} external practice tasks -> {out}")
 
 

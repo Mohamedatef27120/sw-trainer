@@ -309,7 +309,7 @@ test('question bank integrity', () => {
   });
   ['Q007', 'Q008'].forEach(id => assert.equal(content.questions.find(q => q.id === id).type, 'mcq'));
   // reviewed v2, v3 and v4 ids encode their curriculum day (e.g. AU-5903 → day 59); older ids are kept stable for history links
-  content.questions.filter(q => ['seed-2', 'seed-3', 'seed-4'].includes(q.version)).forEach(q => {
+  content.questions.filter(q => ['seed-2', 'seed-3', 'seed-4', 'seed-5'].includes(q.version)).forEach(q => {
     assert.equal(q.id.replace(/^[A-Z]+-/, '').slice(0, -2), String(q.contentDay), q.id + ' day');
   });
 });
@@ -356,7 +356,7 @@ test('content corrections from the 2026-12-17 audit are in place', () => {
   assert.match(q('API-401').modelEn, /PATCH is not idempotent by definition \(RFC 5789\)/);
   assert.doesNotMatch(q('AU-5901').modelEn, /never the right choice/);
   assert.doesNotMatch(fc('FC-014').back, /^Likelihood × impact\.$/);
-  assert.match(fc('FC-014').back, /convention, not part of the definition/);
+  assert.match(fc('FC-014').back, /quantitative approach the risk level is likelihood × impact; in the qualitative approach it is read from a risk matrix \(5\.2\.3\)/);
   assert.match(fc('FC-040').back, /Check the current entry at glossary\.istqb\.org/);
   assert.match(fc('FC-018').back, /PATCH and POST are not idempotent by definition/);
 });
@@ -398,4 +398,113 @@ test('external practice data is consistent and safe', () => {
   assert.ok(P.rules.some(r => /load/.test(r.en) && /security/.test(r.en) && /ShopLab/.test(r.en)), 'safety rule present');
   ['DOC-SW-TRAINER-DOCS-SOURCE-REVIEW-MD', 'DOC-SW-TRAINER-DOCS-PRACTICE-SITES-MD'].forEach(id =>
     assert.ok(content.documents.some(d => d.id === id), id));
+});
+
+test('balancedPick spreads interview questions evenly over subjects and puts unseen ones first', () => {
+  const pool = [];
+  for (let i = 0; i < 40; i++) pool.push({ id: 'CT-' + i, subject: 'ctfl' });
+  for (let i = 0; i < 3; i++) pool.push({ id: 'SQL-' + i, subject: 'sql' });
+  for (let i = 0; i < 3; i++) pool.push({ id: 'API-' + i, subject: 'api' });
+  let s = 5; const rand = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  const pick = rules.balancedPick(pool, 6, { 'SQL-0': 1 }, rand);
+  const by = {}; pick.forEach(q => { by[q.subject] = (by[q.subject] || 0) + 1; });
+  assert.deepEqual(by, { ctfl: 2, sql: 2, api: 2 });
+  assert.ok(!pick.some(q => q.id === 'SQL-0'), 'the seen SQL question waits while unseen ones remain');
+  assert.equal(new Set(pick.map(q => q.id)).size, 6);
+  const all = rules.balancedPick(pool, 100, {}, rand);
+  assert.equal(all.length, pool.length, 'never invents or repeats questions');
+});
+
+test('admission practice (IQ & English) is labelled general practice and kept out of daily questions', () => {
+  ['aptitude', 'english'].forEach(sub => {
+    const qs = content.questions.filter(q => q.subject === sub && q.type === 'mcq');
+    assert.equal(qs.length, 40, sub);
+    assert.ok(content.subjects.some(s => s.id === sub), sub + ' is a subject');
+    qs.forEach(q => {
+      assert.equal(q.type, 'mcq', q.id);
+      assert.equal(q.options.length, 4, q.id);
+      assert.equal(q.contentDay, 97, q.id);
+      assert.match(q.source, /not an ITI question/, q.id);
+      assert.ok(q.promptAr && q.explainAr.startsWith('الإجابة ' + q.correct + '.'), q.id);
+    });
+    const letters = {}; qs.forEach(q => { letters[q.correct] = (letters[q.correct] || 0) + 1; });
+    Object.values(letters).forEach(n => assert.ok(n >= 9 && n <= 11, sub + ' letters ' + JSON.stringify(letters)));
+  });
+  for (let day = 2; day <= 100; day++) {
+    rules.pickOpeningQuestions(content, content.questions, day, 2, [], 2).forEach(id => {
+      const q = content.questions.find(x => x.id === id);
+      assert.ok(q && q.subject !== 'aptitude' && q.subject !== 'english', 'day ' + day + ' ' + id);
+    });
+  }
+});
+
+test('every curriculum day has a question and every week has a lesson', () => {
+  const qDays = new Set(content.questions.map(q => q.contentDay || 1));
+  assert.deepEqual(content.days.filter(d => !qDays.has(d.day)).map(d => d.day), []);
+  const lDays = new Set(content.lessons.flatMap(l => l.contentDays));
+  const weeks = {};
+  content.days.forEach(d => { (weeks[d.week] = weeks[d.week] || []).push(d.day); });
+  assert.deepEqual(Object.keys(weeks).filter(w => !weeks[w].some(d => lDays.has(d))), []);
+  const labs = new Set(content.labTasks.map(l => l.id));
+  content.lessons.forEach(l => (l.relatedExercises || []).forEach(x => assert.ok(labs.has(x), l.id + ' ' + x)));
+});
+
+test('CT-GenAI items carry a learning objective and say what they are based on', () => {
+  const g = content.questions.filter(q => q.subject === 'genai');
+  assert.ok(g.length >= 30);
+  const chapters = new Set();
+  g.filter(q => q.id !== 'GA-7905').forEach(q => {
+    assert.match(q.lo || '', /^GenAI-[1-5]\.\d\.\d$/, q.id);
+    chapters.add(q.lo[6]);
+  });
+  assert.deepEqual([...chapters].sort(), ['1', '2', '3', '4', '5']);
+  g.filter(q => q.version === 'seed-5' && q.options.length).forEach(q => assert.match(q.source, /Not an ISTQB sample question/, q.id));
+  assert.match(content.questions.find(q => q.id === 'GA-7905').source, /OWASP/);
+});
+
+test('end-of-day grading picks only own, answered, written attempts that have no chat or AI feedback', () => {
+  const qs = { W1: { id: 'W1' }, W2: { id: 'W2' }, M1: { id: 'M1', options: [{ id: 'A' }, { id: 'B' }] } };
+  const at = (id, o) => Object.assign({ id, questionId: 'W1', historical: false, originalAnswer: 'my answer', timestamp: '2026-12-17T10:00:00.000Z', assessment: { mode: 'pending' } }, o);
+  const list = [
+    at('a1'),
+    at('a2', { questionId: 'W2', assessment: { mode: 'self-check' }, timestamp: '2026-12-17T08:00:00.000Z' }),
+    at('a3', { historical: true }),
+    at('a4', { originalAnswer: '   ' }),
+    at('a5', { questionId: 'M1', assessment: { mode: 'auto-mcq' } }),
+    at('a6', { assessment: { mode: 'chat-coaching' }, feedbackDetail: { missing: [] } }),
+    at('a7', { assessment: { mode: 'self-check' }, feedbackDetail: { missing: [] } }),
+    at('a8', { questionId: 'GONE' }),
+    at('a9', { timestamp: '2026-12-10T08:00:00.000Z' })
+  ];
+  const q = id => qs[id] || null;
+  assert.deepEqual(rules.ungradedWritten(list, q).map(a => a.id), ['a9', 'a2', 'a1']);
+  assert.deepEqual(rules.ungradedWritten(list, q, '2026-12-17T00:00:00.000Z').map(a => a.id), ['a2', 'a1']);
+  assert.ok(rules.BATCH_LIMIT >= 5 && rules.BATCH_LIMIT <= 20);
+});
+
+test('weekly backup reminder: only with learner data, when the last backup is missing or 7+ days old', () => {
+  const now = '2026-12-17T12:00:00.000Z';
+  assert.deepEqual(rules.backupDue(null, now, false), { due: false, daysSince: null });
+  assert.deepEqual(rules.backupDue(null, now, true), { due: true, daysSince: null });
+  assert.deepEqual(rules.backupDue('2026-12-11T13:00:00.000Z', now, true), { due: false, daysSince: 5 });
+  assert.deepEqual(rules.backupDue('2026-12-10T12:00:00.000Z', now, true), { due: true, daysSince: 7 });
+  assert.deepEqual(rules.backupDue('not a date', now, true), { due: true, daysSince: null });
+});
+
+test('English writing tasks use the chat-feedback flow with a writing rubric; speaking drills have timers and checklists', () => {
+  const gp = require('../js/core/gradeprompt.js');
+  const w = content.questions.filter(q => q.subject === 'english' && q.type === 'written');
+  assert.equal(w.length, 8);
+  w.forEach(q => {
+    assert.ok(q.keyPoints.length >= 4 && q.modelEn && q.explainAr, q.id);
+    assert.match(q.rubricNote, /grammar and word choice/, q.id);
+    assert.equal(q.id.replace(/^[A-Z]+-/, '').slice(0, -2), String(q.contentDay), q.id);
+  });
+  const prompt = gp.buildPrompt([{ ref: 'r1', question: w[0], answer: 'x' }], 'coaching');
+  assert.match(prompt, /Extra grading notes: This is an English writing task/);
+  assert.equal(content.speaking.length, 10);
+  content.speaking.forEach(d => {
+    assert.ok(d.prepSec > 0 && d.speakSec > 0 && d.checklist.length >= 6, d.id);
+    assert.ok(content.days.some(x => x.day === d.day), d.id + ' day');
+  });
 });

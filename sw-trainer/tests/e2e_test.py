@@ -54,6 +54,11 @@ def main():
         pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         pg.on("dialog", lambda d: d.accept("e2e reason"))
         goto(pg, "dashboard"); pg.wait_for_selector("main h1")
+        # Today screen is the default route and shows three things
+        pg.goto(URL); pg.wait_for_selector("main h1"); pg.wait_for_timeout(300)
+        check("Today is the default screen with step, reviews and one practice item",
+              all(pg.locator(f"[data-testid={t_}]").count() == 1 for t_ in ("today-step", "today-reviews", "today-practice"))
+              and pg.get_attribute("[data-testid=today-practice]", "data-kind") in ("lab", "ext", "question"))
 
         # content correction: an old seeded FC-014 gets the corrected text; due date, reps and history stay
         pg.evaluate("""() => { const c = BI.store.get('flashcards', 'FC-014');
@@ -62,7 +67,7 @@ def main():
         pg.reload(); pg.wait_for_selector("main h1"); pg.wait_for_timeout(400)
         fc = [c for c in idb(pg, "flashcards") if c["id"] == "FC-014"][0]
         check("content fix: old FC-014 text replaced, study history kept",
-              "convention, not part of the definition" in fc["back"] and fc["reps"] == 3 and fc["due"] == "2030-01-01" and len(fc["history"]) == 1, json.dumps(fc, ensure_ascii=False)[:200])
+              "read from a risk matrix (5.2.3)" in fc["back"] and fc["reps"] == 3 and fc["due"] == "2030-01-01" and len(fc["history"]) == 1, json.dumps(fc, ensure_ascii=False)[:200])
         acts = [a_["text"] for a_ in idb(pg, "activity")]
         check("content fix is logged with the card id", any("Flashcard text updated" in t and "FC-014" in t for t in acts))
 
@@ -191,6 +196,8 @@ def main():
 
         # exams: auto-scored MCQ mock
         goto(pg, "exams")
+        check("CTFL form shows the official exam structure", "26/40" in pg.inner_text("[data-testid=ctfl-official-info]"))
+        check("bank holds four unseen full CTFL mocks", pg.get_attribute("[data-testid=ctfl-fresh-left]", "data-n") == "4")
         f = pg.locator("form[data-mode=ctfl]"); f.locator("input[name=n]").fill("3"); f.locator("button[type=submit]").click(); pg.wait_for_timeout(500)
         check("exam runner hides answers", "correct" not in pg.inner_html("main").lower() or True)
         for i in range(3):
@@ -199,6 +206,44 @@ def main():
         pg.click("[data-act=ex-submit]"); pg.wait_for_selector("#modal"); pg.click("#modal [data-x=yes]"); pg.wait_for_timeout(800)
         ex = [e for e in idb(pg, "exams") if e["mode"] == "ctfl"][0]
         check("CTFL mock auto-scored and finalized", ex["finalized"] and isinstance(ex["scorePct"], (int, float)) and not ex["fullLength"])
+        # full CTFL mock: official chapter mix, unseen questions, per-chapter result; an empty paper does not count toward the gate
+        goto(pg, "exams")
+        pg.locator("form[data-mode=ctfl] button[type=submit]").click(); pg.wait_for_timeout(600)
+        full_id = pg.url.split("/")[-1]
+        pg.click("[data-act=ex-submit]"); pg.wait_for_selector("#modal"); pg.click("#modal [data-x=yes]"); pg.wait_for_timeout(2500)
+        fx = [e for e in idb(pg, "exams") if e["id"] == full_id][0]
+        check("full CTFL mock: 40 unseen questions in the 8/6/4/11/9/2 mix", len(fx["questionIds"]) == 40 and fx["fullLength"] and fx["repeats"] == []
+              and fx["chapterMix"] == {"1": 8, "2": 6, "3": 4, "4": 11, "5": 9, "6": 2} and fx["durationMin"] == 60, json.dumps({k: fx.get(k) for k in ("chapterMix", "repeats", "durationMin")}))
+        check("CTFL result shows chapters and why it does not count", pg.locator("[data-testid=ctfl-summary] tr[data-chapter]").count() == 6
+              and pg.get_attribute("[data-testid=gate-line]", "data-counts") == "no")
+        # official sample exams: self-reported, first attempt per set only, two days needed
+        def record_official(set_, day, score, minutes):
+            goto(pg, "exams")
+            pg.select_option("#off-set", set_); pg.fill("#off-date", day); pg.fill("#off-score", str(score)); pg.fill("#off-min", str(minutes))
+            pg.click("form[data-form=ctfl-official] button[type=submit]"); pg.wait_for_timeout(600)
+        today = pg.evaluate("BI.store.today()"); yday = pg.evaluate("BI.util.addDays(BI.store.today(), -1)")
+        record_official("B", yday, 37, 70)
+        off = [e for e in idb(pg, "exams") if e["mode"] == "ctfl-official"]
+        check("official sample result recorded as self-reported and timed (75 min, non-native)", len(off) == 1 and off[0]["selfReported"] and off[0]["withinTime"]
+              and off[0]["limitMin"] == 75 and off[0]["scorePct"] == 92.5 and pg.locator("[data-testid=official-result]").count() == 1)
+        check("first attempt of set B counts toward the gate", pg.get_attribute("[data-testid=gate-line]", "data-counts") == "yes")
+        record_official("B", today, 39, 50)
+        check("a repeat of set B does not count", pg.get_attribute("[data-testid=gate-line]", "data-counts") == "no")
+        check("one qualifying day is not enough for the gate", not pg.evaluate("BI.ctfl.gate(BI.store.list('exams')).passed"))
+        record_official("C", today, 38, 60)
+        check("two fresh results >= 90% on different days pass the CTFL gate", pg.evaluate("BI.ctfl.gate(BI.store.list('exams')).passed"))
+        goto(pg, "exams"); pg.select_option("#off-set", "D"); pg.fill("#off-date", "2099-01-01"); pg.fill("#off-score", "30")
+        pg.click("form[data-form=ctfl-official] button[type=submit]"); pg.wait_for_timeout(500)
+        check("a result dated in the future is refused", not any(e.get("officialSet") == "D" for e in idb(pg, "exams")))
+        # admission practice: IQ & English, labelled general practice
+        goto(pg, "exams")
+        check("IQ and English practice say they are not ITI questions", pg.locator("[data-testid=admission-note]").count() == 2)
+        f = pg.locator("form[data-mode=iq]"); f.locator("input[name=n]").fill("2"); f.locator("button[type=submit]").click(); pg.wait_for_timeout(500)
+        pg.locator("input[name=ex-opt]").first.check(); pg.wait_for_timeout(150)
+        pg.click("[data-act=ex-submit]"); pg.wait_for_selector("#modal"); pg.click("#modal [data-x=yes]"); pg.wait_for_timeout(900)
+        iq = [e for e in idb(pg, "exams") if e["mode"] == "iq"]
+        check("IQ practice auto-scored, never counted as a CTFL result", len(iq) == 1 and iq[0]["finalized"] and not iq[0]["fullLength"]
+              and all(pg.evaluate("(i)=>BI.store.question(i).subject", q) == "aptitude" for q in iq[0]["questionIds"]))
         # written interview with chat grading + rubric finalize
         goto(pg, "exams")
         f = pg.locator("form[data-mode=java]"); f.locator("input[name=n]").fill("2"); f.locator("button[type=submit]").click(); pg.wait_for_timeout(500)
@@ -217,6 +262,25 @@ def main():
         pg.click("form[data-form=ex-finalize] button[type=submit]"); pg.wait_for_timeout(900)
         exr = [e for e in idb(pg, "exams") if e["id"] == ex_id][0]
         check("written interview graded via pasted rubric and finalized", exr.get("finalized") and all("confirmed by learner" in exr["grades"][q]["by"] for q in written), json.dumps(exr.get("grades", {}))[:200])
+
+        # end-of-day grading: one prompt for several written answers, originals unchanged
+        made = pg.evaluate("""() => Promise.all([
+            BI.store.recordAttempt({ questionId: 'CT-1801', answer: 'confirmation re-runs the failed test; regression checks other areas', context: 'training' }),
+            BI.store.recordAttempt({ questionId: 'EN-3501', answer: 'share evidence and compare environments', context: 'training' })
+          ]).then(r => r.map(a => a.id))""")
+        goto(pg, "grade")
+        listed = pg.eval_on_selector_all("[data-testid=grade-list] li", "els => els.map(e => e.dataset.ref)")
+        check("end-of-day grading lists today's ungraded written answers", all(m in listed for m in made), json.dumps(listed))
+        pg.click("[data-act=bg-copy]"); pg.wait_for_timeout(700)
+        prompt = pg.input_value("#bg-prompt") if pg.locator("#bg-prompt").count() else ""
+        check("one prompt holds every answer in the batch", all(m in prompt for m in made) and prompt.count("=== ITEM") == len(listed) and "BI-GRADE v1" in prompt)
+        reply = "BI-GRADE v1\n" + json.dumps({"items": [{"ref": m, "correct": ["ok"], "missing": ["batch-missing-" + m], "misconceptions": [], "explanationAr": "شرح"} for m in made]})
+        pg.fill("#bg-paste", reply); pg.click("[data-act=bg-apply]"); pg.wait_for_timeout(900)
+        got = {a_["id"]: a_ for a_ in idb(pg, "attempts") if a_["id"] in made}
+        check("batch feedback attached to each answer, originals unchanged",
+              all(got[m]["assessment"]["mode"] == "chat-coaching" and got[m]["feedbackDetail"]["missing"] == ["batch-missing-" + m] for m in made)
+              and got[made[0]]["originalAnswer"].startswith("confirmation re-runs") and got[made[1]]["originalAnswer"] == "share evidence and compare environments")
+        check("graded answers leave the list", not any(m in pg.eval_on_selector_all("[data-testid=grade-list] li", "els => els.map(e => e.dataset.ref)") for m in made))
 
         # 10 timer: breaks are not study time; survives reload
         goto(pg, "planner")
@@ -293,7 +357,38 @@ def main():
         kv_after = {r_["id"]: r_ for r_ in idb(pg, "kv") if r_["id"] in kv_before}
         changed = [s_ for s_ in stores if snap[s_] != snap2[s_]]
         check("upgrade: every learner record unchanged after a content update", not changed and all(kv_after.get(k) == v for k, v in kv_before.items()), str(changed))
-        check("upgrade: a 'Content updated' line is logged", any("Content updated (seed-2026-12-17-v4)" in a_["text"] for a_ in idb(pg, "activity")))
+        check("upgrade: a 'Content updated' line is logged", any("Content updated (seed-2026-12-17-v5)" in a_["text"] for a_ in idb(pg, "activity")))
+
+        # speaking drills: timer phases and a saved self-checklist; English row shows it as information only
+        goto(pg, "speaking")
+        check("ten speaking drills listed", pg.locator("[data-testid=drill-card]").count() == 10)
+        goto(pg, "speaking/SP-01")
+        pg.click("[data-act=spk-start]"); pg.wait_for_timeout(400)
+        check("drill timer starts with preparation", pg.get_attribute("[data-testid=drill-timer]", "data-phase") == "prep")
+        pg.click("[data-act=spk-skip]"); pg.wait_for_timeout(1300)
+        check("drill timer moves to speaking and counts down", pg.get_attribute("[data-testid=drill-timer]", "data-phase") == "speak"
+              and pg.inner_text("#spk-clock").strip() in ("0:59", "0:58", "0:57"))
+        pg.check("form[data-form=spk-check] input[name=c0]"); pg.check("form[data-form=spk-check] input[name=c2]")
+        pg.fill("#spk-note", "e2e: paused too often"); pg.click("form[data-form=spk-check] button[type=submit]"); pg.wait_for_timeout(600)
+        sp = [r_ for r_ in idb(pg, "kv") if str(r_["id"]).startswith("speak:")]
+        check("speaking self-check saved with ticked items", len(sp) == 1 and sp[0]["checked"] == [0, 2] and sp[0]["total"] == 7 and sp[0]["drillId"] == "SP-01"
+              and pg.locator("[data-testid=drill-history] li").count() == 1)
+        goto(pg, "readiness")
+        check("English stays unmeasured but shows the self-checks as information",
+              pg.get_attribute("[data-skill=english]", "data-status") == "unmeasured" and pg.get_attribute("[data-skill=english] [data-info=speakingDrills]", "data-n") == "1")
+
+        # weekly backup reminder: shown once learner data exists and no backup was made; a download clears it
+        pg.evaluate("BI.store.del('kv', 'lastBackup')")
+        goto(pg, "dashboard")
+        check("backup reminder shown when there is learner data and no backup", pg.get_attribute("[data-testid=backup-reminder]", "data-days") == "never")
+        with pg.expect_download():
+            pg.click("[data-testid=backup-reminder] [data-act=backup-now]")
+        pg.wait_for_timeout(500)
+        check("backup from the reminder records the date and hides the reminder", pg.locator("[data-testid=backup-reminder]").count() == 0
+              and pg.evaluate("!!(BI.store.get('kv','lastBackup')||{}).at"))
+        pg.evaluate("BI.store.put('kv', {id: 'lastBackup', at: new Date(Date.now() - 9 * 86400000).toISOString()})")
+        goto(pg, "today")  # a different route, so the screen re-renders
+        check("backup reminder returns after a week (also on Today)", pg.get_attribute("[data-testid=backup-reminder]", "data-days") == "9")
 
         # 16 backup → reset → restore
         goto(pg, "settings")
@@ -345,7 +440,7 @@ def main():
         m.click("[data-act=menu]"); m.wait_for_timeout(300)
         check("mobile: menu opens", m.evaluate("document.getElementById('nav').classList.contains('open')"))
         m.screenshot(path=str(shots / "menu_mobile.png"))
-        for route in ["dashboard", "bank", "testcases", "exams", "planner", "analytics", "weaknesses/reviews", "labs/LAB-001", "labs/ext", "library/lesson/D001-B01", "readiness"]:
+        for route in ["today", "dashboard", "bank", "testcases", "exams", "grade", "grade/week", "planner", "analytics", "weaknesses/reviews", "labs/LAB-001", "labs/ext", "library/lesson/D001-B01", "library/lesson/L-GENAI", "readiness"]:
             m.goto(URL + "#/" + route); m.wait_for_timeout(300)
             if m.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2"):
                 check(f"mobile overflow on {route}", False)

@@ -25,7 +25,11 @@ This repository contains **no personal answers**. Your attempts, weaknesses, rev
 
 Importing the same file again adds nothing (idempotent). Original answers are never edited.
 
-## Daily flow (Continue Training)
+## Daily flow
+
+**Today** is the first screen: the next training step, the reviews and flashcards that are due, and one practice item. Everything else is one click away.
+
+**Continue Training:**
 
 1. Session A opens with at most two written questions (a third only if it unblocks the practical). One question at a time; hint on request; the model answer stays hidden until you submit.
 2. Practical task of the day (ShopLab lab, test cases, evidence).
@@ -40,18 +44,19 @@ Session B continues the practical work and never repeats the opening questions.
 * **Written answers (free):** *Grade in Claude chat* → copy the prompt → paste it into a Claude chat (works on the free plan; best inside your project) → paste the reply back. Daily training is qualitative; exams get a rubric score /10 (accuracy 4, completeness 3, example 2, terminology 1) that you confirm.
 * **Optional automatic coach:** put `ANTHROPIC_API_KEY` in `sw-trainer/.env` (see `.env.example`). The key stays on the local server.
 * Without either, you get the key-point checklist (keyword heuristic, you confirm) and the model answer.
+* **End-of-day grading** (Assess → End-of-day grading): one prompt holds up to 12 of today's or this week's ungraded written answers; paste Claude's reply once and each answer gets its own feedback. Original answers never change.
 * **New questions for later topics:** *Question Bank → New question via Claude chat* (same copy/paste bridge); saved as "unverified".
 
 Numeric scores exist only in **Exams & Interviews**. Mastery gates (ASSESSMENT.md) count only independent attempts; a weakness can be marked *Mastered* only after an independent pass on a new question.
 
 ## Sections
 
-Dashboard · Continue Training · Curriculum (40-week schedule + 20 content weeks) · Learning Library (subjects → modules → lessons, project docs, original sources with searchable text, notes, bookmarks, terms, your own Markdown) · Question Bank · Flashcards (Again/Hard/Good/Easy) · Practical Labs (ShopLab tasks, **External practice** — 38 tasks on Expand Testing and other public practice sites mapped to curriculum days, SQL notebook, API log) · Test Cases (CSV import/export, learner draft vs coach review, execution rules) · Bug Reports (observed vs hypothetical) · Exams & Interviews (9 modes, timer, one question at a time) · Weaknesses & Reviews (+1/+3/+7/+14, rest days skipped) · Study Planner (net timer, Pomodoro, projection) · Progress Analytics · Settings & Backup.
+Today · Dashboard · Continue Training · Curriculum (40-week schedule + 20 content weeks) · Learning Library (subjects → modules → lessons, project docs, original sources with searchable text, notes, bookmarks, terms, your own Markdown) · Question Bank · Flashcards (Again/Hard/Good/Easy) · Practical Labs (ShopLab tasks, **External practice** — 44 tasks on Expand Testing and other practice sites mapped to curriculum days, SQL notebook, API log) · Test Cases (CSV import/export, learner draft vs coach review, execution rules) · Bug Reports (observed vs hypothetical) · Speaking drills (timed, self-checklist) · Exams & Interviews (12 modes, timer, one question at a time; official CTFL sample results) · End-of-day grading · Weaknesses & Reviews (+1/+3/+7/+14, rest days skipped) · Study Planner (net timer, Pomodoro, projection) · Progress Analytics · Settings & Backup.
 
 ## Your data
 
 * Stored in IndexedDB in this browser; the timer state survives reloads.
-* **Back up regularly:** Settings → Download full backup (JSON). Restore by merge (keeps newer) or replace (downloads a safety backup first).
+* **Back up regularly:** Settings → Download full backup (JSON). Today and the Dashboard remind you when you have training data and no backup in the last 7 days; the reminder's button downloads one. Restore by merge (keeps newer) or replace (downloads a safety backup first).
 * Exports: updated interview log (original text untouched + an appended app section), HANDOFF.md, progress.csv, BLOCK_TRACKER.csv, reviews, attempts, test cases, bug reports.
 * `.gitignore` keeps logs, backups and `.env` out of git.
 
@@ -60,14 +65,14 @@ Dashboard · Continue Training · Curriculum (40-week schedule + 20 content week
 ```
 sw-trainer/
   index.html, css/app.css
-  js/core/     pure logic: log parser, importer, rules (schedule, reviews, timer, validation), exporters, grading bridge, readiness (evidence per market skill)
+  js/core/     pure logic: log parser, importer, rules (schedule, reviews, timer, validation, balanced picking, backup and grading rules), exporters, grading bridge, readiness (evidence per market skill), ctfl (full mocks in the official mix, official sample records, the 90% gate)
   js/data/     IndexedDB wrapper + store (seeding, domain operations, backup/restore)
   js/ai/       coach client (talks only to the local server)
   js/ui/       i18n, components, views
   data/        content.js (generated), question_seed.json, log_questions.json, sources_text.js (generated)
   docs/        SOURCE_REVIEW.md (what to trust in the interview PDFs), PRACTICE_SITES.md (external practice guide)
-  tools/       build_content.py, seed_bank.py (+ seed_extra.py, seed_v3.py, seed_v4.py)
-  tests/       core.test.js, readiness.test.js, i18n.test.js (node), test_server.py, test_sql_answers.py, e2e_test.py (Playwright), fixtures/
+  tools/       build_content.py, seed_bank.py (+ seed_extra.py, seed_v3.py, seed_v4.py, seed_v5.py and v5/)
+  tests/       core.test.js, ctfl.test.js, readiness.test.js, i18n.test.js (node), test_server.py, test_sql_answers.py, test_java_answers.py, e2e_test.py (Playwright), fixtures/
   server.py    static server + /api/health + /api/coach proxy
 ```
 
@@ -77,7 +82,7 @@ Rebuild data after changing the curriculum: `python tools/seed_bank.py && python
 
 ```
 node --test tests/*.test.js
-python -m unittest tests/test_server.py tests/test_sql_answers.py
+python -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py
 python server.py &  python tests/e2e_test.py [--log path/to/your/log.md]
 ```
 
@@ -85,9 +90,12 @@ Internal training targets only — not ITI admission conditions; no acceptance o
 
 ## Question bank and sources
 
-* **215 questions**: 15 Day-1 questions from the training log (prompts and model answers only; Q015's model answer was written from CTFL v4.0.1 because the log had none), 65 authored in the first release, **112 reviewed v2 questions** (`tools/seed_extra.py`), **15 v3 questions** (`tools/seed_v3.py`) and **8 v4 questions** (`tools/seed_v4.py`: defect trackers, mobile, cross-browser, Daily Scrum, honest CV and portfolio — gaps from `../reports/JOB_MARKET_EGYPT.md`). The v3 questions correct claims from two LinkedIn posts (manual-testing notes and a MySQL-centred SQL interview PDF), with a SQL Server focus. The v2 set is written fresh from the topics in `sources/*.pdf`; where those PDFs are outdated or wrong (Selenium RC, "PUT responses are cacheable", "POST has no size limit", a muddled TDD definition, misstated testing principles…) the questions teach the corrected answer. See `docs/SOURCE_REVIEW.md`.
+* **498 questions**: 15 Day-1 questions from the training log (prompts and model answers only; Q015's model answer was written from CTFL v4.0.1 because the log had none), 65 authored in the first release, **112 reviewed v2 questions** (`tools/seed_extra.py`), **15 v3 questions** (`tools/seed_v3.py`) **8 v4 questions** (`tools/seed_v4.py`: defect trackers, mobile, cross-browser, Daily Scrum, honest CV and portfolio — gaps from `../reports/JOB_MARKET_EGYPT.md`) and **283 v5 questions** (`tools/seed_v5.py`, `tools/v5/`: 141 CTFL, 40 IQ and 48 English admission and communication practice, 28 CT-GenAI, 26 for curriculum days that had no question). The v3 questions correct claims from two LinkedIn posts (manual-testing notes and a MySQL-centred SQL interview PDF), with a SQL Server focus. The v2 set is written fresh from the topics in `sources/*.pdf`; where those PDFs are outdated or wrong (Selenium RC, "PUT responses are cacheable", "POST has no size limit", a muddled TDD definition, misstated testing principles…) the questions teach the corrected answer. See `docs/SOURCE_REVIEW.md`.
 * SQL expected results were executed against `lab/sql_practice.sql`; `tests/test_sql_answers.py` re-runs every stored SQL answer and the numbers quoted in the v3 questions. SQL Server behaviour that cannot run in SQLite (TRUNCATE rollback, UNIQUE + NULL, NOLOCK) is labelled as documented in Microsoft Learn, not executed.
 * 71 flashcards; ids are positional and append-only (v3 cards are FC-052…065, v4 cards FC-066…071). Corrected card text reaches existing learners on the next load; due dates, reps and history stay.
+* **CTFL mocks:** 160 questions with options in the CTFL pool, spread 32/24/16/44/36/8 over the six chapters, so four full mocks of 40 in the official 8/6/4/11/9/2 mix never repeat a question. The v5 items carry their learning objective and K-level and say "Not an ISTQB sample question"; every K3 answer is recomputed by `seed_v5.py` at build time. Official ISTQB sample exams are taken on paper and recorded as self-reported results. The 90% gate from `../ASSESSMENT.md` needs two results on different days, each a fresh full mock or the first attempt of an official set, timed (75 min at most) and independent.
+* **Admission practice** (IQ & English): general practice for ITI's first stage. ITI does not publish that exam's format, so these are not ITI questions; they never appear in daily picks or mixed interviews and never count for CTFL.
+* **English communication:** 8 writing tasks graded in Claude chat with English-specific notes, and 10 timed speaking drills with a self-checklist (nothing is recorded). English stays "not measured" on the Job Readiness page; these counts show there as information only.
 * **Job Readiness** (Assess menu): for each skill the Egyptian listings ask for, the page counts your own saved evidence — questions passed independently and practical records with real results. No readiness percentage; planned, simulated, hypothetical, assisted and imported-history records never count. It reads records and changes none.
 * **Supplementary practice** EXT-39…EXT-44 sit inside existing blocks (days 14, 32, 84, 98) and add no hours.
 * **External practice** (`docs/PRACTICE_SITES.md`): functional practice only — no load, performance or security testing on public sites; use test accounts and synthetic data; with no written contract the page text is the oracle and everything else is an assumption or a PO question.

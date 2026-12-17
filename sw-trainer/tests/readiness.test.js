@@ -134,3 +134,15 @@ test('market counts match the dated sample in the report', () => {
   const bugs = R.SKILLS.find(s => s.id === 'defects');
   assert.equal(recent.filter(l => /defect|bug/i.test(l)).length, bugs.listings, 'defect count');
 });
+
+test('English stays unmeasured; speaking self-checks and writing feedback appear only as information', () => {
+  const d = base();
+  d.questions = d.questions.concat([{ id: 'EL-9741', subject: 'english', type: 'written' }, { id: 'EL-9701', subject: 'english', type: 'mcq' }]);
+  d.kv = { 'speak:1': { drillId: 'SP-01' }, 'speak:2': { drillId: 'SP-03' }, 'ext:EXT-01': { status: 'Completed' } };
+  d.attempts = [att('EL-9741', { feedbackDetail: { missing: [] } }), att('EL-9741'), att('EL-9701', { feedbackDetail: {} }), att('EL-9741', { historical: true, feedbackDetail: {} })];
+  const r = row(R.compute(d, {}), 'english');
+  assert.equal(r.status, 'unmeasured');
+  assert.equal(r.info.speakingDrills, 2);
+  assert.equal(r.info.writingTasks, 1);
+  assert.equal(r.practiceTotal, 0);
+});

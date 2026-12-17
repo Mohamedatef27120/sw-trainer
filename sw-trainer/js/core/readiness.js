@@ -1,9 +1,9 @@
 /* Job readiness: evidence per market skill, computed from saved records only. Pure & testable.
    It never creates, edits or scores records, and it never merges evidence into one readiness percentage. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else { root.BI = root.BI || {}; root.BI.readiness = factory(); }
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./ctfl.js'));
+  else { root.BI = root.BI || {}; root.BI.readiness = factory(root.BI.ctfl); }
+})(typeof self !== 'undefined' ? self : this, function (CTFL) {
   'use strict';
 
   /** Same pass line as rules.masteryEvidence: a scored attempt counts when score / max >= 0.8. */
@@ -23,7 +23,7 @@
       practice: [{ kind: 'bugsObserved' }, { kind: 'ext', ids: ['EXT-39'] }], info: ['bugsHypothetical'], href: '#/bugs' },
     { id: 'process', tier: 'essential', listings: 7, en: 'SDLC/STLC, requirements and acceptance criteria', ar: 'الـSDLC/STLC والمتطلبات والـacceptance criteria',
       answers: { subjects: ['ctfl'], pattern: '^EN-31\\d\\d$' }, practice: [{ kind: 'examsCtfl' }], info: ['ctflGate'], href: '#/exams' },
-    { id: 'english', tier: 'essential', listings: 6, en: 'English communication', ar: 'التواصل بالإنجليزي', unmeasured: true, href: '#/exams' },
+    { id: 'english', tier: 'essential', listings: 6, en: 'English communication', ar: 'التواصل بالإنجليزي', unmeasured: true, info: ['writingTasks', 'speakingDrills'], href: '#/speaking' },
     { id: 'selenium', tier: 'frequent', listings: 12, en: 'Selenium with Java', ar: 'Selenium بـJava',
       answers: { subjects: ['java', 'automation'] }, practice: [{ kind: 'labs', weeks: [11, 12, 13, 14, 15] }, { kind: 'extSubject', subject: 'automation' }], href: '#/labs' },
     { id: 'mobile', tier: 'frequent', listings: 7, en: 'Mobile testing', ar: 'اختبار الموبايل',
@@ -71,12 +71,9 @@
     };
   }
 
-  /** Two full-length independent CTFL mocks at >= 90% on different days — the same rule as the CTFL gate in metrics.gate. */
+  /** The CTFL gate from js/core/ctfl.js — the same rule metrics.gate uses (ASSESSMENT.md: two unseen full timed results >= 90% on different days). */
   function ctflGatePassed(exams) {
-    var days = {};
-    exams.filter(function (e) { return e.finalized && e.mode === 'ctfl' && e.independent && e.fullLength && e.scorePct >= 90; })
-      .forEach(function (e) { days[String(e.finishedAt || '').slice(0, 10)] = 1; });
-    return Object.keys(days).length >= 2;
+    return CTFL.gate(exams || []).passed;
   }
 
   function practiceCount(p, d, opts) {
@@ -87,7 +84,7 @@
       case 'bugsObserved': return d.bugs.filter(function (b) { return b.kind === 'observed' && (!opts.validateBug || !opts.validateBug(b).length); }).length;
       case 'sqlRuns': return d.sqlRuns.filter(function (r) { return (r.actual || '').trim() && !/^Not run/i.test(r.env || ''); }).length;
       case 'apiLogs': return d.apiLogs.filter(function (r) { return r.result === 'Pass' || r.result === 'Fail'; }).length;
-      case 'examsCtfl': return d.exams.filter(function (e) { return e.finalized && e.mode === 'ctfl' && e.independent; }).length;
+      case 'examsCtfl': return d.exams.filter(function (e) { return e.finalized && (e.mode === 'ctfl' || e.mode === 'ctfl-official') && e.independent; }).length;
       case 'labs': return d.labTasks.filter(function (l) {
         return ((p.weeks || []).indexOf(l.week) >= 0 || (p.ids || []).indexOf(l.id) >= 0) && done(d.kv['lab:' + l.id]);
       }).length;
@@ -102,6 +99,11 @@
       case 'bugsHypothetical': return d.bugs.filter(function (b) { return b.kind === 'hypothetical'; }).length;
       case 'tcImported': return d.testCases.filter(isImported).length;
       case 'ctflGate': return ctflGatePassed(d.exams);
+      case 'speakingDrills': return Object.keys(d.kv).filter(function (k) { return /^speak:/.test(k); }).length;
+      case 'writingTasks': {
+        var w = {}; d.questions.forEach(function (q) { if (q.subject === 'english' && q.type === 'written') w[q.id] = 1; });
+        return d.attempts.filter(function (a) { return !a.historical && w[a.questionId] && a.feedbackDetail; }).length;
+      }
       default: return null;
     }
   }

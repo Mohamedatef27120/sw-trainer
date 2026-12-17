@@ -34,12 +34,52 @@
     examsDone: examsDone,
     gate: function (g) {
       var dom = g.Domain;
-      if (dom === 'CTFL') {
-        var good = examsDone(function (e) { return e.mode === 'ctfl' && e.independent && e.fullLength && e.scorePct >= 90; });
-        var days = {}; good.forEach(function (e) { days[e.finishedAt.slice(0, 10)] = 1; });
-        return Object.keys(days).length >= 2 ? 'Passed' : 'Pending';
-      }
+      if (dom === 'CTFL') return BI.ctfl.gate(St().list('exams')).passed ? 'Passed' : 'Pending';
       return g.Status || 'Pending';
+    }
+  };
+
+  // ================================================================= TODAY (three things for today)
+  /** The single practice item for today: the day's lab, else an open external task, else an unanswered question. */
+  function todayPractice(s) {
+    var st = St(), lab = labFor(s.day);
+    if (lab && labStatus(lab.id) !== 'Completed') return { kind: 'lab', id: lab.id, href: '#/labs/' + lab.id, text: lab.task };
+    var tasks = ((C().practice && C().practice.tasks) || []).filter(function (t) { return t.day <= s.day && ((st.get('kv', 'ext:' + t.id) || {}).status || 'Not Started') !== 'Completed'; })
+      .sort(function (a, b) { return (b.day - a.day) || (a.id < b.id ? -1 : 1); });
+    var ar = BI.i18n.lang() === 'ar';
+    if (tasks.length) return { kind: 'ext', id: tasks[0].id, href: '#/labs/ext/' + tasks[0].id, text: ar ? tasks[0].titleAr : tasks[0].titleEn };
+    var qid = R.pickOpeningQuestions(C(), st.questions(), s.day, st.settings().round, st.list('attempts'), 1)[0];
+    var q = qid && st.question(qid);
+    return q ? { kind: 'question', id: q.id, href: '#/bank/' + q.id, text: q.topic } : null;
+  }
+  views.today = {
+    title: 'today',
+    render: function () {
+      var st = St(), s = UI.currentSession(), pos = st.position() || {}, cfg = st.settings();
+      var lastCp = st.list('checkpoints').filter(function (c) { return c.type === 'session-end'; }).sort(function (a, b) { return a.updatedAt < b.updatedAt ? 1 : -1; })[0];
+      var next = lastCp ? (lastCp.nextAction || '') : (pos.nextActionAr || '');
+      var due = st.dueReviews(), today = st.today();
+      var cards = st.list('flashcards').filter(function (c) { return !c.archived && (!c.due || c.due <= today); }).length;
+      var ungraded = R.ungradedWritten(st.list('attempts'), function (id) { return st.question(id); }, U.parseISO(today).toISOString()).length;
+      var item = todayPractice(s), todayMin = Math.round(BI.app.todayNetMs() / 60000);
+      var h = '<div class="page-head"><div><h1>' + esc(T('today')) + '</h1><p>' + esc(today) + ' · ' + esc(UI.sessionLabel(s)) + '</p></div></div>';
+      h += UI.backupReminder();
+      h += '<div class="grid cols-3">';
+      h += '<section class="panel" data-testid="today-step"><h2>1 · ' + esc(T('todayStep')) + '</h2><p class="small muted">' +
+        s.segments.map(function (g) { var b = R.blockById(C(), g.blockId); return esc(g.blockId + ' ' + b.track + ' ' + g.minutes + 'm'); }).join(' + ') + '</p>' +
+        (next ? '<p dir="auto"><strong>' + esc(T('lastStop')) + ':</strong> ' + esc(next) + '</p>' : '') +
+        '<a class="btn btn-primary" href="#/training">' + esc(T('continueTraining')) + ' →</a></section>';
+      h += '<section class="panel" data-testid="today-reviews" data-reviews="' + due.length + '" data-cards="' + cards + '"><h2>2 · ' + esc(T('todayReviews')) + '</h2>' +
+        (due.length || cards ? '<ul class="list">' +
+          (due.length ? '<li><a href="#/weaknesses/reviews">' + esc(T('todayReviewsDue', { n: due.length })) + '</a>' + '<div class="small muted" dir="auto">' + due.slice(0, 3).map(function (r) { return esc(r.topic || r.id); }).join(' · ') + '</div></li>' : '') +
+          (cards ? '<li><a href="#/flashcards">' + esc(T('todayCardsDue', { n: cards })) + '</a></li>' : '') + '</ul>' : UI.empty(T('noDue'))) + '</section>';
+      h += '<section class="panel" data-testid="today-practice" data-kind="' + (item ? item.kind : 'none') + '"><h2>3 · ' + esc(T('todayPractice')) + '</h2>' +
+        (item ? '<p><strong>' + esc(item.id) + '</strong></p><p class="small" dir="auto">' + esc(String(item.text || '').slice(0, 220)) + '</p><a class="btn" href="' + esc(item.href) + '">' + esc(T('open')) + '</a>' : UI.empty(T('none'))) + '</section>';
+      h += '</div>';
+      h += '<p class="small muted" style="margin-top:12px" data-testid="today-footer">' + esc(T('todayStudy', { n: todayMin, m: cfg.dailyMinutes })) +
+        (ungraded ? ' · <a href="#/grade/today" data-testid="today-grade" data-n="' + ungraded + '">' + esc(T('todayGrade', { n: ungraded })) + '</a>' : '') +
+        ' · <a href="#/dashboard">' + esc(T('dashboard')) + '</a></p>';
+      return h;
     }
   };
 
@@ -60,6 +100,7 @@
       var r2 = st.list('attempts').filter(function (a) { return a.round === 2; });
       var subj = R.progressBySubject(C(), st.blockStatus());
       var h = '<div class="page-head"><div><h1>' + esc(T('dashboard')) + '</h1><p>' + esc(C().meta.app) + ' · ' + esc(C().meta.sourcePack) + '</p></div></div>';
+      h += UI.backupReminder();
       if (!st.get('kv', 'log:original') && !C().originalLogMarkdown && !st.list('attempts').some(function (a) { return a.source !== 'SW Trainer'; })) {
         h += '<div class="callout info" style="margin-bottom:14px"><strong>' + esc(T('restoreTitle')) + '</strong><br>' + esc(T('restoreBody')) + ' <a class="btn btn-sm" href="#/settings">' + esc(T('importLog')) + '</a></div>';
       }

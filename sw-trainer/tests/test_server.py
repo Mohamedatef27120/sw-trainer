@@ -56,7 +56,8 @@ class ServerTest(unittest.TestCase):
         cls.procs.append(p)
         for _ in range(50):
             try:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1); break
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1):
+                    break
             except Exception:
                 time.sleep(0.1)
         return f"http://127.0.0.1:{port}"
@@ -66,6 +67,7 @@ class ServerTest(unittest.TestCase):
         for p in cls.procs:
             p.terminate(); p.wait(5)
         cls.fake.shutdown()
+        cls.fake.server_close()
 
     def get(self, base, path):
         try:

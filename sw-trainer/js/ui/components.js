@@ -136,6 +136,29 @@
     var el = document.querySelector('[data-qa="' + inst + '"]');
     if (el) { var tmp = document.createElement('div'); tmp.innerHTML = qaRender(inst); el.replaceWith(tmp.firstChild); }
   }
+  // ---------------------------------------------------------------- weekly backup reminder
+  /** The learner has records of their own (not just seeded content or an imported log). */
+  function hasLearnerData() {
+    var st = St();
+    return st.list('attempts').some(function (a) { return !a.historical; }) || st.list('exams').length > 0 || st.list('bugs').length > 0 ||
+      st.list('sqlRuns').length > 0 || st.list('apiLogs').length > 0 || st.list('evidence').length > 0 || st.list('studySessions').length > 0 ||
+      st.list('testCases').some(function (t) { return !/import/i.test(t.source || ''); });
+  }
+  function backupState() {
+    var last = (St().get('kv', 'lastBackup') || {}).at || null;
+    return Object.assign({ last: last }, R.backupDue(last, new Date().toISOString(), hasLearnerData(), 7));
+  }
+  function backupReminder() {
+    var b = backupState();
+    if (!b.due) return '';
+    return '<div class="callout warn" style="margin-bottom:14px" data-testid="backup-reminder" data-days="' + (b.daysSince == null ? 'never' : b.daysSince) + '"><strong>' + esc(T('backupDueTitle')) + '</strong><br>' +
+      esc(b.daysSince == null ? T('backupDueNever') : T('backupDueDays', { n: b.daysSince })) +
+      ' <button class="btn-sm btn-primary" data-act="backup-now">' + esc(T('backupNow')) + '</button></div>';
+  }
+  comp.actions['backup-now'] = function () {
+    D.download('sw-trainer-backup-' + St().today() + '.json', JSON.stringify(St().exportBackup()), 'application/json');
+    return St().put('kv', { id: 'lastBackup', at: new Date().toISOString() }).then(function () { St().log('backup', 'Backup downloaded from the reminder'); D.toast(T('saved'), 'ok'); BI.app.render(); });
+  };
   comp.actions['qa-hint'] = function (el) {
     var inst = el.dataset.inst, s = QA[inst], q = St().question(s.qid);
     s.hintUsed = true;
@@ -365,5 +388,5 @@
   };
 
   BI.ui = { subjectName: subjectName, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
-    qaStart: qaStart, qaRender: qaRender, chatBridge: chatBridge, openQuestionGen: openQuestionGen, copyText: copyText, attemptBridge: attemptBridge, qaState: function (i) { return QA[i]; }, evidenceList: evidenceList, openTcEditor: openTcEditor, nextTcId: nextTcId, resultTable: resultTable };
+    qaStart: qaStart, qaRender: qaRender, chatBridge: chatBridge, backupReminder: backupReminder, backupState: backupState, hasLearnerData: hasLearnerData, openQuestionGen: openQuestionGen, copyText: copyText, attemptBridge: attemptBridge, qaState: function (i) { return QA[i]; }, evidenceList: evidenceList, openTcEditor: openTcEditor, nextTcId: nextTcId, resultTable: resultTable };
 })(typeof self !== 'undefined' ? self : this);
