@@ -1,9 +1,9 @@
 /* Job readiness: evidence per market skill, computed from saved records only. Pure & testable.
    It never creates, edits or scores records, and it never merges evidence into one readiness percentage. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./ctfl.js'));
-  else { root.BI = root.BI || {}; root.BI.readiness = factory(root.BI.ctfl); }
-})(typeof self !== 'undefined' ? self : this, function (CTFL) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./ctfl.js'), require('./gates.js'));
+  else { root.BI = root.BI || {}; root.BI.readiness = factory(root.BI.ctfl, root.BI.gates); }
+})(typeof self !== 'undefined' ? self : this, function (CTFL, GATES) {
   'use strict';
 
   /** Same pass line as rules.masteryEvidence: a scored attempt counts when score / max >= 0.8. */
@@ -71,9 +71,10 @@
     };
   }
 
-  /** The CTFL gate from js/core/ctfl.js — the same rule metrics.gate uses (ASSESSMENT.md: two unseen full timed results >= 90% on different days). */
-  function ctflGatePassed(exams) {
-    return CTFL.gate(exams || []).passed;
+  /** The CTFL gate from js/core/gates.js — the same rule the dashboard uses (ASSESSMENT.md: two unseen full timed
+      results >= 90% on different days, and every missed concept corrected). */
+  function ctflGatePassed(d) {
+    return GATES.evaluate(Array.isArray(d) ? { exams: d } : d)[0].passed;
   }
 
   function practiceCount(p, d, opts) {
@@ -98,7 +99,7 @@
     switch (key) {
       case 'bugsHypothetical': return d.bugs.filter(function (b) { return b.kind === 'hypothetical'; }).length;
       case 'tcImported': return d.testCases.filter(isImported).length;
-      case 'ctflGate': return ctflGatePassed(d.exams);
+      case 'ctflGate': return ctflGatePassed(d);
       case 'speakingDrills': return Object.keys(d.kv).filter(function (k) { return /^speak:/.test(k); }).length;
       case 'writingTasks': {
         var w = {}; d.questions.forEach(function (q) { if (q.subject === 'english' && q.type === 'written') w[q.id] = 1; });
@@ -115,8 +116,9 @@
   function compute(data, opts) {
     opts = opts || {};
     var d = {};
-    ['questions', 'attempts', 'exams', 'testCases', 'bugs', 'sqlRuns', 'apiLogs', 'labTasks', 'practiceTasks'].forEach(function (k) { d[k] = (data && data[k]) || []; });
+    ['questions', 'attempts', 'exams', 'testCases', 'bugs', 'sqlRuns', 'apiLogs', 'labTasks', 'practiceTasks', 'weaknesses', 'reviews'].forEach(function (k) { d[k] = (data && data[k]) || []; });
     d.kv = (data && data.kv) || {};
+    d.correctOf = (data && data.correctOf) || {};
     var subjectOf = {};
     d.questions.forEach(function (q) { subjectOf[q.id] = q.subject; });
     var passedIds = {};

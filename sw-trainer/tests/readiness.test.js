@@ -109,6 +109,9 @@ test('CTFL gate needs two full-length independent mocks >= 90% on different days
   assert.equal(R.ctflGatePassed([ex('2026-12-01', 92), ex('2026-12-03', 89)]), false, 'one below 90');
   assert.equal(R.ctflGatePassed([ex('2026-12-01', 92), ex('2026-12-03', 95, { independent: false })]), false, 'assisted');
   assert.equal(R.ctflGatePassed([ex('2026-12-01', 92), ex('2026-12-03', 95)]), true);
+  const withMiss = o => ex(o.day, 95, { questionIds: ['q1'], answers: { q1: { option: 'B' } } });
+  assert.equal(R.ctflGatePassed({ exams: [withMiss({ day: '2026-12-01' }), withMiss({ day: '2026-12-03' })], correctOf: { q1: 'A' } }), false,
+    'a missed question that was never corrected blocks the gate (ASSESSMENT.md)');
   const d = base(); d.exams = [ex('2026-12-01', 92), ex('2026-12-03', 95)];
   const res = R.compute(d, {});
   assert.equal(row(res, 'process').info.ctflGate, true);

@@ -161,6 +161,7 @@
       score: score, max: OFFICIAL.questions, scorePct: Math.round(1000 * score / OFFICIAL.questions) / 10,
       passedOfficial: score >= OFFICIAL.passMark, limitMin: limit, minutesUsed: used, withinTime: used <= limit,
       nonNative: nonNative, note: String(input.note || '').trim().slice(0, 500),
+      missesReviewed: !!input.missesReviewed,
       fullLength: true, finalized: true, status: 'finalized', questionIds: [], answers: {},
       startedAt: date + 'T12:00:00.000Z', finishedAt: date + 'T12:00:00.000Z', submittedAt: date + 'T12:00:00.000Z'
     };

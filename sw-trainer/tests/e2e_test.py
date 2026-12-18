@@ -221,9 +221,10 @@ def main():
               cells == {"1K1": 2, "1K2": 6, "2K1": 2, "2K2": 4, "3K1": 2, "3K2": 2, "4K2": 6, "4K3": 5, "5K1": 1, "5K2": 5, "5K3": 3, "6K1": 1, "6K2": 1}
               and pg.locator("[data-testid=k-breakdown] tr[data-k]").count() == 3, json.dumps(cells))
         # official sample exams: self-reported, first attempt per set only, two days needed
-        def record_official(set_, day, score, minutes):
+        def record_official(set_, day, score, minutes, reviewed=False):
             goto(pg, "exams")
             pg.select_option("#off-set", set_); pg.fill("#off-date", day); pg.fill("#off-score", str(score)); pg.fill("#off-min", str(minutes))
+            if reviewed: pg.check("form[data-form=ctfl-official] input[name=missesReviewed]")
             pg.click("form[data-form=ctfl-official] button[type=submit]"); pg.wait_for_timeout(600)
         today = pg.evaluate("BI.store.today()"); yday = pg.evaluate("BI.util.addDays(BI.store.today(), -1)")
         record_official("B", yday, 37, 70)
@@ -234,8 +235,25 @@ def main():
         record_official("B", today, 39, 50)
         check("a repeat of set B does not count", pg.get_attribute("[data-testid=gate-line]", "data-counts") == "no")
         check("one qualifying day is not enough for the gate", not pg.evaluate("BI.ctfl.gate(BI.store.list('exams')).passed"))
-        record_official("C", today, 38, 60)
-        check("two fresh results >= 90% on different days pass the CTFL gate", pg.evaluate("BI.ctfl.gate(BI.store.list('exams')).passed"))
+        record_official("C", today, 38, 60, reviewed=True)
+        check("two fresh results >= 90% on different days are two counting days", pg.evaluate("BI.ctfl.gate(BI.store.list('exams')).passed"))
+        ctfl_gate = "BI.metrics.gates()[0].passed"
+        check("…but the CTFL gate waits until the misses of set B are reviewed (ASSESSMENT.md)", not pg.evaluate(ctfl_gate)
+              and pg.get_attribute("[data-testid=misses-line]", "data-ok") == "yes")
+        b_first = [e for e in idb(pg, "exams") if e.get("officialSet") == "B"]
+        b_first.sort(key=lambda e: e["finishedAt"])
+        goto(pg, "exams/result/" + b_first[0]["id"])
+        check("set B result asks for the missed-question review", pg.get_attribute("[data-testid=misses-line]", "data-ok") == "no")
+        pg.click("[data-testid=off-reviewed]"); pg.wait_for_selector("#modal"); pg.click("#modal [data-x=yes]"); pg.wait_for_timeout(600)
+        check("after the learner's statement the CTFL gate passes", pg.evaluate(ctfl_gate) and pg.get_attribute("[data-testid=misses-line]", "data-ok") == "yes")
+        goto(pg, "gates")
+        check("gates page: one checklist per gate; only CTFL passed",
+              pg.locator("[data-testid=gate-card]").count() == 8 and pg.locator("[data-testid=gate-card][data-passed=yes]").count() == 1
+              and pg.get_attribute("[data-testid=gate-card][data-gate=CTFL]", "data-passed") == "yes"
+              and pg.locator("[data-testid=gate-card][data-gate='Programming and OOP'] li[data-ok=no]").count() == 2)
+        goto(pg, "dashboard")
+        check("dashboard gate table uses the same rules", pg.get_attribute("[data-gate=CTFL]", "data-passed") == "yes"
+              and pg.get_attribute("[data-gate='API and SQL']", "data-passed") == "no" and pg.locator("[data-testid=gates-link]").count() == 1)
         goto(pg, "exams"); pg.select_option("#off-set", "D"); pg.fill("#off-date", "2099-01-01"); pg.fill("#off-score", "30")
         pg.click("form[data-form=ctfl-official] button[type=submit]"); pg.wait_for_timeout(500)
         check("a result dated in the future is refused", not any(e.get("officialSet") == "D" for e in idb(pg, "exams")))
@@ -469,7 +487,7 @@ def main():
         m.click("[data-act=menu]"); m.wait_for_timeout(300)
         check("mobile: menu opens", m.evaluate("document.getElementById('nav').classList.contains('open')"))
         m.screenshot(path=str(shots / "menu_mobile.png"))
-        for route in ["today", "dashboard", "bank", "testcases", "exams", "grade", "grade/week", "issues", "planner", "analytics", "weaknesses/reviews", "labs/LAB-001", "labs/ext", "library/lesson/D001-B01", "library/lesson/L-GENAI", "readiness"]:
+        for route in ["today", "dashboard", "bank", "testcases", "exams", "grade", "grade/week", "issues", "gates", "planner", "analytics", "weaknesses/reviews", "labs/LAB-001", "labs/ext", "library/lesson/D001-B01", "library/lesson/L-GENAI", "readiness"]:
             m.goto(URL + "#/" + route); m.wait_for_timeout(300)
             if m.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2"):
                 check(f"mobile overflow on {route}", False)

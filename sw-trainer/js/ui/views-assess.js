@@ -15,6 +15,7 @@
     { id: 'sql', en: 'SQL Interview', ar: 'مقابلة SQL', subjects: ['sql'], n: 6, perQ: 5 },
     { id: 'java', en: 'Java & OOP Interview', ar: 'مقابلة Java وOOP', subjects: ['java'], n: 6, perQ: 5 },
     { id: 'automation', en: 'Automation Interview', ar: 'مقابلة Automation', subjects: ['automation'], n: 5, perQ: 5 },
+    { id: 'foundations', en: 'Technical Foundations Interview', ar: 'مقابلة الأساسيات التقنية', subjects: ['foundations', 'engineering'], n: 6, perQ: 4 },
     { id: 'genai', en: 'CT-GenAI practice', ar: 'تدريب CT-GenAI', subjects: ['genai'], n: 10, perQ: 2 },
     { id: 'iti', en: 'ITI Technical Interview Practice', ar: 'تدريب مقابلة ITI التقنية', subjects: ['ctfl', 'manual', 'design', 'api', 'sql', 'java'], n: 8, perQ: 4 },
     { id: 'hr', en: 'HR Interview Practice', ar: 'تدريب مقابلة HR', subjects: ['capstone'], n: 3, perQ: 4 },
@@ -152,6 +153,14 @@
     },
     actions: {
       goto: function (el) { location.hash = el.dataset.href; },
+      'off-reviewed': function (el) {
+        var e = Object.assign({}, St().get('exams', el.dataset.id)); if (!e || e.mode !== 'ctfl-official') return;
+        return D.confirm(T('offMarkReviewed'), '<p>' + esc(T('offMarkReviewedBody')) + '</p>', T('confirm')).then(function (ok) {
+          if (!ok) return;
+          e.missesReviewed = true; e.missesReviewedAt = new Date().toISOString();
+          return St().put('exams', e).then(function () { St().log('exam', 'Official sample ' + e.officialSet + ': missed questions reviewed (self-reported)', e.id); BI.app.render(); });
+        });
+      },
       'off-del': function (el) {
         var e = St().get('exams', el.dataset.id); if (!e || e.mode !== 'ctfl-official') return;
         return D.confirm(T('offDelete'), '<p>' + esc(T('offDeleteBody', { set: e.officialSet, date: e.finishedAt.slice(0, 10) })) + '</p>', T('offDelete'), true).then(function (ok) {
@@ -216,7 +225,7 @@
       },
       'ctfl-official': function (form) {
         var f = D.formData(form);
-        var res = BI.ctfl.officialRecord({ set: f.set, date: f.date, score: f.score, minutesUsed: f.minutesUsed, nonNative: f.nonNative === true, independent: f.independent === true, note: f.note }, St().today());
+        var res = BI.ctfl.officialRecord({ set: f.set, date: f.date, score: f.score, minutesUsed: f.minutesUsed, nonNative: f.nonNative === true, independent: f.independent === true, missesReviewed: f.missesReviewed === true, note: f.note }, St().today());
         if (res.errors.length) return D.toast(res.errors.map(function (k) { return T(k); }).join(' · '), 'bad');
         var e = Object.assign({ id: 'EX-' + U.uid('o'), modeLabel: 'ISTQB CTFL official sample exam ' + res.record.officialSet, createdAt: new Date().toISOString() }, res.record);
         return St().put('exams', e).then(function () { St().log('exam', 'Recorded official sample exam ' + e.officialSet + ': ' + e.score + '/' + e.max + ' (self-reported)', e.id); location.hash = '#/exams/result/' + e.id; });
@@ -272,13 +281,20 @@
       '<div class="field"><label for="off-min">' + esc(T('offMinutes')) + '</label><input id="off-min" type="number" name="minutesUsed" min="1" max="240" step="1" value="' + O.minutes + '" required></div></div>' +
       '<label class="check"><input type="checkbox" name="nonNative" checked> ' + esc(T('offNonNative', { nn: O.minutesNonNative, min: O.minutes })) + '</label>' +
       '<label class="check"><input type="checkbox" name="independent" checked> ' + esc(T('offIndependent')) + '</label>' +
+      '<label class="check"><input type="checkbox" name="missesReviewed"> ' + esc(T('offMissesReviewed')) + '</label>' +
       '<div class="field full"><label for="off-note">' + esc(T('notes')) + '</label><textarea id="off-note" name="note" dir="auto" style="min-height:60px"></textarea></div>' +
       '<button class="btn-primary" type="submit">' + esc(T('offRecord')) + '</button></form></section>';
   }
   function gateLine(e) {
     var why = BI.ctfl.gateReason(e, BI.ctfl.firstOfficialIds(St().list('exams')));
-    return '<p data-testid="gate-line" data-counts="' + (why ? 'no' : 'yes') + '"><strong>' + esc(T('ctflGateLine')) + ':</strong> ' +
+    var h = '<p data-testid="gate-line" data-counts="' + (why ? 'no' : 'yes') + '"><strong>' + esc(T('ctflGateLine')) + ':</strong> ' +
       (why ? esc(T('gateNoCount')) + ' — ' + esc(T(why)) : '<span class="badge ok">' + esc(T('gateCounts')) + '</span>') + '</p>';
+    if (!why) {
+      var mc = BI.gates.missesCorrected(e, BI.metrics.gatesData());
+      h += '<p class="small" data-testid="misses-line" data-ok="' + (mc.ok ? 'yes' : 'no') + '">' +
+        (mc.ok ? '✓ ' + esc(T('missesCorrectedYes')) : '✗ ' + esc(e.mode === 'ctfl-official' ? T('missesOfficialNo') : T('missesCorrectedNo', { n: mc.open.length }))) + '</p>';
+    }
+    return h;
   }
   function officialResult(e) {
     var O = BI.ctfl.OFFICIAL;
@@ -290,6 +306,7 @@
       '<dt>' + esc(T('offMinutes')) + '</dt><dd>' + e.minutesUsed + ' / ' + e.limitMin + ' min — ' + esc(e.withinTime ? T('offWithinTime') : T('offOverTime')) + '</dd>' +
       (e.note ? '<dt>' + esc(T('notes')) + '</dt><dd dir="auto">' + esc(e.note) + '</dd>' : '') + '</dl>' + gateLine(e) +
       '<p class="small muted">' + esc(T('offHonesty')) + '</p>' +
+      (e.missesReviewed ? '' : '<button class="btn-sm" data-act="off-reviewed" data-id="' + esc(e.id) + '" data-testid="off-reviewed">' + esc(T('offMarkReviewed')) + '</button> ') +
       '<button class="btn-sm" data-act="off-del" data-id="' + esc(e.id) + '">' + esc(T('offDelete')) + '</button></section>';
     return h;
   }
@@ -355,6 +372,34 @@
   function localMidnightIso(daysBack) { var d = U.parseISO(U.addDays(St().today(), -(daysBack || 0))); return d.toISOString(); }
   function ungraded(scope) { return R.ungradedWritten(St().list('attempts'), function (id) { return St().question(id); }, localMidnightIso(scope === 'week' ? 6 : 0)); }
   function batchItem(a) { return { ref: a.id, question: St().question(a.questionId) || { id: a.questionId }, answer: a.originalAnswer, selectedOption: a.selectedOption, hintUsed: a.hintUsed }; }
+  // ================================================================= MASTERY GATES (ASSESSMENT.md), as checklists
+  function gateCheckText(c) {
+    if (c.key === 'exam') { var m = mode(c.mode); return T('gate_exam', { mode: m ? modeLabel(m) : c.mode, need: c.need, have: c.have }); }
+    if (c.key === 'labs') return T('gate_labs', { weeks: c.weeks[0] + '–' + c.weeks[c.weeks.length - 1], have: c.have });
+    return T('gate_' + c.key, { have: c.have, need: c.need });
+  }
+  function gateCheckLink(c) {
+    return { exam: '#/exams', ctflTwoDays: '#/exams', ctflMissesCorrected: '#/weaknesses/reviews', tcExecuted: '#/testcases', bugsComplete: '#/bugs',
+      apiLogs: '#/labs', sqlRuns: '#/labs', labs: '#/labs' }[c.key] || '#/exams';
+  }
+  views.gates = {
+    title: 'gates',
+    render: function () {
+      var res = BI.metrics.gates(), rows = C().gates;
+      var h = '<div class="page-head"><div><h1>' + esc(T('gates')) + '</h1><p>' + esc(T('gatesIntro')) + '</p></div></div>';
+      h += '<div class="grid cols-2">' + rows.map(function (g) {
+        var r = res.filter(function (x) { return x.domain === g.Domain; })[0] || { checks: [], passed: false };
+        return '<section class="panel" data-testid="gate-card" data-gate="' + esc(g.Domain) + '" data-passed="' + (r.passed ? 'yes' : 'no') + '"><div class="row between"><h2>' + esc(g.Domain) + '</h2>' +
+          UI.badge(r.passed ? 'Passed' : 'Pending') + '</div><p class="small muted">' + esc(T('gateWhen', { phase: g.Phase, week: g.Week, target: g.Target })) + '</p><ul class="list">' +
+          r.checks.map(function (c) {
+            return '<li data-check="' + esc(c.key + (c.mode ? ':' + c.mode : '')) + '" data-ok="' + (c.ok ? 'yes' : 'no') + '">' + (c.ok ? '✓ ' : '✗ ') +
+              '<a href="' + gateCheckLink(c) + '">' + esc(gateCheckText(c)) + '</a>' + (c.detail ? '<div class="small muted">' + esc(T('gateMissedList', { list: c.detail })) + '</div>' : '') + '</li>';
+          }).join('') + '</ul></section>';
+      }).join('') + '</div><p class="small muted" style="margin-top:12px">' + esc(T('gatesNote')) + '</p>';
+      return h;
+    }
+  };
+
   views.grade = {
     title: 'grade',
     render: function (params) {
@@ -538,7 +583,8 @@
     return BI.readiness.compute({
       questions: st.questions().map(function (q) { return { id: q.id, subject: q.subject, type: q.type }; }),
       attempts: st.list('attempts'), exams: st.list('exams'), testCases: st.list('testCases'), bugs: st.list('bugs'),
-      sqlRuns: st.list('sqlRuns'), apiLogs: st.list('apiLogs'),
+      sqlRuns: st.list('sqlRuns'), apiLogs: st.list('apiLogs'), weaknesses: st.list('weaknesses'), reviews: st.list('reviews'),
+      correctOf: BI.metrics.gatesData().correctOf,
       labTasks: (c.labTasks || []).map(function (l) { return { id: l.id, week: l.week }; }),
       practiceTasks: ((c.practice && c.practice.tasks) || []).map(function (t) { return { id: t.id, subject: t.subject }; }),
       kv: kv

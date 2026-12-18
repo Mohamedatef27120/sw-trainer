@@ -10,11 +10,11 @@
   var NAV = [
     ['navLearn', [['today', '#/today'], ['dashboard', '#/dashboard'], ['continueTraining', '#/training'], ['curriculum', '#/curriculum'], ['library', '#/library']]],
     ['navPractice', [['bank', '#/bank'], ['flashcards', '#/flashcards'], ['labs', '#/labs'], ['testcases', '#/testcases'], ['bugs', '#/bugs'], ['speaking', '#/speaking']]],
-    ['navAssess', [['exams', '#/exams'], ['grade', '#/grade'], ['weaknesses', '#/weaknesses'], ['readiness', '#/readiness']]],
+    ['navAssess', [['exams', '#/exams'], ['grade', '#/grade'], ['weaknesses', '#/weaknesses'], ['gates', '#/gates'], ['readiness', '#/readiness']]],
     ['navPlan', [['planner', '#/planner'], ['analytics', '#/analytics'], ['settings', '#/settings']]]
   ];
   var ROUTES = { today: 'today', dashboard: 'dashboard', training: 'training', curriculum: 'curriculum', library: 'library', bank: 'bank', flashcards: 'flashcards',
-    labs: 'labs', testcases: 'testcases', bugs: 'bugs', exams: 'exams', weaknesses: 'weaknesses', planner: 'planner', analytics: 'analytics', settings: 'settings', readiness: 'readiness', grade: 'grade', speaking: 'speaking', issues: 'issues' };
+    labs: 'labs', testcases: 'testcases', bugs: 'bugs', exams: 'exams', weaknesses: 'weaknesses', planner: 'planner', analytics: 'analytics', settings: 'settings', readiness: 'readiness', grade: 'grade', speaking: 'speaking', issues: 'issues', gates: 'gates' };
 
   // ---------------------------------------------------------------- timer (persisted in localStorage for reload safety)
   var TKEY = 'bi.timer.v1';

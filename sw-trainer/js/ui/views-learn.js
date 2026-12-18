@@ -37,10 +37,18 @@
     examsDone: examsDone,
     isAdmission: function (e) { return !!ADMISSION_MODES[e.mode]; },
     isInterview: function (e) { return !!INTERVIEW_MODES[e.mode]; },
-    gate: function (g) {
-      var dom = g.Domain;
-      if (dom === 'CTFL') return BI.ctfl.gate(St().list('exams')).passed ? 'Passed' : 'Pending';
-      return g.Status || 'Pending';
+    /** Records the gate rules need (js/core/gates.js). */
+    gatesData: function () {
+      var st = St(), kv = {}, correctOf = {};
+      st.list('kv').forEach(function (r) { kv[r.id] = r; });
+      st.questions().forEach(function (q) { if (q.correct) correctOf[q.id] = q.correct; });
+      return { exams: st.list('exams'), weaknesses: st.list('weaknesses'), reviews: st.list('reviews'), testCases: st.list('testCases'), bugs: st.list('bugs'),
+        sqlRuns: st.list('sqlRuns'), apiLogs: st.list('apiLogs'), labTasks: (C().labTasks || []).map(function (l) { return { id: l.id, week: l.week }; }), kv: kv, correctOf: correctOf };
+    },
+    gates: function () { return BI.gates.evaluate(this.gatesData(), { validateBug: R.validateBug }); },
+    gate: function (g, results) {
+      var r = (results || this.gates()).filter(function (x) { return x.domain === g.Domain; })[0];
+      return r && r.passed ? 'Passed' : 'Pending';
     }
   };
 
@@ -143,9 +151,9 @@
         '<dt>' + esc(T('bugs')) + '</dt><dd>' + pr.bugsObserved + ' ' + esc(T('observed')) + ' · ' + pr.bugsHypo + ' ' + esc(T('hypothetical')) + '</dd>' +
         '<dt>' + esc(T('labs')) + '</dt><dd>' + pr.labsDone + '/' + pr.labs + '</dd></dl></div></div>' +
         '<hr class="divider"><h3>' + esc(T('interviewReadiness')) + '</h3><p data-testid="interview-readiness">' + (interview ? esc(interview.modeLabel) + ': ' + interview.scorePct + '% (target 85%) · ' + esc(interview.finishedAt.slice(0, 10)) : esc(T('notAssessed'))) + '</p></section></div>';
-      h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>' + esc(T('gates')) + '</h2><div class="table-wrap"><table class="data"><thead><tr><th>Phase</th><th>Week</th><th>Domain</th><th>Target</th><th>' + esc(T('status')) + '</th></tr></thead><tbody>' +
-        C().gates.map(function (g) { return '<tr><td>' + esc(g.Phase) + '</td><td>' + esc(g.Week) + '</td><td>' + esc(g.Domain) + '</td><td>' + esc(g.Target) + '</td><td>' + UI.badge(BI.metrics.gate(g) === 'Passed' ? 'Passed' : 'Pending') + '</td></tr>'; }).join('') +
-        '</tbody></table></div><p class="small muted">Internal training targets from ASSESSMENT.md — not ITI admission conditions.</p></section>';
+      h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>' + esc(T('gates')) + '</h2><div class="table-wrap"><table class="data"><thead><tr><th>' + esc(T('phase')) + '</th><th>' + esc(T('week')) + '</th><th>' + esc(T('domain')) + '</th><th>' + esc(T('target')) + '</th><th>' + esc(T('status')) + '</th></tr></thead><tbody>' +
+        (function () { var gres = BI.metrics.gates(); return C().gates.map(function (g) { var passed = BI.metrics.gate(g, gres) === 'Passed'; return '<tr data-gate="' + esc(g.Domain) + '" data-passed="' + (passed ? 'yes' : 'no') + '"><td>' + esc(g.Phase) + '</td><td>' + esc(g.Week) + '</td><td>' + esc(g.Domain) + '</td><td>' + esc(g.Target) + '</td><td>' + UI.badge(passed ? 'Passed' : 'Pending') + '</td></tr>'; }).join(''); })() +
+        '</tbody></table></div><p class="small muted">' + esc(T('gatesNote')) + ' <a href="#/gates" data-testid="gates-link">' + esc(T('gatesDetails')) + '</a></p></section>';
       var act = st.list('activity').sort(function (a, b) { return a.ts < b.ts ? 1 : -1; }).slice(0, 10);
       h += '<section class="panel"><h2>' + esc(T('activity')) + '</h2>' + (act.length ? '<ul class="list">' + act.map(function (a) { return '<li class="small"><span class="muted">' + esc(a.ts.slice(0, 16).replace('T', ' ')) + '</span> · <span dir="auto">' + esc(a.text) + '</span></li>'; }).join('') + '</ul>' : UI.empty(T('noData'))) + '</section></div>';
       return h;
