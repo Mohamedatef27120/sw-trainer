@@ -84,6 +84,8 @@ p { margin: 0 0 10px; }
 .icon { width: 18px; height: 18px; display: block; }
 .kv dt { color: var(--text-3); }
 .kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+/* A long file name in a list row must wrap instead of pushing the page sideways on a phone. */
+.list li > * { min-width: 0; overflow-wrap: anywhere; }
 pre, code { font-family: var(--mono); font-size: 13px; }
 pre { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; overflow: auto; direction: ltr; text-align: left; }
 code { background: var(--surface-2); padding: 1px 4px; border-radius: 4px; }

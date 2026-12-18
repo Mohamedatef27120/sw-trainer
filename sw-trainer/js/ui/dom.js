@@ -83,6 +83,30 @@
     if (f) f.focus();
     return back;
   }
+  /**
+   * Tie each text label to its form control so assistive technology announces the field name.
+   * The views write `<div class="field"><label>Name</label><input …>`; this gives the control an id and the label a matching `for`.
+   * Labels that wrap their control (checkboxes) are already associated and are skipped.
+   */
+  var labelSeq = 0;
+  function linkLabels(root) {
+    (root || document).querySelectorAll('label:not([for]):not(.check)').forEach(function (lab) {
+      if (lab.querySelector('input, select, textarea')) return;
+      var c = lab.nextElementSibling;
+      if (!c || !/^(INPUT|SELECT|TEXTAREA)$/.test(c.tagName)) {
+        var box = lab.parentElement;
+        c = box && box.classList.contains('field') ? box.querySelector('input:not([type=hidden]), select, textarea') : null;
+      }
+      if (!c || (c.labels && c.labels.length) || c.closest('label')) return;
+      if (!c.id) c.id = 'fld-' + (++labelSeq);
+      lab.htmlFor = c.id;
+    });
+  }
+  /** Keep labels linked whenever any part of the page is (re)rendered: views, modals and partial updates. */
+  function watchLabels() {
+    linkLabels(document);
+    if (typeof MutationObserver === 'function') new MutationObserver(function () { linkLabels(document); }).observe(document.body, { childList: true, subtree: true });
+  }
   function closeModal() { var m = document.getElementById('modal'); if (m) { m.remove(); if (lastFocus && lastFocus.focus) lastFocus.focus(); } }
   function confirmBox(title, body, okLabel, danger) {
     return new Promise(function (resolve) {
@@ -133,6 +157,6 @@
     return o;
   }
 
-  BI.dom = { esc: esc, md: md, text: text, dirOf: dirOf, toast: toast, modal: modal, closeModal: closeModal, confirm: confirmBox,
+  BI.dom = { esc: esc, md: md, text: text, dirOf: dirOf, toast: toast, modal: modal, closeModal: closeModal, confirm: confirmBox, linkLabels: linkLabels, watchLabels: watchLabels,
     download: download, readText: readText, barChart: barChart, bar: bar, formData: formData, fieldVal: fieldVal, AR: AR };
 })(typeof self !== 'undefined' ? self : this);

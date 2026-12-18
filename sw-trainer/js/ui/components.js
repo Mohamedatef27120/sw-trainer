@@ -22,6 +22,11 @@
     return '<span class="badge ' + (STATUS_CLASS[status] || '') + ' ' + (extra || '') + '">' + esc(label) + '</span>';
   }
   function statusLabel(status) { return STATUS_T[status] ? T(STATUS_T[status]) : status; }
+  var DIFF_T = { 'Beginner': 'dfBeginner', 'Intermediate': 'dfIntermediate', 'Advanced': 'dfAdvanced', 'Real Interview Level': 'dfInterview' };
+  var PRIO_T = { 'Very High': 'prVeryHigh', 'High': 'prHigh', 'Medium': 'prMedium', 'Low': 'prLow' };
+  /** Display labels for stored English values (the stored value never changes). */
+  function diffLabel(d) { return DIFF_T[d] ? T(DIFF_T[d]) : (d || ''); }
+  function prioLabel(p) { return PRIO_T[p] ? T(PRIO_T[p]) : (p || ''); }
   /** The build tool writes the session-split rule in English; show the translated sentence when it is the known one. */
   function splitRuleText(s) { return /^STUDY_3H\.md \(authoritative\)/.test(s || '') ? T('splitRule') : (s || ''); }
   /** Display name of a mastery-gate domain (the stored name stays English, as in ASSESSMENT.md). */
@@ -42,7 +47,7 @@
     var q = St().question(s.qid);
     if (!q) return '<div class="callout bad">' + esc(T('notFound')) + ': ' + esc(s.qid) + '</div>';
     var h = '<div class="panel qcard" data-qa="' + inst + '"><div class="panel-head"><div class="row"><strong>' + esc(q.id) + '</strong> <span class="muted">' + esc(q.topic || '') + '</span></div>' +
-      '<div class="row"><span class="badge accent">' + esc(subjectName(q.subject)) + '</span><span class="badge">' + esc(q.type) + '</span><span class="badge">' + esc(q.difficulty || '') + '</span></div></div>';
+      '<div class="row"><span class="badge accent">' + esc(subjectName(q.subject)) + '</span><span class="badge">' + esc(q.type) + '</span><span class="badge">' + esc(diffLabel(q.difficulty)) + '</span></div></div>';
     if (s.ctx.label) h += '<p class="muted small">' + esc(s.ctx.label) + '</p>';
     h += '<div class="prompt-en ltr prose" lang="en">' + D.md(q.promptEn) + '</div>' + (q.promptAr ? '<div class="prompt-ar rtl prose" lang="ar">' + D.md(q.promptAr) + '</div>' : '');
     h += '<hr class="divider">';
@@ -448,6 +453,6 @@
     return R.cardQueue(st.list('flashcards'), { today: st.today(), currentDay: currentSession().day, limit: st.settings().newCardsPerDay });
   }
 
-  BI.ui = { subjectName: subjectName, domainLabel: domainLabel, splitRuleText: splitRuleText, cardQueue: cardQueue, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
+  BI.ui = { subjectName: subjectName, domainLabel: domainLabel, splitRuleText: splitRuleText, diffLabel: diffLabel, prioLabel: prioLabel, cardQueue: cardQueue, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
     qaStart: qaStart, qaRender: qaRender, chatBridge: chatBridge, backupReminder: backupReminder, backupState: backupState, hasLearnerData: hasLearnerData, openQuestionGen: openQuestionGen, copyText: copyText, attemptBridge: attemptBridge, qaState: function (i) { return QA[i]; }, evidenceList: evidenceList, openTcEditor: openTcEditor, nextTcId: nextTcId, resultTable: resultTable };
 })(typeof self !== 'undefined' ? self : this);

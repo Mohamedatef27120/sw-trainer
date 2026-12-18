@@ -37,7 +37,7 @@
     else if (kind === 'end') {
       var res = R.timerEnd(t, now);
       if (res.record.netMs > 0 || res.record.breakMs > 0) {
-        St.addStudySession(Object.assign(res.record, { sessionId: res.record.sessionId || (pos && pos.sessionId) })).then(function () { BI.dom.toast(T('timerEnded') + ' — ' + Math.round(res.record.netMs / 60000) + ' min', 'ok'); render(); });
+        St.addStudySession(Object.assign(res.record, { sessionId: res.record.sessionId || (pos && pos.sessionId) })).then(function () { BI.dom.toast(T('timerEnded') + ' — ' + Math.round(res.record.netMs / 60000) + ' ' + T('minUnit'), 'ok'); render(); });
       }
       t = res.timer;
     }
@@ -171,6 +171,7 @@
       state.storage = storage;
       applyPrefs();
       rootEl.innerHTML = shell();
+      BI.dom.watchLabels();
       ['click', 'submit', 'change', 'input'].forEach(function (evt) {
         var kind = { click: 'act', submit: 'form', change: 'change', input: 'input' }[evt];
         document.addEventListener(evt, handler(kind));

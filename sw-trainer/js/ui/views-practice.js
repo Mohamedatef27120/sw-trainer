@@ -10,8 +10,9 @@
   var TYPES = ['written', 'mcq', 'truefalse', 'scenario', 'interview', 'practical', 'code', 'debug', 'sql', 'api'];
   var DIFFS = ['Beginner', 'Intermediate', 'Advanced', 'Real Interview Level'];
 
+  // A filter select has no visible label: its first option reads "Subject: All", so the part before ':' names the control.
   function sel(name, opts, cur, allLabel, id) {
-    return '<select name="' + name + '"' + (id ? ' id="' + id + '"' : '') + '>' + (allLabel ? '<option value="">' + esc(allLabel) + '</option>' : '') +
+    return '<select name="' + name + '"' + (id ? ' id="' + id + '"' : '') + (allLabel && !id ? ' aria-label="' + esc(String(allLabel).split(':')[0]) + '"' : '') + '>' + (allLabel ? '<option value="">' + esc(allLabel) + '</option>' : '') +
       opts.map(function (o) { var v = typeof o === 'string' ? o : o[0], l = typeof o === 'string' ? o : o[1]; return '<option value="' + esc(v) + '"' + (cur === v ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select>';
   }
   function subjOpts() { return C().subjects.map(function (s) { return [s.id, UI.subjectName(s.id)]; }); }
@@ -45,11 +46,11 @@
         (openIssues ? ' · <a href="#/issues" data-testid="issues-link">' + esc(T('reportedOpen', { n: openIssues })) + '</a>' : '') + '</p></div><div class="row"><a class="btn btn-primary" href="#/bank/new">' + esc(T('newQuestion')) + '</a><button data-act="gen-chat">' + esc(T('genChat')) + '</button>' +
         (BI.coach.status().available ? '<button data-act="gen-q">' + esc(T('generateAI')) + '</button>' : '') + '</div></div>';
       h += '<form class="panel tight row" data-form="bank-filter" style="margin-bottom:12px"><input type="search" name="q" value="' + esc(f.q || '') + '" placeholder="' + esc(T('search')) + '…" aria-label="' + esc(T('search')) + '" style="width:220px">' +
-        sel('subject', subjOpts(), f.subject, T('subject') + ': ' + T('all')) + sel('type', TYPES, f.type, T('type') + ': ' + T('all')) + sel('difficulty', DIFFS, f.difficulty, T('difficulty') + ': ' + T('all')) +
-        sel('status', [['new', 'Not attempted'], ['seen', 'Attempted']], f.status, T('status') + ': ' + T('all')) + '<button type="submit">' + esc(T('filter')) + '</button></form>';
+        sel('subject', subjOpts(), f.subject, T('subject') + ': ' + T('all')) + sel('type', TYPES, f.type, T('type') + ': ' + T('all')) + sel('difficulty', DIFFS.map(function (d) { return [d, UI.diffLabel(d)]; }), f.difficulty, T('difficulty') + ': ' + T('all')) +
+        sel('status', [['new', T('notAttempted')], ['seen', T('attempted')]], f.status, T('status') + ': ' + T('all')) + '<button type="submit">' + esc(T('filter')) + '</button></form>';
       h += '<div class="table-wrap"><table class="data"><thead><tr><th>ID</th><th>' + esc(T('topic')) + '</th><th>' + esc(T('subject')) + '</th><th>' + esc(T('type')) + '</th><th>' + esc(T('difficulty')) + '</th><th>' + esc(T('day')) + '</th><th>' + esc(T('attempts')) + '</th></tr></thead><tbody>' +
         list.map(function (q) {
-          return '<tr class="clickable" data-act="goto" data-href="#/bank/' + esc(q.id) + '"><td><a href="#/bank/' + esc(q.id) + '">' + esc(q.id) + '</a></td><td dir="auto">' + esc(q.topic) + '</td><td>' + esc(UI.subjectName(q.subject)) + '</td><td>' + esc(q.type) + '</td><td>' + esc(q.difficulty || '') + '</td><td>' + esc(q.contentDay || '') + '</td><td>' + (count[q.id] || 0) + '</td></tr>';
+          return '<tr class="clickable" data-act="goto" data-href="#/bank/' + esc(q.id) + '"><td><a href="#/bank/' + esc(q.id) + '">' + esc(q.id) + '</a></td><td dir="auto">' + esc(q.topic) + '</td><td>' + esc(UI.subjectName(q.subject)) + '</td><td>' + esc(q.type) + '</td><td>' + esc(UI.diffLabel(q.difficulty)) + '</td><td>' + esc(q.contentDay || '') + '</td><td>' + (count[q.id] || 0) + '</td></tr>';
         }).join('') + '</tbody></table></div>' + (list.length ? '' : UI.empty(T('noResults')));
       return h;
     },
@@ -59,7 +60,7 @@
       var atts = st.attemptsFor(id).sort(function (a, b) { return a.round - b.round || a.attemptNo - b.attemptNo; });
       var custom = !!st.get('questions', id) && !C().questions.some(function (x) { return x.id === id; });
       var h = '<div class="page-head"><div><a href="#/bank">← ' + esc(T('bank')) + '</a><h1>' + esc(q.id) + ' · <span dir="auto">' + esc(q.topic) + '</span></h1>' +
-        '<p>' + esc(UI.subjectName(q.subject)) + ' · ' + esc(q.type) + ' · ' + esc(q.difficulty || '') + (q.chapter ? ' · ' + esc(q.chapter) : '') + '</p></div><div class="row">' +
+        '<p>' + esc(UI.subjectName(q.subject)) + ' · ' + esc(q.type) + ' · ' + esc(UI.diffLabel(q.difficulty)) + (q.chapter ? ' · ' + esc(q.chapter) : '') + '</p></div><div class="row">' +
         '<button class="btn-primary" data-act="practice" data-id="' + esc(id) + '">' + esc(T('practiceNow')) + '</button><button data-act="q-flash" data-id="' + esc(id) + '">' + esc(T('makeFlashcard')) + '</button>' +
         (custom ? '<a class="btn" href="#/bank/edit/' + esc(id) + '">' + esc(T('edit')) + '</a><button class="btn-danger" data-act="q-del" data-id="' + esc(id) + '">' + esc(T('delete')) + '</button>' : '') +
         UI.reportButton(id) + '</div></div>';
@@ -90,7 +91,7 @@
         '<div class="field"><label>' + esc(T('subject')) + '</label>' + sel('subject', subjOpts(), q.subject) + '</div>' +
         '<div class="field"><label>' + esc(T('topic')) + '</label><input type="text" name="topic" required dir="auto" value="' + esc(q.topic || '') + '"></div>' +
         '<div class="field"><label>' + esc(T('type')) + '</label>' + sel('type', TYPES, q.type) + '</div>' +
-        '<div class="field"><label>' + esc(T('difficulty')) + '</label>' + sel('difficulty', DIFFS, q.difficulty) + '</div>' +
+        '<div class="field"><label>' + esc(T('difficulty')) + '</label>' + sel('difficulty', DIFFS.map(function (d) { return [d, UI.diffLabel(d)]; }), q.difficulty) + '</div>' +
         '<div class="field full"><label>' + esc(T('promptEn')) + '</label><textarea name="promptEn" required class="ltr">' + esc(q.promptEn || '') + '</textarea></div>' +
         '<div class="field full"><label>' + esc(T('promptAr')) + '</label><textarea name="promptAr" class="rtl">' + esc(q.promptAr || '') + '</textarea></div>' +
         '<div class="field"><label>' + esc(T('options')) + '</label><textarea name="options" class="ltr">' + esc(opts) + '</textarea><div class="hint">' + esc(T('mcqTfOnly')) + '</div></div>' +
@@ -416,7 +417,7 @@
         (tcs.length ? '<ul class="list">' + tcs.map(function (t) { return '<li class="row between"><a href="#/testcases/' + esc(t.id) + '">' + esc(t.id) + ' <span dir="auto">' + esc(t.title) + '</span></a>' + UI.badge(t.status) + '</li>'; }).join('') + '</ul>' : UI.empty(T('empty'))) + '</section>' +
         '<section class="panel"><div class="panel-head"><h2>' + esc(T('bugs')) + '</h2><a class="btn btn-sm" href="#/bugs/new/' + esc(id) + '">' + esc(T('newBug')) + '</a></div>' +
         (bugs.length ? '<ul class="list">' + bugs.map(function (b) { return '<li class="row between"><a href="#/bugs/' + esc(b.id) + '">' + esc(b.id) + ' <span dir="auto">' + esc(b.summary) + '</span></a><span class="badge ' + (b.kind === 'observed' ? 'bad' : '') + '">' + esc(b.kind) + '</span></li>'; }).join('') + '</ul>' : UI.empty(T('empty'))) + '</section></div>' +
-        '<aside class="stack"><form class="panel tight" data-form="lab-status" data-id="' + esc(id) + '"><h3>' + esc(T('labStatus')) + '</h3><select name="status">' + ['Not Started', 'In Progress', 'Completed', 'Blocked'].map(function (s) { return '<option' + (rec.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
+        '<aside class="stack"><form class="panel tight" data-form="lab-status" data-id="' + esc(id) + '"><h3>' + esc(T('labStatus')) + '</h3><select name="status" aria-label="' + esc(T('labStatus')) + '">' + ['Not Started', 'In Progress', 'Completed', 'Blocked'].map(function (s) { return '<option value="' + s + '"' + (rec.status === s ? ' selected' : '') + '>' + esc(UI.statusLabel(s)) + '</option>'; }).join('') + '</select>' +
         '<div class="field" style="margin-top:8px"><label>' + esc(T('evidenceNote')) + '</label><textarea name="note" dir="auto">' + esc(rec.note || '') + '</textarea></div><button type="submit">' + esc(T('save')) + '</button>' +
         '<p class="small muted">' + esc(T('blockNoteRequired')) + '</p></form>' +
         '<section class="panel tight"><h3>' + esc(T('evidence')) + '</h3>' + UI.evidenceList(ev.map(function (e) { return e.file; })) +

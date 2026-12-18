@@ -516,6 +516,33 @@ def main():
             m.goto(URL + "#/" + route); m.wait_for_timeout(300)
             if m.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2"):
                 check(f"mobile overflow on {route}", False)
+        # strict accessibility pass: every visible field has a real label (a placeholder is not a label),
+        # every button/link has a name, and no page scrolls sideways — on a phone and on a desktop
+        a11y_js = """() => {
+            const vis = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length) && !(el.closest('details:not([open])') && !el.closest('summary'));
+            const scope = [...document.querySelectorAll('main, #modal')];
+            const fields = scope.flatMap(s => [...s.querySelectorAll('input:not([type=hidden]), select, textarea')]).filter(vis);
+            const unlabelled = fields.filter(el => !(el.labels && el.labels.length) && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby')).map(el => el.outerHTML.slice(0, 90));
+            const nameless = scope.flatMap(s => [...s.querySelectorAll('button, a[href]')]).filter(vis)
+                .filter(el => !(el.getAttribute('aria-label') || el.getAttribute('title') || el.innerText || '').trim()).map(el => el.outerHTML.slice(0, 90));
+            return { overflow: document.documentElement.scrollWidth - window.innerWidth, unlabelled, nameless };
+        }"""
+        a11y_routes = ["today", "dashboard", "training", "curriculum", "library", "library/lesson/D001-B01", "bank", "bank/CT-905", "bank/new", "flashcards", "labs", "labs/LAB-001", "labs/ext",
+                       "testcases", "bugs", "bugs/new", "speaking", "speaking/SP-04", "exams", "grade", "weaknesses", "readiness", "gates", "weekly", "issues", "planner", "analytics", "settings"]
+        bad = []
+        for label, page in (("phone", m), ("desktop", pg)):
+            for route in a11y_routes:
+                page.goto(URL + "#/" + route); page.wait_for_timeout(250)
+                r = page.evaluate(a11y_js)
+                if r["overflow"] > 2 or r["unlabelled"] or r["nameless"]:
+                    bad.append([label, route, r["overflow"], r["unlabelled"][:2], r["nameless"][:2]])
+        check(f"a11y: {len(a11y_routes)} routes × 2 widths — labelled fields, named controls, no sideways scroll", not bad, json.dumps(bad, ensure_ascii=False)[:500])
+        dialogs = []
+        for route, opener in (("planner", "[data-act=manual-session]"), ("testcases", "[data-act=new-tc]"), ("bank/CT-905", "[data-act=q-report]")):
+            pg.goto(URL + "#/" + route); pg.wait_for_timeout(250); pg.click(opener); pg.wait_for_selector("#modal")
+            r = pg.evaluate(a11y_js); dialogs.append([route, len(r["unlabelled"]), r["unlabelled"][:2]])
+            pg.keyboard.press("Escape"); pg.evaluate("BI.dom.closeModal()")
+        check("a11y: dialogs (manual study entry, new test case, report a problem) label every field", all(d[1] == 0 for d in dialogs), json.dumps(dialogs, ensure_ascii=False)[:400])
         pg.goto(URL + "#/dashboard"); pg.wait_for_timeout(300); pg.screenshot(path=str(shots / "dashboard_light.png"), full_page=True)
         b.close()
     check("no JS errors during the run", not errors, json.dumps(errors[:5], ensure_ascii=False))
