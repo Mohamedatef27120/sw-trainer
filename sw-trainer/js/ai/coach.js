@@ -6,7 +6,7 @@
 
   function health() {
     if (location.protocol === 'file:') {
-      status = { checked: true, available: false, model: null, reason: 'Opened as a file — start the app with START_ACADEMY.bat to enable the server and AI coach.' };
+      status = { checked: true, available: false, model: null, reason: 'Opened as a file — start the app with START_SW_TRAINER.bat to enable the server and AI coach.' };
       return Promise.resolve(status);
     }
     return fetch('/api/health', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })

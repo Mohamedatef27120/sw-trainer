@@ -66,7 +66,7 @@
       var inst = UI.qaState('bank');
       if (inst && inst.qid === id) h += '<div style="margin-bottom:14px">' + UI.qaRender('bank') + '</div>';
       else h += '<section class="panel">' + UI.bi(q.promptEn, q.promptAr) + (q.options && q.options.length ? '<ul class="ltr">' + q.options.map(function (o) { return '<li>' + esc(o.id + '. ' + o.text) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
-      h += '<section class="panel" style="margin-top:14px"><dl class="kv"><dt>' + esc(T('source')) + '</dt><dd dir="auto">' + esc(q.source || '') + '</dd><dt>Version</dt><dd>' + esc(q.version || '') + '</dd><dt>' + esc(T('day')) + '</dt><dd>' + esc(q.contentDay || '') + '</dd>' +
+      h += '<section class="panel" style="margin-top:14px"><dl class="kv"><dt>' + esc(T('source')) + '</dt><dd dir="auto">' + esc(q.source || '') + '</dd><dt>' + esc(T('version')) + '</dt><dd>' + esc(q.version || '') + '</dd><dt>' + esc(T('day')) + '</dt><dd>' + esc(q.contentDay || '') + '</dd>' +
         '<dt>' + esc(T('keyPoints')) + '</dt><dd>' + ((q.keyPoints || []).length || '—') + '</dd></dl></section>';
       h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('attempts')) + ' (' + atts.length + ')</h2>' + (atts.length ? atts.map(function (a) {
         var sc = a.assessment && a.assessment.score != null ? a.assessment.score + '/' + a.assessment.max : (a.assessment && a.assessment.mode === 'auto-mcq' ? (a.assessment.correct ? T('correct') : T('incorrect')) : (a.assessment ? a.assessment.mode : ''));
@@ -76,8 +76,8 @@
           (a.assessment && a.assessment.missingPoints && a.assessment.missingPoints.length ? '<p class="small"><strong>' + esc(T('missing')) + ':</strong> ' + esc(a.assessment.missingPoints.join('; ')) + '</p>' : '') +
           ((a.weaknessIds || []).length ? '<p class="small">' + a.weaknessIds.map(function (w) { return '<a href="#/weaknesses/' + esc(w) + '">' + esc(w) + '</a>'; }).join(', ') + '</p>' : '') +
           (a.source === 'SW Trainer' && !a.feedbackDetail ? UI.attemptBridge(a) : '') +
-          (a.feedbackDetail && a.assessment && a.assessment.mode === 'chat-coaching' ? '<p class="small muted">Claude chat grading (pasted)</p>' : '') +
-          (a.raw ? '<details><summary class="small">Original log section</summary><div class="prose small">' + D.md(a.raw) + '</div></details>' : '') + '<p class="small muted">' + esc(a.source || '') + '</p></details>';
+          (a.feedbackDetail && a.assessment && a.assessment.mode === 'chat-coaching' ? '<p class="small muted">' + esc(T('chatGrading')) + '</p>' : '') +
+          (a.raw ? '<details><summary class="small">' + esc(T('originalLogSection')) + '</summary><div class="prose small">' + D.md(a.raw) + '</div></details>' : '') + '<p class="small muted">' + esc(a.source || '') + '</p></details>';
       }).join('') : UI.empty(T('empty'))) + '</section>';
       return h;
     },
@@ -93,7 +93,7 @@
         '<div class="field"><label>' + esc(T('difficulty')) + '</label>' + sel('difficulty', DIFFS, q.difficulty) + '</div>' +
         '<div class="field full"><label>' + esc(T('promptEn')) + '</label><textarea name="promptEn" required class="ltr">' + esc(q.promptEn || '') + '</textarea></div>' +
         '<div class="field full"><label>' + esc(T('promptAr')) + '</label><textarea name="promptAr" class="rtl">' + esc(q.promptAr || '') + '</textarea></div>' +
-        '<div class="field"><label>' + esc(T('options')) + '</label><textarea name="options" class="ltr">' + esc(opts) + '</textarea><div class="hint">MCQ / True-False only</div></div>' +
+        '<div class="field"><label>' + esc(T('options')) + '</label><textarea name="options" class="ltr">' + esc(opts) + '</textarea><div class="hint">' + esc(T('mcqTfOnly')) + '</div></div>' +
         '<div class="field"><label>' + esc(T('correctOption')) + '</label>' + sel('correct', ['', 'A', 'B', 'C', 'D'], q.correct || '') + '</div>' +
         '<div class="field full"><label>' + esc(T('keyPoints')) + '</label><textarea name="keyPoints" dir="auto" placeholder="English point | النقطة بالعربي | keyword1, كلمة2">' + esc(kp) + '</textarea></div>' +
         '<div class="field full"><label>' + esc(T('modelEn')) + '</label><textarea name="modelEn" class="ltr">' + esc(q.modelEn || '') + '</textarea></div>' +
@@ -117,7 +117,7 @@
           '<div class="field"><label>' + esc(T('subject')) + '</label>' + sel('subject', subjOpts(), UI.currentSession() ? R.blockById(C(), UI.currentSession().segments[0].blockId).subject : 'ctfl') + '</div>' +
           '<div class="field"><label>' + esc(T('difficulty')) + '</label>' + sel('difficulty', DIFFS, 'Intermediate') + '</div>' +
           '<div class="field full"><label>' + esc(T('topic')) + '</label><input type="text" name="topic" required dir="auto"></div></div>' +
-          '<p class="small muted">AI output is saved as “AI-generated (unverified)”. Review it against the syllabus before relying on it.</p><button class="btn-primary" type="submit">' + esc(T('generateAI')) + '</button><div id="gen-out"></div></form>', { wide: true });
+          '<p class="small muted">' + esc(T('aiOutputNote')) + '</p><button class="btn-primary" type="submit">' + esc(T('generateAI')) + '</button><div id="gen-out"></div></form>', { wide: true });
       }
     },
     forms: {
@@ -139,7 +139,7 @@
         var existing = St().questions().filter(function (q) { return q.subject === f.subject; }).map(function (q) { return q.promptEn.slice(0, 120); }).slice(0, 40);
         out.innerHTML = '<div class="loading" style="min-height:80px"><div class="spinner"></div></div>';
         return BI.coach.ask('generate-question', { subject: UI.subjectName(f.subject), topic: f.topic, difficulty: f.difficulty, existingQuestions: existing }).then(function (r) {
-          var j = r.json; if (!j || !j.promptEn) { out.innerHTML = '<div class="callout bad">Could not parse AI output.</div><pre>' + esc(r.text) + '</pre>'; return; }
+          var j = r.json; if (!j || !j.promptEn) { out.innerHTML = '<div class="callout bad">' + esc(T('aiParseFail')) + '</div><pre>' + esc(r.text) + '</pre>'; return; }
           return St().saveCustomQuestion({ subject: f.subject, topic: f.topic, type: 'written', difficulty: f.difficulty, promptEn: j.promptEn, promptAr: j.promptAr || '', keyPoints: j.keyPoints || [],
             modelEn: j.modelEn || '', explainAr: j.explainAr || '', hint: j.hint || '', contentDay: UI.currentSession().day, source: 'AI-generated (unverified) · ' + (r.model || ''), version: 'ai-1', options: [] })
             .then(function (q) { D.closeModal(); location.hash = '#/bank/' + q.id; });
@@ -323,7 +323,7 @@
       var h = '<div class="page-head"><div><h1>' + esc(T('flashcards')) + '</h1><p data-testid="card-queue" data-due="' + cq.due.length + '" data-new="' + cq.newToday.length + '" data-locked="' + cq.locked + '">' +
         esc(T('cardsToday', { due: cq.due.length, fresh: cq.newToday.length, locked: cq.locked, total: cards.length })) + '</p></div><button data-act="fc-new">' + esc(T('add')) + '</button></div>';
       if (cur) {
-        h += '<section class="panel"><p class="small muted">' + esc(cur.topic || '') + ' · ' + esc(cur.source || '') + '</p><div class="flash-card"><div class="prose" dir="auto"><strong>' + D.md(cur.front) + '</strong></div>';
+        h += '<section class="panel"><p class="small muted">' + esc(cur.topic ? UI.subjectName(cur.topic) : '') + ' · ' + esc(cur.source === 'seed' ? T('srcSeed') : cur.source === 'learner' ? T('srcLearner') : (cur.source || '')) + '</p><div class="flash-card"><div class="prose" dir="auto"><strong>' + D.md(cur.front) + '</strong></div>';
         if (flashState.showing) h += '<hr class="divider"><div class="prose" dir="auto">' + D.md(cur.back) + '</div>' + (cur.explainAr ? '<div class="rtl prose muted">' + D.md(cur.explainAr) + '</div>' : '') + (cur.example ? '<div class="prose small">' + D.md(cur.example) + '</div>' : '');
         h += '</div><div class="row" style="justify-content:center;margin-top:12px">' + (flashState.showing ?
           ['again', 'hard', 'good', 'easy'].map(function (g) { return '<button data-act="fc-grade" data-g="' + g + '"' + (g === 'good' ? ' class="btn-primary"' : '') + '>' + esc(T(g)) + '</button>'; }).join('') :
@@ -387,7 +387,7 @@
     title: 'labs',
     render: function (params) {
       var tab = params[0] || 'list';
-      var head = '<div class="page-head"><div><h1>' + esc(T('labs')) + '</h1><p>ShopLab · black-box · contract = oracle</p></div><a class="btn" href="' + esc(St().settings().shoplabUrl) + '" target="_blank" rel="noopener">' + esc(T('openShopLab')) + ' ↗</a></div>' +
+      var head = '<div class="page-head"><div><h1>' + esc(T('labs')) + '</h1><p>' + esc(T('labsPageSub')) + '</p></div><a class="btn" href="' + esc(St().settings().shoplabUrl) + '" target="_blank" rel="noopener">' + esc(T('openShopLab')) + ' ↗</a></div>' +
         '<div class="tabs" role="tablist">' + [['list', T('labs')], ['ext', T('extPractice')], ['sql', T('sqlNotebook')], ['api', T('apiLog')], ['run', T('shoplabHow')]].map(function (t) {
           return '<a role="tab" href="#/labs/' + t[0] + '" aria-selected="' + (tab === t[0] || (t[0] === 'list' && /^LAB-/.test(tab))) + '">' + esc(t[1]) + '</a>';
         }).join('') + '</div>';
@@ -459,7 +459,7 @@
       var st = St(), ex = st.questions().filter(function (q) { return q.type === 'sql'; });
       var runs = st.list('sqlRuns').sort(function (a, b) { return a.updatedAt < b.updatedAt ? 1 : -1; });
       var cur = qid ? st.question(qid) : null;
-      var h = '<div class="callout info" style="margin-bottom:12px">Queries are not executed inside the app. Run them in <code>lab/START_SQL.bat</code> (SQLite practice data) or SQL Server, then paste the actual output. Expected results are revealed only after you save your attempt.</div>';
+      var h = '<div class="callout info" style="margin-bottom:12px">' + esc(T('sqlNote1')) + ' <code>lab/START_SQL.bat</code> ' + esc(T('sqlNote2')) + '</div>';
       h += '<div class="two-col"><div>';
       if (cur) {
         var mine = runs.filter(function (r) { return r.questionId === cur.id; });
@@ -467,7 +467,7 @@
           '<form data-form="sql-run" data-q="' + esc(cur.id) + '"><div class="field"><label>' + esc(T('query')) + '</label><textarea name="query" class="ltr" required style="font-family:var(--mono)"></textarea></div>' +
           '<div class="form-grid"><div class="field"><label>' + esc(T('environment')) + '</label>' + sel('env', ['SQLite (START_SQL.bat)', 'SQL Server', 'Not run (design only)'], 'SQLite (START_SQL.bat)') + '</div><div class="field"><label>' + esc(T('date')) + '</label><input type="date" name="date" value="' + st.today() + '"></div></div>' +
           '<div class="field"><label>' + esc(T('actualResult')) + '</label><textarea name="actual" class="ltr" style="font-family:var(--mono)"></textarea></div><button class="btn-primary" type="submit">' + esc(T('save')) + '</button></form>';
-        if (mine.length) h += '<hr class="divider"><h3>' + esc(T('attempts')) + '</h3>' + mine.map(function (r) { return '<div class="seg-block"><div class="small muted">' + esc(r.date + ' · ' + r.env) + '</div><pre>' + esc(r.query) + '</pre>' + (r.actual ? '<pre>' + esc(r.actual) + '</pre>' : '<p class="small muted">No output recorded (not run).</p>') + '</div>'; }).join('') +
+        if (mine.length) h += '<hr class="divider"><h3>' + esc(T('attempts')) + '</h3>' + mine.map(function (r) { return '<div class="seg-block"><div class="small muted">' + esc(r.date + ' · ' + r.env) + '</div><pre>' + esc(r.query) + '</pre>' + (r.actual ? '<pre>' + esc(r.actual) + '</pre>' : '<p class="small muted">' + esc(T('noOutput')) + '</p>') + '</div>'; }).join('') +
           '<details><summary>' + esc(T('revealExpected')) + '</summary>' + UI.resultTable(cur.expectedResult) + (cur.solution ? '<pre>' + esc(cur.solution) + '</pre>' : '') + '<div class="prose small" dir="auto">' + D.md(cur.explainAr) + '</div></details>';
         h += '</section>';
       } else h += UI.empty(T('sqlNotebook'), ' — pick an exercise');
@@ -479,7 +479,7 @@
     },
     api: function () {
       var logs = St().list('apiLogs').sort(function (a, b) { return a.updatedAt < b.updatedAt ? 1 : -1; });
-      return '<div class="callout info" style="margin-bottom:12px">Record requests you actually sent (Postman, browser DevTools). Use the contract in lab/API.md as the oracle. Never paste real credentials.</div>' +
+      return '<div class="callout info" style="margin-bottom:12px">' + esc(T('apiNote')) + '</div>' +
         '<form class="panel" data-form="api-log"><div class="form-grid"><div class="field"><label>' + esc(T('requestLine')) + '</label><input type="text" name="request" class="ltr" placeholder="POST /api/login" required></div>' +
         '<div class="field"><label>' + esc(T('responseStatus')) + '</label><input type="text" name="status" class="ltr" placeholder="200"></div>' +
         '<div class="field"><label>' + esc(T('requestBody')) + '</label><textarea name="body" class="ltr"></textarea></div><div class="field"><label>' + esc(T('responseBody')) + '</label><textarea name="response" class="ltr"></textarea></div>' +
@@ -492,10 +492,9 @@
         }).join('') : UI.empty(T('empty'))) + '</section>';
     },
     run: function () {
-      return '<section class="panel prose"><h2>' + esc(T('shoplabHow')) + '</h2><ol><li>Windows: double-click <code>lab/START_LAB.bat</code> (needs Python 3).</li><li>Or from the <code>lab</code> folder: <code>py -3 server.py</code> / <code>python3 server.py</code>.</li>' +
-        '<li>Open <a href="http://127.0.0.1:8765" target="_blank" rel="noopener">http://127.0.0.1:8765</a>. Stop with Ctrl+C. Restarting resets the lab data.</li>' +
-        '<li>SQL practice: <code>lab/START_SQL.bat</code>, one statement per line.</li></ol><p>ShopLab is a separate program; this app never changes it or shows its source or seeded defects. SW Trainer only stores your designs, results and evidence.</p>' +
-        '<p dir="rtl">ShopLab برنامج منفصل. التطبيق ده مش بيعدّله ولا بيعرض الكود بتاعه أو العيوب المزروعة فيه؛ بيحفظ بس تصميماتك ونتايجك وأدلتك.</p></section>';
+      return '<section class="panel prose"><h2>' + esc(T('shoplabHow')) + '</h2><ol><li>' + esc(T('slStep1')) + ' <code>lab/START_LAB.bat</code> ' + esc(T('slNeedsPy')) + '</li><li>' + esc(T('slStep2')) + ' <code>py -3 server.py</code> / <code>python3 server.py</code>.</li>' +
+        '<li>' + esc(T('slOpen')) + ' <a href="http://127.0.0.1:8765" target="_blank" rel="noopener" dir="ltr">http://127.0.0.1:8765</a>. ' + esc(T('slStop')) + '</li>' +
+        '<li>' + esc(T('slSql')) + ' <code>lab/START_SQL.bat</code> ' + esc(T('slSqlLine')) + '</li></ol><p>' + esc(T('slSeparate')) + '</p></section>';
     },
     actions: { 'new-tc': function (el) { UI.openTcEditor(null, { labId: el.dataset.lab }); } },
     forms: {

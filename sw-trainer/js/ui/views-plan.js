@@ -29,15 +29,15 @@
       var todayNet = BI.app.todayNetMs() / 60000;
       var ws = weekStart(today);
       var weekNet = st.netMinutes(function (r) { return r.date >= ws; }) + (t.status !== 'idle' ? R.elapsedFocusMs(t, now) / 60000 : 0);
-      var h = '<div class="page-head"><div><h1>' + esc(T('planner')) + '</h1><p>' + cfg.dailyMinutes + ' min/day · ' + (7 - cfg.restDays.length) + ' days/week · 200 sessions · 600 h</p></div></div>';
+      var h = '<div class="page-head"><div><h1>' + esc(T('planner')) + '</h1><p>' + esc(T('plannerSub', { min: cfg.dailyMinutes, days: 7 - cfg.restDays.length })) + '</p></div></div>';
       h += '<div class="grid cols-3"><section class="panel" style="text-align:center"><div class="metric"><span class="label">' + esc(t.mode === 'break' && t.status !== 'idle' ? T('break') : T('focus')) + ' · net</span></div>' +
         '<div class="big-timer" id="big-timer" aria-live="off">' + BI.app.fmt(R.elapsedFocusMs(t, now)) + '</div><div class="row" style="justify-content:center;margin-top:10px">' +
         (t.status === 'idle' ? '<button class="btn-primary btn-lg" data-timer="start">' + esc(T('start')) + '</button>' :
           (t.status === 'running' ? '<button data-timer="pause">' + esc(T('pause')) + '</button>' : '<button class="btn-primary" data-timer="resume">' + esc(T('resume')) + '</button>') +
           (t.mode === 'focus' ? '<button data-timer="break">' + esc(T('break')) + '</button>' : '<button data-timer="focus">' + esc(T('focus')) + '</button>') + '<button class="btn-danger" data-timer="end">' + esc(T('endSession')) + '</button>') +
-        '</div><p class="small muted" style="margin-top:8px">Breaks are tracked separately and never count as study time.</p></section>' +
+        '</div><p class="small muted" style="margin-top:8px">' + esc(T('breaksNote')) + '</p></section>' +
         '<section class="panel"><div class="metric"><span class="label">' + esc(T('timerToday')) + '</span><span class="value">' + Math.round(todayNet) + ' / ' + cfg.dailyMinutes + '</span></div>' + D.bar(100 * todayNet / cfg.dailyMinutes, todayNet >= cfg.dailyMinutes ? 'ok' : '') +
-        '<div class="metric" style="margin-top:14px"><span class="label">This week (from Sat)</span><span class="value">' + Math.round(weekNet) + ' / ' + cfg.weeklyMinutes + '</span></div>' + D.bar(100 * weekNet / cfg.weeklyMinutes) + '</section>' +
+        '<div class="metric" style="margin-top:14px"><span class="label">' + esc(T('thisWeekFromSat')) + '</span><span class="value">' + Math.round(weekNet) + ' / ' + cfg.weeklyMinutes + '</span></div>' + D.bar(100 * weekNet / cfg.weeklyMinutes) + '</section>' +
         '<form class="panel" data-form="pomo"><h3>' + esc(T('pomodoro')) + '</h3><label class="check"><input type="checkbox" name="pomodoroEnabled"' + (cfg.pomodoroEnabled ? ' checked' : '') + '> On</label>' +
         '<div class="form-grid"><div class="field"><label>' + esc(T('focus')) + ' (min)</label><input type="number" name="pomodoroFocus" min="5" max="180" value="' + cfg.pomodoroFocus + '"></div><div class="field"><label>' + esc(T('break')) + ' (min)</label><input type="number" name="pomodoroBreak" min="1" max="60" value="' + cfg.pomodoroBreak + '"></div>' +
         '<div class="field"><label>' + esc(T('dailyTarget')) + '</label><input type="number" name="dailyMinutes" min="30" max="600" value="' + cfg.dailyMinutes + '"></div><div class="field"><label>' + esc(T('weeklyTarget')) + '</label><input type="number" name="weeklyMinutes" min="60" max="4000" value="' + cfg.weeklyMinutes + '"></div></div>' +
@@ -49,19 +49,19 @@
       var remaining = 200 - cur.number + 1;
       var projected = studyDaysFrom(today, remaining, rest);
       var behind = plannedToday ? studyDaysBetween(plannedToday, today, rest) : 0;
-      h += '<section class="panel" style="margin-top:14px"><div class="panel-head"><h2>40-week schedule</h2><form class="row" data-form="plan-start"><label for="ps" class="small">' + esc(T('planStart')) + '</label><input type="date" id="ps" name="planStart" value="' + esc(start) + '" style="width:auto"><button class="btn-sm" type="submit">' + esc(T('save')) + '</button>' +
-        '<button class="btn-sm" type="button" data-act="rebase">Re-plan from today</button></form></div>' +
-        '<dl class="kv"><dt>' + esc(T('current')) + '</dt><dd>' + esc(UI.sessionLabel(cur)) + ' · planned for ' + esc(plannedToday || '—') + '</dd><dt>' + esc(T('remainingSessions')) + '</dt><dd>' + remaining + '</dd>' +
-        '<dt>' + esc(T('projectedEnd')) + '</dt><dd>' + esc(projected[projected.length - 1] || '—') + (behind > 0 ? ' <span class="badge warn">' + behind + ' study days behind plan</span>' : behind < 0 ? ' <span class="badge ok">' + (-behind) + ' ahead</span>' : ' <span class="badge ok">on plan</span>') + '</dd></dl>' +
-        '<p class="small muted">Re-planning only shifts dates. No session or topic is removed and the daily cap stays the same.</p>' +
-        '<details><summary>Week-by-week dates</summary><div class="table-wrap" style="margin-top:8px"><table class="data"><thead><tr><th>' + esc(T('actualWeek')) + '</th><th>Sessions</th><th>Planned dates</th><th>Projected dates</th></tr></thead><tbody>' +
+      h += '<section class="panel" style="margin-top:14px"><div class="panel-head"><h2>' + esc(T('schedule40')) + '</h2><form class="row" data-form="plan-start"><label for="ps" class="small">' + esc(T('planStart')) + '</label><input type="date" id="ps" name="planStart" value="' + esc(start) + '" style="width:auto"><button class="btn-sm" type="submit">' + esc(T('save')) + '</button>' +
+        '<button class="btn-sm" type="button" data-act="rebase">' + esc(T('replanToday')) + '</button></form></div>' +
+        '<dl class="kv"><dt>' + esc(T('current')) + '</dt><dd>' + esc(UI.sessionLabel(cur)) + ' · ' + esc(T('plannedFor', { date: plannedToday || '—' })) + '</dd><dt>' + esc(T('remainingSessions')) + '</dt><dd>' + remaining + '</dd>' +
+        '<dt>' + esc(T('projectedEnd')) + '</dt><dd>' + esc(projected[projected.length - 1] || '—') + (behind > 0 ? ' <span class="badge warn">' + esc(T('daysBehind', { n: behind })) + '</span>' : behind < 0 ? ' <span class="badge ok">' + esc(T('daysAhead', { n: -behind })) + '</span>' : ' <span class="badge ok">' + esc(T('onPlan')) + '</span>') + '</dd></dl>' +
+        '<p class="small muted">' + esc(T('replanNote')) + '</p>' +
+        '<details><summary>' + esc(T('weekDates')) + '</summary><div class="table-wrap" style="margin-top:8px"><table class="data"><thead><tr><th>' + esc(T('actualWeek')) + '</th><th>' + esc(T('sessionsCol')) + '</th><th>' + esc(T('plannedDates')) + '</th><th>' + esc(T('projectedDates')) + '</th></tr></thead><tbody>' +
         Array.apply(null, Array(40)).map(function (_, w) {
           var a = w * 5, b = a + 4;
           var proj = a >= cur.number - 1 ? (projected[a - (cur.number - 1)] || '') + ' → ' + (projected[b - (cur.number - 1)] || '') : 'done/past';
           return '<tr' + (cur.actualWeek === w + 1 ? ' style="background:var(--accent-soft)"' : '') + '><td>' + (w + 1) + '</td><td>' + U.pad3(a + 1) + '–' + U.pad3(b + 1) + '</td><td>' + esc(plannedDates[a] + ' → ' + plannedDates[b]) + '</td><td>' + esc(proj) + '</td></tr>';
         }).join('') + '</tbody></table></div></details></section>';
       var hist = st.list('studySessions').sort(function (a, b) { return (a.start || 0) < (b.start || 0) ? 1 : -1; });
-      h += '<section class="panel" style="margin-top:14px"><div class="panel-head"><h2>' + esc(T('sessionHistory')) + '</h2><button class="btn-sm" data-act="manual-session">+ manual entry</button></div>' + (hist.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>' + esc(T('date')) + '</th><th>' + esc(T('session')) + '</th><th>Net</th><th>' + esc(T('break')) + '</th><th>' + esc(T('notes')) + '</th></tr></thead><tbody>' +
+      h += '<section class="panel" style="margin-top:14px"><div class="panel-head"><h2>' + esc(T('sessionHistory')) + '</h2><button class="btn-sm" data-act="manual-session">+ ' + esc(T('manualEntry')) + '</button></div>' + (hist.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>' + esc(T('date')) + '</th><th>' + esc(T('session')) + '</th><th>Net</th><th>' + esc(T('break')) + '</th><th>' + esc(T('notes')) + '</th></tr></thead><tbody>' +
         hist.map(function (r) { var s = R.sessionById(C(), r.sessionId); return '<tr><td>' + esc(r.date) + (r.start ? ' <span class="small muted">' + esc(new Date(r.start).toTimeString().slice(0, 5)) + '–' + esc(new Date(r.end).toTimeString().slice(0, 5)) + '</span>' : '') + '</td><td>' + esc(s ? s.label + ' D' + U.pad3(s.day) + '/' + s.part : '—') + '</td><td>' + Math.round(r.netMs / 60000) + ' min</td><td>' + Math.round((r.breakMs || 0) / 60000) + ' min</td><td>' + (r.manual ? '<span class="badge warn">manual</span> ' : '') + esc(r.note || '') + '</td></tr>'; }).join('') +
         '</tbody></table></div>' : UI.empty(T('noData'))) + '</section>';
       return h;
@@ -80,9 +80,9 @@
         return St().setSettings({ planStart: d }).then(function () { St().log('plan', 'Re-planned: plan start ' + d); BI.app.render(); });
       },
       'manual-session': function () {
-        D.modal('<div class="modal-head"><h2 id="modal-title">Manual study entry</h2><button data-act="close-modal">' + esc(T('close')) + '</button></div><form data-form="manual-session"><div class="form-grid">' +
-          '<div class="field"><label>' + esc(T('date')) + '</label><input type="date" name="date" value="' + St().today() + '" required></div><div class="field"><label>Net minutes</label><input type="number" name="min" min="1" max="600" required></div>' +
-          '<div class="field full"><label>' + esc(T('notes')) + ' (required — what did you study without the timer?)</label><input type="text" name="note" required dir="auto"></div></div><p class="small muted">Manual entries are flagged as manual in history and analytics.</p><button class="btn-primary" type="submit">' + esc(T('save')) + '</button></form>');
+        D.modal('<div class="modal-head"><h2 id="modal-title">' + esc(T('manualStudyEntry')) + '</h2><button data-act="close-modal">' + esc(T('close')) + '</button></div><form data-form="manual-session"><div class="form-grid">' +
+          '<div class="field"><label>' + esc(T('date')) + '</label><input type="date" name="date" value="' + St().today() + '" required></div><div class="field"><label>' + esc(T('manualMinutes')) + '</label><input type="number" name="min" min="1" max="600" required></div>' +
+          '<div class="field full"><label>' + esc(T('manualNoteLabel')) + '</label><input type="text" name="note" required dir="auto"></div></div><p class="small muted">' + esc(T('manualFlagged')) + '</p><button class="btn-primary" type="submit">' + esc(T('save')) + '</button></form>');
       }
     },
     forms: {
@@ -117,7 +117,7 @@
     title: 'analytics',
     render: function () {
       var st = St(), today = st.today();
-      var h = '<div class="page-head"><div><h1>' + esc(T('analytics')) + '</h1><p>Computed from your saved records only. Historical scores, coaching attempts and assessments are shown separately.</p></div></div>';
+      var h = '<div class="page-head"><div><h1>' + esc(T('analytics')) + '</h1><p>' + esc(T('analyticsSub')) + '</p></div></div>';
       // study hours per week (last 12 weeks)
       var weeks = []; var ws = weekStart(today);
       for (var i = 11; i >= 0; i--) weeks.push(U.addDays(ws, -7 * i));
@@ -130,21 +130,21 @@
         '<div style="margin-bottom:10px"><div class="row between small"><span>' + esc(T('coverage')) + '</span><span>' + cov.pct + '%</span></div>' + D.bar(cov.pct) + '</div>' +
         '<div style="margin-bottom:10px"><div class="row between small"><span>' + esc(T('taskCompletion')) + ' (labs)</span><span>' + Math.round(100 * pr.labsDone / pr.labs) + '%</span></div>' + D.bar(100 * pr.labsDone / pr.labs, 'ok') + '</div>' +
         '<div><div class="row between small"><span>' + esc(T('demonstrated')) + ' (independent exams avg, n=' + ex.length + ')</span><span>' + (ex.length ? demo.toFixed(1) + '%' : '—') + '</span></div>' + D.bar(demo, 'warn') + '</div>' +
-        '<p class="small muted" style="margin-top:8px">Three separate measures — never merged into one mastery number.</p></section></div>';
+        '<p class="small muted" style="margin-top:8px">' + esc(T('threeMeasures')) + '</p></section></div>';
       // attempts
       var atts = st.list('attempts');
       var byRound = {};
       atts.forEach(function (a) { var k = 'Round ' + a.round + (a.historical ? ' (historical)' : ''); byRound[k] = byRound[k] || { independent: 0, hint: 0, 'after-correction': 0, assisted: 0, other: 0 }; var key = byRound[k][a.assistance] != null ? a.assistance : 'other'; byRound[k][key]++; });
-      h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>' + esc(T('indepVsAssisted')) + '</h2><div class="table-wrap"><table class="data"><thead><tr><th></th><th>' + esc(T('independent')) + '</th><th>' + esc(T('hint')) + '</th><th>after correction</th><th>' + esc(T('assisted')) + '</th><th>?</th></tr></thead><tbody>' +
+      h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>' + esc(T('indepVsAssisted')) + '</h2><div class="table-wrap"><table class="data"><thead><tr><th></th><th>' + esc(T('independent')) + '</th><th>' + esc(T('hint')) + '</th><th>' + esc(T('afterCorrection')) + '</th><th>' + esc(T('assisted')) + '</th><th>?</th></tr></thead><tbody>' +
         Object.keys(byRound).sort().map(function (k) { var o = byRound[k]; return '<tr><td>' + esc(k) + '</td><td>' + o.independent + '</td><td>' + o.hint + '</td><td>' + o['after-correction'] + '</td><td>' + o.assisted + '</td><td>' + o.other + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-        '<p class="small muted">Repeated attempts after seeing the model answer are not counted as independent evidence.</p></section>';
+        '<p class="small muted">' + esc(T('repeatNote')) + '</p></section>';
       var r1 = atts.filter(function (a) { return a.round === 1 && a.historical && a.assessment && a.assessment.score != null; }).sort(function (a, b) { return a.questionId < b.questionId ? -1 : 1; });
       h += '<section class="panel"><h2>' + esc(T('historicalRound1')) + '</h2>' + (r1.length ? D.barChart(r1.map(function (a) { return { label: a.questionId.slice(1), value: a.assessment.score, display: String(a.assessment.score), color: a.assessment.score >= 8 ? 'var(--ok)' : a.assessment.score >= 6 ? 'var(--warn)' : 'var(--bad)' }; }), { max: 10, label: T('historicalRound1') }) : UI.empty(T('noData'))) + '</section></div>';
       // weaknesses & reviews
       var wst = {}; st.list('weaknesses').forEach(function (w) { wst[w.status] = (wst[w.status] || 0) + 1; });
       var revs = st.list('reviews'), done = revs.filter(function (r) { return r.status !== 'Pending'; }).length, overdue = revs.filter(function (r) { return r.status === 'Pending' && r.due < today; }).length, upcoming = revs.filter(function (r) { return r.status === 'Pending' && r.due >= today; }).length;
-      h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>' + esc(T('weaknessTrend')) + '</h2>' + D.barChart(['Open', 'Needs Practice', 'Improving', 'Pending Reassessment', 'Mastered'].map(function (s) { return { label: s.split(' ')[0], value: wst[s] || 0, display: String(wst[s] || 0) }; }), { label: T('weaknessTrend') }) +
-        '<p class="small muted">Created over time: ' + esc(createdTrend()) + '</p></section>' +
+      h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>' + esc(T('weaknessTrend')) + '</h2>' + D.barChart(['Open', 'Needs Practice', 'Improving', 'Pending Reassessment', 'Mastered'].map(function (s) { return { label: UI.statusLabel(s), value: wst[s] || 0, display: String(wst[s] || 0) }; }), { label: T('weaknessTrend') }) +
+        '<p class="small muted">' + esc(T('createdOverTime')) + ': ' + esc(createdTrend()) + '</p></section>' +
         '<section class="panel"><h2>' + esc(T('reviewCompletion')) + '</h2>' + D.barChart([{ label: T('done'), value: done, display: String(done), color: 'var(--ok)' }, { label: T('overdue'), value: overdue, display: String(overdue), color: 'var(--bad)' }, { label: T('upcoming'), value: upcoming, display: String(upcoming) }], { label: T('reviewCompletion') }) + '</section></div>';
       // TC & bug quality
       var tcs = st.list('testCases'), bugs = st.list('bugs');
@@ -152,11 +152,11 @@
         exec: tcs.filter(function (t) { return (t.status === 'Pass' || t.status === 'Fail') && ((t.evidence || []).length || t.evidenceNote); }).length,
         self: tcs.length ? Math.round(100 * tcs.reduce(function (s, t) { return s + (t.selfReview || []).filter(Boolean).length / 6; }, 0) / tcs.length) : 0 };
       var bq = { complete: bugs.filter(function (b) { return b.kind === 'observed' && !R.validateBug(b).length; }).length, observed: bugs.filter(function (b) { return b.kind === 'observed'; }).length, hypo: bugs.filter(function (b) { return b.kind === 'hypothetical'; }).length, reviewed: bugs.filter(function (b) { return (b.aiReviews || []).length; }).length };
-      h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>' + esc(T('tcQuality')) + '</h2><dl class="kv"><dt>Total</dt><dd>' + tcs.length + '</dd><dt>Linked to requirement</dt><dd>' + q.req + '</dd><dt>Learner draft frozen</dt><dd>' + q.draft + '</dd><dt>Reviewed (coach/AI)</dt><dd>' + q.review + '</dd><dt>Executed with evidence</dt><dd>' + q.exec + '</dd><dt>Self-review checklist avg</dt><dd>' + q.self + '%</dd></dl></section>' +
-        '<section class="panel"><h2>' + esc(T('bugQuality')) + '</h2><dl class="kv"><dt>' + esc(T('observed')) + '</dt><dd>' + bq.observed + ' (' + bq.complete + ' complete with evidence)</dd><dt>' + esc(T('hypothetical')) + '</dt><dd>' + bq.hypo + '</dd><dt>AI-reviewed</dt><dd>' + bq.reviewed + '</dd></dl></section></div>';
+      h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>' + esc(T('tcQuality')) + '</h2><dl class="kv"><dt>' + esc(T('total')) + '</dt><dd>' + tcs.length + '</dd><dt>' + esc(T('linkedReq')) + '</dt><dd>' + q.req + '</dd><dt>' + esc(T('draftFrozen')) + '</dt><dd>' + q.draft + '</dd><dt>' + esc(T('reviewedCoach')) + '</dt><dd>' + q.review + '</dd><dt>' + esc(T('executedEvidence')) + '</dt><dd>' + q.exec + '</dd><dt>' + esc(T('selfReviewAvg')) + '</dt><dd>' + q.self + '%</dd></dl></section>' +
+        '<section class="panel"><h2>' + esc(T('bugQuality')) + '</h2><dl class="kv"><dt>' + esc(T('observed')) + '</dt><dd>' + bq.observed + ' (' + esc(T('completeWithEvidence', { n: bq.complete })) + ')</dd><dt>' + esc(T('hypothetical')) + '</dt><dd>' + bq.hypo + '</dd><dt>' + esc(T('aiReviewed')) + '</dt><dd>' + bq.reviewed + '</dd></dl></section></div>';
       var exAll = BI.metrics.examsDone();
-      h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('examResults')) + '</h2>' + (exAll.length ? D.barChart(exAll.slice(-14).map(function (e) { return { label: e.finishedAt.slice(5, 10), value: e.scorePct, display: e.scorePct + '%' + (e.independent ? '' : '*'), color: e.independent ? 'var(--accent)' : 'var(--border-strong)' }; }), { max: 100, label: T('examResults') }) + '<p class="small muted">* assisted. Gate targets: CTFL 90%, Manual/Bug reports 90%, API/SQL/Java/Automation/Interview 85% (ASSESSMENT.md).</p>' : UI.empty(T('noData'))) + '</section>';
-      h += '<p class="small muted" style="margin-top:14px">No prediction of ITI acceptance or employment is made.</p>';
+      h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('examResults')) + '</h2>' + (exAll.length ? D.barChart(exAll.slice(-14).map(function (e) { return { label: e.finishedAt.slice(5, 10), value: e.scorePct, display: e.scorePct + '%' + (e.independent ? '' : '*'), color: e.independent ? 'var(--accent)' : 'var(--border-strong)' }; }), { max: 100, label: T('examResults') }) + '<p class="small muted">' + esc(T('examChartNote')) + '</p>' : UI.empty(T('noData'))) + '</section>';
+      h += '<p class="small muted" style="margin-top:14px">' + esc(T('noPrediction')) + '</p>';
       return h;
     }
   };
@@ -224,17 +224,17 @@
     render: function () {
       var st = St(), s = st.settings(), cs = BI.coach.status(), storage = BI.app.state.storage, meta = C().meta;
       var h = '<div class="page-head"><div><h1>' + esc(T('settings')) + '</h1></div></div><div class="grid cols-2">';
-      h += '<form class="panel" data-form="prefs"><h2>Preferences</h2><div class="form-grid">' +
+      h += '<form class="panel" data-form="prefs"><h2>' + esc(T('preferences')) + '</h2><div class="form-grid">' +
         '<div class="field"><label>Language / اللغة</label><select name="lang"><option value="ar"' + (s.lang === 'ar' ? ' selected' : '') + '>العربية</option><option value="en"' + (s.lang === 'en' ? ' selected' : '') + '>English</option></select></div>' +
         '<div class="field"><label>' + esc(T('theme')) + '</label><select name="theme">' + ['auto', 'light', 'dark'].map(function (x) { return '<option value="' + x + '"' + (s.theme === x ? ' selected' : '') + '>' + esc(T(x)) + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label>' + esc(T('round')) + '</label><input type="number" name="round" min="1" max="9" value="' + s.round + '"></div>' +
         '<div class="field"><label for="pref-newcards">' + esc(T('newCardsPerDay')) + '</label><input id="pref-newcards" type="number" name="newCardsPerDay" min="1" max="50" value="' + (s.newCardsPerDay || 10) + '"></div>' +
         '<div class="field"><label>' + esc(T('shoplabUrl')) + '</label><input type="text" name="shoplabUrl" class="ltr" value="' + esc(s.shoplabUrl) + '"></div>' +
-        '<fieldset class="field full" style="border:0;padding:0"><legend><label>' + esc(T('restDays')) + '</label></legend><div class="row">' + DAYS.map(function (d) { return '<label class="check"><input type="checkbox" name="restDays" data-multi="1" value="' + d[0] + '"' + (s.restDays.indexOf(+d[0]) >= 0 ? ' checked' : '') + '> ' + esc(d[1]) + '</label>'; }).join('') + '</div><div class="hint">Reviews due on a rest day move to the next study day.</div></fieldset>' +
+        '<fieldset class="field full" style="border:0;padding:0"><legend><label>' + esc(T('restDays')) + '</label></legend><div class="row">' + DAYS.map(function (d) { return '<label class="check"><input type="checkbox" name="restDays" data-multi="1" value="' + d[0] + '"' + (s.restDays.indexOf(+d[0]) >= 0 ? ' checked' : '') + '> ' + esc(d[1]) + '</label>'; }).join('') + '</div><div class="hint">' + esc(T('restDayHint')) + '</div></fieldset>' +
         '</div><button class="btn-primary" type="submit">' + esc(T('save')) + '</button></form>';
-      h += '<section class="panel"><h2>' + esc(T('aiStatus')) + '</h2><p>' + (cs.available ? '<span class="badge ok">on</span> ' + esc(cs.model || '') : '<span class="badge">off</span> ' + esc(cs.reason || '')) + '</p>' +
+      h += '<section class="panel"><h2>' + esc(T('aiStatus')) + '</h2><p>' + (cs.available ? '<span class="badge ok">' + esc(T('on')) + '</span> ' + esc(cs.model || '') : '<span class="badge">' + esc(T('off')) + '</span> ' + esc(/ANTHROPIC_API_KEY not set/.test(cs.reason || '') ? T('aiKeyMissing') : (cs.reason || ''))) + '</p>' +
         '<div class="callout ok" style="margin:8px 0"><strong>' + esc(T('chatGrade')) + ' — ' + esc(T('free')) + ':</strong> ' + esc(T('chatStep1')) + ' ' + esc(T('chatStep2')) + ' ' + esc(T('chatStep3')) + '</div>' +
-        '<details><summary class="small">Optional automatic coach (paid API key)</summary><ol class="small"><li>Create <code>sw-trainer/.env</code> with <code>ANTHROPIC_API_KEY=…</code> (never commit or share it).</li><li>Optional: <code>BI_AI_MODEL=claude-sonnet-5-5</code>.</li><li>Restart <code>START_ACADEMY.bat</code>. The key stays on the local server; the browser never sees it.</li></ol></details>' +
+        '<details><summary class="small">' + esc(T('coachOptional')) + '</summary><ol class="small"><li>' + esc(T('coachStep1a')) + ' <code>sw-trainer/.env</code> ' + esc(T('coachStep1b')) + ' <code>ANTHROPIC_API_KEY=…</code> ' + esc(T('coachStep1c')) + '</li><li>' + esc(T('coachStep2')) + ' <code>BI_AI_MODEL=claude-sonnet-5-5</code>.</li><li>' + esc(T('coachStep3a')) + ' <code>START_SW_TRAINER.bat</code>. ' + esc(T('coachStep3b')) + '</li></ol></details>' +
         '<hr class="divider"><h3>' + esc(T('storage')) + '</h3><p class="small">' + esc(storage.persistent ? T('persistentOk') : T('memoryOnly')) + '</p><p class="small muted" id="quota">…</p>' +
         (st.writeErrors().length ? '<div class="callout bad small">' + st.writeErrors().length + ' write error(s): ' + esc(String(st.writeErrors()[0])) + '</div>' : '') + '</section></div>';
       h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>' + esc(T('export')) + '</h2><div class="stack">' +
@@ -243,20 +243,20 @@
         '<div class="row"><button data-act="x-log">' + esc(T('exportLog')) + '</button><button data-act="x-handoff">' + esc(T('exportHandoff')) + '</button></div>' +
         '<div class="row"><button data-act="x-progress">' + esc(T('exportProgress')) + '</button><button data-act="x-blocks">' + esc(T('exportBlocks')) + '</button><button data-act="x-reviews">' + esc(T('exportReviews')) + '</button><button data-act="x-attempts">' + esc(T('exportAttempts')) + '</button></div>' +
         '<div class="row"><a class="btn" href="#/testcases">' + esc(T('testcases')) + ' CSV</a><a class="btn" href="#/bugs">' + esc(T('bugs')) + ' CSV</a></div></div>' +
-        '<p class="small muted">The browser cannot overwrite your original project files. Exports download as new files; replace the originals yourself if you want.</p></section>';
+        '<p class="small muted">' + esc(T('exportNote')) + '</p></section>';
       h += '<section class="panel"><h2>' + esc(T('import')) + '</h2><div class="stack">' +
-        '<div><label class="btn">' + esc(T('importLog')) + '<input type="file" class="sr-only" accept=".md,text/markdown,text/plain" data-change="imp-log"></label><div class="hint small muted">Safe to repeat: existing attempts are skipped, nothing is overwritten.</div></div>' +
+        '<div><label class="btn">' + esc(T('importLog')) + '<input type="file" class="sr-only" accept=".md,text/markdown,text/plain" data-change="imp-log"></label><div class="hint small muted">' + esc(T('importSafe')) + '</div></div>' +
         '<div><label class="btn">' + esc(T('restore')) + ' — ' + esc(T('restoreMerge')) + '<input type="file" class="sr-only" accept=".json,application/json" data-change="imp-backup" data-mode="merge"></label></div>' +
-        '<div><label class="btn btn-danger">' + esc(T('restore')) + ' — ' + esc(T('restoreReplace')) + '<input type="file" class="sr-only" accept=".json,application/json" data-change="imp-backup" data-mode="replace"></label><div class="hint small muted">A backup of the current data downloads first.</div></div></div></section></div>';
-      h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>Content import status</h2><dl class="kv">' + Object.keys(meta.counts).map(function (k) { return '<dt>' + esc(k) + '</dt><dd>' + esc(meta.counts[k]) + '</dd>'; }).join('') +
-        '<dt>data</dt><dd>' + esc(meta.dataMode || '') + '</dd><dt>planned</dt><dd>' + meta.schedule.plannedMinutes / 60 + ' h · ' + meta.schedule.sessions + ' sessions × ' + meta.schedule.sessionMinutes + ' min · ' + meta.schedule.weeks + ' weeks</dd><dt>log</dt><dd>' + esc(meta.log) + '</dd><dt>built</dt><dd>' + esc(meta.builtAt) + '</dd>' +
-        '<dt>warnings</dt><dd>' + (meta.warnings.length ? esc(meta.warnings.join('; ')) : 'none') + '</dd><dt>split</dt><dd class="small">' + esc(meta.splitRule) + '</dd></dl></section>' +
-        '<section class="panel"><h2>' + esc(T('resetData')) + '</h2><p class="small">' + esc(T('resetBody')) + '</p><form class="row" data-form="reset"><input type="text" name="confirm" placeholder="DELETE" aria-label="Type DELETE" style="width:140px"><button class="btn-danger" type="submit">' + esc(T('resetData')) + '</button></form></section></div>';
+        '<div><label class="btn btn-danger">' + esc(T('restore')) + ' — ' + esc(T('restoreReplace')) + '<input type="file" class="sr-only" accept=".json,application/json" data-change="imp-backup" data-mode="replace"></label><div class="hint small muted">' + esc(T('backupFirst')) + '</div></div></div></section></div>';
+      h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>' + esc(T('contentStatus')) + '</h2><dl class="kv">' + Object.keys(meta.counts).map(function (k) { return '<dt>' + esc(BI.i18n.has('cs_' + k) ? T('cs_' + k) : k) + '</dt><dd>' + esc(meta.counts[k]) + '</dd>'; }).join('') +
+        '<dt>' + esc(T('cs_data')) + '</dt><dd>' + esc(/^public\b/.test(meta.dataMode || '') ? T('cs_public') : /^personal\b/.test(meta.dataMode || '') ? T('cs_personal') : (meta.dataMode || '')) + '</dd><dt>' + esc(T('cs_planned')) + '</dt><dd>' + esc(T('cs_schedule', { h: meta.schedule.plannedMinutes / 60, n: meta.schedule.sessions, min: meta.schedule.sessionMinutes, w: meta.schedule.weeks })) + '</dd><dt>' + esc(T('cs_log')) + '</dt><dd>' + esc(meta.log) + '</dd><dt>' + esc(T('cs_built')) + '</dt><dd>' + esc(meta.builtAt) + '</dd>' +
+        '<dt>' + esc(T('cs_warnings')) + '</dt><dd>' + (meta.warnings.length ? esc(meta.warnings.join('; ')) : esc(T('cs_none'))) + '</dd><dt>' + esc(T('cs_split')) + '</dt><dd class="small">' + esc(UI.splitRuleText(meta.splitRule)) + '</dd></dl></section>' +
+        '<section class="panel"><h2>' + esc(T('resetData')) + '</h2><p class="small">' + esc(T('resetBody')) + '</p><form class="row" data-form="reset"><input type="text" name="confirm" placeholder="DELETE" aria-label="' + esc(T('typeDelete')) + '" style="width:140px"><button class="btn-danger" type="submit">' + esc(T('resetData')) + '</button></form></section></div>';
       return h;
     },
     mount: function () {
       if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) {
-        var el = document.getElementById('quota'); if (el) el.textContent = 'Used ' + (e.usage / 1048576).toFixed(1) + ' MB of ~' + (e.quota / 1048576).toFixed(0) + ' MB available to this site.';
+        var el = document.getElementById('quota'); if (el) el.textContent = T('storageUsed', { used: (e.usage / 1048576).toFixed(1), quota: (e.quota / 1048576).toFixed(0) });
       }).catch(function () {});
     },
     actions: {
@@ -296,12 +296,12 @@
       prefs: function (form) {
         var f = D.formData(form);
         var rest = (f.restDays || []).map(Number);
-        if (rest.length > 3) return D.toast('Max 3 rest days', 'bad');
+        if (rest.length > 3) return D.toast(T('maxRestDays'), 'bad');
         return St().setSettings({ lang: f.lang, theme: f.theme, round: clamp(f.round, 1, 9, 2), newCardsPerDay: clamp(f.newCardsPerDay, 1, 50, 10), shoplabUrl: /^https?:\/\//.test(f.shoplabUrl) ? f.shoplabUrl : 'http://127.0.0.1:8765', restDays: rest })
           .then(function () { BI.app.applyPrefs(); BI.app.rerenderShell(); D.toast(T('saved'), 'ok'); });
       },
       reset: function (form) {
-        if (form.elements.confirm.value !== 'DELETE') return D.toast('Type DELETE', 'bad');
+        if (form.elements.confirm.value !== 'DELETE') return D.toast(T('typeDelete'), 'bad');
         D.download('sw-trainer-backup-before-reset-' + St().today() + '.json', JSON.stringify(St().exportBackup()), 'application/json');
         return new Promise(function (res) { setTimeout(res, 800); }).then(function () {
           try { indexedDB.deleteDatabase('swt-audio'); } catch (e) { /* recordings live in their own database */ }

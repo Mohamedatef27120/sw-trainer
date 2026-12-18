@@ -65,3 +65,11 @@ test('placeholders are filled everywhere they appear', () => {
   I.setLang('ar');
   assert.doesNotMatch(I.t('ctflOfficialInfo', { q: 40, min: 60, nn: 75, pass: 26, pct: 65, gate: 90 }), /\{[a-z]+\}/);
 });
+
+test('the dictionary has no duplicate keys (a later copy would silently replace an earlier one)', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'ui', 'i18n.js'), 'utf8');
+  const keys = [...src.matchAll(/(?:^|[\s,{])([A-Za-z_][A-Za-z0-9_]*):\s*\[/gm)].map(m => m[1]);
+  const seen = new Set(); const dup = [];
+  keys.forEach(k => { if (seen.has(k)) dup.push(k); seen.add(k); });
+  assert.deepStrictEqual(dup, []);
+});

@@ -144,15 +144,15 @@
         return '<div style="margin-bottom:9px"><div class="row between small"><span>' + esc(UI.subjectName(sj.id)) + '</span><span class="muted">' + o.completedBlocks + '/' + o.blocks + ' ' + esc(T('blocksDone')) + ' · ' + Math.round(o.planned / 60) + 'h</span></div>' + D.bar(pct(o.completed, o.planned)) + '</div>';
       }).join('') + '</section>';
       h += '<section class="panel"><h2>' + esc(T('pastResults')) + '</h2><div class="grid cols-2"><div><h3>' + esc(T('theory')) + '</h3><dl class="kv">' +
-        '<dt>' + esc(T('historicalRound1')) + '</dt><dd>' + r1.score + '/' + r1.max + ' (' + r1.pct + '%) · ' + r1.n + ' answers</dd>' +
+        '<dt>' + esc(T('historicalRound1')) + '</dt><dd>' + r1.score + '/' + r1.max + ' (' + r1.pct + '%) · ' + esc(T('nAnswers', { n: r1.n })) + '</dd>' +
         '<dt>' + esc(T('round2Coaching')) + '</dt><dd>' + r2.length + ' · ' + r2.filter(function (a) { return a.assistance === 'independent'; }).length + ' ' + esc(T('independent')) + '</dd>' +
         '<dt>' + esc(T('demonstrated')) + '</dt><dd data-testid="demonstrated">' + (exams.length ? exams.slice(-3).map(function (e) { return esc(e.modeLabel) + ' ' + e.scorePct + '%'; }).join('<br>') : esc(T('demonstratedNone'))) + '</dd></dl></div>' +
-        '<div><h3>' + esc(T('practical')) + '</h3><dl class="kv"><dt>' + esc(T('testcases')) + '</dt><dd>' + pr.tcs + ' · Pass ' + pr.pass + ' · Fail ' + pr.fail + ' · Blocked ' + pr.blockedTc + '</dd>' +
+        '<div><h3>' + esc(T('practical')) + '</h3><dl class="kv"><dt>' + esc(T('testcases')) + '</dt><dd>' + pr.tcs + ' · ' + esc(T('stPass')) + ' ' + pr.pass + ' · ' + esc(T('stFail')) + ' ' + pr.fail + ' · ' + esc(T('blocked')) + ' ' + pr.blockedTc + '</dd>' +
         '<dt>' + esc(T('bugs')) + '</dt><dd>' + pr.bugsObserved + ' ' + esc(T('observed')) + ' · ' + pr.bugsHypo + ' ' + esc(T('hypothetical')) + '</dd>' +
         '<dt>' + esc(T('labs')) + '</dt><dd>' + pr.labsDone + '/' + pr.labs + '</dd></dl></div></div>' +
         '<hr class="divider"><h3>' + esc(T('interviewReadiness')) + '</h3><p data-testid="interview-readiness">' + (interview ? esc(interview.modeLabel) + ': ' + interview.scorePct + '% (target 85%) · ' + esc(interview.finishedAt.slice(0, 10)) : esc(T('notAssessed'))) + '</p></section></div>';
       h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>' + esc(T('gates')) + '</h2><div class="table-wrap"><table class="data"><thead><tr><th>' + esc(T('phase')) + '</th><th>' + esc(T('week')) + '</th><th>' + esc(T('domain')) + '</th><th>' + esc(T('target')) + '</th><th>' + esc(T('status')) + '</th></tr></thead><tbody>' +
-        (function () { var gres = BI.metrics.gates(); return C().gates.map(function (g) { var passed = BI.metrics.gate(g, gres) === 'Passed'; return '<tr data-gate="' + esc(g.Domain) + '" data-passed="' + (passed ? 'yes' : 'no') + '"><td>' + esc(g.Phase) + '</td><td>' + esc(g.Week) + '</td><td>' + esc(g.Domain) + '</td><td>' + esc(g.Target) + '</td><td>' + UI.badge(passed ? 'Passed' : 'Pending') + '</td></tr>'; }).join(''); })() +
+        (function () { var gres = BI.metrics.gates(); return C().gates.map(function (g) { var passed = BI.metrics.gate(g, gres) === 'Passed'; return '<tr data-gate="' + esc(g.Domain) + '" data-passed="' + (passed ? 'yes' : 'no') + '"><td>' + esc(g.Phase) + '</td><td>' + esc(g.Week) + '</td><td>' + esc(UI.domainLabel(g.Domain)) + '</td><td>' + esc(g.Target) + '</td><td>' + UI.badge(passed ? 'Passed' : 'Pending') + '</td></tr>'; }).join(''); })() +
         '</tbody></table></div><p class="small muted">' + esc(T('gatesNote')) + ' <a href="#/gates" data-testid="gates-link">' + esc(T('gatesDetails')) + '</a></p></section>';
       var act = st.list('activity').sort(function (a, b) { return a.ts < b.ts ? 1 : -1; }).slice(0, 10);
       h += '<section class="panel"><h2>' + esc(T('activity')) + '</h2>' + (act.length ? '<ul class="list">' + act.map(function (a) { return '<li class="small"><span class="muted">' + esc(a.ts.slice(0, 16).replace('T', ' ')) + '</span> · <span dir="auto">' + esc(a.text) + '</span></li>'; }).join('') + '</ul>' : UI.empty(T('noData'))) + '</section></div>';
@@ -187,7 +187,7 @@
       var day = R.dayOf(C(), s.day);
       var h = '<div class="page-head"><div><h1>' + esc(UI.sessionLabel(s)) + '</h1><p>' + esc(T('actualWeek')) + ' ' + s.actualWeek + ' · ' + esc(T('contentWeek')) + ' ' + s.contentWeek + ' — ' + esc(C().weeks[s.contentWeek - 1].theme) + ' · 180 min</p></div>' +
         '<div class="row">' + (R.nextSession(C(), s.id) ? '' : '') + '</div></div>';
-      h += '<nav class="stepper" aria-label="Session steps">' + STEPS.map(function (k, i) {
+      h += '<nav class="stepper" aria-label="' + esc(T('sessionSteps')) + '">' + STEPS.map(function (k, i) {
         if (k === 'questions' && !s.startsWithQuestions) return '';
         var label = { questions: T('openingQuestions'), practical: T('practicalTask'), blocks: T('sessionBlocks'), end: T('endAndSave') }[k];
         var done = (k === 'questions' && questionsComplete(s));
@@ -249,7 +249,7 @@
       var notes = st.get('kv', 'notes:' + s.id);
       h += '<section class="panel" style="margin-top:12px"><h2>' + esc(T('evidence')) + '</h2>' + UI.evidenceList(ev.map(function (e) { return e.file; }), false) +
         '<label class="btn btn-sm" style="margin-top:8px">' + esc(T('attachEvidence')) + '<input type="file" class="sr-only" data-change="lab-evidence" data-lab="' + esc(lab.id) + '" multiple></label>' +
-        '<div class="field" style="margin-top:12px"><label for="pnotes">' + esc(T('practicalNotes')) + '</label><textarea id="pnotes" dir="auto" data-change="practical-notes">' + esc(notes ? notes.text : '') + '</textarea><div class="hint">Saved when you leave the field.</div></div>' +
+        '<div class="field" style="margin-top:12px"><label for="pnotes">' + esc(T('practicalNotes')) + '</label><textarea id="pnotes" dir="auto" data-change="practical-notes">' + esc(notes ? notes.text : '') + '</textarea><div class="hint">' + esc(T('savedOnBlur')) + '</div></div>' +
         '<div class="row"><button class="btn-primary" data-act="to-step" data-step="blocks">' + esc(T('sessionBlocks')) + ' →</button></div></section>';
       // optional external practice for this content week (unlocked up to today's content day)
       var P = C().practice || { tasks: [] }, wk = Math.ceil(s.day / 5), ar = BI.i18n.lang() === 'ar';
@@ -359,7 +359,7 @@
   function sideInfo(s) {
     return '<section class="panel tight"><h3>' + esc(T('session')) + ' ' + esc(s.label) + '</h3><ul class="list small">' + s.segments.map(function (g) {
       var b = R.blockById(C(), g.blockId); return '<li><strong>' + esc(g.blockId) + '</strong> ' + esc(b.track) + ' · ' + g.minutes + 'm' + (g.range ? ' (' + g.range.join('–') + ')' : '') + '</li>';
-    }).join('') + '</ul><p class="small muted">' + esc(C().meta.splitRule) + '</p></section>';
+    }).join('') + '</ul><p class="small muted">' + esc(UI.splitRuleText(C().meta.splitRule)) + '</p></section>';
   }
   function checkpointMd(s, next) {
     var st = St(), bs = st.blockStatus(), lab = labFor(s.day);
@@ -419,10 +419,10 @@
     render: function (params) {
       var tab = params[0] === 'content' ? 'content' : 'schedule', st = St(), cur = UI.currentSession(), bs = st.blockStatus();
       var filter = (st.get('kv', 'ui:curFilter') || {}).subject || '';
-      var h = '<div class="page-head"><div><h1>' + esc(T('curriculum')) + '</h1><p>200 × 180 min · 40 weeks · 600 h · STUDY_3H.md</p></div>' +
+      var h = '<div class="page-head"><div><h1>' + esc(T('curriculum')) + '</h1><p>' + esc(T('curriculumSub')) + '</p></div>' +
         '<div class="row"><label class="sr-only" for="cf">' + esc(T('subject')) + '</label><select id="cf" data-change="cur-filter" style="width:auto"><option value="">' + esc(T('all')) + '</option>' +
         C().subjects.map(function (s) { return '<option value="' + s.id + '"' + (filter === s.id ? ' selected' : '') + '>' + esc(UI.subjectName(s.id)) + '</option>'; }).join('') + '</select></div></div>' +
-        '<div class="tabs" role="tablist"><a role="tab" href="#/curriculum" aria-selected="' + (tab === 'schedule') + '">40-week schedule</a><a role="tab" href="#/curriculum/content" aria-selected="' + (tab === 'content') + '">20 content weeks</a></div>';
+        '<div class="tabs" role="tablist"><a role="tab" href="#/curriculum" aria-selected="' + (tab === 'schedule') + '">' + esc(T('schedule40')) + '</a><a role="tab" href="#/curriculum/content" aria-selected="' + (tab === 'content') + '">' + esc(T('contentWeeks20')) + '</a></div>';
       if (tab === 'schedule') {
         for (var w = 1; w <= 40; w++) {
           var ss = C().sessions.filter(function (s) { return s.actualWeek === w; });
@@ -501,7 +501,7 @@
       if (kind === 'subject') return this.subject(id);
       if (kind === 'search') return this.search(id);
       var st = St();
-      var h = '<div class="page-head"><div><h1>' + esc(T('library')) + '</h1><p>Subject → Module → Lesson → Topic</p></div><form class="row" data-form="lib-search" role="search"><input type="search" name="q" placeholder="' + esc(T('search')) + '…" aria-label="' + esc(T('search')) + '" style="width:260px"><button>' + esc(T('search')) + '</button></form></div>';
+      var h = '<div class="page-head"><div><h1>' + esc(T('library')) + '</h1><p>' + esc(T('libraryPath')) + '</p></div><form class="row" data-form="lib-search" role="search"><input type="search" name="q" placeholder="' + esc(T('search')) + '…" aria-label="' + esc(T('search')) + '" style="width:260px"><button>' + esc(T('search')) + '</button></form></div>';
       h += '<div class="grid cols-3">' + C().subjects.map(function (s) {
         var n = C().blocks.filter(function (b) { return b.subject === s.id; }).length, ls = C().lessons.filter(function (l) { return l.subject === s.id; }).length;
         return '<a class="panel" style="text-decoration:none;color:inherit" href="#/library/subject/' + s.id + '"><h3>' + esc(UI.subjectName(s.id)) + '</h3><p class="small muted">' + n + ' ' + esc(T('lessons')) + ' (blocks) · ' + ls + ' authored</p></a>';
@@ -528,7 +528,7 @@
     subject: function (sid) {
       var weeks = {}, h = '<div class="page-head"><div><a href="#/library">← ' + esc(T('library')) + '</a><h1>' + esc(UI.subjectName(sid)) + '</h1></div></div>';
       var ls = C().lessons.filter(function (l) { return l.subject === sid; });
-      if (ls.length) h += '<section class="panel"><h2>Core lessons</h2><ul class="list">' + ls.map(function (l) { return '<li><a href="#/library/lesson/' + esc(l.id) + '">' + esc(l.title) + '</a> <span class="small muted">' + esc(l.module) + '</span></li>'; }).join('') + '</ul></section>';
+      if (ls.length) h += '<section class="panel"><h2>' + esc(T('coreLessons')) + '</h2><ul class="list">' + ls.map(function (l) { return '<li><a href="#/library/lesson/' + esc(l.id) + '">' + esc(l.title) + '</a> <span class="small muted">' + esc(l.module) + '</span></li>'; }).join('') + '</ul></section>';
       C().blocks.filter(function (b) { return b.subject === sid; }).forEach(function (b) { (weeks[b.week] = weeks[b.week] || []).push(b); });
       Object.keys(weeks).forEach(function (w) {
         h += '<section class="panel tight" style="margin-top:10px"><h3>Module · ' + esc(T('contentWeek')) + ' ' + w + ' — ' + esc(C().weeks[w - 1].theme) + '</h3><ul class="list">' + weeks[w].map(function (b) {
@@ -546,7 +546,7 @@
         (BI.coach.status().available ? '<button data-act="explain" data-id="' + esc(id) + '">' + esc(T('explainWithCoach')) + '</button>' : '') + '</div><div class="two-col"><div class="stack">';
       if (block) h += '<section class="panel"><h2>' + esc(T('objectives')) + ' (block)</h2><div class="prose ltr">' + D.md(block.text) + '</div></section>';
       if (L) {
-        h += '<section class="panel"><h2>' + esc(L.title) + '</h2>' + (authored ? '' : '<p class="small muted">Core lesson linked to this block by subject/day.</p>') +
+        h += '<section class="panel"><h2>' + esc(L.title) + '</h2>' + (authored ? '' : '<p class="small muted">' + esc(T('coreLessonLinked')) + '</p>') +
           '<h3>' + esc(T('objectives')) + '</h3><ul>' + L.objectives.map(function (o) { return '<li class="ltr">' + esc(o) + '</li>'; }).join('') + '</ul>' +
           '<h3>' + esc(T('concept')) + '</h3>' + UI.bi(L.conceptEn, L.conceptAr) +
           '<h3>' + esc(T('terms')) + '</h3><p class="ltr">' + L.terms.map(function (t) { return '<span class="badge" style="margin:2px">' + esc(t) + '</span>'; }).join('') + '</p>' +

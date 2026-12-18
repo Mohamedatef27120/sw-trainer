@@ -97,8 +97,8 @@
       '<div class="top-actions"><a class="btn btn-primary btn-sm" href="#/training">' + esc(T('continueTraining')) + '</a>' +
       '<a class="btn btn-sm hide-sm" href="#/weaknesses/reviews">' + esc(T('reviewsDue')) + ' <span class="badge ' + (due ? 'warn' : '') + '">' + due + '</span></a>' +
       '<a class="btn btn-sm hide-sm" href="#/labs">' + esc(T('lab')) + '</a>' +
-      '<div id="timer" class="timer" role="group" aria-label="Study timer"></div>' +
-      '<button class="btn-sm btn-ghost hide-xs" data-act="lang" aria-label="Switch language">' + esc(T('language')) + '</button>' +
+      '<div id="timer" class="timer" role="group" aria-label="' + esc(T('studyTimer')) + '"></div>' +
+      '<button class="btn-sm btn-ghost hide-xs" data-act="lang" aria-label="' + esc(T('switchLang')) + '">' + esc(T('language')) + '</button>' +
       '<button class="btn-sm btn-ghost hide-xs" data-act="theme" aria-label="' + esc(T('theme')) + '" title="' + esc(T('theme')) + '"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div></header>' +
       banner +
       '<nav id="nav" class="nav" aria-label="Main">' + nav + '<div class="nav-tools show-xs"><button class="btn-sm" data-act="lang">' + esc(T('language')) + '</button><button class="btn-sm" data-act="theme">' + esc(T('theme')) + '</button></div></nav>' +
@@ -123,7 +123,7 @@
       if (v && v.mount) v.mount(main, r.params);
     } catch (e) {
       console.error(e);
-      main.innerHTML = '<div class="callout bad"><strong>Error rendering view.</strong><br><code>' + esc(e.message) + '</code></div>';
+      main.innerHTML = '<div class="callout bad"><strong>' + esc(T('renderError')) + '</strong><br><code>' + esc(e.message) + '</code></div>';
     }
     document.querySelectorAll('[data-nav]').forEach(function (a) {
       var target = a.getAttribute('data-nav');
@@ -187,7 +187,7 @@
       BI.coach.health().then(function () { if (state.view && state.view.onCoach) render(); });
     }).catch(function (e) {
       console.error(e);
-      rootEl.innerHTML = '<div class="loading"><div class="callout bad"><strong>Startup failed.</strong><br><code>' + esc(e.message) + '</code></div></div>';
+      rootEl.innerHTML = '<div class="loading"><div class="callout bad"><strong>Startup failed. · التطبيق مقدرش يبدأ.</strong><br><code>' + esc(e.message) + '</code></div></div>';
     });
   }
 

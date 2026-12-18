@@ -14,12 +14,18 @@
   var STATUS_CLASS = { 'Pass': 'ok', 'Completed': 'ok', 'Done': 'ok', 'Mastered': 'ok', 'Passed': 'ok', 'Fail': 'bad', 'Blocked': 'bad', 'Overdue': 'bad', 'Open': 'bad',
     'Needs Practice': 'warn', 'Due': 'warn', 'In Progress': 'info', 'Improving': 'info', 'Pending Reassessment': 'info', 'Not Run': '', 'Not Started': '', 'Upcoming': '',
     'Very High': 'bad', 'High': 'warn', 'Medium': 'info', 'Low': '' };
-  var STATUS_T = { 'Not Started': 'notStarted', 'In Progress': 'inProgress', 'Completed': 'completed', 'Blocked': 'blocked', 'Overdue': 'overdue', 'Due': 'due', 'Upcoming': 'upcoming', 'Done': 'done' };
+  var STATUS_T = { 'Not Started': 'notStarted', 'In Progress': 'inProgress', 'Completed': 'completed', 'Blocked': 'blocked', 'Overdue': 'overdue', 'Due': 'due', 'Upcoming': 'upcoming', 'Done': 'done',
+    'Passed': 'stPassed', 'Pending': 'stPending', 'Open': 'stOpen', 'Improving': 'stImproving', 'Needs Practice': 'stNeedsPractice',
+    'Pending Reassessment': 'stPendingReassessment', 'Mastered': 'stMastered', 'Pass': 'stPass', 'Fail': 'stFail', 'Not Run': 'stNotRun' };
   function badge(status, extra) {
     var label = STATUS_T[status] ? T(STATUS_T[status]) : status;
     return '<span class="badge ' + (STATUS_CLASS[status] || '') + ' ' + (extra || '') + '">' + esc(label) + '</span>';
   }
   function statusLabel(status) { return STATUS_T[status] ? T(STATUS_T[status]) : status; }
+  /** The build tool writes the session-split rule in English; show the translated sentence when it is the known one. */
+  function splitRuleText(s) { return /^STUDY_3H\.md \(authoritative\)/.test(s || '') ? T('splitRule') : (s || ''); }
+  /** Display name of a mastery-gate domain (the stored name stays English, as in ASSESSMENT.md). */
+  function domainLabel(d) { var k = 'gd_' + String(d || '').toLowerCase().replace(/[^a-z0-9]+/g, '_'); return BI.i18n.dict[k] ? T(k) : d; }
   function bi(en, ar) {
     return (en ? '<div class="ltr prose" lang="en">' + D.md(en) + '</div>' : '') + (ar ? '<div class="rtl prose" lang="ar" style="margin-top:8px">' + D.md(ar) + '</div>' : '');
   }
@@ -104,7 +110,7 @@
         (q.rationale ? '<p class="small muted ltr">' + esc(q.rationale) + '</p>' : '') + '</div>' +
         '<div class="panel tight"><h3>' + esc(T('explainAr')) + '</h3><div class="rtl prose" lang="ar">' + D.md(q.explainAr || '—') + '</div></div></div>';
       if (q.example) h += '<div class="panel tight" style="margin-top:10px"><h3>' + esc(T('practicalExample')) + '</h3><div class="prose">' + D.md(q.example) + '</div></div>';
-      if (q.expectedResult) h += '<div class="panel tight" style="margin-top:10px"><h3>Expected result</h3>' + resultTable(q.expectedResult) + (q.solution ? '<pre>' + esc(q.solution) + '</pre>' : '') + '</div>';
+      if (q.expectedResult) h += '<div class="panel tight" style="margin-top:10px"><h3>' + esc(T('expected')) + '</h3>' + resultTable(q.expectedResult) + (q.solution ? '<pre>' + esc(q.solution) + '</pre>' : '') + '</div>';
       h += '<div class="row" style="margin-top:8px">' + reportButton(q.id) + '</div>';
     }
     // weakness step
@@ -118,10 +124,10 @@
         '<select name="wid" aria-label="' + esc(T('linkWeakness')) + '">' + ws.map(function (w) { return '<option value="' + esc(w.id) + '"' + (suggested[0] === w.id ? ' selected' : '') + '>' + esc(w.id + ' — ' + w.title) + '</option>'; }).join('') + '</select>' +
         '<label class="check" style="margin-top:8px"><input type="radio" name="wmode" value="new"' + (def === 'new' ? ' checked' : '') + '> ' + esc(T('newWeakness')) + '</label>' +
         '<div class="form-grid"><div class="field"><label>' + esc(T('title')) + '</label><input type="text" name="wtitle" value="' + esc(q.topic || '') + '"></div>' +
-        '<div class="field"><label>' + esc(T('priority')) + '</label><select name="wprio"><option>High</option><option selected>Medium</option><option>Low</option><option>Very High</option></select></div>' +
+        '<div class="field"><label>' + esc(T('priority')) + '</label><select name="wprio"><option value="High">' + esc(T('prHigh')) + '</option><option value="Medium" selected>' + esc(T('prMedium')) + '</option><option value="Low">' + esc(T('prLow')) + '</option><option value="Very High">' + esc(T('prVeryHigh')) + '</option></select></div>' +
         '<div class="field full"><label>' + esc(T('description')) + '</label><textarea name="wdesc" dir="auto">' + esc(missing.join('\n')) + '</textarea></div></div>' +
         '<label class="check"><input type="radio" name="wmode" value="none"' + (def === 'none' ? ' checked' : '') + '> ' + esc(T('noWeakness')) + '</label>' +
-        '<div class="field"><label>' + esc(T('notes')) + '</label><textarea name="notes" dir="auto" placeholder="Review note / correction in your words"></textarea></div>' +
+        '<div class="field"><label>' + esc(T('notes')) + '</label><textarea name="notes" dir="auto" placeholder="' + esc(T('reviewNotePh')) + '"></textarea></div>' +
         '<button class="btn-primary" type="submit">' + esc(T('saveAndContinue')) + '</button></form>';
     }
     if (s.phase === 'done') h += '<div class="callout ok" style="margin-top:10px">' + esc(T('saved')) + (a.nextReview ? ' · ' + esc(T('nextReview')) + ': ' + esc(a.nextReview) : '') + '</div>' +
@@ -442,6 +448,6 @@
     return R.cardQueue(st.list('flashcards'), { today: st.today(), currentDay: currentSession().day, limit: st.settings().newCardsPerDay });
   }
 
-  BI.ui = { subjectName: subjectName, cardQueue: cardQueue, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
+  BI.ui = { subjectName: subjectName, domainLabel: domainLabel, splitRuleText: splitRuleText, cardQueue: cardQueue, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
     qaStart: qaStart, qaRender: qaRender, chatBridge: chatBridge, backupReminder: backupReminder, backupState: backupState, hasLearnerData: hasLearnerData, openQuestionGen: openQuestionGen, copyText: copyText, attemptBridge: attemptBridge, qaState: function (i) { return QA[i]; }, evidenceList: evidenceList, openTcEditor: openTcEditor, nextTcId: nextTcId, resultTable: resultTable };
 })(typeof self !== 'undefined' ? self : this);

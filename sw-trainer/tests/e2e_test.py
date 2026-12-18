@@ -81,9 +81,9 @@ def main():
         check("1 curriculum: 200 session cards over 40 weeks", pg.locator("button.sess").count() == 200 and pg.locator("main h3").count() == 40)
         goto(pg, "settings")
         txt = pg.inner_text("main")
-        check("2 600 planned hours", "600 h" in txt)
-        check("3 200 sessions × 180 min", "200 sessions × 180 min" in txt)
-        check("public build: no learner data baked in", "public (no learner answers)" in txt)
+        check("2 600 planned hours", "600 ساعة" in txt, txt[-400:])
+        check("3 200 sessions × 180 min", "200 جلسة × 180 دقيقة" in txt)
+        check("public build: no learner data baked in", "عامة (من غير إجاباتك)" in txt)
 
         # 14 language + 21 RTL/LTR
         check("14a Arabic RTL by default", pg.evaluate("document.documentElement.dir") == "rtl")

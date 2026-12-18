@@ -52,7 +52,7 @@
       if (params[0] === 'run') return this.run(params[1]);
       if (params[0] === 'result') return this.result(params[1]);
       var st = St(), running = st.list('exams').filter(function (e) { return e.status === 'running'; })[0];
-      var h = '<div class="page-head"><div><h1>' + esc(T('exams')) + '</h1><p>Numeric scores live here only · targets from ASSESSMENT.md · independent attempts are kept separate from assisted ones.</p></div></div>';
+      var h = '<div class="page-head"><div><h1>' + esc(T('exams')) + '</h1><p>' + esc(T('examsSub')) + '</p></div></div>';
       if (running) h += '<div class="callout warn" style="margin-bottom:12px">' + esc(modeLabel(mode(running.mode))) + ' — ' + esc(T('inProgress')) + ' <a class="btn btn-sm" href="#/exams/run/' + esc(running.id) + '">' + esc(T('resume')) + '</a></div>';
       h += '<div class="grid cols-3">' + MODES.map(function (m) {
         var p = pool(m), used = usedBefore(m), fresh = p.filter(function (q) { return !used[q.id]; }).length;
@@ -73,7 +73,7 @@
       h += officialPanel();
       var done = st.list('exams').filter(function (e) { return e.status !== 'running'; }).sort(function (a, b) { return a.startedAt < b.startedAt ? 1 : -1; });
       h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('results')) + '</h2>' + (done.length ? '<div class="table-wrap"><table class="data"><thead><tr><th>' + esc(T('date')) + '</th><th>' + esc(T('mode')) + '</th><th>' + esc(T('questionsCount')) + '</th><th>' + esc(T('score')) + '</th><th>' + esc(T('independent')) + '</th><th>' + esc(T('status')) + '</th></tr></thead><tbody>' +
-        done.map(function (e) { return '<tr class="clickable" data-act="goto" data-href="#/exams/result/' + esc(e.id) + '"><td>' + esc((e.finishedAt || e.submittedAt || e.startedAt).slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(e.modeLabel) + (e.fullLength ? ' <span class="badge info">full length</span>' : '') + (e.selfReported ? ' <span class="badge">' + esc(T('selfReported')) + '</span>' : '') + '</td><td>' + (e.mode === 'ctfl-official' ? e.max : e.questionIds.length) + '</td><td>' + (e.finalized ? e.scorePct + '%' : '—') + (e.gradedBySelf ? ' <span class="badge">self-graded</span>' : '') + '</td><td>' + esc(e.independent ? T('yes') : T('no')) + '</td><td>' + esc(e.finalized ? T('done') : T('gradeWritten')) + '</td></tr>'; }).join('') +
+        done.map(function (e) { return '<tr class="clickable" data-act="goto" data-href="#/exams/result/' + esc(e.id) + '"><td>' + esc((e.finishedAt || e.submittedAt || e.startedAt).slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(e.modeLabel) + (e.fullLength ? ' <span class="badge info">' + esc(T('fullLength')) + '</span>' : '') + (e.selfReported ? ' <span class="badge">' + esc(T('selfReported')) + '</span>' : '') + '</td><td>' + (e.mode === 'ctfl-official' ? e.max : e.questionIds.length) + '</td><td>' + (e.finalized ? e.scorePct + '%' : '—') + (e.gradedBySelf ? ' <span class="badge">' + esc(T('selfGraded')) + '</span>' : '') + '</td><td>' + esc(e.independent ? T('yes') : T('no')) + '</td><td>' + esc(e.finalized ? T('done') : T('gradeWritten')) + '</td></tr>'; }).join('') +
         '</tbody></table></div>' : UI.empty(T('noData'))) + '</section>';
       return h;
     },
@@ -92,7 +92,7 @@
       h += '<nav class="row" style="margin-top:12px" aria-label="Questions">' + e.questionIds.map(function (qid, k) {
         var a = e.answers[qid] || {}, answered = a.option || (a.text && a.text.trim());
         return '<button class="btn-sm' + (k === i ? ' btn-primary' : '') + '" data-act="ex-go" data-i="' + k + '" aria-label="' + (k + 1) + '">' + (k + 1) + (answered ? ' ✓' : '') + (e.flags && e.flags[qid] ? ' ⚑' : '') + '</button>';
-      }).join('') + '</nav><p class="small muted">Answers are hidden until you submit. Leaving this page keeps the timer running.</p>';
+      }).join('') + '</nav><p class="small muted">' + esc(T('answersHidden')) + '</p>';
       return h;
     },
     mount: function (rootEl, params) {
@@ -116,7 +116,7 @@
         (e.finalized ? '<div class="metric"><span class="label">' + esc(T('score')) + '</span><span class="value">' + e.scorePct + '%</span></div>' : '') + '</div>';
       if (!e.finalized && written.length) {
         var cs = BI.coach.status();
-        h += '<section class="panel" style="margin-bottom:12px"><h2>' + esc(T('gradeWritten')) + '</h2><p class="small muted">templates/rubric.md — accuracy 4 · completeness 3 · example/reasoning 2 · terminology 1</p>' +
+        h += '<section class="panel" style="margin-bottom:12px"><h2>' + esc(T('gradeWritten')) + '</h2><p class="small muted">' + esc(T('rubricLine')) + '</p>' +
           '<div class="row"><button data-act="ex-copy" data-id="' + esc(id) + '">' + esc(T('copyPrompt')) + ' (' + written.length + ')</button><a class="btn btn-sm" href="https://claude.ai" target="_blank" rel="noopener noreferrer">claude.ai ↗</a>' +
           (cs.available ? '<button data-act="ex-ai" data-id="' + esc(id) + '">' + esc(T('askCoach')) + '</button>' : '') + '</div><div id="ex-prompt-wrap"></div>' +
           '<div class="field" style="margin-top:8px"><label for="ex-paste">' + esc(T('pasteReply')) + '</label><textarea id="ex-paste" class="ltr"></textarea></div><button class="btn-primary btn-sm" data-act="ex-paste" data-id="' + esc(id) + '">' + esc(T('applyGrading')) + '</button>' +
@@ -211,7 +211,7 @@
         } else {
           pick = R.balancedPick(p, n, used);
         }
-        if (pick.some(function (q) { return used[q.id]; })) D.toast('Not enough unseen questions — some repeat. Repeats are not fresh evidence.', '');
+        if (pick.some(function (q) { return used[q.id]; })) D.toast(T('someRepeat'), '');
         var mins = Math.max(1, Math.min(240, parseInt(f.minutes, 10) || n));
         var now = new Date();
         var e = { id: 'EX-' + U.uid('e'), mode: m.id, modeLabel: m.en, questionIds: pick.map(function (q) { return q.id; }), answers: {}, flags: {}, cur: 0,
@@ -389,7 +389,7 @@
       var h = '<div class="page-head"><div><h1>' + esc(T('gates')) + '</h1><p>' + esc(T('gatesIntro')) + '</p></div></div>';
       h += '<div class="grid cols-2">' + rows.map(function (g) {
         var r = res.filter(function (x) { return x.domain === g.Domain; })[0] || { checks: [], passed: false };
-        return '<section class="panel" data-testid="gate-card" data-gate="' + esc(g.Domain) + '" data-passed="' + (r.passed ? 'yes' : 'no') + '"><div class="row between"><h2>' + esc(g.Domain) + '</h2>' +
+        return '<section class="panel" data-testid="gate-card" data-gate="' + esc(g.Domain) + '" data-passed="' + (r.passed ? 'yes' : 'no') + '"><div class="row between"><h2>' + esc(UI.domainLabel(g.Domain)) + '</h2>' +
           UI.badge(r.passed ? 'Passed' : 'Pending') + '</div><p class="small muted">' + esc(T('gateWhen', { phase: g.Phase, week: g.Week, target: g.Target })) + '</p><ul class="list">' +
           r.checks.map(function (c) {
             return '<li data-check="' + esc(c.key + (c.mode ? ':' + c.mode : '')) + '" data-ok="' + (c.ok ? 'yes' : 'no') + '">' + (c.ok ? '✓ ' : '✗ ') +
@@ -506,10 +506,10 @@
         (w.reassessmentPlan ? '<h3>' + esc(T('recordReassessment')) + ' — plan</h3><div class="prose" dir="auto">' + D.md(w.reassessmentPlan) + '</div>' : '') + '</section>' +
         '<section class="panel"><h3>' + esc(T('reassessment')) + '</h3>' + ((w.reassessments || []).length ? '<ul class="list">' + w.reassessments.map(function (r) {
           return '<li class="small"><strong>' + esc((r.date || '') + ' · ' + (r.questionId || '')) + '</strong> ' + (r.score != null ? r.score + '/' + (r.max || 10) + ' ' : '') + (r.passed != null ? UI.badge(r.passed ? 'Passed' : 'Fail') : '') +
-            ' <span class="badge">' + esc(r.independent ? T('independent') : (r.assistance || T('assisted'))) + '</span>' + (r.source === 'log' ? ' <span class="badge">log</span>' : '') + (r.newScenario === false ? ' <span class="badge">same question</span>' : '') + (r.note ? '<div dir="auto" class="muted">' + esc(r.note) + '</div>' : '') + '</li>';
+            ' <span class="badge">' + esc(r.independent ? T('independent') : (r.assistance || T('assisted'))) + '</span>' + (r.source === 'log' ? ' <span class="badge">' + esc(T('fromLog')) + '</span>' : '') + (r.newScenario === false ? ' <span class="badge">' + esc(T('sameQuestion')) + '</span>' : '') + (r.note ? '<div dir="auto" class="muted">' + esc(r.note) + '</div>' : '') + '</li>';
         }).join('') + '</ul>' : UI.empty(T('none'))) + '</section>' +
         '<section class="panel"><h3>' + esc(T('history')) + '</h3><ul class="list small">' + (w.history || []).map(function (x) { return '<li dir="auto"><span class="muted">' + esc((x.date || '—') + ' · ' + x.type) + '</span> — ' + esc(x.note || '') + '</li>'; }).join('') + '</ul>' +
-        (w.raw ? '<details><summary class="small">Original log section</summary><div class="prose small">' + D.md(w.raw) + '</div></details>' : '') + '</section></div>';
+        (w.raw ? '<details><summary class="small">' + esc(T('originalLogSection')) + '</summary><div class="prose small">' + D.md(w.raw) + '</div></details>' : '') + '</section></div>';
       h += '<aside class="stack"><form class="panel tight" data-form="w-status" data-id="' + esc(id) + '"><h3>' + esc(T('status')) + '</h3><select name="status">' + STATUSES.map(function (s) { return '<option' + (w.status === s ? ' selected' : '') + (s === 'Mastered' && !canMaster ? ' disabled' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
         '<p class="small muted">' + esc(canMaster ? '✓ independent pass on a new question recorded' : T('masteryRule')) + '</p><div class="field"><label>' + esc(T('notes')) + '</label><input type="text" name="note" dir="auto"></div><button type="submit">' + esc(T('save')) + '</button></form>' +
         '<form class="panel tight" data-form="w-edit" data-id="' + esc(id) + '"><h3>' + esc(T('edit')) + '</h3><div class="field"><label>' + esc(T('title')) + '</label><input type="text" name="title" dir="auto" value="' + esc(w.title) + '"></div>' +
