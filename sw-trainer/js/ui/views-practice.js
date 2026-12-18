@@ -278,10 +278,11 @@
     render: function () {
       var st = St(), today = st.today();
       var cards = st.list('flashcards').filter(function (c) { return !c.archived; });
-      var due = cards.filter(function (c) { return !c.due || c.due <= today; }).sort(function (a, b) { return (a.due || '') < (b.due || '') ? -1 : 1; });
+      var cq = UI.cardQueue(), due = cq.queue;
       var cur = due.filter(function (c) { return c.id === flashState.currentId; })[0] || due[0];
       flashState.currentId = cur ? cur.id : null;
-      var h = '<div class="page-head"><div><h1>' + esc(T('flashcards')) + '</h1><p>' + esc(T('dueCards', { n: due.length })) + ' · ' + cards.length + ' total</p></div><button data-act="fc-new">' + esc(T('add')) + '</button></div>';
+      var h = '<div class="page-head"><div><h1>' + esc(T('flashcards')) + '</h1><p data-testid="card-queue" data-due="' + cq.due.length + '" data-new="' + cq.newToday.length + '" data-locked="' + cq.locked + '">' +
+        esc(T('cardsToday', { due: cq.due.length, fresh: cq.newToday.length, locked: cq.locked, total: cards.length })) + '</p></div><button data-act="fc-new">' + esc(T('add')) + '</button></div>';
       if (cur) {
         h += '<section class="panel"><p class="small muted">' + esc(cur.topic || '') + ' · ' + esc(cur.source || '') + '</p><div class="flash-card"><div class="prose" dir="auto"><strong>' + D.md(cur.front) + '</strong></div>';
         if (flashState.showing) h += '<hr class="divider"><div class="prose" dir="auto">' + D.md(cur.back) + '</div>' + (cur.explainAr ? '<div class="rtl prose muted">' + D.md(cur.explainAr) + '</div>' : '') + (cur.example ? '<div class="prose small">' + D.md(cur.example) + '</div>' : '');
@@ -289,9 +290,9 @@
           ['again', 'hard', 'good', 'easy'].map(function (g) { return '<button data-act="fc-grade" data-g="' + g + '"' + (g === 'good' ? ' class="btn-primary"' : '') + '>' + esc(T(g)) + '</button>'; }).join('') :
           '<button class="btn-primary btn-lg" data-act="fc-show">' + esc(T('showAnswer')) + '</button>') + '</div><p class="small muted" style="text-align:center">' + esc(T('selfRatingNote')) + '</p></section>';
       } else h += UI.empty(T('noDue'));
-      h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('allCards')) + '</h2><div class="table-wrap"><table class="data"><thead><tr><th>' + esc(T('front')) + '</th><th>' + esc(T('topic')) + '</th><th>' + esc(T('nextReview')) + '</th><th>Reps</th><th></th></tr></thead><tbody>' +
+      h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('allCards')) + '</h2><div class="table-wrap"><table class="data"><thead><tr><th>' + esc(T('front')) + '</th><th>' + esc(T('topic')) + '</th><th>' + esc(T('day')) + '</th><th>' + esc(T('nextReview')) + '</th><th>' + esc(T('reps')) + '</th><th></th></tr></thead><tbody>' +
         cards.sort(function (a, b) { return (a.due || '') < (b.due || '') ? -1 : 1; }).map(function (c) {
-          return '<tr><td dir="auto">' + esc(c.front.split('\n')[0].slice(0, 90)) + '</td><td>' + esc(c.topic || '') + '</td><td>' + esc(c.due || '') + '</td><td>' + (c.reps || 0) + '</td><td><button class="btn-sm btn-ghost" data-act="fc-archive" data-id="' + esc(c.id) + '">' + esc(T('delete')) + '</button></td></tr>';
+          return '<tr><td dir="auto">' + esc(c.front.split('\n')[0].slice(0, 90)) + '</td><td>' + esc(c.topic || '') + '</td><td>' + esc(c.day ? String(c.day) : '—') + '</td><td>' + esc((c.reps || (c.history || []).length) ? (c.due || '') : T('notStudied')) + '</td><td>' + (c.reps || 0) + '</td><td><button class="btn-sm btn-ghost" data-act="fc-archive" data-id="' + esc(c.id) + '">' + esc(T('delete')) + '</button></td></tr>';
         }).join('') + '</tbody></table></div></section>';
       return h;
     },

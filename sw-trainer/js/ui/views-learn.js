@@ -72,7 +72,7 @@
       var lastCp = st.list('checkpoints').filter(function (c) { return c.type === 'session-end'; }).sort(function (a, b) { return a.updatedAt < b.updatedAt ? 1 : -1; })[0];
       var next = lastCp ? (lastCp.nextAction || '') : (pos.nextActionAr || '');
       var due = st.dueReviews(), today = st.today();
-      var cards = st.list('flashcards').filter(function (c) { return !c.archived && (!c.due || c.due <= today); }).length;
+      var cards = UI.cardQueue().queue.length;
       var ungraded = R.ungradedWritten(st.list('attempts'), function (id) { return st.question(id); }, U.parseISO(today).toISOString()).length;
       var item = todayPractice(s), todayMin = Math.round(BI.app.todayNetMs() / 60000);
       var h = '<div class="page-head"><div><h1>' + esc(T('today')) + '</h1><p>' + esc(today) + ' · ' + esc(UI.sessionLabel(s)) + '</p></div></div>';

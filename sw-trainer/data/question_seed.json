@@ -24799,7 +24799,8 @@
    "explainAr": "الخطأ البشري ← العيب ← الفشل.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 1
   },
   {
    "id": "FC-002",
@@ -24808,7 +24809,8 @@
    "explainAr": "المبادئ السبعة.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 1
   },
   {
    "id": "FC-003",
@@ -24817,7 +24819,8 @@
    "explainAr": "المبدأ الأول عن العيوب غير المكتشفة؛ السابع عن احتياج المستخدم.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 1
   },
   {
    "id": "FC-004",
@@ -24826,7 +24829,8 @@
    "explainAr": "المطابقة مقابل الملاءمة.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 1
   },
   {
    "id": "FC-005",
@@ -24835,7 +24839,8 @@
    "explainAr": "QA للعمليات، الاختبار للمنتج.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 1
   },
   {
    "id": "FC-006",
@@ -24844,7 +24849,8 @@
    "explainAr": "أنشطة الاختبار السبعة.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 2
   },
   {
    "id": "FC-007",
@@ -24853,7 +24859,8 @@
    "explainAr": "التأكيد مقابل الانحدار.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 3
   },
   {
    "id": "FC-008",
@@ -24862,7 +24869,8 @@
    "explainAr": "مستويات الاختبار.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 3
   },
   {
    "id": "FC-009",
@@ -24871,7 +24879,8 @@
    "explainAr": "أنواع المراجعة.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 4
   },
   {
    "id": "FC-010",
@@ -24880,7 +24889,8 @@
    "explainAr": "قيم الحدود.",
    "example": "",
    "topic": "design",
-   "source": "seed"
+   "source": "seed",
+   "day": 6
   },
   {
    "id": "FC-011",
@@ -24889,7 +24899,8 @@
    "explainAr": "قيم الحدود الثلاثية.",
    "example": "",
    "topic": "design",
-   "source": "seed"
+   "source": "seed",
+   "day": 6
   },
   {
    "id": "FC-012",
@@ -24898,7 +24909,8 @@
    "explainAr": "عدد القواعد.",
    "example": "",
    "topic": "design",
-   "source": "seed"
+   "source": "seed",
+   "day": 7
   },
   {
    "id": "FC-013",
@@ -24907,7 +24919,8 @@
    "explainAr": "الفروع تضمن الأسطر.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 9
   },
   {
    "id": "FC-014",
@@ -24916,7 +24929,8 @@
    "explainAr": "بيتحدد من عاملين: الاحتمال (likelihood) والأثر (impact) (5.2.1). في الطريقة الكمية الـrisk level = likelihood × impact، وفي الطريقة النوعية بيتحدد من risk matrix (5.2.3).",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 12
   },
   {
    "id": "FC-015",
@@ -24925,7 +24939,8 @@
    "explainAr": "خطر المنتج مقابل المشروع.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 12
   },
   {
    "id": "FC-016",
@@ -24934,7 +24949,8 @@
    "explainAr": "الشدة مقابل الأولوية.",
    "example": "",
    "topic": "manual",
-   "source": "seed"
+   "source": "seed",
+   "day": 14
   },
   {
    "id": "FC-017",
@@ -24943,7 +24959,8 @@
    "explainAr": "مش متعرف عليك مقابل ممنوع.",
    "example": "",
    "topic": "api",
-   "source": "seed"
+   "source": "seed",
+   "day": 2
   },
   {
    "id": "FC-018",
@@ -24952,7 +24969,8 @@
    "explainAr": "تكرار الطلب نفس الأثر.",
    "example": "",
    "topic": "api",
-   "source": "seed"
+   "source": "seed",
+   "day": 4
   },
   {
    "id": "FC-019",
@@ -24961,7 +24979,8 @@
    "explainAr": "قبل التجميع مقابل بعده.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 21
   },
   {
    "id": "FC-020",
@@ -24970,7 +24989,8 @@
    "explainAr": "استخدم IS NULL.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 21
   },
   {
    "id": "FC-021",
@@ -24979,7 +24999,8 @@
    "explainAr": "كل صفوف الشمال.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 22
   },
   {
    "id": "FC-022",
@@ -24988,7 +25009,8 @@
    "explainAr": "قالب مقابل نسخة.",
    "example": "",
    "topic": "java",
-   "source": "seed"
+   "source": "seed",
+   "day": 41
   },
   {
    "id": "FC-023",
@@ -24997,7 +25019,8 @@
    "explainAr": "إخفاء الحالة.",
    "example": "",
    "topic": "java",
-   "source": "seed"
+   "source": "seed",
+   "day": 42
   },
   {
    "id": "FC-024",
@@ -25006,7 +25029,8 @@
    "explainAr": "المرجع مقابل المحتوى.",
    "example": "",
    "topic": "java",
-   "source": "seed"
+   "source": "seed",
+   "day": 36
   },
   {
    "id": "FC-025",
@@ -25015,7 +25039,8 @@
    "explainAr": "التحميل الزائد مقابل إعادة التعريف.",
    "example": "",
    "topic": "java",
-   "source": "seed"
+   "source": "seed",
+   "day": 41
   },
   {
    "id": "FC-026",
@@ -25024,7 +25049,8 @@
    "explainAr": "الـidempotency حاجة والـcache حاجة تانية.",
    "example": "",
    "topic": "api",
-   "source": "seed"
+   "source": "seed",
+   "day": 4
   },
   {
    "id": "FC-027",
@@ -25033,7 +25059,8 @@
    "explainAr": "السيرفر بيحط حد للحجم.",
    "example": "",
    "topic": "api",
-   "source": "seed"
+   "source": "seed",
+   "day": 1
   },
   {
    "id": "FC-028",
@@ -25042,7 +25069,8 @@
    "explainAr": "عدّيت حد الطلبات.",
    "example": "",
    "topic": "api",
-   "source": "seed"
+   "source": "seed",
+   "day": 9
   },
   {
    "id": "FC-029",
@@ -25051,7 +25079,8 @@
    "explainAr": "رد غلط / الخدمة مش متاحة / مفيش رد في الوقت.",
    "example": "",
    "topic": "api",
-   "source": "seed"
+   "source": "seed",
+   "day": 9
   },
   {
    "id": "FC-030",
@@ -25060,7 +25089,8 @@
    "explainAr": "اتعمل جديد / نجح من غير body.",
    "example": "",
    "topic": "api",
-   "source": "seed"
+   "source": "seed",
+   "day": 3
   },
   {
    "id": "FC-031",
@@ -25069,7 +25099,8 @@
    "explainAr": "الشروحات دي قديمة.",
    "example": "",
    "topic": "automation",
-   "source": "seed"
+   "source": "seed",
+   "day": 56
   },
   {
    "id": "FC-032",
@@ -25078,7 +25109,8 @@
    "explainAr": "exception مقابل list فاضية.",
    "example": "",
    "topic": "automation",
-   "source": "seed"
+   "source": "seed",
+   "day": 58
   },
   {
    "id": "FC-033",
@@ -25087,7 +25119,8 @@
    "explainAr": "شباك واحد مقابل الـsession كلها.",
    "example": "",
    "topic": "automation",
-   "source": "seed"
+   "source": "seed",
+   "day": 56
   },
   {
    "id": "FC-034",
@@ -25096,7 +25129,8 @@
    "explainAr": "الـproperty مقابل الـattribute.",
    "example": "",
    "topic": "automation",
-   "source": "seed"
+   "source": "seed",
+   "day": 58
   },
   {
    "id": "FC-035",
@@ -25105,7 +25139,8 @@
    "explainAr": "لازم assertAll().",
    "example": "",
    "topic": "automation",
-   "source": "seed"
+   "source": "seed",
+   "day": 61
   },
   {
    "id": "FC-036",
@@ -25114,7 +25149,8 @@
    "explainAr": "من الأوسع للأضيق وبالعكس.",
    "example": "",
    "topic": "automation",
-   "source": "seed"
+   "source": "seed",
+   "day": 61
   },
   {
    "id": "FC-037",
@@ -25123,7 +25159,8 @@
    "explainAr": "العنصر اتشال، دوّر عليه تاني.",
    "example": "",
    "topic": "automation",
-   "source": "seed"
+   "source": "seed",
+   "day": 59
   },
   {
    "id": "FC-038",
@@ -25132,7 +25169,8 @@
    "explainAr": "يفشل ← ينجح ← تحسين.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 3
   },
   {
    "id": "FC-039",
@@ -25141,7 +25179,8 @@
    "explainAr": "توقع العيوب مقابل الاستكشاف المتزامن.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 9
   },
   {
    "id": "FC-040",
@@ -25150,7 +25189,8 @@
    "explainAr": "في الـglossary مرادف للـsmoke، وفي الشركات غالبًا فحص ضيق لإصلاح معين. اسأل فريقك.",
    "example": "",
    "topic": "manual",
-   "source": "seed"
+   "source": "seed",
+   "day": 3
   },
   {
    "id": "FC-041",
@@ -25159,7 +25199,8 @@
    "explainAr": "الاختبار بيثبت وجود العيوب، مش عدم وجودها.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 1
   },
   {
    "id": "FC-042",
@@ -25168,7 +25209,8 @@
    "explainAr": "عند الشركة مقابل عند المستخدم.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 3
   },
   {
    "id": "FC-043",
@@ -25177,7 +25219,8 @@
    "explainAr": "الـQA للعمليات، والاختبار للمنتج.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 1
   },
   {
    "id": "FC-044",
@@ -25186,7 +25229,8 @@
    "explainAr": "شامل الحدين.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 21
   },
   {
    "id": "FC-045",
@@ -25195,7 +25239,8 @@
    "explainAr": "الشكل مقابل القيم.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 24
   },
   {
    "id": "FC-046",
@@ -25204,7 +25249,8 @@
    "explainAr": "تاني أعلى قيمة.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 25
   },
   {
    "id": "FC-047",
@@ -25213,7 +25259,8 @@
    "explainAr": "r=4، w=2، x=1.",
    "example": "",
    "topic": "foundations",
-   "source": "seed"
+   "source": "seed",
+   "day": 27
   },
   {
    "id": "FC-048",
@@ -25222,7 +25269,8 @@
    "explainAr": "متابعة الـlog لايف.",
    "example": "",
    "topic": "foundations",
-   "source": "seed"
+   "source": "seed",
+   "day": 27
   },
   {
    "id": "FC-049",
@@ -25231,7 +25279,8 @@
    "explainAr": "إنت مين مقابل مسموحلك بإيه.",
    "example": "",
    "topic": "foundations",
-   "source": "seed"
+   "source": "seed",
+   "day": 29
   },
   {
    "id": "FC-050",
@@ -25240,7 +25289,8 @@
    "explainAr": "اللي بيتعالج مقابل اللي مش بيتعالج.",
    "example": "",
    "topic": "java",
-   "source": "seed"
+   "source": "seed",
+   "day": 51
   },
   {
    "id": "FC-051",
@@ -25249,7 +25299,8 @@
    "explainAr": "بيحافظ على ترتيب الإضافة.",
    "example": "",
    "topic": "java",
-   "source": "seed"
+   "source": "seed",
+   "day": 52
   },
   {
    "id": "FC-052",
@@ -25258,7 +25309,8 @@
    "explainAr": "الـSTLC اسم شائع، والـISTQB ليه 7 أنشطة.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 2
   },
   {
    "id": "FC-053",
@@ -25267,7 +25319,8 @@
    "explainAr": "فين، وإيه، وإزاي.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 3
   },
   {
    "id": "FC-054",
@@ -25276,7 +25329,8 @@
    "explainAr": "الـwhite-box في كل المستويات.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 3
   },
   {
    "id": "FC-055",
@@ -25285,7 +25339,8 @@
    "explainAr": "الفرق في المرجع، مش في تشغيل الكود.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 4
   },
   {
    "id": "FC-056",
@@ -25294,7 +25349,8 @@
    "explainAr": "4 تكنيكات بس في v4.0.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 6
   },
   {
    "id": "FC-057",
@@ -25303,7 +25359,8 @@
    "explainAr": "SQL Server بيقبل NULL واحدة بس.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 21
   },
   {
    "id": "FC-058",
@@ -25312,7 +25369,8 @@
    "explainAr": "بيختلف حسب الـDBMS.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 24
   },
   {
    "id": "FC-059",
@@ -25321,7 +25379,8 @@
    "explainAr": "مفيش ترتيب من غير ORDER BY.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 22
   },
   {
    "id": "FC-060",
@@ -25330,7 +25389,8 @@
    "explainAr": "NULL واحدة بتخلي NOT IN ميرجّعش ولا صف.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 23
   },
   {
    "id": "FC-061",
@@ -25339,7 +25399,8 @@
    "explainAr": "التساوي هو اللي بيفرق بينهم.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 25
   },
   {
    "id": "FC-062",
@@ -25348,7 +25409,8 @@
    "explainAr": "اطرح سنة لو عيد الميلاد لسه مجاش.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 25
   },
   {
    "id": "FC-063",
@@ -25357,7 +25419,8 @@
    "explainAr": "بتقرا بيانات ممكن تترجع.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 24
   },
   {
    "id": "FC-064",
@@ -25366,7 +25429,8 @@
    "explainAr": "ترجمة الـsyntax لـSQL Server.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 21
   },
   {
    "id": "FC-065",
@@ -25375,7 +25439,8 @@
    "explainAr": "الـORDER BY جوه OVER هو اللي بيعمل running total.",
    "example": "",
    "topic": "sql",
-   "source": "seed"
+   "source": "seed",
+   "day": 25
   },
   {
    "id": "FC-066",
@@ -25384,7 +25449,8 @@
    "explainAr": "المحاكاة مش جهاز حقيقي، واكتب إنها emulated.",
    "example": "",
    "topic": "nonfunctional",
-   "source": "seed"
+   "source": "seed",
+   "day": 84
   },
   {
    "id": "FC-067",
@@ -25393,7 +25459,8 @@
    "explainAr": "الـPATCH مش idempotent بالتعريف.",
    "example": "",
    "topic": "api",
-   "source": "seed"
+   "source": "seed",
+   "day": 4
   },
   {
    "id": "FC-068",
@@ -25402,7 +25469,8 @@
    "explainAr": "15 دقيقة للـDevelopers، والشكل هم اللي بيختاروه.",
    "example": "",
    "topic": "engineering",
-   "source": "seed"
+   "source": "seed",
+   "day": 32
   },
   {
    "id": "FC-069",
@@ -25411,7 +25479,8 @@
    "explainAr": "Jira فيه Priority جاهز، والـSeverity بيتضاف كـcustom field.",
    "example": "",
    "topic": "manual",
-   "source": "seed"
+   "source": "seed",
+   "day": 14
   },
   {
    "id": "FC-070",
@@ -25420,7 +25489,8 @@
    "explainAr": "شكلين: سيناريو أو قواعد.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 10
   },
   {
    "id": "FC-071",
@@ -25429,7 +25499,8 @@
    "explainAr": "Card وConversation وConfirmation.",
    "example": "",
    "topic": "ctfl",
-   "source": "seed"
+   "source": "seed",
+   "day": 10
   }
  ],
  "practice": {

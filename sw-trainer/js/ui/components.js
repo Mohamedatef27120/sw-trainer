@@ -436,6 +436,12 @@
     return lines.join('\n');
   }
 
-  BI.ui = { subjectName: subjectName, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
+  /** Today's flashcards: due reviews plus new cards the curriculum has reached (rules.cardQueue). */
+  function cardQueue() {
+    var st = St();
+    return R.cardQueue(st.list('flashcards'), { today: st.today(), currentDay: currentSession().day, limit: st.settings().newCardsPerDay });
+  }
+
+  BI.ui = { subjectName: subjectName, cardQueue: cardQueue, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
     qaStart: qaStart, qaRender: qaRender, chatBridge: chatBridge, backupReminder: backupReminder, backupState: backupState, hasLearnerData: hasLearnerData, openQuestionGen: openQuestionGen, copyText: copyText, attemptBridge: attemptBridge, qaState: function (i) { return QA[i]; }, evidenceList: evidenceList, openTcEditor: openTcEditor, nextTcId: nextTcId, resultTable: resultTable };
 })(typeof self !== 'undefined' ? self : this);

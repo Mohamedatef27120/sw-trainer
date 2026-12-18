@@ -911,6 +911,11 @@ def main():
     practice["tasks"] = list(extra.PRACTICE["tasks"]) + v4.tasks(extra._t)
     flash = [{"id": f"FC-{i + 1:03d}", "front": f, "back": b, "explainAr": a, "example": "", "topic": t, "source": "seed"}
              for i, (f, b, a, t) in enumerate(cards)]
+    fc_days = v6.flashcard_days()                 # v6: cards unlock on the day their topic is taught
+    assert set(fc_days) == {f["id"] for f in flash}, "every content flashcard needs a curriculum day"
+    for f in flash:
+        assert 1 <= fc_days[f["id"]] <= 100, f["id"]
+        f["day"] = fc_days[f["id"]]
     ids = [x["id"] for x in questions]
     assert len(ids) == len(set(ids)), "duplicate question ids"
     for x in questions:

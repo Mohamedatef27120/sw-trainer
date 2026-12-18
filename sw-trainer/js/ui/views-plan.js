@@ -175,6 +175,7 @@
         '<div class="field"><label>Language / اللغة</label><select name="lang"><option value="ar"' + (s.lang === 'ar' ? ' selected' : '') + '>العربية</option><option value="en"' + (s.lang === 'en' ? ' selected' : '') + '>English</option></select></div>' +
         '<div class="field"><label>' + esc(T('theme')) + '</label><select name="theme">' + ['auto', 'light', 'dark'].map(function (x) { return '<option value="' + x + '"' + (s.theme === x ? ' selected' : '') + '>' + esc(T(x)) + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label>' + esc(T('round')) + '</label><input type="number" name="round" min="1" max="9" value="' + s.round + '"></div>' +
+        '<div class="field"><label for="pref-newcards">' + esc(T('newCardsPerDay')) + '</label><input id="pref-newcards" type="number" name="newCardsPerDay" min="1" max="50" value="' + (s.newCardsPerDay || 10) + '"></div>' +
         '<div class="field"><label>' + esc(T('shoplabUrl')) + '</label><input type="text" name="shoplabUrl" class="ltr" value="' + esc(s.shoplabUrl) + '"></div>' +
         '<fieldset class="field full" style="border:0;padding:0"><legend><label>' + esc(T('restDays')) + '</label></legend><div class="row">' + DAYS.map(function (d) { return '<label class="check"><input type="checkbox" name="restDays" data-multi="1" value="' + d[0] + '"' + (s.restDays.indexOf(+d[0]) >= 0 ? ' checked' : '') + '> ' + esc(d[1]) + '</label>'; }).join('') + '</div><div class="hint">Reviews due on a rest day move to the next study day.</div></fieldset>' +
         '</div><button class="btn-primary" type="submit">' + esc(T('save')) + '</button></form>';
@@ -243,7 +244,7 @@
         var f = D.formData(form);
         var rest = (f.restDays || []).map(Number);
         if (rest.length > 3) return D.toast('Max 3 rest days', 'bad');
-        return St().setSettings({ lang: f.lang, theme: f.theme, round: clamp(f.round, 1, 9, 2), shoplabUrl: /^https?:\/\//.test(f.shoplabUrl) ? f.shoplabUrl : 'http://127.0.0.1:8765', restDays: rest })
+        return St().setSettings({ lang: f.lang, theme: f.theme, round: clamp(f.round, 1, 9, 2), newCardsPerDay: clamp(f.newCardsPerDay, 1, 50, 10), shoplabUrl: /^https?:\/\//.test(f.shoplabUrl) ? f.shoplabUrl : 'http://127.0.0.1:8765', restDays: rest })
           .then(function () { BI.app.applyPrefs(); BI.app.rerenderShell(); D.toast(T('saved'), 'ok'); });
       },
       reset: function (form) {

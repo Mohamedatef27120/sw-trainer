@@ -87,7 +87,11 @@
     options: ['Options (one per line, A–D)', 'الاختيارات (سطر لكل اختيار A–D)'], correctOption: ['Correct option', 'الاختيار الصح'],
     bankCount: ['{n} questions in the bank (seeded and imported — not a claim of a complete bank)', '{n} سؤال في البنك (مكتوبة ومستوردة، ومش بنك كامل)'],
     showAnswer: ['Show answer', 'اعرض الإجابة'], again: ['Again', 'تاني'], hard: ['Hard', 'صعب'], good: ['Good', 'كويس'], easy: ['Easy', 'سهل'],
-    dueCards: ['{n} cards due', '{n} بطاقة مستحقة'], selfRatingNote: ['Self-rating schedules reviews only; it is not mastery evidence.', 'التقييم الذاتي بيرتّب المراجعات بس، ومش دليل إتقان.'],
+    dueCards: ['{n} cards due', '{n} بطاقة مستحقة'],
+    cardsToday: ['Today: {due} to review and {fresh} new · {locked} unlock later in the course · {total} cards in all',
+      'النهارده: {due} مراجعة و{fresh} جديدة · {locked} هيتفتحوا بعدين مع المنهج · إجمالي {total} بطاقة'],
+    newCardsPerDay: ['New flashcards per day', 'بطاقات جديدة في اليوم'],
+    reps: ['Reviews', 'مرات المراجعة'], notStudied: ['Not studied yet', 'لسه متذاكرتش'], selfRatingNote: ['Self-rating schedules reviews only; it is not mastery evidence.', 'التقييم الذاتي بيرتّب المراجعات بس، ومش دليل إتقان.'],
     front: ['Front (question/term)', 'الوجه (سؤال/مصطلح)'], backSide: ['Back (answer)', 'الظهر (الإجابة)'], allCards: ['All cards', 'كل البطاقات'],
     // labs, TC, bugs
     labStatus: ['Lab status', 'حالة المعمل'], sqlNotebook: ['SQL notebook', 'دفتر SQL'], apiLog: ['API log', 'سجل الـAPI'], shoplabHow: ['Run ShopLab', 'تشغيل ShopLab'],

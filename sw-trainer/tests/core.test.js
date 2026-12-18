@@ -508,3 +508,25 @@ test('English writing tasks use the chat-feedback flow with a writing rubric; sp
     assert.ok(content.days.some(x => x.day === d.day), d.id + ' day');
   });
 });
+
+test('flashcards unlock with the curriculum and at most N new cards a day; reviews always come back', () => {
+  const content = (() => { const sb = { window: {} }; require('vm').runInNewContext(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'content.js'), 'utf8'), sb); return sb.window.BI_CONTENT; })();
+  assert.ok(content.flashcards.every(f => f.day >= 1 && f.day <= 100), 'every content card has a curriculum day');
+  const fresh = content.flashcards.map(f => Object.assign({}, f, { due: '2026-12-18', reps: 0, history: [] }));
+  const day1 = rules.cardQueue(fresh, { today: '2026-12-18', currentDay: 1, limit: 10 });
+  assert.ok(day1.queue.length <= 10 && day1.queue.length > 0, 'day 1 shows a few cards, not all 71: ' + day1.queue.length);
+  assert.ok(day1.queue.every(c => c.day === 1));
+  assert.ok(day1.locked >= 60);
+  const day25 = rules.cardQueue(fresh, { today: '2026-12-18', currentDay: 25, limit: 10 });
+  assert.equal(day25.newToday.length, 10, 'capped at 10 new');
+  assert.ok(day25.waiting > 0);
+  // cards first studied today use up the daily allowance; due reviews are never capped
+  const studied = fresh.map((c, i) => i < 4 ? Object.assign({}, c, { reps: 1, history: [{ date: '2026-12-18', grade: 'good' }], due: '2026-12-19' }) : c);
+  assert.equal(rules.cardQueue(studied, { today: '2026-12-18', currentDay: 25, limit: 10 }).newToday.length, 6);
+  const dueBack = fresh.map((c, i) => i < 30 ? Object.assign({}, c, { reps: 2, history: [{ date: '2026-12-01', grade: 'good' }], due: '2026-12-10' }) : c);
+  assert.equal(rules.cardQueue(dueBack, { today: '2026-12-18', currentDay: 1, limit: 10 }).due.length, 30, 'reviews of locked days still come back');
+  const again = Object.assign({}, fresh[0], { reps: 0, history: [{ date: '2026-12-17', grade: 'again' }], due: '2026-12-18' });
+  assert.equal(rules.cardQueue([again], { today: '2026-12-18', currentDay: 1 }).due.length, 1, "'again' makes a review card, not a new one");
+  const mine = { id: 'FC-U-1', source: 'learner', front: 'x', back: 'y', reps: 0, history: [] };
+  assert.equal(rules.cardQueue([mine], { today: '2026-12-18', currentDay: 1, limit: 0 }).queue.length, 1, "the learner's own cards are never held back");
+});

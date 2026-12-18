@@ -5,7 +5,7 @@
   var U = BI.util, R = BI.rules, IM = BI.importer, LP = BI.logparser, EX = BI.exporters;
   var SEED_VERSION = 'seed-2026-12-17-v5';
   var DEFAULT_SETTINGS = { id: 'settings', lang: 'ar', theme: 'auto', restDays: [5, 6], round: 2, dailyMinutes: 180, weeklyMinutes: 900,
-    pomodoroFocus: 50, pomodoroBreak: 10, pomodoroEnabled: false, shoplabUrl: 'http://127.0.0.1:8765' };
+    pomodoroFocus: 50, pomodoroBreak: 10, pomodoroEnabled: false, shoplabUrl: 'http://127.0.0.1:8765', newCardsPerDay: 10 };
 
   var C = null;          // content
   var backend = null;
@@ -60,7 +60,7 @@
     // Corrected card text reaches cards from earlier content versions. Only content fields change; due date, ease, reps,
     // history and archived stay. A studied card has lost its 'seeded' flag (put() drops it), so the test is the id:
     // content cards keep their FC-NNN id; learner cards are FC-U-… with source 'learner' and are never touched.
-    var FC_FIELDS = ['front', 'back', 'explainAr', 'example', 'topic'];
+    var FC_FIELDS = ['front', 'back', 'explainAr', 'example', 'topic', 'day'];
     var corrected = (C.flashcards || []).map(function (f) {
       var s = S.flashcards[f.id];
       if (!s || s.source === 'learner' || /^FC-U-/.test(s.id)) return null;

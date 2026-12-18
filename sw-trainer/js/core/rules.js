@@ -52,6 +52,29 @@
     return c;
   }
 
+  /**
+   * Flashcards for today. Studied cards come back when due. New content cards unlock on the curriculum day of their
+   * topic, at most `limit` new cards per day (cards first studied today count). The learner's own cards are never held back.
+   * o: { today, currentDay, limit }
+   */
+  var NEW_CARDS_PER_DAY = 10;
+  function cardQueue(cards, o) {
+    o = o || {};
+    var today = o.today, limit = o.limit == null ? NEW_CARDS_PER_DAY : o.limit, day = o.currentDay || 1;
+    var live = (cards || []).filter(function (c) { return !c.archived; });
+    var isNew = function (c) { return !(c.reps > 0) && !(c.history || []).length; };
+    var mine = function (c) { return c.source === 'learner' || /^FC-U-/.test(c.id || ''); };
+    var firstToday = live.filter(function (c) { return (c.history || []).length && c.history[0].date === today; }).length;
+    var due = live.filter(function (c) { return !isNew(c) && (!c.due || c.due <= today); })
+      .sort(function (a, b) { return (a.due || '') < (b.due || '') ? -1 : (a.due || '') > (b.due || '') ? 1 : (a.id < b.id ? -1 : 1); });
+    var own = live.filter(function (c) { return isNew(c) && mine(c); });
+    var fresh = live.filter(function (c) { return isNew(c) && !mine(c) && (c.day || 1) <= day; })
+      .sort(function (a, b) { return ((a.day || 1) - (b.day || 1)) || (a.id < b.id ? -1 : 1); });
+    var newToday = fresh.slice(0, Math.max(0, limit - firstToday));
+    return { due: due, newToday: newToday.concat(own), queue: due.concat(newToday, own),
+      waiting: fresh.length - newToday.length, locked: live.filter(function (c) { return isNew(c) && !mine(c) && (c.day || 1) > day; }).length };
+  }
+
   // ------------------------------------------------------------ timer (net study time only)
   function newTimer() { return { status: 'idle', mode: 'focus', startedAt: null, accumulatedMs: 0, breakMs: 0, segmentStart: null, sessionId: null, pomodoro: null }; }
   function elapsedFocusMs(t, now) {
@@ -238,7 +261,7 @@
 
   return {
     isStudyDay: isStudyDay, nextStudyDay: nextStudyDay, reviewDates: reviewDates, reviewState: reviewState, REVIEW_OFFSETS: REVIEW_OFFSETS,
-    scheduleCard: scheduleCard,
+    scheduleCard: scheduleCard, cardQueue: cardQueue, NEW_CARDS_PER_DAY: NEW_CARDS_PER_DAY,
     newTimer: newTimer, elapsedFocusMs: elapsedFocusMs, elapsedBreakMs: elapsedBreakMs, timerStart: timerStart, timerPause: timerPause,
     timerResume: timerResume, timerSwitch: timerSwitch, timerEnd: timerEnd,
     validateTestCaseStatus: validateTestCaseStatus, validateTestCase: validateTestCase, validateBug: validateBug,

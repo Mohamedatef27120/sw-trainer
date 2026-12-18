@@ -59,6 +59,10 @@ def main():
         check("Today is the default screen with step, reviews and one practice item",
               all(pg.locator(f"[data-testid={t_}]").count() == 1 for t_ in ("today-step", "today-reviews", "today-practice"))
               and pg.get_attribute("[data-testid=today-practice]", "data-kind") in ("lab", "ext", "question"))
+        goto(pg, "flashcards")
+        q_due, q_new, q_locked = (int(pg.get_attribute("[data-testid=card-queue]", a)) for a in ("data-due", "data-new", "data-locked"))
+        check("day 1 shows a few flashcards, not all 71; later topics unlock with the course",
+              q_due == 0 and 0 < q_new <= 10 and q_locked >= 60 and pg.evaluate("BI.ui.cardQueue().queue.length") == q_new, f"due={q_due} new={q_new} locked={q_locked}")
 
         # content correction: an old seeded FC-014 gets the corrected text; due date, reps and history stay
         pg.evaluate("""() => { const c = BI.store.get('flashcards', 'FC-014');

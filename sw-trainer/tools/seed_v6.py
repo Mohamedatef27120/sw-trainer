@@ -56,6 +56,23 @@ def check_more(questions):
     return True
 
 
+# Curriculum day on which each content flashcard's topic is taught (anchored on the questions of the same topic).
+FLASHCARD_DAYS = {
+    "FC-001": 1, "FC-002": 1, "FC-003": 1, "FC-004": 1, "FC-005": 1, "FC-006": 2, "FC-007": 3, "FC-008": 3, "FC-009": 4,
+    "FC-010": 6, "FC-011": 6, "FC-012": 7, "FC-013": 9, "FC-014": 12, "FC-015": 12, "FC-016": 14, "FC-017": 2, "FC-018": 4,
+    "FC-019": 21, "FC-020": 21, "FC-021": 22, "FC-022": 41, "FC-023": 42, "FC-024": 36, "FC-025": 41, "FC-026": 4, "FC-027": 1,
+    "FC-028": 9, "FC-029": 9, "FC-030": 3, "FC-031": 56, "FC-032": 58, "FC-033": 56, "FC-034": 58, "FC-035": 61, "FC-036": 61,
+    "FC-037": 59, "FC-038": 3, "FC-039": 9, "FC-040": 3, "FC-041": 1, "FC-042": 3, "FC-043": 1, "FC-044": 21, "FC-045": 24,
+    "FC-046": 25, "FC-047": 27, "FC-048": 27, "FC-049": 29, "FC-050": 51, "FC-051": 52, "FC-052": 2, "FC-053": 3, "FC-054": 3,
+    "FC-055": 4, "FC-056": 6, "FC-057": 21, "FC-058": 24, "FC-059": 22, "FC-060": 23, "FC-061": 25, "FC-062": 25, "FC-063": 24,
+    "FC-064": 21, "FC-065": 25, "FC-066": 84, "FC-067": 4, "FC-068": 32, "FC-069": 14, "FC-070": 10, "FC-071": 10,
+}
+
+
+def flashcard_days():
+    return dict(FLASHCARD_DAYS)
+
+
 def build(q, kp, opts):
     questions = [V5.ctfl_question(q, opts, it) for it in MORE.ITEMS]
     check_more(questions)
