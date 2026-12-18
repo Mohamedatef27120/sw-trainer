@@ -1,9 +1,9 @@
 # نتايج الاختبارات (2026-12-18، تحديث v7)
 
-- الاختبارات اتشغلت على **نسخة معزولة**: `git clone` جديد من commit `a59e0cc` (آخر commit فيه كود) في فولدر مؤقت، ومن غير أي بيانات شخصية ولا الـPDFs.
+- الاختبارات اتشغلت على **نسخة معزولة**: `git clone` جديد من commit `eb06edf` (آخر commit فيه كود) في فولدر مؤقت، ومن غير أي بيانات شخصية ولا الـPDFs.
 - الـE2E اتشغل **مرتين ورا بعض** على نفس النسخة، وعدّى المرتين.
 - نفس الـcommit اتشغل على **GitHub Actions** (Ubuntu وChrome وgcc/g++)، وكل الخطوات عدّت: <https://github.com/Mohamedatef27120/sw-trainer/actions/runs/50256534290>
-- الأرقام تحت حقيقية من التشغيلين دول.
+- الأرقام تحت حقيقية من التشغيلين دول. أرقام الـcommits في الملف ده هي الأرقام الجديدة، بعد تنضيف الـhistory من الـPDFs (2026-12-18). المحتوى نفسه متغيرش، وصفحات تشغيلات GitHub بتعرض الأرقام القديمة.
 
 ## النتيجة
 
@@ -35,6 +35,12 @@
   - خطوات الـworkflow اتشغلت محليًا وطلّعت فولدر حجمه 2.6 MB.
   - الفولدر ده اتقدم من فولدر فرعي زي GitHub Pages بالظبط: التطبيق فتح، والـservice worker اشتغل، والمكتبة قالت إن الـPDFs مش موجودة، وسؤال C++ ظهر، والتطبيق فتح من غير نت، ومفيش أخطاء JavaScript.
 
+## تنضيف الـhistory (بعد موافقتك)
+
+- قبل الـforce push اتأكدنا من الـhistory الجديد: 30 commit زي ما هما، ونفس الـsubject والتاريخ لكل commit، وآخر commit محتواه مطابق للنسخة المنشورة بالظبط.
+- ومفيش أي ملف PDF في أي commit، وكل نسخ `sources_text.js` هي الملف الفاضي، وجملة إجابتك القديمة مش موجودة في أي commit.
+- كل الـcommits باسمك (`Mohamedatef27120`)، ومفيش أي `Co-authored-by`. وصفحة الـcontributors على GitHub فيها اسمك بس.
+
 ## اللي فشل وقت التطوير واتصلح قبل الـpush
 
 | Failure | Cause | Fix |
@@ -50,7 +56,6 @@
 
 | Not executed | Why |
 |---|---|
-| Purging the PDFs from the git history | Needs a force push of `main` and `wip/questions-v2`; the auto-mode safety check stops it until you approve it explicitly (see `CHANGES.md` v7) |
 | Publishing to GitHub Pages | Your decision; the workflow only runs when you start it |
 | C/C++ answers with Windows compilers (MSVC, MinGW) | Checked with gcc/g++ 13 on Linux only; the questions avoid compiler-specific behaviour (int size, padding, byte order) |
 | Leak detection for the C/C++ snippets | LeakSanitizer did not report in this sandbox; every snippet that allocates also frees (checked by reading) |
@@ -65,5 +70,5 @@
 
 ## التشغيلات اللي قبله
 
-- **v6 (2026-12-18، commit `a48013e` قبل تنضيف الـPDFs):** Unit 80 (79 pass، 1 skipped)، وPython 18/18، وE2E 118/118 مرتين ومرة على GitHub.
-- **v5 (2026-12-18، commit `c32f95d`):** Unit 58 (57 pass، 1 skipped)، وServer 8/8، وSQL 8/8، وJava 1/1، وE2E 97/97 مرتين.
+- **v6 (2026-12-18، commit `6764274` قبل تنضيف الـPDFs):** Unit 80 (79 pass، 1 skipped)، وPython 18/18، وE2E 118/118 مرتين ومرة على GitHub.
+- **v5 (2026-12-18، commit `d72272c`):** Unit 58 (57 pass، 1 skipped)، وServer 8/8، وSQL 8/8، وJava 1/1، وE2E 97/97 مرتين.

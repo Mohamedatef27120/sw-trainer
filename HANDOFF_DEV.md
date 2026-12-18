@@ -10,7 +10,7 @@
 
 The learner answered the three open decisions and asked for everything to be finished while they were busy.
 
-1. **Third-party PDFs: remove them from the public repo.** Done in the current tree (`422c3c9`): the five PDFs are untracked (`sources/` is ignored except its README), public builds write a stub `data/sources_text.js` and an empty `sources` list, the local server lists the learner's own PDFs at `/api/sources`, and CI refuses any tracked PDF or extracted text. Purging them from the **history** needs a force push of `main` and `wip/questions-v2`; the first attempt was blocked by the auto-mode safety check pending the owner's explicit approval. A full bundle of the old history is kept outside the repo. The same rewrite can also drop the 5-word answer fragment in old `tests/e2e_test.py` versions (LIMITATIONS item 4). See `reports/CHANGES.md` (v7) for the outcome.
+1. **Third-party PDFs: remove them from the public repo.** Done in the current tree (`b1f85e9`): the five PDFs are untracked (`sources/` is ignored except its README), public builds write a stub `data/sources_text.js` and an empty `sources` list, the local server lists the learner's own PDFs at `/api/sources`, and CI refuses any tracked PDF or extracted text. The **history** was then rewritten with the owner's explicit approval (filter-branch: PDFs dropped, every `sources_text.js` replaced by the stub, and the 5-word answer fragment removed from old `tests/e2e_test.py` versions) and force-pushed to `main` and `wip/questions-v2`; 30 commits kept, all authored by the owner, tip tree unchanged, so every commit ID changed. A full bundle of the old history is kept outside the repo, never published.
 2. **C/C++: prepare.** The Java-only rule was set by the learner and changed by the learner on 2026-12-18. `tools/seed_v7.py` + `tools/v7/` add the `cpp` subject: 13 lessons following ITI's pre-interview MaharaTech courses (C CH01–CH11, C++ OOP CH01–CH08; outlines checked 2026-12-18), 99 MCQs (89 code questions in `tools/v7/cpp_code.py`), 12 interview questions, 29 flashcards (FC-072…FC-100), all on content days 36–55 with no extra hours. `tests/test_cpp_answers.py` compiles and runs every snippet and lesson example with gcc/g++ and the UB/address sanitizers; "Compilation error" answers are matched against the compiler message. Exam mode `cpp` (admission practice, MCQ, 20 per full set); `cpp` added to the ITI interview practice; Java-week block pages show the day's C/C++ lesson.
 3. **Phone: what to do?** Advice given (stay local unless you will study on the phone; then publish only the app). `.github/workflows/pages.yml` publishes only the app folder and runs only by `workflow_dispatch` after the owner sets Pages → Source: GitHub Actions. Nothing was published. Steps in `sw-trainer/docs/HOSTING_AND_PHONE.md`.
 
@@ -31,10 +31,10 @@ The learner asked for an honest score (70/100 after measuring) and then for ever
 8. **Translation:** remaining English UI text moved to `i18n.js` (763 keys); `tests/i18n.test.js` fails on duplicate keys. Real bug fixed: the coach hint named `START_ACADEMY.bat`.
 9. **Accessibility:** `BI.dom.linkLabels()` + a MutationObserver link every `<label>` to its field on each render; filter selects carry `aria-label`; long names wrap in lists. E2E checks 28 routes × 2 widths + 3 dialogs.
 10. **Install and offline:** `manifest.webmanifest`, `icons/`, `sw.js` (network first; never `/api/` or `/sources/`; registered only on https or localhost). Hosting is the learner's decision: `sw-trainer/docs/HOSTING_AND_PHONE.md`. Nothing was deployed.
-11. **CI:** `.github/workflows/tests.yml` (privacy guard, rebuild comparison, node, Python server/SQL/Java, E2E in Chrome). Green on `05b06a4` and on `a48013e`.
+11. **CI:** `.github/workflows/tests.yml` (privacy guard, rebuild comparison, node, Python server/SQL/Java, E2E in Chrome). Green on `670e9ed` and on `6764274`.
 
 - **Seed version:** `seed-2026-12-18-v6`.
-- **Tests (isolated clone of `a48013e`, and GitHub Actions on the same commit):** unit 80 = 79 pass + 1 skipped, Python 18/18 (server 9, SQL 8, Java 1), E2E 118/118 (twice locally, once in CI). Details in `reports/TEST_RESULTS.md`.
+- **Tests (isolated clone of `6764274`, and GitHub Actions on the same commit):** unit 80 = 79 pass + 1 skipped, Python 18/18 (server 9, SQL 8, Java 1), E2E 118/118 (twice locally, once in CI). Details in `reports/TEST_RESULTS.md`.
 - **Not decided by me (the learner's call):** making the repo private, C/C++ preparation, hosting for the phone.
 
 ## Earlier task: v5, the seven gaps (2026-12-18)
@@ -52,7 +52,7 @@ After the audit the learner asked for an honest score; it came out at 68/100 wit
 Other: subject-balanced picking for mixed modes (`rules.balancedPick`), `i18n.t()` now replaces repeated placeholders, `tests/test_server.py` closes its sockets.
 
 - **Seed version:** `seed-2026-12-17-v5` (an identifier; the work finished on 2026-12-18).
-- **Tests (isolated clone of `c32f95d`):** unit 58 = 57 pass + 1 skipped, server 8/8, SQL 8/8, Java 1/1 (4 snippets), E2E 97/97 twice. Details in `reports/TEST_RESULTS.md`.
+- **Tests (isolated clone of `d72272c`):** unit 58 = 57 pass + 1 skipped, server 8/8, SQL 8/8, Java 1/1 (4 snippets), E2E 97/97 twice. Details in `reports/TEST_RESULTS.md`.
 - **Fixed during v5:** `i18n.t()` replaced only the first copy of a placeholder; the dashboard showed IQ practice as interview readiness. Both have tests now.
 
 ## Earlier task: full audit, market review and v4 (2026-12-17)
