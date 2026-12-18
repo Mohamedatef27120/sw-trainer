@@ -6,7 +6,27 @@
 **Source of truth:** `main`. The branch `wip/questions-v2` was merged and points at the same commit.
 **Commit identity:** commit as the repo owner, `Mohamedatef27120 <187138426+Mohamedatef27120@users.noreply.github.com>` (GitHub's private noreply address). Do not commit as Claude and do not add `Co-Authored-By` trailers. The owner removed Claude from the contributors list on 2026-12-16 by rewriting the author of every commit; commit hashes changed then, and content and dates did not.
 
-## Last completed task: v5, the seven gaps (2026-12-18)
+## Last completed task: v6, the priorities from the rating (2026-12-18)
+
+The learner asked for an honest score (70/100 after measuring) and then for every priority on the list, working unattended overnight. Each item is its own commit on `wip/questions-v2`; `main` was fast-forwarded to the same commit. Full list in `reports/CHANGES.md`.
+
+1. **Option-length cue:** 186 MCQs rewritten in place in the seed sources. Longest option right 25% on 305 MCQs (was 62% on 289), shortest 17%, mean length ratio 0.98. `seed_bank.check_mcq_cues()` refuses to write a bank over the limits (aptitude exempt); `tests/mcq_quality.test.js`.
+2. **CTFL K-levels:** 16 new items in `tools/v6/ctfl_more.py` (loaded by `tools/seed_v6.py`, version `seed-6`) and LO/K tags for 23 older items. Pool 176 (32/29/18/48/41/8). `js/core/ctfl.js` picks full mocks by chapter × K-level cell (K1 8, K2 24, K3 8 per ISTQB Exam Structure and Rules tables v1.18); `isOfficialMix()` checks both splits; result page shows `kBreakdown()`.
+3. **Report a problem:** `UI.reportButton(qid)`, kv `qissue:*`, `#/issues` with Markdown export (no learner answers).
+4. **Gates:** `js/core/gates.js` (`DEFS`, `evaluate`, `missesCorrected`); `#/gates`; official sample records carry `missesReviewed`; new exam mode `foundations`.
+5. **Flashcards:** every card has `day`; `rules.cardQueue()` unlocks by current day and caps new cards (`newCardsPerDay`, default 10). Learner cards are never held back.
+6. **Weekly review:** `js/core/weekly.js` + `#/weekly`, six parts, Markdown export.
+7. **Speaking recording:** `js/data/audio.js`, separate IndexedDB database `swt-audio`, last 3 clips per drill, not in backups; CSP `media-src 'self' blob:`.
+8. **Translation:** remaining English UI text moved to `i18n.js` (763 keys); `tests/i18n.test.js` fails on duplicate keys. Real bug fixed: the coach hint named `START_ACADEMY.bat`.
+9. **Accessibility:** `BI.dom.linkLabels()` + a MutationObserver link every `<label>` to its field on each render; filter selects carry `aria-label`; long names wrap in lists. E2E checks 28 routes × 2 widths + 3 dialogs.
+10. **Install and offline:** `manifest.webmanifest`, `icons/`, `sw.js` (network first; never `/api/` or `/sources/`; registered only on https or localhost). Hosting is the learner's decision: `sw-trainer/docs/HOSTING_AND_PHONE.md`. Nothing was deployed.
+11. **CI:** `.github/workflows/tests.yml` (privacy guard, rebuild comparison, node, Python server/SQL/Java, E2E in Chrome). First full run green on `05b06a4`.
+
+- **Seed version:** `seed-2026-12-18-v6`.
+- **Tests (isolated clone of `05b06a4`, and GitHub Actions on the same commit):** unit 80 = 79 pass + 1 skipped, Python 18/18 (server 9, SQL 8, Java 1), E2E 118/118 (twice locally, once in CI). Details in `reports/TEST_RESULTS.md`.
+- **Not decided by me (the learner's call):** making the repo private, C/C++ preparation, hosting for the phone.
+
+## Earlier task: v5, the seven gaps (2026-12-18)
 
 After the audit the learner asked for an honest score; it came out at 68/100 with seven gaps, and the learner asked to fix all seven in order. Content is in `sw-trainer/tools/seed_v5.py` and `sw-trainer/tools/v5/` (version `seed-5`); the full list is in `reports/CHANGES.md`.
 
@@ -105,7 +125,7 @@ The learner pasted two of the LinkedIn posts that could not be read automaticall
    - **Still missing:** the LinkedIn *activity* post.
    - Part 2 of the manual-testing notes (pages 16–32) may come later.
    - If the learner pastes more, review it the same way:
-     - Corrections go into a source-review section and a new `seed_v6.py`, appended the same way as `seed_v3.py`…`seed_v5.py`.
+     - Corrections go into a source-review section and a new `seed_v7.py`, appended the same way as `seed_v3.py`…`seed_v6.py`.
      - Practice sites go into `PRACTICE` in `tools/seed_extra.py` (`_SITES`/`_TASKS`, `day` aligned with the curriculum).
      - Then run `seed_bank.py`, which validates everything.
 2. **Audit follow-ups (2026-12-17):** see `reports/LIMITATIONS.md` for the prioritised list (C/C++ decision, repo privacy, learner log import, real-device checks).
@@ -115,6 +135,7 @@ The learner pasted two of the LinkedIn posts that could not be read automaticall
    - An analytics tile for external practice.
 5. **CT-GenAI v1.1:** the learning-objective numbers in `tools/v5/genai.py` follow the v1.0 syllabus. v1.1 (effective 2026-04-27) is a minor update; check that the numbering did not change and update `LO_MAP` and the item `lo` fields if it did.
 6. **v5 follow-ups:** see `reports/LIMITATIONS.md` items 6 and 10–15 (authored CTFL items are not ISTQB questions, self-reported official results, admission practice is not ITI's format, English is practice and not measurement).
+7. **v6 follow-ups:** see `reports/LIMITATIONS.md` items 5, 11–13, 17 and 18–21 (phone needs an https host, recordings stay on the device, gate rules for the seven non-CTFL gates are a reading of `ASSESSMENT.md`, Chrome/Linux only, offline needs one online visit and the same port, CI minutes if the repo turns private).
 
 ## How to rebuild and verify
 
@@ -126,6 +147,8 @@ python3 -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_ja
 python3 server.py &            # then:
 python3 tests/e2e_test.py --chrome /usr/bin/google-chrome
 ```
+
+The same steps run on GitHub Actions on every push (`.github/workflows/tests.yml`); `python3 tests/e2e_test.py --chrome ""` uses Playwright's own Chromium when Chrome is not installed.
 
 Before any push, run a privacy scan:
 - **Forbidden files:** none of these may be tracked: interview logs, `QUESTION_LOG.csv`, `REVIEW_QUEUE.csv`, `state/HANDOFF.md`, `sources/Pasted text*.txt`, backups, `.env`.

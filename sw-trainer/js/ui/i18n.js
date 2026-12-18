@@ -307,6 +307,8 @@
     plannedFor: ['planned for {date}', 'مخططة ليوم {date}'], on: ['on', 'شغال'], off: ['off', 'مقفول'],
     aiKeyMissing: ['ANTHROPIC_API_KEY is not set on the server', 'الـANTHROPIC_API_KEY مش متظبط على السيرفر'],
     splitRule: ['STUDY_3H.md is the source of truth; cross-checked against the block durations in curriculum/WEEK_XX.md.', 'المرجع هو STUDY_3H.md، واتراجع على مدد البلوكات في curriculum/WEEK_XX.md.'],
+    dg_guide: ['Guides', 'الأدلة'], dg_lab: ['ShopLab', 'ShopLab'], dg_assignment: ['Assignments', 'التكليفات'], dg_template: ['Templates', 'القوالب'],
+    dg_review: ['Source review', 'مراجعة المصادر'], dg_practice: ['External practice', 'التدريب الخارجي'], dg_report: ['Reports', 'التقارير'], dg_curriculum: ['Curriculum weeks', 'أسابيع المنهج'],
     cs_contentWeeks: ['Content weeks', 'أسابيع المحتوى'], cs_days: ['Days', 'الأيام'], cs_blocks: ['Blocks', 'البلوكات'], cs_sessions: ['Sessions', 'الجلسات'],
     cs_questions: ['Questions', 'الأسئلة'], cs_logAttempts: ['Log attempts', 'محاولات السجل'], cs_weaknesses: ['Weaknesses', 'نقاط الضعف'], cs_reviews: ['Reviews', 'المراجعات'],
     cs_testCases: ['Test cases', 'الـtest cases'], cs_labTasks: ['Lab tasks', 'مهام الـlab'], cs_documents: ['Documents', 'المستندات'], cs_lessons: ['Lessons', 'الدروس'],

@@ -88,3 +88,22 @@
 | Where to start each day | Dashboard with many panels | "Today": next step, due reviews, one practice item |
 
 **لسه برا النطاق عن قصد:** C/C++، وAppium، وCypress، وPython، والأدوات الخاصة بشركات معينة (زي ما هي في القسم 3).
+
+## 6) اللي اتقفل في v6 (2026-12-18)
+
+الفجوات هنا في جودة التدريب نفسه، مش في المنهج. ومفيش ساعة زيادة. التفاصيل في `CHANGES.md`.
+
+| Gap | Before v6 | After v6 |
+|---|---|---|
+| Option length gives the answer away | Picking the longest option was right 62% of the time (289 MCQs; CTFL 61%) | 25% on 305 MCQs, the same as guessing; CTFL 30%; the build refuses a bank above the limits |
+| K-levels in CTFL mocks | K3 per mock anywhere from 1 to 13 | Exactly K1 8 / K2 24 / K3 8, per chapter as in the ISTQB tables v1.18; pool 176 |
+| A wrong or unclear question | No way to flag it | ⚑ report, a list page and a Markdown export |
+| Mastery gates | 7 of 8 always "Pending", with no rule | A rule and a checklist for each gate; the CTFL gate also needs every miss reviewed |
+| Flashcards on day 1 | 71 due at once | 10 new at most; the rest unlock on their curriculum day |
+| Weekly review from `ASSESSMENT.md` | Not in the app | `#/weekly`: six parts, no single score, Markdown export |
+| Speaking practice | Nothing to listen back to | Optional recording on this device, last 3 per drill |
+| English text in the Arabic interface | 18 sentences and many short labels | None left apart from names, file names and code |
+| Form fields without a label | 42 | 0 on 28 pages at two widths and in 3 dialogs |
+| Phone width | The Library page scrolled sideways (38px at 390px) | No sideways scroll on any checked page |
+| Install and offline use | Needed the server running | Installable; opens offline after the first visit |
+| Automatic checks on GitHub | None | Every push: privacy guard, rebuild comparison, unit, Python and browser tests |

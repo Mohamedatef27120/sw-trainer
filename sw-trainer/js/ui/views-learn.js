@@ -511,7 +511,7 @@
       var groups = {};
       C().documents.forEach(function (d) { (groups[d.group] = groups[d.group] || []).push(d); });
       h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('documents')) + '</h2><div class="grid cols-3">' + Object.keys(groups).map(function (g) {
-        return '<div><h3>' + esc(g) + '</h3><ul class="list small">' + groups[g].map(function (d) { return '<li><a href="#/library/doc/' + esc(d.id) + '">' + esc(d.title) + '</a> <span class="muted">' + esc(d.path) + '</span></li>'; }).join('') + '</ul></div>';
+        return '<div><h3>' + esc(BI.i18n.has('dg_' + g) ? T('dg_' + g) : g) + '</h3><ul class="list small">' + groups[g].map(function (d) { return '<li><a href="#/library/doc/' + esc(d.id) + '">' + esc(d.title) + '</a> <span class="muted">' + esc(d.path) + '</span></li>'; }).join('') + '</ul></div>';
       }).join('') + '</div></section>';
       h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('sources')) + '</h2><ul class="list">' + C().sources.map(function (s) {
         return '<li class="row between"><span><a href="#/library/source/' + encodeURIComponent(s.file) + '">' + esc(s.file) + '</a> <span class="muted small">' + Math.round(s.bytes / 1024) + ' KB</span></span>' +

@@ -16,5 +16,6 @@
 ## ملاحظات
 
 - تقرير السوق وتحليل الفجوات وسجل المصادر موجودين كمان جوه التطبيق، في المكتبة تحت مجموعة `report`.
-- تحديث v5 (2026-12-18) متوثق في `CHANGES.md` و`TEST_RESULTS.md` و`LIMITATIONS.md` و`GAP_ANALYSIS.md`.
+- تحديثات v5 وv6 (2026-12-18) متوثقة في `CHANGES.md` و`TEST_RESULTS.md` و`LIMITATIONS.md` و`GAP_ANALYSIS.md`.
+- قرار الاستضافة والموبايل في `../sw-trainer/docs/HOSTING_AND_PHONE.md`.
 - مفيش أي ملف هنا فيه إجابات أو بيانات شخصية.
