@@ -265,7 +265,7 @@ def main():
         check("a result dated in the future is refused", not any(e.get("officialSet") == "D" for e in idb(pg, "exams")))
         # admission practice: IQ & English, labelled general practice
         goto(pg, "exams")
-        check("IQ and English practice say they are not ITI questions", pg.locator("[data-testid=admission-note]").count() == 2)
+        check("IQ, English and C/C++ practice say they are not ITI questions", pg.locator("[data-testid=admission-note]").count() == 3)
         f = pg.locator("form[data-mode=iq]"); f.locator("input[name=n]").fill("2"); f.locator("button[type=submit]").click(); pg.wait_for_timeout(500)
         pg.locator("input[name=ex-opt]").first.check(); pg.wait_for_timeout(150)
         pg.click("[data-act=ex-submit]"); pg.wait_for_selector("#modal"); pg.click("#modal [data-x=yes]"); pg.wait_for_timeout(900)
@@ -276,6 +276,25 @@ def main():
         check("IQ practice is not shown as demonstrated skill or interview readiness",
               "IQ" not in pg.inner_text("[data-testid=demonstrated]") and "IQ" not in pg.inner_text("[data-testid=interview-readiness]")
               and "official sample" in pg.inner_text("[data-testid=demonstrated]"))
+        # C/C++ for ITI's technical exam: code renders as code, the practice is auto-scored and stays admission practice
+        goto(pg, "bank/CP-4202"); pg.wait_for_selector("main pre code")
+        check("C/C++ question shows its program as a code block", "int *p = a;" in pg.inner_text("main pre code"))
+        goto(pg, "library/lesson/L-CPP-INHERITANCE"); pg.wait_for_selector("main h1")
+        check("C/C++ lesson shows a code example and its related questions", "virtual string name()" in pg.inner_text("main") and "CP-5302" in pg.inner_text("main"))
+        goto(pg, "library/lesson/D042-B01"); pg.wait_for_selector("main h1")
+        check("a Java-week block page points to that day's C/C++ lesson", pg.locator("[data-testid=cpp-today] a[href='#/library/lesson/L-C-POINTERS']").count() == 1)
+        goto(pg, "library/lesson/D010-B01"); pg.wait_for_selector("main h1")
+        check("days outside the C/C++ range show no C/C++ panel", pg.locator("[data-testid=cpp-today]").count() == 0)
+        goto(pg, "exams")
+        f = pg.locator("form[data-mode=cpp]"); f.locator("input[name=n]").fill("3"); f.locator("button[type=submit]").click(); pg.wait_for_timeout(500)
+        shown_pre = pg.locator("main pre code").count()
+        pg.locator("input[name=ex-opt]").first.check(); pg.wait_for_timeout(150)
+        pg.click("[data-act=ex-submit]"); pg.wait_for_selector("#modal"); pg.click("#modal [data-x=yes]"); pg.wait_for_timeout(900)
+        cx = [e for e in idb(pg, "exams") if e["mode"] == "cpp"]
+        first_has_code = bool(cx) and "```" in pg.evaluate("(i)=>BI.store.question(i).promptEn", cx[0]["questionIds"][0])
+        check("C/C++ exam shows a code question's program as code", (shown_pre >= 1) == first_has_code, f"pre={shown_pre} code={first_has_code}")
+        check("C/C++ practice auto-scored from its own questions", len(cx) == 1 and cx[0]["finalized"] and len(cx[0]["questionIds"]) == 3
+              and all(pg.evaluate("(i)=>BI.store.question(i).subject", q) == "cpp" for q in cx[0]["questionIds"]))
         # written interview with chat grading + rubric finalize
         # Manual mode: its pool has no auto-scored questions, so the exam always waits for the rubric
         # (a Java draw of two auto-scored questions finalizes on submit and has nothing to grade)
@@ -401,7 +420,7 @@ def main():
         kv_after = {r_["id"]: r_ for r_ in idb(pg, "kv") if r_["id"] in kv_before}
         changed = [s_ for s_ in stores if snap[s_] != snap2[s_]]
         check("upgrade: every learner record unchanged after a content update", not changed and all(kv_after.get(k) == v for k, v in kv_before.items()), str(changed))
-        check("upgrade: a 'Content updated' line is logged", any("Content updated (seed-2026-12-18-v6)" in a_["text"] for a_ in idb(pg, "activity")))
+        check("upgrade: a 'Content updated' line is logged", any("Content updated (seed-2026-12-18-v7)" in a_["text"] for a_ in idb(pg, "activity")))
 
         # report a problem with a question: saved locally, listed, exported without answers, resolvable
         goto(pg, "bank/CT-905")

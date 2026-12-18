@@ -562,7 +562,7 @@
       var h = '<div class="page-head"><div><a href="#/library' + (block ? '/subject/' + block.subject : '') + '">← ' + esc(block ? UI.subjectName(block.subject) : T('library')) + '</a><h1>' + esc(block ? block.id + ' · ' + block.track : L.title) + '</h1>' +
         (block ? '<p>' + esc(T('contentWeek')) + ' ' + block.week + ' · ' + esc(T('day')) + ' ' + U.pad3(block.day) + ' · ' + block.minutes + ' min</p>' : '<p>' + esc(L.module) + '</p>') + '</div>' +
         (BI.coach.status().available ? '<button data-act="explain" data-id="' + esc(id) + '">' + esc(T('explainWithCoach')) + '</button>' : '') + '</div><div class="two-col"><div class="stack">';
-      if (block) h += '<section class="panel"><h2>' + esc(T('objectives')) + ' (block)</h2><div class="prose ltr">' + D.md(block.text) + '</div></section>';
+      if (block) h += '<section class="panel"><h2>' + esc(T('objectives')) + ' ' + esc(T('fromBlock')) + '</h2><div class="prose ltr">' + D.md(block.text) + '</div></section>';
       if (L) {
         h += '<section class="panel"><h2>' + esc(L.title) + '</h2>' + (authored ? '' : '<p class="small muted">' + esc(T('coreLessonLinked')) + '</p>') +
           '<h3>' + esc(T('objectives')) + '</h3><ul>' + L.objectives.map(function (o) { return '<li class="ltr">' + esc(o) + '</li>'; }).join('') + '</ul>' +
@@ -574,10 +574,17 @@
           '<h3>' + esc(T('references')) + '</h3><ul>' + L.references.map(function (r) { return '<li class="ltr">' + esc(r) + '</li>'; }).join('') + '</ul></section>';
       } else h += '<div class="callout info">' + esc(T('notAuthored')) + '</div>';
       var ai = St().get('kv', 'explain:' + id);
-      if (ai) h += '<section class="panel"><h2>AI · ' + esc(T('concept')) + '</h2><div class="prose">' + D.md(ai.text) + '</div><p class="small muted">AI-generated (' + esc(ai.model || '') + ', ' + esc(ai.date) + ') — verify against the syllabus.</p></section>';
+      if (ai) h += '<section class="panel"><h2>AI · ' + esc(T('concept')) + '</h2><div class="prose">' + D.md(ai.text) + '</div><p class="small muted">' + esc(T('aiGeneratedNote', { model: ai.model || '', date: ai.date })) + '</p></section>';
       var rq = L && L.relatedQuestions ? L.relatedQuestions.map(function (q) { return St().question(q); }).filter(Boolean) : [];
       if (block) relatedQuestions(block.subject, block.day).forEach(function (q) { if (rq.indexOf(q) < 0) rq.push(q); });
       h += '<section class="panel"><h2>' + esc(T('relatedQuestions')) + '</h2>' + (rq.length ? '<ul class="list">' + rq.map(function (q) { return '<li><a href="#/bank/' + esc(q.id) + '">' + esc(q.id) + '</a> <span dir="auto">' + esc(q.topic) + '</span> <span class="badge">' + esc(q.type) + '</span></li>'; }).join('') + '</ul>' : UI.empty(T('empty'))) + '</section>';
+      // ITI admission: the C/C++ lessons that sit on this content day (reading and practice, no extra hours)
+      var cppLessons = block && block.subject !== 'cpp' ? C().lessons.filter(function (l) { return l.subject === 'cpp' && (l.contentDays || []).indexOf(block.day) >= 0; }) : [];
+      if (cppLessons.length) {
+        var cppQs = St().questions().filter(function (q) { return q.subject === 'cpp' && q.contentDay === block.day; }).length;
+        h += '<section class="panel" data-testid="cpp-today"><h2>' + esc(T('cppToday')) + '</h2><ul class="list">' + cppLessons.map(function (l) {
+          return '<li><a href="#/library/lesson/' + esc(l.id) + '" dir="ltr">' + esc(l.title) + '</a></li>'; }).join('') + '</ul><p class="small muted">' + esc(T('cppTodayNote', { n: cppQs })) + '</p></section>';
+      }
       var labs = block ? [labFor(block.day)] : (L.relatedExercises || []).map(function (x) { return C().labTasks.filter(function (l) { return l.id === x; })[0]; }).filter(Boolean);
       h += '<section class="panel"><h2>' + esc(T('relatedExercises')) + '</h2><ul class="list">' + labs.map(function (l) { return '<li><a href="#/labs/' + esc(l.id) + '">' + esc(l.id) + '</a> <span dir="auto" class="small">' + esc(l.task.slice(0, 160)) + '</span></li>'; }).join('') + '</ul>' +
         (block ? '<p class="small muted">' + esc(T('references')) + ': curriculum/WEEK_' + U.pad(block.week) + '.md</p>' : '') + '</section>';
@@ -586,7 +593,7 @@
     doc: function (id) {
       var d = C().documents.filter(function (x) { return x.id === id; })[0];
       if (!d) return UI.empty(T('notFound'));
-      return '<div class="page-head"><div><a href="#/library">← ' + esc(T('library')) + '</a><h1>' + esc(d.title) + '</h1><p>' + esc(d.path) + ' · read-only original</p></div></div><div class="two-col"><article class="panel prose">' + D.md(d.markdown) + '</article><aside>' + noteBox('doc:' + id) + '</aside></div>';
+      return '<div class="page-head"><div><a href="#/library">← ' + esc(T('library')) + '</a><h1>' + esc(d.title) + '</h1><p>' + esc(d.path) + ' · ' + esc(T('readOnlyOriginal')) + '</p></div></div><div class="two-col"><article class="panel prose">' + D.md(d.markdown) + '</article><aside>' + noteBox('doc:' + id) + '</aside></div>';
     },
     mydoc: function (id) {
       var d = St().get('docs', id); if (!d) return UI.empty(T('notFound'));

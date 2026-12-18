@@ -881,7 +881,13 @@ def main():
     v6_questions = v6.build(q, kp, opts)
     for x in v6_questions:
         x["version"] = "seed-6"
-    questions = QUESTIONS + extra_questions + v3_questions + v4_questions + v5_questions + v6_questions
+    spec7 = importlib.util.spec_from_file_location("seed_v7", here / "seed_v7.py")
+    v7 = importlib.util.module_from_spec(spec7)
+    spec7.loader.exec_module(v7)
+    v7_questions = v7.build(q, kp, opts)     # v7: C and C++ for the ITI admission exam and interview
+    for x in v7_questions:
+        x["version"] = "seed-7"
+    questions = QUESTIONS + extra_questions + v3_questions + v4_questions + v5_questions + v6_questions + v7_questions
     v6_tags = v6.tags()
     for x in questions:                      # v6: learning objective + K-level for the CTFL items written before v5
         if x["id"] in v6_tags:
@@ -894,14 +900,15 @@ def main():
         if x["id"] in v5.lo_map():
             x["lo"] = v5.lo_map()[x["id"]]
     v5_lessons, day_additions = v5.lessons()
-    lessons = [dict(les) for les in LESSONS + extra.LESSONS_V2] + v5_lessons
+    lessons = [dict(les) for les in LESSONS + extra.LESSONS_V2] + v5_lessons + v7.lessons()
     for les in lessons:
         if les["id"] in day_additions:
             les["contentDays"] = sorted(set(les["contentDays"]) | set(day_additions[les["id"]]))
     lesson_ids = [les["id"] for les in lessons]
     assert len(lesson_ids) == len(set(lesson_ids)), "duplicate lesson ids"
     # Flashcard ids are positional (FC-001…): only ever append new lists at the end.
-    cards = FLASHCARDS + extra.FLASHCARDS_V2 + v3.FLASHCARDS_V3 + v4.FLASHCARDS_V4
+    v7_cards, v7_days = v7.flashcards()
+    cards = FLASHCARDS + extra.FLASHCARDS_V2 + v3.FLASHCARDS_V3 + v4.FLASHCARDS_V4 + v7_cards
     # External practice: v2 sites/tasks/rules plus the v4 supplementary set (copied, so seed_extra stays unchanged).
     practice = dict(extra.PRACTICE)
     practice["version"] = "practice-2026-12-17"
@@ -912,6 +919,8 @@ def main():
     flash = [{"id": f"FC-{i + 1:03d}", "front": f, "back": b, "explainAr": a, "example": "", "topic": t, "source": "seed"}
              for i, (f, b, a, t) in enumerate(cards)]
     fc_days = v6.flashcard_days()                 # v6: cards unlock on the day their topic is taught
+    first_v7 = len(cards) - len(v7_cards)          # v7 cards come last and bring their own days
+    fc_days.update({f"FC-{first_v7 + i + 1:03d}": d for i, d in enumerate(v7_days)})
     assert set(fc_days) == {f["id"] for f in flash}, "every content flashcard needs a curriculum day"
     for f in flash:
         assert 1 <= fc_days[f["id"]] <= 100, f["id"]
@@ -943,12 +952,12 @@ def main():
     for s_ in pr["sites"]:
         assert s_["url"].startswith(("https://", "http://")), s_["id"]
     cues = check_mcq_cues(questions)
-    data = {"generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py + tools/seed_v5.py + tools/seed_v6.py", "questions": questions,
+    data = {"generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py + tools/seed_v5.py + tools/seed_v6.py + tools/seed_v7.py", "questions": questions,
             "logQuestionAdditions": log_additions, "lessons": lessons, "flashcards": flash, "practice": practice,
             "speaking": v5.speaking_drills()}
     out = here.parent / "data/question_seed.json"
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{len(questions)} questions ({len(extra_questions)} reviewed v2, {len(v3_questions)} v3, {len(v4_questions)} v4, {len(v5_questions)} v5, {len(v6_questions)} v6), {len(lessons)} lessons, "
+    print(f"{len(questions)} questions ({len(extra_questions)} reviewed v2, {len(v3_questions)} v3, {len(v4_questions)} v4, {len(v5_questions)} v5, {len(v6_questions)} v6, {len(v7_questions)} v7), {len(lessons)} lessons, "
           f"{len(flash)} flashcards, {len(practice['tasks'])} external practice tasks -> {out}")
     print(f"MCQ guess check: longest {cues['longest']:.0%}, shortest {cues['shortest']:.0%}, no-absolute-words {cues['noAbsolute']:.0%} (chance 25%)")
 

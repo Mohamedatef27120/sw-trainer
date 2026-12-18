@@ -69,8 +69,8 @@ jobs:
       - name: Unit tests (node)
         run: node --test tests/*.test.js
 
-      - name: Server, SQL answer and Java answer tests (python)
-        run: python -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py
+      - name: Server, SQL, Java and C/C++ answer tests (python; Java and C/C++ answers are compiled and run)
+        run: python -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py
 
       - name: Browser end-to-end run
         run: |

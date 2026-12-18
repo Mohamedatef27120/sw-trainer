@@ -347,7 +347,8 @@ test('v4 set: market gaps, sourced, bilingual, append-only flashcards', () => {
   const fc = id => content.flashcards.find(f => f.id === id);
   assert.equal(fc('FC-065').front, 'Running total', 'v3 cards keep their ids');
   assert.equal(fc('FC-066').front, 'Device mode = real device?');
-  assert.equal(content.flashcards.length, 71);
+  assert.equal(content.flashcards.filter(f => f.topic !== 'cpp').length, 71, 'cards before v7');
+  assert.equal(fc('FC-072').front, 'C build steps', 'v7 C/C++ cards are appended after FC-071');
 });
 
 test('content corrections from the 2026-12-17 audit are in place', () => {
@@ -538,4 +539,25 @@ test('the public build carries no text or file list from the third-party source 
   assert.match(stub, /window\.BI_SOURCES_TEXT = \{\};/);
   const content = fs.readFileSync(path.join(__dirname, '..', 'data', 'content.js'), 'utf8');
   assert.match(content, /"sources":\[\]/);
+});
+
+test('v7 C/C++ set: subject, balanced answers, verified code, lessons and flashcards on days 36-55', () => {
+  const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'question_seed.json'), 'utf8'));
+  const cpp = seed.questions.filter(q => q.subject === 'cpp');
+  const mcq = cpp.filter(q => q.options.length);
+  assert.ok(mcq.length >= 90 && cpp.length - mcq.length >= 10, 'MCQs and interview questions');
+  assert.ok(cpp.every(q => q.version === 'seed-7' && q.contentDay >= 36 && q.contentDay <= 55));
+  const letters = {}; mcq.forEach(q => { letters[q.correct] = (letters[q.correct] || 0) + 1; });
+  assert.ok(Object.values(letters).every(n => Math.abs(n - mcq.length / 4) <= 1), JSON.stringify(letters));
+  const code = mcq.filter(q => /```(c|cpp)\n/.test(q.promptEn));
+  assert.ok(code.length >= 80);
+  assert.ok(code.every(q => /compiling and running/.test(q.source)), 'code answers say they were run');
+  assert.ok(cpp.filter(q => !q.options.length).every(q => q.keyPoints.length >= 5 && q.modelEn && q.explainAr));
+  const lessons = seed.lessons.filter(l => l.subject === 'cpp');
+  assert.ok(lessons.length >= 12);
+  const linked = new Set(lessons.flatMap(l => l.relatedQuestions));
+  assert.ok(cpp.every(q => linked.has(q.id)), 'every C/C++ question belongs to a lesson');
+  const cards = seed.flashcards.filter(f => f.topic === 'cpp');
+  assert.ok(cards.length >= 25 && cards.every(f => f.day >= 36 && f.day <= 55));
+  assert.ok(content.subjects.some(s => s.id === 'cpp'));
 });

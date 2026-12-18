@@ -17,11 +17,12 @@
     { id: 'automation', en: 'Automation Interview', ar: 'مقابلة Automation', subjects: ['automation'], n: 5, perQ: 5 },
     { id: 'foundations', en: 'Technical Foundations Interview', ar: 'مقابلة الأساسيات التقنية', subjects: ['foundations', 'engineering'], n: 6, perQ: 4 },
     { id: 'genai', en: 'CT-GenAI practice', ar: 'تدريب CT-GenAI', subjects: ['genai'], n: 10, perQ: 2 },
-    { id: 'iti', en: 'ITI Technical Interview Practice', ar: 'تدريب مقابلة ITI التقنية', subjects: ['ctfl', 'manual', 'design', 'api', 'sql', 'java'], n: 8, perQ: 4 },
+    { id: 'iti', en: 'ITI Technical Interview Practice', ar: 'تدريب مقابلة ITI التقنية', subjects: ['ctfl', 'manual', 'design', 'api', 'sql', 'java', 'cpp'], n: 8, perQ: 4 },
     { id: 'hr', en: 'HR Interview Practice', ar: 'تدريب مقابلة HR', subjects: ['capstone'], n: 3, perQ: 4 },
     { id: 'mixed', en: 'Mixed Technical Assessment', ar: 'تقييم تقني مختلط', subjects: null, exclude: ['aptitude', 'english'], n: 10, perQ: 3 },
     { id: 'iq', en: 'Admission practice: IQ & problem solving', ar: 'تدريب القبول: IQ وحل المشكلات', subjects: ['aptitude'], mcqOnly: true, full: 20, perQ: 1.5, admission: true },
-    { id: 'english', en: 'Admission practice: English', ar: 'تدريب القبول: الإنجليزي', subjects: ['english'], mcqOnly: true, full: 20, perQ: 1.5, admission: true }
+    { id: 'english', en: 'Admission practice: English', ar: 'تدريب القبول: الإنجليزي', subjects: ['english'], mcqOnly: true, full: 20, perQ: 1.5, admission: true },
+    { id: 'cpp', en: 'Admission practice: C & C++ (technical exam)', ar: 'تدريب القبول: C وC++ (الامتحان التقني)', subjects: ['cpp'], mcqOnly: true, full: 20, perQ: 1.5, admission: true }
   ];
   function mode(id) { return MODES.filter(function (m) { return m.id === id; })[0]; }
   function modeLabel(m) { return BI.i18n.lang() === 'ar' ? m.ar : m.en; }
@@ -63,7 +64,7 @@
           extra = '<p class="small" data-testid="ctfl-official-info">' + esc(T('ctflOfficialInfo', { q: O.questions, min: O.minutes, nn: O.minutesNonNative, pass: O.passMark, pct: O.passPct, gate: BI.ctfl.GATE_PCT })) + '</p>' +
             '<p class="small muted" data-testid="ctfl-fresh-left" data-n="' + left + '">' + esc(T('ctflFreshLeft', { n: left })) + '</p>';
         }
-        if (m.admission) extra = '<p class="small" data-testid="admission-note">' + esc(T('admissionNote')) + '</p>';
+        if (m.admission) extra = '<p class="small" data-testid="admission-note">' + esc(T(m.id === 'cpp' ? 'cppNote' : 'admissionNote')) + '</p>';
         return '<form class="panel" data-form="exam-start" data-mode="' + m.id + '"><h3>' + esc(modeLabel(m)) + '</h3><p class="small muted">' + esc(T('poolLine', { n: p.length, f: fresh })) + (m.mcqOnly && p.length < m.full ? ' · ' + esc(T('notFullLength', { n: p.length })) : '') + '</p>' + extra +
           '<div class="form-grid"><div class="field"><label>' + esc(T('questionsCount')) + '</label><input type="number" name="n" min="1" max="' + Math.max(1, p.length) + '" value="' + Math.max(1, n) + '"></div>' +
           '<div class="field"><label>' + esc(T('minutes')) + '</label><input type="number" name="minutes" min="1" max="240" value="' + Math.max(1, Math.round(n * m.perQ)) + '"></div></div>' +
@@ -89,7 +90,7 @@
       else h += '<label for="ex-text" class="sr-only">' + esc(T('yourAnswer')) + '</label><textarea id="ex-text" class="answer" dir="auto" data-change="ex-ans" data-q="' + esc(q.id) + '">' + esc(ans.text || '') + '</textarea>';
       h += '<div class="row between" style="margin-top:12px"><div class="row"><button data-act="ex-nav" data-d="-1"' + (i === 0 ? ' disabled' : '') + '>' + esc(T('previous')) + '</button><button data-act="ex-nav" data-d="1"' + (i === e.questionIds.length - 1 ? ' disabled' : '') + '>' + esc(T('next')) + '</button>' +
         '<button data-act="ex-flag" data-q="' + esc(q.id) + '">⚑ ' + esc(T('flag')) + '</button></div><button class="btn-primary" data-act="ex-submit">' + esc(T('submitExam')) + '</button></div></section>';
-      h += '<nav class="row" style="margin-top:12px" aria-label="Questions">' + e.questionIds.map(function (qid, k) {
+      h += '<nav class="row" style="margin-top:12px" aria-label="' + esc(T('examQuestionsNav')) + '">' + e.questionIds.map(function (qid, k) {
         var a = e.answers[qid] || {}, answered = a.option || (a.text && a.text.trim());
         return '<button class="btn-sm' + (k === i ? ' btn-primary' : '') + '" data-act="ex-go" data-i="' + k + '" aria-label="' + (k + 1) + '">' + (k + 1) + (answered ? ' ✓' : '') + (e.flags && e.flags[qid] ? ' ⚑' : '') + '</button>';
       }).join('') + '</nav><p class="small muted">' + esc(T('answersHidden')) + '</p>';

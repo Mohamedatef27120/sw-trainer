@@ -101,7 +101,7 @@
       '<button class="btn-sm btn-ghost hide-xs" data-act="lang" aria-label="' + esc(T('switchLang')) + '">' + esc(T('language')) + '</button>' +
       '<button class="btn-sm btn-ghost hide-xs" data-act="theme" aria-label="' + esc(T('theme')) + '" title="' + esc(T('theme')) + '"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div></header>' +
       banner +
-      '<nav id="nav" class="nav" aria-label="Main">' + nav + '<div class="nav-tools show-xs"><button class="btn-sm" data-act="lang">' + esc(T('language')) + '</button><button class="btn-sm" data-act="theme">' + esc(T('theme')) + '</button></div></nav>' +
+      '<nav id="nav" class="nav" aria-label="' + esc(T('mainNav')) + '">' + nav + '<div class="nav-tools show-xs"><button class="btn-sm" data-act="lang">' + esc(T('language')) + '</button><button class="btn-sm" data-act="theme">' + esc(T('theme')) + '</button></div></nav>' +
       '<main id="main" class="main" tabindex="-1"></main></div><div id="toasts" class="toasts" aria-live="polite"></div>';
   }
 

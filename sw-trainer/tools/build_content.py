@@ -42,6 +42,7 @@ SUBJECTS = [
     ("genai", "GenAI in Testing (CT-GenAI)", "الذكاء التوليدي في الاختبار"),
     ("nonfunctional", "Performance, Mobile, Accessibility, Security, Docker, Playwright", "الأداء والموبايل والإتاحة والأمان وDocker وPlaywright"),
     ("capstone", "Capstone, Interviews & Career", "مشروع التخرج والمقابلات والتجهيز المهني"),
+    ("cpp", "C & C++ (ITI admission)", "C وC++ (للقبول في ITI)"),
     ("aptitude", "Admission practice: IQ & problem solving", "تدريب القبول: IQ وحل المشكلات"),
     ("english", "Admission practice: English", "تدريب القبول: الإنجليزي"),
 ]
