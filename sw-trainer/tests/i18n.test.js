@@ -48,6 +48,14 @@ test('dynamic CTFL keys exist for every gate reason and every official-record er
   assert.deepEqual(C.officialRecord({}, '2026-12-17').errors.filter(k => !D[k]), []);
 });
 
+test('dynamic keys built in the UI exist: report kinds, speaking phases', () => {
+  const comp = fs.readFileSync(path.join(ROOT, 'js/ui/components.js'), 'utf8');
+  const kinds = JSON.parse(/ISSUE_KINDS = (\[[^\]]*\])/.exec(comp)[1].replace(/'/g, '"'));
+  assert.ok(kinds.length >= 5);
+  assert.deepEqual(kinds.map(k => 'rk_' + k).filter(k => !D[k]), []);
+  assert.deepEqual(['idle', 'prep', 'speak', 'done'].map(k => 'spk_' + k).filter(k => !D[k]), []);
+});
+
 test('placeholders are filled everywhere they appear', () => {
   const I = sb.self.BI.i18n;
   I.setLang('en');

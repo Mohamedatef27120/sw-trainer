@@ -184,6 +184,7 @@
         '<hr class="divider"><h3>' + esc(T('storage')) + '</h3><p class="small">' + esc(storage.persistent ? T('persistentOk') : T('memoryOnly')) + '</p><p class="small muted" id="quota">…</p>' +
         (st.writeErrors().length ? '<div class="callout bad small">' + st.writeErrors().length + ' write error(s): ' + esc(String(st.writeErrors()[0])) + '</div>' : '') + '</section></div>';
       h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>' + esc(T('export')) + '</h2><div class="stack">' +
+        '<a class="btn" href="#/issues" data-testid="settings-issues">' + esc(T('issues')) + ' (' + UI.questionIssues().filter(function (r) { return r.status === 'open'; }).length + ')</a>' +
         '<button class="btn-primary" data-act="backup">' + esc(T('backupJSON')) + '</button>' +
         '<div class="row"><button data-act="x-log">' + esc(T('exportLog')) + '</button><button data-act="x-handoff">' + esc(T('exportHandoff')) + '</button></div>' +
         '<div class="row"><button data-act="x-progress">' + esc(T('exportProgress')) + '</button><button data-act="x-blocks">' + esc(T('exportBlocks')) + '</button><button data-act="x-reviews">' + esc(T('exportReviews')) + '</button><button data-act="x-attempts">' + esc(T('exportAttempts')) + '</button></div>' +

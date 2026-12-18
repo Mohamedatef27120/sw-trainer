@@ -14,7 +14,7 @@
     ['navPlan', [['planner', '#/planner'], ['analytics', '#/analytics'], ['settings', '#/settings']]]
   ];
   var ROUTES = { today: 'today', dashboard: 'dashboard', training: 'training', curriculum: 'curriculum', library: 'library', bank: 'bank', flashcards: 'flashcards',
-    labs: 'labs', testcases: 'testcases', bugs: 'bugs', exams: 'exams', weaknesses: 'weaknesses', planner: 'planner', analytics: 'analytics', settings: 'settings', readiness: 'readiness', grade: 'grade', speaking: 'speaking' };
+    labs: 'labs', testcases: 'testcases', bugs: 'bugs', exams: 'exams', weaknesses: 'weaknesses', planner: 'planner', analytics: 'analytics', settings: 'settings', readiness: 'readiness', grade: 'grade', speaking: 'speaking', issues: 'issues' };
 
   // ---------------------------------------------------------------- timer (persisted in localStorage for reload safety)
   var TKEY = 'bi.timer.v1';

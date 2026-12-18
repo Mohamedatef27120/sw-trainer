@@ -369,6 +369,25 @@ def main():
         check("upgrade: every learner record unchanged after a content update", not changed and all(kv_after.get(k) == v for k, v in kv_before.items()), str(changed))
         check("upgrade: a 'Content updated' line is logged", any("Content updated (seed-2026-12-17-v5)" in a_["text"] for a_ in idb(pg, "activity")))
 
+        # report a problem with a question: saved locally, listed, exported without answers, resolvable
+        goto(pg, "bank/CT-905")
+        pg.click("[data-act=q-report]"); pg.wait_for_selector("#qr-note")
+        pg.select_option("#qr-kind", "unclear"); pg.fill("#qr-note", "e2e: two options look right to me")
+        pg.click("form[data-form=q-report-save] button[type=submit]"); pg.wait_for_timeout(600)
+        iss = [r_ for r_ in idb(pg, "kv") if str(r_["id"]).startswith("qissue:")]
+        check("question problem saved on this device", len(iss) == 1 and iss[0]["questionId"] == "CT-905" and iss[0]["kind"] == "unclear" and iss[0]["status"] == "open"
+              and pg.locator("[data-testid=q-reported]").count() == 1)
+        goto(pg, "bank")
+        check("bank shows the open report count", pg.locator("[data-testid=issues-link]").count() == 1)
+        goto(pg, "issues")
+        md = pg.input_value("#issues-text")
+        check("export lists the question, its marked answer and the note, and nothing else of the learner",
+              "## CT-905" in md and "marked correct" in md and "two options look right" in md and "manual answer" not in md and "e2e answer" not in md)
+        pg.click("[data-act=issue-toggle]"); pg.wait_for_timeout(400)
+        check("a report can be marked resolved", pg.get_attribute("[data-testid=issues-table] tr[data-issue]", "data-status") == "resolved")
+        goto(pg, "bank")
+        check("resolved reports no longer count as open", pg.locator("[data-testid=issues-link]").count() == 0)
+
         # speaking drills: timer phases and a saved self-checklist; English row shows it as information only
         goto(pg, "speaking")
         check("ten speaking drills listed", pg.locator("[data-testid=drill-card]").count() == 10)
@@ -450,7 +469,7 @@ def main():
         m.click("[data-act=menu]"); m.wait_for_timeout(300)
         check("mobile: menu opens", m.evaluate("document.getElementById('nav').classList.contains('open')"))
         m.screenshot(path=str(shots / "menu_mobile.png"))
-        for route in ["today", "dashboard", "bank", "testcases", "exams", "grade", "grade/week", "planner", "analytics", "weaknesses/reviews", "labs/LAB-001", "labs/ext", "library/lesson/D001-B01", "library/lesson/L-GENAI", "readiness"]:
+        for route in ["today", "dashboard", "bank", "testcases", "exams", "grade", "grade/week", "issues", "planner", "analytics", "weaknesses/reviews", "labs/LAB-001", "labs/ext", "library/lesson/D001-B01", "library/lesson/L-GENAI", "readiness"]:
             m.goto(URL + "#/" + route); m.wait_for_timeout(300)
             if m.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2"):
                 check(f"mobile overflow on {route}", False)

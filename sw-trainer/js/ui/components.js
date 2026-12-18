@@ -105,6 +105,7 @@
         '<div class="panel tight"><h3>' + esc(T('explainAr')) + '</h3><div class="rtl prose" lang="ar">' + D.md(q.explainAr || '—') + '</div></div></div>';
       if (q.example) h += '<div class="panel tight" style="margin-top:10px"><h3>' + esc(T('practicalExample')) + '</h3><div class="prose">' + D.md(q.example) + '</div></div>';
       if (q.expectedResult) h += '<div class="panel tight" style="margin-top:10px"><h3>Expected result</h3>' + resultTable(q.expectedResult) + (q.solution ? '<pre>' + esc(q.solution) + '</pre>' : '') + '</div>';
+      h += '<div class="row" style="margin-top:8px">' + reportButton(q.id) + '</div>';
     }
     // weakness step
     if (s.modelShown && s.phase !== 'done') {
@@ -387,6 +388,54 @@
     });
   };
 
-  BI.ui = { subjectName: subjectName, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
+  // ---------------------------------------------------------------- "report a problem with this question" (stays on this device)
+  var ISSUE_KINDS = ['wrongKey', 'unclear', 'fact', 'typo', 'translation', 'other'];
+  function questionIssues(qid) {
+    return St().list('kv').filter(function (r) { return /^qissue:/.test(r.id) && (!qid || r.questionId === qid); })
+      .sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  }
+  function reportButton(qid) {
+    var open = questionIssues(qid).filter(function (r) { return r.status === 'open'; }).length;
+    return '<button class="btn-ghost" data-act="q-report" data-id="' + esc(qid) + '" data-testid="q-report">⚑ ' + esc(T('reportProblem')) + '</button>' +
+      (open ? ' <a class="badge warn" href="#/issues" data-testid="q-reported">' + esc(T('reportedOpen', { n: open })) + '</a>' : '');
+  }
+  comp.actions['q-report'] = function (el) {
+    var qid = el.dataset.id;
+    D.modal('<div class="modal-head"><h2 id="modal-title">' + esc(T('reportTitle', { id: qid })) + '</h2><button data-act="close-modal">' + esc(T('close')) + '</button></div>' +
+      '<form data-form="q-report-save" data-id="' + esc(qid) + '"><p class="small muted">' + esc(T('reportIntro')) + '</p>' +
+      '<div class="field"><label for="qr-kind">' + esc(T('reportKind')) + '</label><select id="qr-kind" name="kind">' +
+      ISSUE_KINDS.map(function (k) { return '<option value="' + k + '">' + esc(T('rk_' + k)) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="qr-note">' + esc(T('reportNote')) + '</label><textarea id="qr-note" name="note" dir="auto" required placeholder="' + esc(T('reportNoteHint')) + '"></textarea></div>' +
+      '<div class="row" style="justify-content:flex-end"><button type="button" data-act="close-modal">' + esc(T('cancel')) + '</button><button class="btn-primary" type="submit">' + esc(T('save')) + '</button></div></form>');
+  };
+  comp.forms['q-report-save'] = function (form) {
+    var f = D.formData(form), note = String(f.note || '').trim().slice(0, 2000);
+    if (!note) { D.toast(T('reportNeedNote'), 'bad'); return; }
+    var rec = { id: 'qissue:' + U.uid('i'), questionId: form.dataset.id, kind: ISSUE_KINDS.indexOf(f.kind) >= 0 ? f.kind : 'other', note: note,
+      status: 'open', date: St().today(), at: new Date().toISOString(), content: (St().get('kv', 'seed') || {}).version || '' };
+    return St().put('kv', rec).then(function () {
+      St().log('issue', 'Reported a problem with ' + rec.questionId + ' (' + rec.kind + ')', rec.id);
+      D.closeModal(); D.toast(T('reportSaved'), 'ok'); BI.app.render();
+    });
+  };
+  /** Markdown for the reported problems, to paste into a chat with Claude or save as a file. Holds no answers. */
+  function issuesMarkdown(list) {
+    var lines = ['# SW Trainer — reported question problems (' + St().today() + ')', '',
+      'Content version: ' + (((St().get('kv', 'seed') || {}).version) || '?') + ' · open: ' + list.length, '',
+      'Please check each question against its source, fix it if needed, and say what you changed.', ''];
+    list.forEach(function (r) {
+      var q = St().question(r.questionId) || {};
+      lines.push('## ' + r.questionId + ' — ' + T('rk_' + r.kind) + ' (' + r.date + ')', '');
+      if (q.topic) lines.push('- Topic: ' + q.topic);
+      if (q.lo || q.chapter) lines.push('- Syllabus: ' + (q.lo || q.chapter));
+      if (q.promptEn) lines.push('- Question: ' + q.promptEn.replace(/\n+/g, ' '));
+      (q.options || []).forEach(function (o) { lines.push('  - ' + o.id + '. ' + o.text + (o.id === q.correct ? '  ← marked correct' : '')); });
+      if (q.source) lines.push('- Source: ' + q.source);
+      lines.push('- My note: ' + r.note.replace(/\n+/g, ' '), '');
+    });
+    return lines.join('\n');
+  }
+
+  BI.ui = { subjectName: subjectName, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
     qaStart: qaStart, qaRender: qaRender, chatBridge: chatBridge, backupReminder: backupReminder, backupState: backupState, hasLearnerData: hasLearnerData, openQuestionGen: openQuestionGen, copyText: copyText, attemptBridge: attemptBridge, qaState: function (i) { return QA[i]; }, evidenceList: evidenceList, openTcEditor: openTcEditor, nextTcId: nextTcId, resultTable: resultTable };
 })(typeof self !== 'undefined' ? self : this);

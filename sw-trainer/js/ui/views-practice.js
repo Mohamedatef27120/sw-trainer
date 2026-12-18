@@ -40,7 +40,9 @@
         if (f.q) { var n = R.normalizeForMatch(f.q); if (R.normalizeForMatch(q.id + ' ' + q.topic + ' ' + q.promptEn + ' ' + (q.promptAr || '')).indexOf(n) < 0) return false; }
         return true;
       }).sort(function (a, b) { return (a.contentDay || 0) - (b.contentDay || 0) || (a.id < b.id ? -1 : 1); });
-      var h = '<div class="page-head"><div><h1>' + esc(T('bank')) + '</h1><p>' + esc(T('bankCount', { n: qs.length })) + '</p></div><div class="row"><a class="btn btn-primary" href="#/bank/new">' + esc(T('newQuestion')) + '</a><button data-act="gen-chat">' + esc(T('genChat')) + '</button>' +
+      var openIssues = UI.questionIssues().filter(function (r) { return r.status === 'open'; }).length;
+      var h = '<div class="page-head"><div><h1>' + esc(T('bank')) + '</h1><p>' + esc(T('bankCount', { n: qs.length })) +
+        (openIssues ? ' · <a href="#/issues" data-testid="issues-link">' + esc(T('reportedOpen', { n: openIssues })) + '</a>' : '') + '</p></div><div class="row"><a class="btn btn-primary" href="#/bank/new">' + esc(T('newQuestion')) + '</a><button data-act="gen-chat">' + esc(T('genChat')) + '</button>' +
         (BI.coach.status().available ? '<button data-act="gen-q">' + esc(T('generateAI')) + '</button>' : '') + '</div></div>';
       h += '<form class="panel tight row" data-form="bank-filter" style="margin-bottom:12px"><input type="search" name="q" value="' + esc(f.q || '') + '" placeholder="' + esc(T('search')) + '…" aria-label="' + esc(T('search')) + '" style="width:220px">' +
         sel('subject', subjOpts(), f.subject, T('subject') + ': ' + T('all')) + sel('type', TYPES, f.type, T('type') + ': ' + T('all')) + sel('difficulty', DIFFS, f.difficulty, T('difficulty') + ': ' + T('all')) +
@@ -59,7 +61,8 @@
       var h = '<div class="page-head"><div><a href="#/bank">← ' + esc(T('bank')) + '</a><h1>' + esc(q.id) + ' · <span dir="auto">' + esc(q.topic) + '</span></h1>' +
         '<p>' + esc(UI.subjectName(q.subject)) + ' · ' + esc(q.type) + ' · ' + esc(q.difficulty || '') + (q.chapter ? ' · ' + esc(q.chapter) : '') + '</p></div><div class="row">' +
         '<button class="btn-primary" data-act="practice" data-id="' + esc(id) + '">' + esc(T('practiceNow')) + '</button><button data-act="q-flash" data-id="' + esc(id) + '">' + esc(T('makeFlashcard')) + '</button>' +
-        (custom ? '<a class="btn" href="#/bank/edit/' + esc(id) + '">' + esc(T('edit')) + '</a><button class="btn-danger" data-act="q-del" data-id="' + esc(id) + '">' + esc(T('delete')) + '</button>' : '') + '</div></div>';
+        (custom ? '<a class="btn" href="#/bank/edit/' + esc(id) + '">' + esc(T('edit')) + '</a><button class="btn-danger" data-act="q-del" data-id="' + esc(id) + '">' + esc(T('delete')) + '</button>' : '') +
+        UI.reportButton(id) + '</div></div>';
       var inst = UI.qaState('bank');
       if (inst && inst.qid === id) h += '<div style="margin-bottom:14px">' + UI.qaRender('bank') + '</div>';
       else h += '<section class="panel">' + UI.bi(q.promptEn, q.promptAr) + (q.options && q.options.length ? '<ul class="ltr">' + q.options.map(function (o) { return '<li>' + esc(o.id + '. ' + o.text) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
@@ -224,6 +227,47 @@
         var rec = { id: 'speak:' + U.uid('s'), drillId: d.id, date: St().today(), at: new Date().toISOString(), checked: checked, total: d.checklist.length,
           note: String(f.note || '').trim().slice(0, 500), phase: SPK.id === d.id ? SPK.phase : 'idle' };
         return St().put('kv', rec).then(function () { St().log('speaking', 'Speaking drill ' + d.id + ' self-check ' + checked.length + '/' + d.checklist.length, rec.id); D.toast(T('saved'), 'ok'); BI.app.render(); });
+      }
+    }
+  };
+
+  // ================================================================= REPORTED QUESTION PROBLEMS
+  views.issues = {
+    title: 'issues',
+    render: function () {
+      var all = UI.questionIssues(), open = all.filter(function (r) { return r.status === 'open'; });
+      var h = '<div class="page-head"><div><h1>' + esc(T('issues')) + '</h1><p>' + esc(T('issuesIntro')) + '</p></div><div class="row">' +
+        (open.length ? '<button class="btn-primary" data-act="issues-copy" data-testid="issues-copy">' + esc(T('copyForClaude')) + '</button><button data-act="issues-md">' + esc(T('downloadMd')) + '</button>' : '') + '</div></div>';
+      if (!all.length) return h + UI.empty(T('issuesNone'));
+      h += '<div class="table-wrap"><table class="data" data-testid="issues-table"><thead><tr><th>ID</th><th>' + esc(T('reportKind')) + '</th><th>' + esc(T('reportNote')) + '</th><th>' + esc(T('date')) + '</th><th>' + esc(T('status')) + '</th><th></th></tr></thead><tbody>' +
+        all.map(function (r) {
+          return '<tr data-issue="' + esc(r.id) + '" data-status="' + esc(r.status) + '"><td><a href="#/bank/' + esc(r.questionId) + '">' + esc(r.questionId) + '</a></td><td>' + esc(T('rk_' + r.kind)) + '</td>' +
+            '<td dir="auto">' + esc(r.note) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.status === 'open' ? T('issueOpen') : T('issueResolved')) + '</td><td class="row">' +
+            '<button data-act="issue-toggle" data-id="' + esc(r.id) + '">' + esc(r.status === 'open' ? T('markResolved') : T('reopen')) + '</button>' +
+            '<button class="btn-ghost" data-act="issue-del" data-id="' + esc(r.id) + '" aria-label="' + esc(T('delete') + ' ' + r.questionId) + '">' + esc(T('delete')) + '</button></td></tr>';
+        }).join('') + '</tbody></table></div>';
+      if (open.length) h += '<details class="panel" style="margin-top:12px"><summary>' + esc(T('issuesPreview')) + '</summary>' +
+        '<textarea id="issues-text" class="ltr" readonly aria-label="' + esc(T('issuesPreview')) + '" style="width:100%;min-height:220px;margin-top:8px">' + esc(UI.issuesMarkdown(open)) + '</textarea></details>';
+      return h;
+    },
+    actions: {
+      'issues-copy': function () {
+        var open = UI.questionIssues().filter(function (r) { return r.status === 'open'; });
+        UI.copyText(UI.issuesMarkdown(open)); D.toast(T('copied'), 'ok');
+      },
+      'issues-md': function () {
+        var open = UI.questionIssues().filter(function (r) { return r.status === 'open'; });
+        D.download('sw-trainer-question-problems-' + St().today() + '.md', UI.issuesMarkdown(open), 'text/markdown');
+      },
+      'issue-toggle': function (el) {
+        var r = Object.assign({}, St().get('kv', el.dataset.id)); r.status = r.status === 'open' ? 'resolved' : 'open';
+        if (r.status === 'resolved') r.resolvedAt = new Date().toISOString();
+        return St().put('kv', r).then(function () { BI.app.render(); });
+      },
+      'issue-del': function (el) {
+        return D.confirm(T('delete'), '<p>' + esc(T('issueDeleteBody')) + '</p>', T('delete'), true).then(function (ok) {
+          if (ok) return St().del('kv', el.dataset.id).then(function () { BI.app.render(); });
+        });
       }
     }
   };
