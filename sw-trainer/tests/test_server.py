@@ -87,6 +87,7 @@ class ServerTest(unittest.TestCase):
         s, body, h = self.get(self.off, "/")
         self.assertEqual(s, 200); self.assertIn(b"SW Trainer", body)
         self.assertIn("script-src 'self'", h["Content-Security-Policy"])
+        self.assertIn("media-src 'self' blob:", h["Content-Security-Policy"])  # drill recordings play from local blobs only
         for path in ["/server.py", "/.env", "/.env.example", "/../lab/server.py", "/sources/..%2Fstate%2FHANDOFF.md", "/sources/missing.pdf"]:
             self.assertEqual(self.get(self.off, path)[0], 404, path)
 

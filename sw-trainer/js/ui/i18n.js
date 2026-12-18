@@ -238,6 +238,14 @@
     offMarkReviewed: ['I have reviewed my missed questions', 'راجعت الأسئلة اللي غلطت فيها'],
     offMarkReviewedBody: ['Confirm only if you checked every missed question against the official answer key and understand the right answer. This is your own statement.',
       'أكّد بس لو راجعت كل سؤال غلطت فيه على الـanswer key الرسمي وفهمت الإجابة الصح. ده إقرار منك.'],
+    // Speaking recordings (this device only)
+    recordOption: ['Record my answer on this device while I speak', 'سجّل إجابتي على الجهاز ده وأنا بتكلم'],
+    recordPrivacy: ['Recordings stay in this browser on this device. They are never uploaded and are not part of backups; Reset deletes them.',
+      'التسجيلات بتفضل في المتصفح ده على الجهاز ده. مش بتترفع خالص ومش داخلة في الـbackup، والـReset بيمسحها.'],
+    recordingNow: ['Recording', 'بيسجّل'], stopRecording: ['Stop recording', 'وقّف التسجيل'], myRecordings: ['My recordings', 'تسجيلاتي'],
+    recordKeep: ['Listen back and compare with the checklist. Only the last {n} recordings of each drill are kept.', 'اسمع نفسك وقارن بالـchecklist. بيتحفظ آخر {n} تسجيلات بس لكل تدريب.'],
+    noRecordings: ['No recordings yet.', 'لسه مفيش تسجيلات.'], deleteRecording: ['Delete this recording from this device?', 'تمسح التسجيل ده من الجهاز؟'],
+    micBlocked: ['The microphone is not available or permission was refused; the drill continues without recording.', 'الميكروفون مش متاح أو الإذن اترفض؛ التدريب هيكمل من غير تسجيل.'],
     // Weekly review
     weekly: ['Weekly review', 'المراجعة الأسبوعية'], weeklyTitle: ['Weekly review', 'المراجعة الأسبوعية'],
     weeklyIntro: ['The last 7 days from your saved records, in separate parts as ASSESSMENT.md asks. Copy it into a chat with Claude for the day-5 review.',

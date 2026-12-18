@@ -157,13 +157,40 @@
     return St().list('kv').filter(function (r) { return /^speak:/.test(r.id) && (!id || r.drillId === id); }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   }
   function mmss(ms) { var sec = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
+  // Optional recording of the speak phase: kept only in this browser (js/data/audio.js), never uploaded or backed up.
+  function recordWanted() { return !!(St().get('kv', 'ui:spkRecord') || {}).on && BI.audio && BI.audio.supported(); }
+  function startRecording(d) {
+    if (!recordWanted() || BI.audio.recording()) return;
+    BI.audio.start(d.id, function () { spkClips(d.id); }).then(function () { spkRecLine(); }).catch(function () { D.toast(T('micBlocked'), 'bad'); spkRecLine(); });
+  }
+  function spkRecLine() {
+    var el = document.getElementById('spk-rec-line'); if (!el) return;
+    var on = BI.audio && BI.audio.recording();
+    el.setAttribute('data-recording', on ? 'yes' : 'no');
+    el.innerHTML = on ? '<span class="badge bad">● ' + esc(T('recordingNow')) + '</span> <button class="btn-sm" data-act="spk-rec-stop">' + esc(T('stopRecording')) + '</button>' : '';
+  }
+  var clipUrls = [];
+  function spkClips(drillId) {
+    var box = document.getElementById('spk-clips'); if (!box || !BI.audio || !BI.audio.supported()) return;
+    BI.audio.list(drillId).then(function (rows) {
+      box = document.getElementById('spk-clips'); if (!box) return;
+      clipUrls.forEach(function (u) { URL.revokeObjectURL(u); }); clipUrls = [];
+      box.setAttribute('data-n', rows.length);
+      box.innerHTML = rows.length ? '<ul class="list">' + rows.map(function (r) {
+        var u = URL.createObjectURL(r.blob); clipUrls.push(u);
+        return '<li data-clip="' + esc(r.id) + '"><div class="row between"><span class="small">' + esc(r.date) + ' · ' + r.durationSec + ' s</span>' +
+          '<button class="btn-sm btn-ghost" data-act="spk-clip-del" data-id="' + esc(r.id) + '" data-drill="' + esc(drillId) + '">' + esc(T('delete')) + '</button></div>' +
+          '<audio controls preload="none" src="' + u + '" style="width:100%"></audio></li>';
+      }).join('') + '</ul>' : '<p class="small muted">' + esc(T('noRecordings')) + '</p>';
+    });
+  }
   function spkPaint() {
     var el = document.getElementById('spk-clock'), ph = document.getElementById('spk-phase');
-    if (!el || !ph) { if (spkTick) { clearInterval(spkTick); spkTick = null; } return; }
+    if (!el || !ph) { if (spkTick) { clearInterval(spkTick); spkTick = null; } if (BI.audio && BI.audio.recording()) BI.audio.stop(); return; }
     var d = drillById(SPK.id), left = SPK.endsAt - Date.now();
     if ((SPK.phase === 'prep' || SPK.phase === 'speak') && left <= 0) {
-      if (SPK.phase === 'prep') { SPK.phase = 'speak'; SPK.endsAt = Date.now() + d.speakSec * 1000; left = d.speakSec * 1000; }
-      else { SPK.phase = 'done'; D.toast(T('timeUpSpeak'), 'ok'); }
+      if (SPK.phase === 'prep') { SPK.phase = 'speak'; SPK.endsAt = Date.now() + d.speakSec * 1000; left = d.speakSec * 1000; startRecording(d); }
+      else { SPK.phase = 'done'; D.toast(T('timeUpSpeak'), 'ok'); if (BI.audio && BI.audio.recording()) { BI.audio.stop(); setTimeout(spkRecLine, 300); } }
     }
     ph.textContent = T('spk_' + SPK.phase);
     ph.parentNode.setAttribute('data-phase', SPK.phase);
@@ -187,11 +214,16 @@
     drill: function (d, ar) {
       if (SPK.id !== d.id) SPK = { id: d.id, phase: 'idle', endsAt: 0 };
       var h = '<div class="page-head"><div><a href="#/speaking">← ' + esc(T('speaking')) + '</a><h1 dir="auto">' + esc(ar ? d.titleAr : d.titleEn) + '</h1><p>' + esc(T('drillTimes', { p: d.prepSec, s: d.speakSec })) + '</p></div></div>';
-      h += '<section class="panel">' + UI.bi(d.promptEn, d.promptAr) + '<p class="small muted">' + esc(T('speakNoRecord')) + '</p></section>';
+      var canRec = BI.audio && BI.audio.supported();
+      h += '<section class="panel">' + UI.bi(d.promptEn, d.promptAr) +
+        (canRec ? '<label class="check"><input type="checkbox" data-act="spk-rec-toggle" id="spk-rec"' + ((St().get('kv', 'ui:spkRecord') || {}).on ? ' checked' : '') + '> ' + esc(T('recordOption')) + '</label>' +
+          '<p class="small muted">' + esc(T('recordPrivacy')) + '</p>' : '<p class="small muted">' + esc(T('speakNoRecord')) + '</p>') + '</section>';
       h += '<section class="panel" style="margin-top:12px" data-testid="drill-timer" data-phase="' + SPK.phase + '"><div class="row between"><strong id="spk-phase">' + esc(T('spk_' + SPK.phase)) + '</strong>' +
         '<strong id="spk-clock" class="big-timer" style="font-size:28px" aria-live="polite">' + mmss(d.prepSec * 1000) + '</strong></div>' +
         '<div class="row" style="margin-top:8px"><button class="btn-primary" data-act="spk-start" data-id="' + esc(d.id) + '">' + esc(T('startDrill')) + '</button>' +
-        '<button data-act="spk-skip" data-id="' + esc(d.id) + '">' + esc(T('skipPrep')) + '</button><button data-act="spk-reset" data-id="' + esc(d.id) + '">' + esc(T('resetDrill')) + '</button></div></section>';
+        '<button data-act="spk-skip" data-id="' + esc(d.id) + '">' + esc(T('skipPrep')) + '</button><button data-act="spk-reset" data-id="' + esc(d.id) + '">' + esc(T('resetDrill')) + '</button></div>' +
+        '<div id="spk-rec-line" data-testid="spk-rec-line" data-recording="no" style="margin-top:8px"></div></section>' +
+        (canRec ? '<section class="panel" style="margin-top:12px"><h2>' + esc(T('myRecordings')) + '</h2><p class="small muted">' + esc(T('recordKeep', { n: BI.audio.KEEP })) + '</p><div id="spk-clips" data-testid="spk-clips" data-n="0"></div></section>' : '');
       h += '<form class="panel" style="margin-top:12px" data-form="spk-check" data-id="' + esc(d.id) + '"><h2>' + esc(T('selfCheck')) + '</h2><p class="small muted">' + esc(T('selfCheckNote')) + '</p>' +
         d.checklist.map(function (c, i) { return '<label class="check"><input type="checkbox" name="c' + i + '"> <span dir="auto">' + esc(ar ? c.ar : c.en) + '</span></label>'; }).join('') +
         '<div class="field full"><label for="spk-note">' + esc(T('notes')) + '</label><textarea id="spk-note" name="note" dir="auto" style="min-height:60px"></textarea></div>' +
@@ -204,7 +236,7 @@
     },
     mount: function (rootEl, params) {
       if (!params[0] || !drillById(params[0])) return;
-      spkPaint();
+      spkPaint(); spkRecLine(); spkClips(params[0]);
       if (SPK.phase === 'prep' || SPK.phase === 'speak') spkTick = setInterval(spkPaint, 250);
     },
     actions: {
@@ -216,9 +248,16 @@
       'spk-skip': function (el) {
         var d = drillById(el.dataset.id);
         SPK = { id: d.id, phase: 'speak', endsAt: Date.now() + d.speakSec * 1000, startedAt: Date.now() };
-        BI.app.render();
+        BI.app.render(); startRecording(d);
       },
-      'spk-reset': function (el) { SPK = { id: el.dataset.id, phase: 'idle', endsAt: 0 }; BI.app.render(); }
+      'spk-reset': function (el) { if (BI.audio && BI.audio.recording()) BI.audio.stop(true); SPK = { id: el.dataset.id, phase: 'idle', endsAt: 0 }; BI.app.render(); },
+      'spk-rec-toggle': function (el) { return St().put('kv', { id: 'ui:spkRecord', on: !!el.checked }); },
+      'spk-rec-stop': function () { BI.audio.stop(); setTimeout(spkRecLine, 300); },
+      'spk-clip-del': function (el) {
+        return D.confirm(T('delete'), '<p>' + esc(T('deleteRecording')) + '</p>', T('delete'), true).then(function (ok) {
+          if (ok) return BI.audio.del(el.dataset.id).then(function () { spkClips(el.dataset.drill); });
+        });
+      }
     },
     forms: {
       'spk-check': function (form) {

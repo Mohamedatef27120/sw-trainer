@@ -304,6 +304,7 @@
         if (form.elements.confirm.value !== 'DELETE') return D.toast('Type DELETE', 'bad');
         D.download('sw-trainer-backup-before-reset-' + St().today() + '.json', JSON.stringify(St().exportBackup()), 'application/json');
         return new Promise(function (res) { setTimeout(res, 800); }).then(function () {
+          try { indexedDB.deleteDatabase('swt-audio'); } catch (e) { /* recordings live in their own database */ }
           var req = indexedDB.deleteDatabase(BI.db.DB_NAME);
           req.onsuccess = req.onerror = req.onblocked = function () { try { localStorage.removeItem('bi.timer.v1'); } catch (e) { /* ignore */ } location.hash = '#/dashboard'; location.reload(); };
         });

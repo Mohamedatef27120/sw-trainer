@@ -47,8 +47,9 @@ def main():
     real = "Beyond ITI V4" in log_text
     errors = []
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path=a.chrome, args=["--no-sandbox"])
-        ctx = b.new_context(viewport={"width": 1366, "height": 900}, accept_downloads=True, permissions=["clipboard-read", "clipboard-write"])
+        # a fake microphone, so the optional drill recording can be tested without real audio
+        b = p.chromium.launch(executable_path=a.chrome, args=["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
+        ctx = b.new_context(viewport={"width": 1366, "height": 900}, accept_downloads=True, permissions=["clipboard-read", "clipboard-write", "microphone"])
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -431,6 +432,19 @@ def main():
         sp = [r_ for r_ in idb(pg, "kv") if str(r_["id"]).startswith("speak:")]
         check("speaking self-check saved with ticked items", len(sp) == 1 and sp[0]["checked"] == [0, 2] and sp[0]["total"] == 7 and sp[0]["drillId"] == "SP-01"
               and pg.locator("[data-testid=drill-history] li").count() == 1)
+        # optional recording of the speak phase, kept only on this device
+        goto(pg, "speaking/SP-02")
+        pg.check("#spk-rec"); pg.wait_for_timeout(300)
+        pg.click("[data-act=spk-skip]"); pg.wait_for_timeout(1800)
+        check("recording starts with the speak phase", pg.get_attribute("[data-testid=spk-rec-line]", "data-recording") == "yes")
+        pg.click("[data-act=spk-rec-stop]"); pg.wait_for_timeout(1500)
+        check("the recording is saved on this device and can be played back",
+              pg.get_attribute("[data-testid=spk-clips]", "data-n") == "1" and pg.locator("[data-testid=spk-clips] audio").count() == 1
+              and pg.evaluate("BI.audio.list('SP-02').then(r => r.length === 1 && r[0].size > 0)"))
+        check("recordings are not part of the backup", "clip-" not in json.dumps(pg.evaluate("BI.store.exportBackup()"))[:2000000] and pg.evaluate("!('clips' in BI.store.exportBackup().data)"))
+        pg.click("[data-act=spk-clip-del]"); pg.wait_for_selector("#modal"); pg.click("#modal [data-x=yes]"); pg.wait_for_timeout(600)
+        check("a recording can be deleted", pg.get_attribute("[data-testid=spk-clips]", "data-n") == "0")
+        pg.uncheck("#spk-rec"); pg.wait_for_timeout(200)
         goto(pg, "readiness")
         check("English stays unmeasured but shows the self-checks as information",
               pg.get_attribute("[data-skill=english]", "data-status") == "unmeasured" and pg.get_attribute("[data-skill=english] [data-info=speakingDrills]", "data-n") == "1")
