@@ -1,23 +1,29 @@
-# نتايج الاختبارات (2026-12-18، تحديث v7)
+# نتايج الاختبارات (2026-12-18، تحديث v8)
 
-- الاختبارات اتشغلت على **نسخة معزولة**: `git clone` جديد من commit `eb06edf` (آخر commit فيه كود) في فولدر مؤقت، ومن غير أي بيانات شخصية ولا الـPDFs.
-- الـE2E اتشغل **مرتين ورا بعض** على نفس النسخة، وعدّى المرتين.
-- نفس الكود اتشغل على **GitHub Actions** (Ubuntu وChrome وgcc/g++)، وكل الخطوات عدّت. آخر تشغيل كان في الريبو الجديد على commit `2565f1f` (نفس كود `eb06edf`، والفرق تعديلات في التقارير بس): <https://github.com/Mohamedatef27120/sw-trainer/actions/runs/50274844230>
-- الأرقام تحت حقيقية من التشغيلين دول. أرقام الـcommits في الملف ده هي الأرقام الجديدة، بعد تنضيف الـhistory من الـPDFs (2026-12-18). المحتوى نفسه متغيرش.
+- الاختبارات اتشغلت على نسختي من الريبو (من غير أي بيانات شخصية)، وبعدين على **GitHub Actions** على commit `0c6df2e` ([run 50322807992](https://github.com/Mohamedatef27120/sw-trainer/actions/runs/50322807992))، وكل الخطوات عدّت.
+- الأرقام تحت حقيقية من التشغيلين دول.
 
 ## النتيجة
 
-| Suite | Command | Isolated clone | GitHub Actions |
+| Suite | Command | Local | GitHub Actions |
 |---|---|---|---|
-| Rebuild | `python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..` | No warnings. 625 questions (610 in the seed + 15 from the log), 32 lessons, 100 flashcards, 48 documents, 36,000 planned minutes, public data. `question_seed.json` identical to the committed file; `content.js` identical except `builtAt`; `sources_text.js` is the empty stub | Same comparison, passed |
-| MCQ length check (in the rebuild) | `seed_bank.py` | All MCQs: longest option right 24%, shortest 17% (chance 25%). C/C++ alone: 22% and 17% | Same numbers |
-| Unit (Node) | `node --test tests/*.test.js` | 82 tests: 81 pass, 1 skipped, 0 fail | 82: 81 pass, 1 skipped |
-| Server + SQL + Java + C/C++ | `python3 -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py` | 21/21 pass (server 10, SQL 8, Java 1, C/C++ 2), no ResourceWarning | 21/21 pass, C/C++ not skipped |
-| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 125/125 pass, twice; no JS errors | 125/125 pass |
+| Rebuild | `python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..` | No warnings. 708 questions (693 in the seed + 15 from the log), 32 lessons, 100 flashcards, 48 documents | Same, and `content.js` identical to a fresh build except `builtAt` |
+| MCQ length check (in the rebuild) | `seed_bank.py` | All MCQs: longest option right 24%, shortest 17% (chance 25%) | Same numbers |
+| Unit (Node) | `node --test tests/*.test.js` | 94 tests: 93 pass, 1 skipped, 0 fail (12 new for the plan) | 94: 93 pass, 1 skipped |
+| Server + SQL + Java + C/C++ + problem solving + data structures | `python3 -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py tests/test_ps_answers.py tests/test_dsa_answers.py` | 30/30 pass | 30/30 pass |
+| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 137/137 pass, no JS errors | 136/136 pass |
 | Privacy guard | tracked logs, backups, `.env`, keys, PDFs, extracted PDF text | Clean | Clean |
 
 - الاختبار اللي اتعمله skip هو `real interview log … imports completely`، لأنه محتاج سجلك الشخصي، والسجل مش موجود هنا عن قصد.
-- في نسختي اللي فيها الـPDFs، الـE2E بيبقى 126، لأن فيه check زيادة بيفتح PDF من فولدر `sources`. في النسخة المعزولة وفي الـCI مفيش PDFs، فالـcheck ده مبيشتغلش.
+- الـE2E عندي 137 والـCI 136، لأن فيه check زيادة بيفتح PDF من فولدر `sources` اللي على جهازي بس.
+
+## الحاجات الجديدة اللي اتغطت (v8)
+
+- **صفحة «خطتي»:** يوم السبت 19 ديسمبر 5 ساعات (CTFL وJava وإنجليزي) ومعاه الامتحان التجريبي، وعلامة «خلصت» بتتحفظ على الجهاز، والخميس ساعة مراجعة، والجمعة أجازة، ويوم حد في تحضير ITI فيه 5 بلوكات ومعاهم SQL. ولما الفصل 1 يخلص، اليوم اللي بعده بيبدأ الفصل 2، وزرار «اتمرن على الفصل 2» بيفتح البنك على الفصل ده بس. وزرار «طبّق مواعيد الخطة» بيخلي الهدف 300 دقيقة والجمعة أجازة.
+- **شرط الحجز:** 29 من 40 مش بيتحسب، والتكرار مش بيتحسب، وset واحد مش كفاية، وA وC بـ34 و30 بيعدّوا الشرط. صفحة البوابات ولوحة المتابعة وصفحة «خطتي» بيقولوا نفس النتيجة.
+- **الـaccessibility:** صفحة «خطتي» ويومين منها اتضافوا للفحص: 31 صفحة × عرضين (موبايل وديسكتوب)، كل خانة ليها label ومفيش scroll بالعرض.
+- **الأكواد:** الـ12 مسألة بإجابات C وJava اتعملها compile (بـ`-Wall -Wextra -Werror` والـsanitizers في C) واتشغلت على 57 input، وكلها طبعت المتوقع بالظبط. والـtest بيتأكد إن الكود اللي بيظهر في التطبيق هو نفسه اللي اتجرب.
+- **الـtraces والـIQ:** الـstack والـqueue والـbinary search والـbubble sort والـtree traversals و14 سؤال IQ اتحسبوا تاني في Python، وكل إجابة مطابقة للاختيار الصح.
 
 ## الحاجات الجديدة اللي اتغطت (v7)
 
