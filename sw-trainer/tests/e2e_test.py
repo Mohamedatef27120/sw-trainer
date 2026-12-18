@@ -390,7 +390,7 @@ def main():
         kv_after = {r_["id"]: r_ for r_ in idb(pg, "kv") if r_["id"] in kv_before}
         changed = [s_ for s_ in stores if snap[s_] != snap2[s_]]
         check("upgrade: every learner record unchanged after a content update", not changed and all(kv_after.get(k) == v for k, v in kv_before.items()), str(changed))
-        check("upgrade: a 'Content updated' line is logged", any("Content updated (seed-2026-12-17-v5)" in a_["text"] for a_ in idb(pg, "activity")))
+        check("upgrade: a 'Content updated' line is logged", any("Content updated (seed-2026-12-18-v6)" in a_["text"] for a_ in idb(pg, "activity")))
 
         # report a problem with a question: saved locally, listed, exported without answers, resolvable
         goto(pg, "bank/CT-905")

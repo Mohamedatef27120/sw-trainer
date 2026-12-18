@@ -3,7 +3,7 @@
   'use strict';
   var BI = root.BI = root.BI || {};
   var U = BI.util, R = BI.rules, IM = BI.importer, LP = BI.logparser, EX = BI.exporters;
-  var SEED_VERSION = 'seed-2026-12-17-v5';
+  var SEED_VERSION = 'seed-2026-12-18-v6';
   var DEFAULT_SETTINGS = { id: 'settings', lang: 'ar', theme: 'auto', restDays: [5, 6], round: 2, dailyMinutes: 180, weeklyMinutes: 900,
     pomodoroFocus: 50, pomodoroBreak: 10, pomodoroEnabled: false, shoplabUrl: 'http://127.0.0.1:8765', newCardsPerDay: 10 };
 
