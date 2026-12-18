@@ -410,6 +410,13 @@ def main():
         goto(pg, "bank")
         check("resolved reports no longer count as open", pg.locator("[data-testid=issues-link]").count() == 0)
 
+        # weekly review: separate parts for the last 7 days, exported without answers
+        goto(pg, "weekly")
+        wk_md = pg.input_value("#weekly-md")
+        check("weekly review shows the five parts plus time, from saved records, with no answers in the export",
+              pg.locator("[data-testid=weekly] section").count() == 6 and int(pg.get_attribute("[data-wk=wkAnswered]", "data-n")) > 0
+              and "manual answer" not in wk_md and "e2e answer" not in wk_md and pg.inner_text("[data-testid=wk-range]").count("→") == 1)
+
         # speaking drills: timer phases and a saved self-checklist; English row shows it as information only
         goto(pg, "speaking")
         check("ten speaking drills listed", pg.locator("[data-testid=drill-card]").count() == 10)
@@ -491,7 +498,7 @@ def main():
         m.click("[data-act=menu]"); m.wait_for_timeout(300)
         check("mobile: menu opens", m.evaluate("document.getElementById('nav').classList.contains('open')"))
         m.screenshot(path=str(shots / "menu_mobile.png"))
-        for route in ["today", "dashboard", "bank", "testcases", "exams", "grade", "grade/week", "issues", "gates", "planner", "analytics", "weaknesses/reviews", "labs/LAB-001", "labs/ext", "library/lesson/D001-B01", "library/lesson/L-GENAI", "readiness"]:
+        for route in ["today", "dashboard", "bank", "testcases", "exams", "grade", "grade/week", "issues", "gates", "weekly", "planner", "analytics", "weaknesses/reviews", "labs/LAB-001", "labs/ext", "library/lesson/D001-B01", "library/lesson/L-GENAI", "readiness"]:
             m.goto(URL + "#/" + route); m.wait_for_timeout(300)
             if m.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2"):
                 check(f"mobile overflow on {route}", False)

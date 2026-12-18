@@ -166,6 +166,59 @@
   }
 
   // ================================================================= SETTINGS & BACKUP
+  // ================================================================= WEEKLY REVIEW (ASSESSMENT.md: separate parts, no single score)
+  function weeklyData() {
+    var st = St(), c = C(), kv = {}, subjectOf = {}, typeOf = {};
+    st.list('kv').forEach(function (r) { kv[r.id] = r; });
+    st.questions().forEach(function (q) { subjectOf[q.id] = q.subject; typeOf[q.id] = q.type; });
+    var week = (UI.currentSession() || {}).week || 1;
+    var planned = [];
+    (c.days || []).forEach(function (d) { if (d.week === week) planned = planned.concat(d.blockIds || []); });
+    return { attempts: st.list('attempts'), exams: st.list('exams'), testCases: st.list('testCases'), bugs: st.list('bugs'), sqlRuns: st.list('sqlRuns'),
+      apiLogs: st.list('apiLogs'), reviews: st.list('reviews'), weaknesses: st.list('weaknesses'), studySessions: st.list('studySessions'),
+      blockStatus: st.list('blockStatus'), kv: kv, subjectOf: subjectOf, typeOf: typeOf, blocksPlanned: planned };
+  }
+  var weeklyEnd = null;
+  views.weekly = {
+    title: 'weekly',
+    render: function () {
+      var today = St().today(), end = weeklyEnd && weeklyEnd <= today ? weeklyEnd : today;
+      var s = BI.weekly.summarize(weeklyData(), BI.weekly.range(end));
+      var md = BI.weekly.markdown(s, T);
+      function item(k, v, href) { return '<li data-wk="' + k + '"' + ' data-n="' + v + '">' + (href ? '<a href="' + href + '">' : '') + esc(T(k)) + (href ? '</a>' : '') + ': <strong>' + v + '</strong></li>'; }
+      var h = '<div class="page-head"><div><h1>' + esc(T('weeklyTitle')) + '</h1><p>' + esc(T('weeklyIntro')) + '</p></div><div class="row">' +
+        '<button class="btn-primary" data-act="wk-copy">' + esc(T('copyForClaude')) + '</button><button data-act="wk-md">' + esc(T('downloadMd')) + '</button></div></div>';
+      h += '<form class="panel tight row" data-form="wk-range" style="margin-bottom:12px"><label for="wk-end">' + esc(T('weeklyEnding')) + '</label>' +
+        '<input id="wk-end" type="date" name="end" value="' + esc(end) + '" max="' + esc(today) + '"><button type="submit">' + esc(T('show')) + '</button>' +
+        '<span class="muted small" dir="ltr" data-testid="wk-range">' + esc(s.range.from + ' → ' + s.range.to) + '</span></form>';
+      h += '<p class="callout info small">' + esc(T('weeklyNoScore')) + '</p>';
+      h += '<div class="grid cols-3" data-testid="weekly">' +
+        '<section class="panel"><h2>' + esc(T('wkTime')) + '</h2><ul class="list">' + item('wkMinutes', s.time.minutes, '#/planner') + item('wkDays', s.time.days) + '</ul></section>' +
+        '<section class="panel"><h2>' + esc(T('wkTheory')) + '</h2><ul class="list">' + item('wkAnswered', s.theory.answered, '#/bank') + item('wkIndependent', s.theory.independent) +
+          item('wkAssisted', s.theory.assisted) + item('wkPassedIndependent', s.theory.passedIndependent) + item('wkReviews', s.theory.reviewsPassed, '#/weaknesses/reviews') + '</ul>' +
+          (s.theory.exams.length ? '<ul class="list small">' + s.theory.exams.map(function (e) { return '<li>' + esc(e.label) + ': ' + (e.scorePct == null ? '—' : e.scorePct + '%') +
+            (e.independent ? '' : ' · ' + esc(T('wkAssisted'))) + (e.fresh ? '' : ' · ' + esc(T('wkRepeat'))) + (e.selfReported ? ' · ' + esc(T('wkSelfReported')) : '') + '</li>'; }).join('') + '</ul>' : '') + '</section>' +
+        '<section class="panel"><h2>' + esc(T('wkPractice')) + '</h2><ul class="list">' + item('wkExecutions', s.practice.executions, '#/testcases') + item('wkBugs', s.practice.bugs, '#/bugs') +
+          item('wkLabs', s.practice.labs, '#/labs') + item('wkExternal', s.practice.external, '#/labs/ext') + item('wkSql', s.practice.sqlRuns) + item('wkApi', s.practice.apiLogs) + '</ul></section>' +
+        '<section class="panel"><h2>' + esc(T('wkCommunication')) + '</h2><ul class="list">' + item('wkWriting', s.communication.writingAnswered) + item('wkWithFeedback', s.communication.writingWithFeedback, '#/grade/week') +
+          item('wkSpeaking', s.communication.speakingDrills, '#/speaking') + '</ul></section>' +
+        '<section class="panel"><h2>' + esc(T('wkCoverage')) + '</h2><ul class="list">' + item('wkBlocks', s.coverage.blocksCompleted, '#/curriculum') +
+          '<li data-wk="wkPlanned">' + esc(T('wkPlanned')) + ': <strong>' + s.coverage.plannedDone + '/' + s.coverage.plannedThisWeek + '</strong></li></ul></section>' +
+        '<section class="panel"><h2>' + esc(T('wkBlockers')) + '</h2><ul class="list">' + item('wkOverdue', s.blockers.overdueReviews, '#/weaknesses/reviews') +
+          item('wkHighWeak', s.blockers.highWeaknesses, '#/weaknesses') + item('wkBlockedTests', s.blockers.blockedTests, '#/testcases') + item('wkBlockedBlocks', s.blockers.blockedBlocks, '#/curriculum') +
+          item('wkUngraded', s.blockers.ungraded, '#/grade/week') + item('wkReports', s.blockers.openQuestionReports, '#/issues') + '</ul></section></div>';
+      h += '<details class="panel" style="margin-top:12px"><summary>' + esc(T('issuesPreview')) + '</summary><textarea id="weekly-md" class="ltr" readonly aria-label="' + esc(T('issuesPreview')) + '" style="width:100%;min-height:240px;margin-top:8px">' + esc(md) + '</textarea></details>';
+      return h;
+    },
+    actions: {
+      'wk-copy': function () { var el = document.getElementById('weekly-md'); UI.copyText(el ? el.value : ''); D.toast(T('copied'), 'ok'); },
+      'wk-md': function () { var el = document.getElementById('weekly-md'); D.download('sw-trainer-weekly-review-' + St().today() + '.md', el ? el.value : '', 'text/markdown'); }
+    },
+    forms: {
+      'wk-range': function (form) { var f = D.formData(form); weeklyEnd = /^\d{4}-\d{2}-\d{2}$/.test(f.end || '') ? f.end : null; BI.app.render(); }
+    }
+  };
+
   views.settings = {
     title: 'settings', onCoach: true,
     render: function () {
