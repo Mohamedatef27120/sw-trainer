@@ -91,6 +91,22 @@ class ServerTest(unittest.TestCase):
         for path in ["/server.py", "/.env", "/.env.example", "/../lab/server.py", "/sources/..%2Fstate%2FHANDOFF.md", "/sources/missing.pdf"]:
             self.assertEqual(self.get(self.off, path)[0], 404, path)
 
+    def test_offline_files(self):
+        # the web app manifest, its icons and the service worker are served with the types browsers require
+        s, body, h = self.get(self.off, "/manifest.webmanifest")
+        self.assertEqual(s, 200); self.assertEqual(h["Content-Type"], "application/manifest+json")
+        manifest = json.loads(body)
+        self.assertEqual(manifest["display"], "standalone")
+        for icon in manifest["icons"]:
+            si, data, hi = self.get(self.off, "/" + icon["src"])
+            self.assertEqual(si, 200, icon["src"]); self.assertEqual(hi["Content-Type"], icon["type"], icon["src"])
+        s, body, h = self.get(self.off, "/sw.js")
+        self.assertEqual(s, 200); self.assertIn("javascript", h["Content-Type"])
+        self.assertEqual(h["Cache-Control"], "no-cache")  # a changed worker is picked up on the next visit
+        self.assertIn(b"neverCached", body)
+        s, body, h = self.get(self.off, "/")
+        self.assertIn(b'rel="manifest" href="manifest.webmanifest"', body)
+
     def test_windows_style_paths_are_refused(self):
         for path in ["/SERVER.PY", "/Server.Py", "/server.py::$DATA", "/js%5C..%5Cserver.py", "/%2e%2e/lab/server.py", "/.git/config"]:
             self.assertEqual(self.get(self.off, path)[0], 404, path)

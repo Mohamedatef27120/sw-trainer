@@ -226,6 +226,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main():
     mimetypes.add_type("text/javascript", ".js")
+    mimetypes.add_type("application/manifest+json", ".webmanifest")
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     print(f"SW Trainer: http://127.0.0.1:{PORT}  (AI coach: {'on, ' + MODEL if API_KEY else 'off'}) — Ctrl+C to stop")
     try:

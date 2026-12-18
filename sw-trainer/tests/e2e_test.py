@@ -544,6 +544,26 @@ def main():
             pg.keyboard.press("Escape"); pg.evaluate("BI.dom.closeModal()")
         check("a11y: dialogs (manual study entry, new test case, report a problem) label every field", all(d[1] == 0 for d in dialogs), json.dumps(dialogs, ensure_ascii=False)[:400])
         pg.goto(URL + "#/dashboard"); pg.wait_for_timeout(300); pg.screenshot(path=str(shots / "dashboard_light.png"), full_page=True)
+
+        # offline: once loaded, the app opens with no network (service worker, network first); the AI coach is never cached
+        pg.goto(URL + "#/today"); pg.wait_for_selector("main h1")
+        active = pg.evaluate("() => navigator.serviceWorker.ready.then(r => !!r.active)")
+        pg.reload(); pg.wait_for_selector("main h1")
+        controlled = pg.evaluate("!!navigator.serviceWorker.controller")
+        before_offline = len(errors)
+        ctx.set_offline(True)
+        try:
+            pg.reload(); pg.wait_for_selector("main h1", timeout=15000); pg.wait_for_timeout(300)
+            offline_title = pg.inner_text("main h1")
+            health = pg.evaluate("() => fetch('api/health').then(r => 'answered ' + r.status).catch(() => 'no answer')")
+            goto(pg, "bank"); bank_rows = pg.locator("main table tbody tr").count()
+        finally:
+            ctx.set_offline(False)
+        # while offline the browser logs each refused network request (the AI-coach health check); those are expected
+        errors[before_offline:] = [e for e in errors[before_offline:] if "ERR_INTERNET_DISCONNECTED" not in e]
+        check("offline: the service worker is active and controls the page", active and controlled)
+        check("offline: the app opens and lists questions with no network; the AI coach is not answered from the cache",
+              bool(offline_title.strip()) and bank_rows > 0 and health == "no answer", f"{offline_title!r} rows={bank_rows} health={health}")
         b.close()
     check("no JS errors during the run", not errors, json.dumps(errors[:5], ensure_ascii=False))
     failed = [r for r in results if not r[1]]

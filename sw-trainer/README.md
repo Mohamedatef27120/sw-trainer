@@ -16,6 +16,10 @@ ShopLab is separate and unchanged: `../lab/START_LAB.bat` → <http://127.0.0.1:
 
 Opening `index.html` directly also works in Chrome/Edge, but then the PDF links and the optional automatic coach are unavailable.
 
+### Install as an app, offline use, phone
+
+Once opened from the local server, Chrome/Edge can **Install** SW Trainer as an app, and it opens even when the server is not running (everything except the optional automatic coach and the PDF links). It always prefers the server's newer files, so updates are not held back. A phone needs the app on an `https` host — that is your decision and nothing is published: see [`docs/HOSTING_AND_PHONE.md`](docs/HOSTING_AND_PHONE.md).
+
 ## First start — restore your progress
 
 This repository contains **no personal answers**. Your attempts, weaknesses, reviews, TC-001 and the latest checkpoint live in your own `Beyond_ITI_Interview_Log.md`:
@@ -65,12 +69,13 @@ Today · Dashboard · Continue Training · Curriculum (40-week schedule + 20 con
 ```
 sw-trainer/
   index.html, css/app.css
+  manifest.webmanifest, icons/, sw.js   install as an app + offline cache (network first; never caches /api/ or /sources/)
   js/core/     pure logic: log parser, importer, rules (schedule, reviews, timer, validation, balanced picking, backup and grading rules), exporters, grading bridge, readiness (evidence per market skill), ctfl (full mocks in the official mix, official sample records, the 90% gate)
   js/data/     IndexedDB wrapper + store (seeding, domain operations, backup/restore)
   js/ai/       coach client (talks only to the local server)
   js/ui/       i18n, components, views
   data/        content.js (generated), question_seed.json, log_questions.json, sources_text.js (generated)
-  docs/        SOURCE_REVIEW.md (what to trust in the interview PDFs), PRACTICE_SITES.md (external practice guide)
+  docs/        SOURCE_REVIEW.md (what to trust in the interview PDFs), PRACTICE_SITES.md (external practice guide), HOSTING_AND_PHONE.md (offline, install, the hosting decision)
   tools/       build_content.py, seed_bank.py (+ seed_extra.py, seed_v3.py, seed_v4.py, seed_v5.py and v5/)
   tests/       core.test.js, ctfl.test.js, readiness.test.js, i18n.test.js (node), test_server.py, test_sql_answers.py, test_java_answers.py, e2e_test.py (Playwright), fixtures/
   server.py    static server + /api/health + /api/coach proxy
