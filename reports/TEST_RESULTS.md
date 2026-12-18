@@ -1,15 +1,15 @@
 # نتايج الاختبارات (2026-12-18، تحديث v6)
 
-- الاختبارات اتشغلت على **نسخة معزولة**: `git clone` جديد من commit `05b06a4` في فولدر مؤقت، ومن غير أي بيانات شخصية.
+- الاختبارات اتشغلت على **نسخة معزولة**: `git clone` جديد من commit `a48013e` (آخر commit فيه كود) في فولدر مؤقت، ومن غير أي بيانات شخصية. الـcommit اللي بعده فيه تقارير بس.
 - الـE2E اتشغل **مرتين ورا بعض** على نفس النسخة، وعدّى المرتين.
-- نفس الـcommit اتشغل كمان على **GitHub Actions** (Ubuntu وChrome)، وكل الخطوات عدّت: <https://github.com/Mohamedatef27120/sw-trainer/actions/runs/50216098482>
+- نفس الـcommit اتشغل كمان على **GitHub Actions** (Ubuntu وChrome)، وكل الخطوات عدّت: <https://github.com/Mohamedatef27120/sw-trainer/actions/runs/50217456440>. وقبله `05b06a4` عدّى كمان.
 - الأرقام تحت حقيقية من التشغيلين دول.
 
 ## النتيجة
 
 | Suite | Command | Isolated clone | GitHub Actions |
 |---|---|---|---|
-| Rebuild | `python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..` | No warnings. 514 questions (499 in the seed + 15 from the log), 19 lessons, 71 flashcards, 10 speaking drills, 44 practice tasks, 47 documents, 36,000 planned minutes. `question_seed.json` identical to the committed file; `content.js` identical except `builtAt` | Same comparison, passed |
+| Rebuild | `python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..` | No warnings. 514 questions (499 in the seed + 15 from the log), 19 lessons, 71 flashcards, 10 speaking drills, 44 practice tasks, 48 documents (the hosting guide is new in the library), 36,000 planned minutes. `question_seed.json` identical to the committed file; `content.js` identical except `builtAt` | Same comparison, passed |
 | MCQ length check (in the rebuild) | `seed_bank.py` | Longest option right 25%, shortest 17%, "drop absolute words" 29% (chance 25%) | Same numbers |
 | Unit (Node) | `node --test tests/*.test.js` | 80 tests: 79 pass, 1 skipped, 0 fail | 80: 79 pass, 1 skipped |
 | Server + SQL + Java | `python3 -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py` | 18/18 pass (server 9, SQL 8, Java 1), no ResourceWarning | 18/18 pass |

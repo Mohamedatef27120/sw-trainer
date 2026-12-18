@@ -20,10 +20,10 @@ The learner asked for an honest score (70/100 after measuring) and then for ever
 8. **Translation:** remaining English UI text moved to `i18n.js` (763 keys); `tests/i18n.test.js` fails on duplicate keys. Real bug fixed: the coach hint named `START_ACADEMY.bat`.
 9. **Accessibility:** `BI.dom.linkLabels()` + a MutationObserver link every `<label>` to its field on each render; filter selects carry `aria-label`; long names wrap in lists. E2E checks 28 routes × 2 widths + 3 dialogs.
 10. **Install and offline:** `manifest.webmanifest`, `icons/`, `sw.js` (network first; never `/api/` or `/sources/`; registered only on https or localhost). Hosting is the learner's decision: `sw-trainer/docs/HOSTING_AND_PHONE.md`. Nothing was deployed.
-11. **CI:** `.github/workflows/tests.yml` (privacy guard, rebuild comparison, node, Python server/SQL/Java, E2E in Chrome). First full run green on `05b06a4`.
+11. **CI:** `.github/workflows/tests.yml` (privacy guard, rebuild comparison, node, Python server/SQL/Java, E2E in Chrome). Green on `05b06a4` and on `a48013e`.
 
 - **Seed version:** `seed-2026-12-18-v6`.
-- **Tests (isolated clone of `05b06a4`, and GitHub Actions on the same commit):** unit 80 = 79 pass + 1 skipped, Python 18/18 (server 9, SQL 8, Java 1), E2E 118/118 (twice locally, once in CI). Details in `reports/TEST_RESULTS.md`.
+- **Tests (isolated clone of `a48013e`, and GitHub Actions on the same commit):** unit 80 = 79 pass + 1 skipped, Python 18/18 (server 9, SQL 8, Java 1), E2E 118/118 (twice locally, once in CI). Details in `reports/TEST_RESULTS.md`.
 - **Not decided by me (the learner's call):** making the repo private, C/C++ preparation, hosting for the phone.
 
 ## Earlier task: v5, the seven gaps (2026-12-18)
