@@ -14,6 +14,7 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent.parent
 
@@ -90,6 +91,19 @@ class ServerTest(unittest.TestCase):
         self.assertIn("media-src 'self' blob:", h["Content-Security-Policy"])  # drill recordings play from local blobs only
         for path in ["/server.py", "/.env", "/.env.example", "/../lab/server.py", "/sources/..%2Fstate%2FHANDOFF.md", "/sources/missing.pdf"]:
             self.assertEqual(self.get(self.off, path)[0], 404, path)
+
+    def test_source_list_comes_from_the_local_folder(self):
+        # the PDFs are not in the repository; the server lists what the learner keeps in ../sources (name, type, size only)
+        s, body, h = self.get(self.off, "/api/sources")
+        self.assertEqual(s, 200)
+        listed = json.loads(body)["sources"]
+        folder = HERE.parent / "sources"
+        expected = sorted(p.name for p in folder.iterdir() if p.is_file() and p.suffix.lower() in (".pdf", ".txt")) if folder.is_dir() else []
+        self.assertEqual([x["file"] for x in listed], expected)
+        for x in listed:
+            self.assertEqual(set(x), {"file", "kind", "bytes"})
+            si, data, hi = self.get(self.off, "/sources/" + quote(x["file"]))
+            self.assertEqual(si, 200); self.assertEqual(len(data), x["bytes"])
 
     def test_offline_files(self):
         # the web app manifest, its icons and the service worker are served with the types browsers require

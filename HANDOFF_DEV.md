@@ -129,7 +129,7 @@ The learner pasted two of the LinkedIn posts that could not be read automaticall
      - Practice sites go into `PRACTICE` in `tools/seed_extra.py` (`_SITES`/`_TASKS`, `day` aligned with the curriculum).
      - Then run `seed_bank.py`, which validates everything.
 2. **Audit follow-ups (2026-12-17):** see `reports/LIMITATIONS.md` for the prioritised list (C/C++ decision, repo privacy, learner log import, real-device checks).
-3. **Public repo with third-party material.** The repo is public. `sources/*.pdf` and `sw-trainer/data/sources_text.js` (their full extracted text) redistribute other people's PDFs. Owner decision pending: either make the repo private, or untrack those files and add them to `.gitignore`. A full purge needs a history rewrite.
+3. **Third-party material (resolved 2026-12-18, the owner's choice).** The five PDFs in `sources/` and their extracted text were removed from the repository and from all history (filter-branch + force push; no forks, PRs or tags existed). `sources/` is ignored except its README; public builds write a stub `data/sources_text.js` and an empty `sources` list, and the local server lists the learner's own PDFs at `/api/sources`. CI fails if a PDF or extracted text is ever tracked again. Only `--personal` builds (never committed) extract PDF text.
 4. **Optional ideas, not requested yet:**
    - A CSV export of external-practice status.
    - An analytics tile for external practice.
@@ -151,7 +151,7 @@ python3 tests/e2e_test.py --chrome /usr/bin/google-chrome
 The same steps run on GitHub Actions on every push (`.github/workflows/tests.yml`); `python3 tests/e2e_test.py --chrome ""` uses Playwright's own Chromium when Chrome is not installed.
 
 Before any push, run a privacy scan:
-- **Forbidden files:** none of these may be tracked: interview logs, `QUESTION_LOG.csv`, `REVIEW_QUEUE.csv`, `state/HANDOFF.md`, `sources/Pasted text*.txt`, backups, `.env`.
+- **Forbidden files:** none of these may be tracked: interview logs, `QUESTION_LOG.csv`, `REVIEW_QUEUE.csv`, `state/HANDOFF.md`, `sources/Pasted text*.txt`, backups, `.env`, any `*.pdf`, and a `sources_text.js` holding extracted text.
 - **Learner text:** none of the learner's answer text may appear in tracked files.
 
 ## Source review findings

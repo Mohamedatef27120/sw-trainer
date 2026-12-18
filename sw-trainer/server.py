@@ -47,6 +47,14 @@ def host_allowed(host_header):
     return name in LOCAL_HOSTS
 
 
+def list_sources():
+    """The learner's own source files in ../sources (never part of the repository): name, type and size only."""
+    if not SOURCES.is_dir():
+        return []
+    return [{"file": p.name, "kind": p.suffix.lower().lstrip("."), "bytes": p.stat().st_size}
+            for p in sorted(SOURCES.iterdir()) if p.is_file() and not p.name.startswith(".") and p.suffix.lower() in (".pdf", ".txt")]
+
+
 def path_denied(path):
     """Hidden files, the server source, and Windows-only path tricks (backslashes, ':' streams) are never served."""
     parts = [p for p in path.split("/") if p]
@@ -159,6 +167,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, {"ok": True, "ai": bool(API_KEY), "model": MODEL if API_KEY else None,
                                         "reason": None if API_KEY else "ANTHROPIC_API_KEY not set on the server",
                                         "sources": SOURCES.is_dir()})
+        if path == "/api/sources":
+            return self.send_json(200, {"ok": True, "sources": list_sources()})
         if path.startswith("/sources/"):
             return self.serve_source(path[len("/sources/"):])
         if path_denied(path):

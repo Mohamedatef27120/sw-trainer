@@ -530,3 +530,12 @@ test('flashcards unlock with the curriculum and at most N new cards a day; revie
   const mine = { id: 'FC-U-1', source: 'learner', front: 'x', back: 'y', reps: 0, history: [] };
   assert.equal(rules.cardQueue([mine], { today: '2026-12-18', currentDay: 1, limit: 0 }).queue.length, 1, "the learner's own cards are never held back");
 });
+
+test('the public build carries no text or file list from the third-party source PDFs', () => {
+  const fs = require('fs'); const path = require('path');
+  const stub = fs.readFileSync(path.join(__dirname, '..', 'data', 'sources_text.js'), 'utf8');
+  assert.ok(stub.length < 1024, 'sources_text.js must be the stub');
+  assert.match(stub, /window\.BI_SOURCES_TEXT = \{\};/);
+  const content = fs.readFileSync(path.join(__dirname, '..', 'data', 'content.js'), 'utf8');
+  assert.match(content, /"sources":\[\]/);
+});

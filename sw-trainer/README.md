@@ -74,14 +74,14 @@ sw-trainer/
   js/data/     IndexedDB wrapper + store (seeding, domain operations, backup/restore); audio.js keeps optional drill recordings on this device only
   js/ai/       coach client (talks only to the local server)
   js/ui/       i18n, components, views
-  data/        content.js (generated), question_seed.json, log_questions.json, sources_text.js (generated)
+  data/        content.js (generated), question_seed.json, log_questions.json, sources_text.js (generated; an empty stub in public builds — the source PDFs are not in the repository)
   docs/        SOURCE_REVIEW.md (what to trust in the interview PDFs), PRACTICE_SITES.md (external practice guide), HOSTING_AND_PHONE.md (offline, install, the hosting decision)
   tools/       build_content.py, seed_bank.py (+ seed_extra.py, seed_v3.py, seed_v4.py, seed_v5.py and v5/, seed_v6.py and v6/)
   tests/       core, ctfl, gates, weekly, readiness, i18n, mcq_quality, pwa (*.test.js, node), test_server.py, test_sql_answers.py, test_java_answers.py, e2e_test.py (Playwright), fixtures/
   server.py    static server + /api/health + /api/coach proxy
 ```
 
-Rebuild data after changing the curriculum: `python tools/seed_bank.py && python tools/build_content.py` (needs Node.js for the shared log parser; `pdftotext` optional for source text). `--personal` bakes your own log into the build — never publish that build.
+Rebuild data after changing the curriculum: `python tools/seed_bank.py && python tools/build_content.py` (needs Node.js for the shared log parser; `pdftotext` only for `--personal` builds, which extract searchable text from your own PDFs in ../sources). `--personal` bakes your own log into the build — never publish that build.
 
 ## Tests
 

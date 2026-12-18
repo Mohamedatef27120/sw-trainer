@@ -40,18 +40,19 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Privacy guard (no personal answers, logs, backups or secrets in the repository)
+      - name: Privacy guard (no personal answers, logs, backups, secrets or third-party PDFs in the repository)
         working-directory: .
         run: |
           bad=$(git ls-files | grep -E -i '(^|/)(Beyond_ITI_Interview_Log\.md|QUESTION_LOG[^/]*|REVIEW_QUEUE[^/]*|HANDOFF\.md|\.env|[^/]*backup[^/]*\.json|Pasted text[^/]*|[^/]*chat[-_ ]?export[^/]*)$' || true)
           keys=$(git grep -n -I -E 'sk-ant-[A-Za-z0-9_-]{8,}' || true)
-          if [ -n "$bad$keys" ]; then echo "Refusing: personal or secret files are tracked:"; echo "$bad"; echo "$keys"; exit 1; fi
+          pdfs=$(git ls-files | grep -i -E '\.pdf$' || true)
+          # the public build must not carry text extracted from the source PDFs
+          text=$(grep -L -F 'window.BI_SOURCES_TEXT = {};' sw-trainer/data/sources_text.js || true)
+          if [ -n "$bad$keys$pdfs$text" ]; then echo "Refusing: personal, secret or third-party files are tracked:"; echo "$bad"; echo "$keys"; echo "$pdfs"; echo "$text"; exit 1; fi
           echo "privacy guard: clean"
 
       - name: Rebuild the question bank and content; compare with the committed files
         run: |
-          # the committed build was made with pdftotext available; without it the build notes a warning and would differ
-          command -v pdftotext > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils; }
           python -I tools/seed_bank.py
           python -I tools/build_content.py ..
           git diff --exit-code -- data/question_seed.json

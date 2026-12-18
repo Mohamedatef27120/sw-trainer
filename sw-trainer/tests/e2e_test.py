@@ -8,6 +8,7 @@ Each scenario prints PASS/FAIL; exit code is non-zero on any failure.
 """
 import argparse
 import json
+from urllib.parse import quote
 import re
 import sys
 import tempfile
@@ -377,6 +378,16 @@ def main():
         check("bank: v4 mobile question present", "device mode" in pg.inner_text("main"))
         goto(pg, "library/doc/DOC-SW-TRAINER-DOCS-SOURCE-REVIEW-MD")
         check("library: source review doc available", "Selenium RC" in pg.inner_text("main"))
+        # the PDFs are not in the repository: the library lists whatever the local server finds in ../sources
+        goto(pg, "library"); pg.wait_for_selector("[data-testid=sources-list], [data-testid=sources-empty][data-state=none]")
+        api_src = pg.evaluate("() => fetch('api/sources').then(r => r.json())")["sources"]
+        listed = pg.locator("[data-testid=sources-list] li").count()
+        empty_note = pg.locator("[data-testid=sources-empty]").count()
+        check("library: source PDFs come from the local folder, not from the repository",
+              listed == len(api_src) and (listed > 0 or empty_note == 1), f"listed={listed} api={len(api_src)} empty={empty_note}")
+        if api_src:
+            goto(pg, "library/source/" + quote(api_src[0]["file"])); pg.wait_for_selector("main h1")
+            check("library: a local PDF page opens (text not bundled; open the PDF)", api_src[0]["file"] in pg.inner_text("main h1"))
         goto(pg, "bank/AU-5803")
         check("bank: reviewed v2 question present", "getDomProperty" in pg.inner_text("main"))
 

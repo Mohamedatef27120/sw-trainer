@@ -484,6 +484,22 @@
     var re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
     return safe.replace(re, function (m) { return '<mark>' + m + '</mark>'; });
   }
+  // The source PDFs are not part of the repository. When the app runs from its local server, the server lists the files
+  // the learner keeps in ../sources (/api/sources); a personal build may also carry a list in content.js.
+  var localSources = null;
+  function loadLocalSources(cb) {
+    if (localSources !== null) return cb();
+    if (!/^https?:$/.test(location.protocol) || typeof fetch !== 'function') { localSources = []; return cb(); }
+    fetch('api/sources', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { sources: [] }; })
+      .then(function (j) { localSources = Array.isArray(j && j.sources) ? j.sources : []; })
+      .catch(function () { localSources = []; })
+      .then(cb);
+  }
+  function allSources() {
+    var seen = {}, out = [];
+    (C().sources || []).concat(localSources || []).forEach(function (s) { if (!seen[s.file]) { seen[s.file] = true; out.push(s); } });
+    return out;
+  }
   function ensureSources(cb) {
     if (root.BI_SOURCES_TEXT) return cb();
     var s = document.createElement('script'); s.src = 'data/sources_text.js';
@@ -513,10 +529,12 @@
       h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('documents')) + '</h2><div class="grid cols-3">' + Object.keys(groups).map(function (g) {
         return '<div><h3>' + esc(BI.i18n.has('dg_' + g) ? T('dg_' + g) : g) + '</h3><ul class="list small">' + groups[g].map(function (d) { return '<li><a href="#/library/doc/' + esc(d.id) + '">' + esc(d.title) + '</a> <span class="muted">' + esc(d.path) + '</span></li>'; }).join('') + '</ul></div>';
       }).join('') + '</div></section>';
-      h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('sources')) + '</h2><ul class="list">' + C().sources.map(function (s) {
+      if (localSources === null) loadLocalSources(function () { if (location.hash.replace(/\/$/, '') === '#/library') BI.app.render(); });
+      var srcs = allSources();
+      h += '<section class="panel" style="margin-top:14px" data-testid="sources"><h2>' + esc(T('sources')) + '</h2>' + (srcs.length ? '<ul class="list" data-testid="sources-list">' + srcs.map(function (s) {
         return '<li class="row between"><span><a href="#/library/source/' + encodeURIComponent(s.file) + '">' + esc(s.file) + '</a> <span class="muted small">' + Math.round(s.bytes / 1024) + ' KB</span></span>' +
           (s.kind === 'pdf' && location.protocol !== 'file:' ? '<a class="btn btn-sm" href="/sources/' + encodeURIComponent(s.file) + '" target="_blank" rel="noopener">' + esc(T('openPdf')) + ' ↗</a>' : '') + '</li>';
-      }).join('') + '</ul><p class="small muted">' + esc(T('pdfNote')) + '</p></section>';
+      }).join('') + '</ul>' : '<p class="small muted" data-testid="sources-empty" data-state="' + (localSources === null ? 'loading' : 'none') + '">' + esc(localSources === null ? T('loadingSources') : T('sourcesEmpty')) + '</p>') + '<p class="small muted">' + esc(T('pdfNote')) + '</p></section>';
       var mine = st.list('docs');
       h += '<section class="panel" style="margin-top:14px"><div class="panel-head"><h2>' + esc(T('myContent')) + '</h2><div class="row"><button class="btn-sm" data-act="new-doc">' + esc(T('newDoc')) + '</button><label class="btn btn-sm">' + esc(T('importFile')) + '<input type="file" class="sr-only" accept=".md,.txt,text/markdown,text/plain" data-change="import-doc"></label></div></div>' +
         (mine.length ? '<ul class="list">' + mine.map(function (d) { return '<li><a href="#/library/mydoc/' + esc(d.id) + '">' + esc(d.title) + '</a> <span class="small muted">' + esc(d.subject || '') + '</span></li>'; }).join('') + '</ul>' : UI.empty(T('empty'))) + '</section>';
@@ -575,12 +593,14 @@
       return '<div class="page-head"><div><a href="#/library">← ' + esc(T('library')) + '</a><h1 dir="auto">' + esc(d.title) + '</h1></div><div class="row"><button data-act="edit-doc" data-id="' + esc(id) + '">' + esc(T('edit')) + '</button><button class="btn-danger" data-act="del-doc" data-id="' + esc(id) + '">' + esc(T('delete')) + '</button></div></div><article class="panel prose">' + D.md(d.markdown) + '</article>';
     },
     source: function (file) {
-      var s = C().sources.filter(function (x) { return x.file === file; })[0]; if (!s) return UI.empty(T('notFound'));
-      var txt = root.BI_SOURCES_TEXT ? root.BI_SOURCES_TEXT[file] : null;
+      if (localSources === null) { loadLocalSources(function () { BI.app.render(); }); return '<div class="loading"><div class="spinner"></div></div>'; }
       if (!root.BI_SOURCES_TEXT) { ensureSources(function () { BI.app.render(); }); return '<div class="loading"><div class="spinner"></div></div>'; }
+      var txt = root.BI_SOURCES_TEXT[file];
+      var s = allSources().filter(function (x) { return x.file === file; })[0] || (txt != null ? { file: file, kind: String(file).split('.').pop().toLowerCase() } : null);
+      if (!s) return UI.empty(T('notFound'));
       return '<div class="page-head"><div><a href="#/library">← ' + esc(T('library')) + '</a><h1>' + esc(file) + '</h1><p>' + esc(T('pdfNote')) + '</p></div>' +
         (s.kind === 'pdf' && location.protocol !== 'file:' ? '<a class="btn" href="/sources/' + encodeURIComponent(file) + '" target="_blank" rel="noopener">' + esc(T('openPdf')) + ' ↗</a>' : '') + '</div>' +
-        '<div class="two-col"><article class="panel"><pre style="white-space:pre-wrap;direction:auto;text-align:start">' + esc(txt || '(text not available)') + '</pre></article><aside>' + noteBox('source:' + file) + '</aside></div>';
+        '<div class="two-col"><article class="panel"><pre style="white-space:pre-wrap;direction:auto;text-align:start">' + esc(txt || T('sourceTextMissing')) + '</pre></article><aside>' + noteBox('source:' + file) + '</aside></div>';
     },
     search: function (q) {
       q = (q || '').trim();
