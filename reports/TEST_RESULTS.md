@@ -2,6 +2,7 @@
 
 - الاختبارات اتشغلت على نسختي من الريبو (من غير أي بيانات شخصية)، وبعدين على **GitHub Actions** على commit `0c6df2e` ([run 50322807992](https://github.com/Mohamedatef27120/sw-trainer/actions/runs/50322807992))، وكل الخطوات عدّت.
 - الأرقام تحت حقيقية من التشغيلين دول.
+- التطبيق منشور على GitHub Pages: <https://mohamedatef27120.github.io/sw-trainer/>. آخر نشر كان من commit `bd69688` ([run 50324042603](https://github.com/Mohamedatef27120/sw-trainer/actions/runs/50324042603))، وعدّى. النشر لسه يدوي: شغّل الـworkflow تاني بعد أي تعديل في التطبيق أو المحتوى.
 
 ## النتيجة
 
@@ -69,12 +70,11 @@
 
 | Not executed | Why |
 |---|---|
-| Publishing to GitHub Pages | Your decision; the workflow only runs when you start it |
 | C/C++ answers with Windows compilers (MSVC, MinGW) | Checked with gcc/g++ 13 on Linux only; the questions avoid compiler-specific behaviour (int size, padding, byte order) |
 | Leak detection for the C/C++ snippets | LeakSanitizer did not report in this sandbox; every snippet that allocates also frees (checked by reading) |
 | The official ISTQB sample exams themselves | You take them on paper; the app only records your score |
 | ITI's real admission exams (IQ, English, technical) | ITI does not publish them; the practice is general |
-| Recording with a real microphone, install on a real phone | Chrome's fake microphone was used; no https host exists yet |
+| Recording with a real microphone, install on a real phone | Chrome's fake microphone was used; the app is on https now (GitHub Pages), but it was not installed or tested on a real phone yet |
 | CT-GenAI v1.1 numbering check | The mapping uses v1.0 numbers |
 | E2E with your real log (`--log`) | The log is not in this environment |
 | AI coach against the real API | No key, and none should be added |
