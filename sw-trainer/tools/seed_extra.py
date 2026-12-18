@@ -206,10 +206,10 @@ def build(q, kp, opts):
           "أنهي جملة صحيحة؟",
           "B — GET is safe, idempotent and cacheable by default. PUT is idempotent but its responses are not cacheable; idempotency (same effect when repeated) is a different property from cacheability. Some interview PDFs mix these up.",
           "الإجابة B: الـGET آمن وidempotent وقابل للـcache. الـPUT هو idempotent، لكن ردوده مش بتتعمل cache. الـidempotency حاجة والـcacheability حاجة تانية، وفيه ملفات إنترفيو بتخلط بينهم.",
-          options=opts("PUT responses can be cached because PUT is idempotent",
+          options=opts("PUT responses can be cached by default because PUT is idempotent",
                        "GET is safe and idempotent, and its responses are cacheable by default",
-                       "POST is idempotent, so retrying it is always harmless",
-                       "DELETE is safe because it only removes data"), correct="B", source=SRC_API, chapter="HTTP semantics"))
+                       "POST is idempotent, so a client can retry it after a timeout without risk",
+                       "DELETE is safe because it only removes data that the client already owns"), correct="B", source=SRC_API, chapter="HTTP semantics"))
     add(q("API-202", "api", "What to verify in an API test", 2, "written", "Beginner",
           "Beyond the status code, list the checks you make in an API test.",
           "غير الـstatus code، اذكر الحاجات اللي بتتأكد منها في اختبار الـAPI.",
@@ -289,14 +289,14 @@ def build(q, kp, opts):
           "ملف الـOpenAPI (Swagger) مفيد في اختبار الـAPI في إيه بالأساس؟",
           "C — it is a machine-readable contract of endpoints, parameters, request/response schemas, status codes and auth, which you use as a test basis and for schema validation. Swagger UI renders it as interactive documentation (as on Expand Testing's /notes/api/api-docs/).",
           "الإجابة C: هو عقد مقروء آليًا للـendpoints والـparameters والـschemas والـstatus codes والـauth. بنستخدمه كأساس للاختبار وللتحقق من الـschema. والـSwagger UI بيعرضه كـdocs تفاعلية، زي صفحة /notes/api/api-docs/ في Expand Testing.",
-          options=opts("It replaces the need for negative tests", "It stores the API's database", "It describes endpoints, schemas, status codes and auth as a contract you can test against", "It is a load-testing tool"),
+          options=opts("It replaces the need for negative tests, because inputs are validated", "It stores the API's database tables so tests can query them directly", "It describes endpoints, schemas, status codes and auth as a testable contract", "It is a load-testing tool that generates traffic against each endpoint"),
           correct="C", source=SRC_AR, chapter="API docs"))
     add(q("API-303", "api", "JSON vs XML", 3, "mcq", "Beginner",
           "Which statement about JSON and XML is correct?",
           "أنهي جملة صحيحة عن JSON وXML؟",
           "B — JSON represents objects/arrays with key-value pairs and native types (string, number, boolean, null); XML uses tagged elements and attributes, supports namespaces and is validated with XSD. Both can describe nested data.",
           "الإجابة B: الـJSON بيمثل objects وarrays بـkey-value وأنواع زي string وnumber وboolean وnull. الـXML بيستخدم tags وattributes، وبيتعمله validation بـXSD. والاتنين بيوصفوا بيانات متداخلة.",
-          options=opts("XML cannot represent nested data", "JSON has native types such as number, boolean and null, while XML uses tagged elements", "JSON requires a WSDL", "REST APIs are not allowed to return XML"), correct="B", source=SRC_500, chapter="Data formats"))
+          options=opts("XML cannot represent nested data, so APIs flatten it into attributes", "JSON has native number, boolean and null types; XML wraps data in tags", "JSON APIs require a WSDL file that describes every operation", "REST APIs are not allowed to return XML, only JSON or plain text"), correct="B", source=SRC_500, chapter="Data formats"))
     add(q("API-1502", "api", "Token-based CRUD flow on the Notes API", 15, "practical", "Intermediate",
           "On Expand Testing's Notes API (Swagger at /notes/api/api-docs/), design an API test flow for notes CRUD with authentication. Which positive and negative checks do you include?",
           "على Notes API في Expand Testing (الـSwagger على /notes/api/api-docs/)، صمّم flow لاختبار الـCRUD للنوتس مع الـauthentication. هتضيف checks موجبة وسالبة إيه؟",
@@ -364,13 +364,13 @@ def build(q, kp, opts):
           "أنهي مجموعة فيها أوامر DML بس؟",
           "B — SELECT, INSERT, UPDATE, DELETE manipulate data (some sources classify SELECT as DQL). CREATE/ALTER/DROP/TRUNCATE are DDL; GRANT/REVOKE are DCL; COMMIT/ROLLBACK are TCL.",
           "الإجابة B: الأوامر دي بتتعامل مع البيانات، وفيه مصادر بتسمي الـSELECT ‏DQL. أما CREATE وALTER وDROP وTRUNCATE فهي DDL، وGRANT وREVOKE ‏DCL، وCOMMIT وROLLBACK ‏TCL.",
-          options=opts("CREATE, ALTER, DROP", "SELECT, INSERT, UPDATE, DELETE", "GRANT, REVOKE", "COMMIT, ROLLBACK, SAVEPOINT"), correct="B", source=SRC_AR, chapter="SQL"))
+          options=opts("CREATE, ALTER, DROP, TRUNCATE", "SELECT, INSERT, UPDATE, DELETE", "GRANT, REVOKE, DENY", "BEGIN TRAN, COMMIT, ROLLBACK, SAVE TRAN"), correct="B", source=SRC_AR, chapter="SQL"))
     add(q("SQL-2401", "sql", "UPDATE vs ALTER", 24, "mcq", "Beginner",
           "You need to add a 'discount' column to the products table. Which statement do you use?",
           "محتاج تضيف عمود 'discount' لجدول products. هتستخدم أنهي أمر؟",
           "A — ALTER TABLE changes the structure (DDL). UPDATE changes the values of existing rows (DML), e.g., UPDATE products SET price = 50 WHERE id = 1.",
           "الإجابة A: الـALTER TABLE بيغيّر شكل الجدول (DDL). أما الـUPDATE فبيغيّر قيم في صفوف موجودة (DML).",
-          options=opts("ALTER TABLE products ADD discount DECIMAL(5,2);", "UPDATE products SET discount = 0;", "INSERT INTO products (discount) VALUES (0);", "MODIFY products ADD COLUMN discount;"), correct="A", source=SRC_AR, chapter="SQL"))
+          options=opts("ALTER TABLE products ADD discount DECIMAL(5,2);", "UPDATE products SET discount = 0.00 WHERE discount IS NULL;", "INSERT INTO products (discount) VALUES (0);", "MODIFY TABLE products ADD COLUMN discount DECIMAL(5,2);"), correct="A", source=SRC_AR, chapter="SQL"))
     add(q("SQL-2501", "sql", "Second highest value", 25, "sql", "Intermediate",
           "Find the second highest price among active products (the classic 'second highest salary' pattern).",
           "هات تاني أعلى سعر بين المنتجات الـactive. ده نفس نمط سؤال 'تاني أعلى مرتب' المشهور.",
@@ -417,13 +417,13 @@ def build(q, kp, opts):
           "مستخدم عادي عامل login فتح /admin ورجعله 403. أنهي جملة صح؟",
           "C — authentication (who you are) succeeded; authorization (what you may do) denied access. 401 would mean the user was not authenticated.",
           "الإجابة C: الـauthentication (إنت مين) نجح، والـauthorization (مسموحلك بإيه) رفض. الـ401 معناها إنه مش متعرّف عليه أصلًا.",
-          options=opts("Authentication failed", "The server crashed", "Authentication succeeded but authorization denied access", "The resource does not exist"), correct="C", source=SRC_500, chapter="Security"))
+          options=opts("Authentication failed because the session cookie expired", "The server crashed while loading the admin page", "Authentication succeeded but authorization denied access", "The /admin page does not exist on this server"), correct="C", source=SRC_500, chapter="Security"))
     add(q("FD-2702", "foundations", "Linux commands for log investigation", 27, "mcq", "Beginner",
           "While reproducing a bug you want to watch a server log live and show only lines containing ERROR. Which command?",
           "وإنت بتكرر bug عايز تتابع log السيرفر لايف وتعرض بس السطور اللي فيها ERROR. أنهي أمر؟",
           "D — tail -f follows the file as it grows and grep filters lines. head shows the beginning, cat prints everything once, and chmod changes permissions.",
           "الإجابة D: الـtail -f بيتابع الملف وهو بيكبر، والـgrep بيفلتر السطور. أما الـhead فبيعرض البداية، والـcat بيطبع الملف كله مرة واحدة، والـchmod بيغيّر الصلاحيات.",
-          options=opts("head -n 10 app.log", "cat app.log", "chmod +x app.log | grep ERROR", "tail -f app.log | grep ERROR"), correct="D", source=SRC_500, chapter="Linux"))
+          options=opts("head -n 10 app.log | grep ERROR", "cat app.log | grep ERROR", "chmod +x app.log | grep ERROR", "tail -f app.log | grep ERROR"), correct="D", source=SRC_500, chapter="Linux"))
     add(q("FD-2801", "foundations", "File permissions", 28, "mcq", "Intermediate",
           "What does chmod 754 deploy.sh give?",
           "الأمر chmod 754 deploy.sh بيدّي إيه؟",
@@ -435,7 +435,7 @@ def build(q, kp, opts):
           "في الـOSI model، الـHTTP والـTCP والـIP بيشتغلوا في أنهي طبقات؟",
           "B — HTTP: application layer (7); TCP: transport layer (4); IP: network layer (3). In the TCP/IP model they map to application, transport and internet layers.",
           "الإجابة B: الـHTTP في طبقة التطبيق (7)، والـTCP في طبقة النقل (4)، والـIP في طبقة الشبكة (3). وفي موديل TCP/IP بيقابلوا application وtransport وinternet.",
-          options=opts("All three at the physical layer", "HTTP application (7), TCP transport (4), IP network (3)", "HTTP transport, TCP network, IP data link", "HTTP session (5), TCP application (7), IP transport (4)"), correct="B", source=SRC_500, chapter="Networks"))
+          options=opts("HTTP, TCP and IP all at the physical layer (1)", "HTTP application (7), TCP transport (4), IP network (3)", "HTTP transport (4), TCP network (3), IP data link (2)", "HTTP session (5), TCP application (7), IP transport (4)"), correct="B", source=SRC_500, chapter="Networks"))
     add(q("FD-3001", "foundations", "Troubleshooting 'site not reachable'", 30, "scenario", "Intermediate",
           "A tester reports 'the test environment is down'. Which checks separate a network/DNS problem from an application problem?",
           "tester بلّغ إن 'بيئة الاختبار واقعة'. إيه الفحوصات اللي تفرّق بين مشكلة شبكة أو DNS ومشكلة في التطبيق؟",
@@ -475,13 +475,13 @@ def build(q, kp, opts):
           "أثناء الـsprint، أنهي أداة بتوضح الشغل المتبقي مقابل الوقت، وبتساعد تعرف الفريق هيخلص ولا لأ؟",
           "C — a sprint burndown chart. The product backlog is the ordered list of all work; the Definition of Done is the shared quality checklist for an increment; a user story describes a need from the user's perspective.",
           "الإجابة C: الـburndown chart. الـproduct backlog هو قايمة كل الشغل مرتبة. الـDefinition of Done هي معايير الجودة المشتركة. والـuser story بتوصف احتياج من وجهة نظر المستخدم.",
-          options=opts("Product backlog", "Definition of Done", "Sprint burndown chart", "User story"), correct="C", source=SRC_500, chapter="Agile"))
+          options=opts("Product Backlog ordered by value", "Definition of Done checklist", "Sprint burndown chart", "User story map"), correct="C", source=SRC_500, chapter="Agile"))
     add(q("EN-3103", "engineering", ".gitignore", 31, "mcq", "Intermediate",
           "You added 'backup.json' to .gitignore, but the file was already committed earlier. What happens?",
           "ضفت 'backup.json' لملف .gitignore، بس الملف كان اتعمله commit قبل كده. إيه اللي هيحصل؟",
           "B — .gitignore only affects untracked files. An already tracked file stays tracked until you remove it from the index (git rm --cached backup.json) and commit; if it contained secrets or personal data, it is still in history and must be rotated/purged.",
           "الإجابة B: الـ.gitignore بيأثر على الملفات اللي لسه مش متتبعة بس. الملف اللي اتعمله commit هيفضل متتبع لحد ما تشيله بـgit rm --cached وتعمل commit. ولو كان فيه أسرار أو بيانات شخصية، فهو لسه موجود في الـhistory.",
-          options=opts("Git deletes it from the repository automatically", "It stays tracked until you run git rm --cached and commit; it also remains in history", "Git stops tracking it immediately", ".gitignore deletes the local file"), correct="B", source=SRC_AR, chapter="Git"))
+          options=opts("Git deletes it from the repository and from the old history automatically", "It stays tracked until git rm --cached and a commit; it also stays in history", "Git stops tracking it immediately, but the old commits still contain it", ".gitignore deletes the local file the next time you commit"), correct="B", source=SRC_AR, chapter="Git"))
     add(q("EN-3301", "engineering", "Merge conflicts", 33, "scenario", "Intermediate",
           "Your branch and main both changed the same lines in LoginPage.java. What happens on merge and how do you resolve it safely?",
           "الـbranch بتاعك والـmain الاتنين عدّلوا نفس السطور في LoginPage.java. إيه اللي هيحصل وقت الـmerge؟ وتحلها إزاي بأمان؟",
@@ -517,13 +517,13 @@ def build(q, kp, opts):
           "ShopLab بيعمل trim للإيميل بس، مش للباسورد (REQ-A03). أنهي استدعاء بيرجّع true؟",
           "A — the email is trimmed and compared case-insensitively; the password must match exactly, so a trailing space (C) or different case (D) fails.",
           "الإجابة A: الإيميل بيتعمله trim وبيتقارن من غير حساسية للحروف. أما الباسورد لازم يطابق بالظبط، فالمسافة في آخره (C) أو اختلاف الحروف (D) بيفشّلوا المقارنة.",
-          options=opts("matches(\"  Tester@Example.TEST \", \"Test1234!\")", "matches(\"tester@example\", \"Test1234!\")", "matches(\"tester@example.test\", \"Test1234! \")", "matches(\"tester@example.test\", \"test1234!\")"), correct="A", source=SRC_AR, chapter="Java strings"))
+          options=opts("matches(\"  Tester@Example.TEST \", \"Test1234!\")", "matches(\"tester@example.test.com\", \"Test1234!\")", "matches(\"tester@example.test\", \" Test1234! \")", "matches(\"  TESTER@example.test\", \"test1234!\")"), correct="A", source=SRC_AR, chapter="Java strings"))
     add(q("JV-3603", "java", "JDK vs JRE vs JVM", 36, "mcq", "Beginner",
           "Which statement is correct?",
           "أنهي جملة صح؟",
           "C — the JVM executes bytecode; the runtime (JVM + core libraries) runs programs; the JDK adds development tools such as javac, so you need the JDK to compile and run your Selenium tests.",
           "الإجابة C: الـJVM بينفذ الـbytecode، والـruntime هو الـJVM مع المكتبات الأساسية. أما الـJDK فبيضيف أدوات التطوير زي javac، فأنت محتاجه عشان تعمل compile لاختبارات Selenium وتشغّلها.",
-          options=opts("The JVM compiles .java files to .class files", "The JRE contains javac", "The JDK includes the compiler (javac) and the runtime; the JVM executes bytecode", "You only need a browser driver to run Java tests"), correct="C", source=SRC_500, chapter="Java basics"))
+          options=opts("The JVM compiles .java files to .class files before running them", "The JRE contains javac, so the JDK is only needed for IDEs", "The JDK includes javac and a runtime; the JVM executes the bytecode", "You only need a browser driver to run Java tests, not a JDK or JRE"), correct="C", source=SRC_500, chapter="Java basics"))
     add(q("JV-4801", "java", "static, final, this, super", 48, "written", "Intermediate",
           "Explain static, final, this and super with a small example each.",
           "اشرح static وfinal وthis وsuper بمثال صغير لكل واحدة.",
@@ -580,15 +580,15 @@ def build(q, kp, opts):
     add(q("JV-5201", "java", "HashMap vs LinkedHashMap vs Hashtable", 52, "mcq", "Intermediate",
           "You store expected values in a map and want to print them in the same order you inserted them. Which class?",
           "بتخزّن قيم متوقعة في map وعايز تطبعها بنفس ترتيب الإضافة. أنهي class؟",
-          "B — LinkedHashMap keeps insertion order. HashMap gives no ordering guarantee (and allows one null key); Hashtable is a legacy synchronized class without null keys/values; TreeMap sorts by key.",
-          "الإجابة B: الـLinkedHashMap بتحافظ على ترتيب الإضافة. الـHashMap مش بتضمن أي ترتيب. الـHashtable قديمة وsynchronized ومش بتقبل null. والـTreeMap بترتب بالـkey.",
-          options=opts("HashMap", "LinkedHashMap", "Hashtable", "TreeMap"), correct="B", source=SRC_AR, chapter="Java collections"))
+          "B — LinkedHashMap keeps insertion order. HashMap gives no ordering guarantee (and allows one null key); ConcurrentHashMap is thread-safe but, like HashMap, gives no ordering guarantee; TreeMap sorts by key.",
+          "الإجابة B: الـLinkedHashMap بتحافظ على ترتيب الإضافة. الـHashMap مش بتضمن أي ترتيب. الـConcurrentHashMap آمنة مع الـthreads، بس زي الـHashMap مش بتضمن ترتيب. والـTreeMap بترتب بالـkey.",
+          options=opts("HashMap", "LinkedHashMap", "ConcurrentHashMap", "TreeMap"), correct="B", source=SRC_AR, chapter="Java collections"))
     add(q("JV-4701", "java", "String immutability and StringBuilder", 47, "mcq", "Intermediate",
           "Why is StringBuilder preferred when building a long report string in a loop?",
           "ليه الـStringBuilder أفضل لما تبني نص تقرير طويل جوه loop؟",
           "A — String is immutable, so s += x in a loop creates a new String object each time; StringBuilder is mutable and appends in place. StringBuffer is the synchronized (thread-safe) variant.",
           "الإجابة A: الـString ‏immutable، فكل += جوه loop بتعمل object جديد. أما الـStringBuilder ‏mutable وبيضيف على نفس الـobject. والـStringBuffer هو النسخة الـsynchronized.",
-          options=opts("String is immutable, so concatenation in a loop creates many new objects", "StringBuilder is synchronized", "String cannot be used in loops", "StringBuilder sorts text automatically"), correct="A", source=SRC_AR, chapter="Java strings"))
+          options=opts("String is immutable, so each loop concatenation creates new objects", "StringBuilder is synchronized, so it is safe to share between threads", "String concatenation inside a loop does not compile in modern Java", "StringBuilder sorts the appended parts automatically for faster output"), correct="A", source=SRC_AR, chapter="Java strings"))
     add(q("JV-5102", "java", "Debugging a NullPointerException in a page object", 51, "debug", "Intermediate",
           "Your test fails with NullPointerException at loginPage.login(...). The class is:\n```java\npublic class LoginPage {\n    private WebDriver driver;\n    public LoginPage(WebDriver driver) { }\n    public void login(String u, String p) {\n        driver.findElement(By.id(\"email\")).sendKeys(u);\n    }\n}\n```\nFind the defect and the fix.",
           "اختبارك فشل بـNullPointerException عند loginPage.login(...). لاقي العيب والإصلاح.",
@@ -628,7 +628,7 @@ def build(q, kp, opts):
           "أنهي XPath الأكثر ثباتًا لزرار Login؟",
           "C — a relative XPath anchored on stable semantics. A starts at the root (/html/...) and breaks with any layout change; B relies on an index; D matches every button.",
           "الإجابة C: XPath نسبي معتمد على حاجات ثابتة. الـA بيبدأ من الـroot، وأي تغيير في الشكل بيكسره. الـB معتمد على index. والـD بيطابق أي زرار.",
-          options=opts("/html/body/div[2]/form/div[3]/button", "(//button)[3]", "//form[@id='login']//button[normalize-space()='Login']", "//button"), correct="C", source=SRC_SEL, chapter="Selenium locators"))
+          options=opts("/html/body/div[2]/div[1]/form/div[3]/button[1]", "(//div[@class='container']//button)[3]", "//form[@id='login']//button[normalize-space()='Login']", "//button[contains(@class,'btn-primary') and position()=2]"), correct="C", source=SRC_SEL, chapter="Selenium locators"))
     add(q("AU-5703", "automation", "XPath vs CSS selectors", 57, "written", "Intermediate",
           "When would you choose CSS selectors and when XPath?",
           "امتى تختار CSS selectors وامتى XPath؟",
@@ -645,21 +645,21 @@ def build(q, kp, opts):
           "locator بيطابق عنصرين في الصفحة. الـfindElement والـfindElements بيعملوا إيه؟",
           "A — findElement returns the first match in document order; findElements returns all matches. With no match, findElement throws NoSuchElementException while findElements returns an empty list (useful to assert absence).",
           "الإجابة A: الـfindElement بيرجّع أول عنصر حسب ترتيب الصفحة، والـfindElements بيرجّع الكل. ولو مفيش ولا عنصر، الـfindElement بيرمي NoSuchElementException، والـfindElements بيرجّع list فاضية. وده مفيد لما تتأكد إن عنصر مش موجود.",
-          options=opts("findElement returns the first match; findElements returns both", "findElement throws because there are two matches", "Both return a list", "findElements throws NoSuchElementException"), correct="A", source=SRC_AR, chapter="Selenium"))
+          options=opts("findElement returns the first match; findElements returns both", "findElement throws an error because there are two matches", "Both return a list, and the test must pick an item from it", "findElements throws NoSuchElementException"), correct="A", source=SRC_AR, chapter="Selenium"))
     add(q("AU-5603", "automation", "close() vs quit()", 56, "mcq", "Beginner",
           "Which statement is correct?",
           "أنهي جملة صح؟",
           "B — close() closes the current window; quit() closes all windows and ends the WebDriver session. Use quit() in teardown (@AfterMethod/@AfterClass) to avoid leftover browser and driver processes.",
           "الإجابة B: الـclose() بيقفل الشباك الحالي، والـquit() بيقفل كل الشبابيك وبينهي الـsession. استخدم quit() في الـteardown عشان مفيش متصفحات أو drivers تفضل شغالة.",
-          options=opts("close() ends the session and quit() closes one tab", "close() closes the current window; quit() closes all windows and ends the session", "Both are identical", "quit() only clears cookies"), correct="B", source=SRC_SEL, chapter="Selenium"))
+          options=opts("close() ends the whole session, while quit() closes only the current tab", "close() closes the current window; quit() closes all windows and ends the session", "Both close every open window and end the WebDriver session immediately", "quit() only clears cookies and local storage but keeps the browser window open"), correct="B", source=SRC_SEL, chapter="Selenium"))
     add(q("AU-5802", "automation", "Frames, windows and alerts", 58, "code", "Intermediate",
           "Which sequence correctly switches into an iframe, types, returns, then accepts a JavaScript confirm?\n(Expand Testing pages: /iframe, /js-dialogs)",
           "أنهي ترتيب صح عشان تدخل iframe وتكتب، وبعدين ترجع، وبعدين توافق على JavaScript confirm؟\n(صفحات Expand Testing: /iframe و/js-dialogs)",
           "D — switch into the frame, interact, return with defaultContent(), trigger the dialog and use switchTo().alert().accept(). Elements inside a frame are not visible to the driver until you switch; alerts are handled through the Alert interface, not by locating buttons.",
           "الإجابة D: ادخل الـframe واشتغل جواه، وارجع بـdefaultContent()، وبعدين افتح الـdialog واستخدم switchTo().alert().accept(). العناصر اللي جوه الـframe مش بتبان للـdriver غير لما تدخله، والـalerts بنتعامل معاها بالـAlert interface مش بالـlocators.",
-          options=opts("driver.findElement(By.id(\"in-frame\")).sendKeys(\"x\"); driver.findElement(By.id(\"ok\")).click();",
-                       "driver.switchTo().window(\"frame1\"); ...; driver.switchTo().alert().dismiss();",
-                       "driver.switchTo().frame(\"frame1\"); driver.switchTo().alert().accept(); driver.switchTo().defaultContent();",
+          options=opts("driver.findElement(By.id(\"in-frame\")).sendKeys(\"x\"); driver.findElement(By.id(\"ok\")).click(); driver.switchTo().alert().accept();",
+                       "driver.switchTo().window(\"frame1\"); input.sendKeys(\"x\"); driver.switchTo().defaultContent(); confirmBtn.click(); driver.switchTo().alert().dismiss();",
+                       "driver.switchTo().frame(\"frame1\"); input.sendKeys(\"x\"); confirmBtn.click(); driver.switchTo().alert().accept(); driver.switchTo().defaultContent();",
                        "driver.switchTo().frame(\"frame1\"); input.sendKeys(\"x\"); driver.switchTo().defaultContent(); confirmBtn.click(); driver.switchTo().alert().accept();"),
           correct="D", source=SRC_EXP, chapter="Selenium"))
     add(q("AU-5803", "automation", "Reading a text box value", 58, "mcq", "Intermediate",
@@ -674,25 +674,25 @@ def build(q, kp, opts):
           "عنصر موجود جوه open shadow root، زي صفحة /shadowdom في Expand Testing. تحدد مكانه إزاي في Selenium 4؟",
           "B — get the host element, call getShadowRoot() and search inside it with a CSS selector (XPath is not supported inside shadow roots in Chromium drivers). Normal driver.findElement cannot see through the shadow boundary.",
           "الإجابة B: هات العنصر الـhost، واعمل getShadowRoot()، وابحث جواه بـCSS selector، لأن الـXPath مش مدعوم جوه الـshadow root في Chromium. الـdriver.findElement العادي مش بيشوف جوه حدود الـshadow.",
-          options=opts("driver.findElement(By.xpath(\"//my-button//button\"))", "host.getShadowRoot().findElement(By.cssSelector(\"button\"))", "driver.switchTo().frame(host)", "It is impossible to automate shadow DOM"), correct="B", source=SRC_EXP, chapter="Selenium"))
+          options=opts("driver.findElement(By.xpath(\"//my-button//button\"))", "host.getShadowRoot().findElement(By.cssSelector(\"button\"))", "driver.switchTo().frame(host).findElement(By.cssSelector(\"button\"))", "It cannot be automated; shadow DOM content is hidden from WebDriver"), correct="B", source=SRC_EXP, chapter="Selenium"))
     add(q("AU-5704", "automation", "Relative locators", 57, "mcq", "Intermediate",
           "Which is a valid Selenium 4 relative locator?",
           "أنهي واحد relative locator صحيح في Selenium 4؟",
           "A — RelativeLocator.with(...) with above, below, toLeftOf, toRightOf or near. Useful when an element has no stable attribute but sits next to a stable one; still prefer stable attributes when available.",
           "الإجابة A: RelativeLocator.with(...) مع above أو below أو toLeftOf أو toRightOf أو near. مفيد لما العنصر ملوش attribute ثابت بس جنبه عنصر ثابت. ولو فيه attribute ثابت، فهو الأفضل برضه.",
-          options=opts("RelativeLocator.with(By.tagName(\"input\")).below(By.id(\"email\"))", "By.relative(\"below\", \"email\")", "driver.findBelow(\"email\")", "By.xpath(\"below(email)\")"), correct="A", source=SRC_AR, chapter="Selenium"))
+          options=opts("RelativeLocator.with(By.tagName(\"input\")).below(By.id(\"email\"))", "By.relative(By.tagName(\"input\")).below(By.id(\"email\"))", "driver.findElementBelow(By.id(\"email\"), By.tagName(\"input\"))", "RelativeLocator.below(By.id(\"email\")).with(By.tagName(\"input\"))"), correct="A", source=SRC_AR, chapter="Selenium"))
     add(q("AU-5805", "automation", "Opening a new tab", 58, "mcq", "Beginner",
           "How do you open and switch to a new tab in Selenium 4?",
           "تفتح tab جديد وتنقله إزاي في Selenium 4؟",
           "C — driver.switchTo().newWindow(WindowType.TAB) opens a tab and switches to it. To return, store the original handle from getWindowHandle() and call switchTo().window(handle) (see /windows on Expand Testing).",
           "الإجابة C: الـdriver.switchTo().newWindow(WindowType.TAB) بيفتح tab وبينقلك عليه. عشان ترجع، احفظ الـhandle الأصلي من getWindowHandle()، وبعدين switchTo().window(handle).",
-          options=opts("driver.get(\"newtab\")", "driver.manage().window().newTab()", "driver.switchTo().newWindow(WindowType.TAB)", "Selenium cannot open tabs"), correct="C", source=SRC_AR, chapter="Selenium"))
+          options=opts("driver.navigate().to(\"about:blank\")", "driver.manage().window().newTab(WindowType.TAB)", "driver.switchTo().newWindow(WindowType.TAB)", "Selenium cannot open tabs; use a JavaScript window.open() call"), correct="C", source=SRC_AR, chapter="Selenium"))
     add(q("AU-5901", "automation", "Fluent wait", 59, "mcq", "Intermediate",
           "When is a FluentWait (custom polling + ignored exceptions) the better choice?",
           "امتى الـFluentWait (polling مخصص وignore لـexceptions) يبقى أحسن اختيار؟",
           "B — when you need to control the polling interval and ignore specific exceptions (e.g., StaleElementReferenceException) while waiting for a condition such as a slowly updating value. WebDriverWait is a FluentWait with sensible defaults. Thread.sleep only pauses for a fixed time and does not wait for a condition: too short and the test is flaky, too long and the suite is slow, so avoid it for synchronisation.",
           "الإجابة B: لما تحتاج تتحكم في فترة الـpolling، وتتجاهل exceptions معينة زي StaleElementReferenceException وإنت مستني شرط، زي قيمة بتتحدث ببطء. الـWebDriverWait أصلًا FluentWait بإعدادات جاهزة. أما الـThread.sleep فبيوقف وقت ثابت ومش بيستنى شرط: لو قصير التست يبقى flaky، ولو طويل الـsuite تبطأ، فمتستخدموش للمزامنة.",
-          options=opts("To make every findElement wait globally", "To poll at a custom interval and ignore specific exceptions while waiting for a condition", "To pause the test for a fixed time", "To replace assertions"), correct="B", source=SRC_AR, chapter="Selenium waits"))
+          options=opts("To make every findElement call wait globally for the whole session", "To poll at a custom interval, ignoring chosen exceptions, until a condition holds", "To pause the test for a fixed time before each step, the same as a sleep", "To replace assertions, because a wait that passes already proves the result"), correct="B", source=SRC_AR, chapter="Selenium waits"))
     add(q("AU-5902", "automation", "ElementClickInterceptedException", 59, "debug", "Intermediate",
           "click() fails with ElementClickInterceptedException: 'Other element would receive the click: <div class=\"overlay\">'. What causes it and how do you fix it properly?",
           "الـclick() فشل بـElementClickInterceptedException والرسالة بتقول إن عنصر تاني (overlay) هو اللي هياخد الضغطة. السبب إيه والإصلاح الصح إيه؟",
@@ -718,7 +718,7 @@ def build(q, kp, opts):
           "في صفحة لما تدوس Start بيظهر spinner وبعدين 'Hello World!' (زي /dynamic-loading)، أنهي wait صح؟",
           "D — explicitly wait for the condition you need: visibility of the finish text, then assert its content.",
           "الإجابة D: استنى صراحةً الشرط اللي محتاجه: إن النص النهائي يظهر، وبعدين اعمل assert على محتواه.",
-          options=opts("Thread.sleep(5000)", "driver.navigate().refresh()", "An implicit wait of 60 seconds for the whole suite", "new WebDriverWait(driver, Duration.ofSeconds(10)).until(ExpectedConditions.visibilityOfElementLocated(By.id(\"finish\")))"), correct="D", source=SRC_EXP, chapter="Selenium waits"))
+          options=opts("Thread.sleep(5000); driver.findElement(By.id(\"finish\")).getText();", "driver.navigate().refresh(); driver.findElement(By.id(\"finish\")).isDisplayed();", "driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(60)); driver.findElement(By.id(\"finish\")).getText();", "new WebDriverWait(driver, Duration.ofSeconds(10)).until(visibilityOfElementLocated(By.id(\"finish\")))"), correct="D", source=SRC_EXP, chapter="Selenium waits"))
     add(q("AU-6101", "automation", "TestNG annotation order", 61, "mcq", "Intermediate",
           "Which is the correct TestNG execution order for one test method?",
           "أنهي ترتيب صح لتنفيذ annotations الـTestNG لـtest method واحد؟",
@@ -727,7 +727,7 @@ def build(q, kp, opts):
           options=opts("BeforeSuite, BeforeTest, BeforeClass, BeforeMethod, Test, AfterMethod, AfterClass, AfterTest, AfterSuite",
                        "BeforeMethod, BeforeClass, BeforeTest, BeforeSuite, Test, AfterSuite, AfterTest, AfterClass, AfterMethod",
                        "BeforeClass, BeforeSuite, BeforeMethod, BeforeTest, Test, AfterTest, AfterMethod, AfterSuite, AfterClass",
-                       "Test, BeforeMethod, AfterMethod, BeforeClass, AfterClass"), correct="A", source=SRC_SEL, chapter="TestNG"))
+                       "Test, BeforeMethod, AfterMethod, BeforeClass, AfterClass, BeforeTest, AfterTest, BeforeSuite, AfterSuite"), correct="A", source=SRC_SEL, chapter="TestNG"))
     add(q("AU-6102", "automation", "Hard vs soft assertions", 61, "written", "Intermediate",
           "What is the difference between hard and soft assertions in TestNG, and when would you use each?",
           "إيه الفرق بين الـhard والـsoft assertions في TestNG؟ وامتى تستخدم كل واحد؟",
@@ -836,7 +836,7 @@ def build(q, kp, opts):
           "اختبار REST Assured ده بيتحقق من إيه؟",
           "C — a malformed email ('x') must be rejected with 400 and an error message (REQ-A02 / API contract). given() sets up the request, when() sends it, then() asserts the response (status, body via JSON path).",
           "الإجابة C: إيميل شكله غلط ('x') لازم يترفض بـ400 ومعاه رسالة خطأ، حسب REQ-A02 والعقد. الـgiven() بيجهّز الطلب، والـwhen() بيبعته، والـthen() بيعمل assert على الرد.",
-          options=opts("That login succeeds with any credentials", "That the server is down", "That a malformed email is rejected with 400 and an error message", "That the session cookie is set"), correct="C", source=SRC_SEL, chapter="API automation"))
+          options=opts("That login succeeds with any credentials and returns a session", "That the server is down and returns a 400 page instead of JSON", "That a malformed email gets 400 with an error message", "That the session cookie is set after a successful login request"), correct="C", source=SRC_SEL, chapter="API automation"))
     add(q("AU-6901", "automation", "BDD with Cucumber", 69, "written", "Intermediate",
           "What is BDD with Cucumber? Write one Gherkin scenario for the SAVE10 coupon.",
           "يعني إيه BDD مع Cucumber؟ اكتب سيناريو Gherkin واحد لكوبون SAVE10.",
@@ -852,7 +852,7 @@ def build(q, kp, opts):
           "أنهي جملة صح عن تشغيل المتصفح headless؟",
           "B — headless runs the real browser engine without a visible window (e.g., Chrome with --headless=new), which suits CI servers; screenshots still work. Rendering-dependent behaviour can differ slightly, so run a subset headed too.",
           "الإجابة B: الـheadless بيشغّل محرك المتصفح الحقيقي من غير شباك ظاهر، زي Chrome مع --headless=new، وده مناسب للـCI، والـscreenshots بتشتغل عادي. بس السلوك المعتمد على الرسم ممكن يختلف شوية، فشغّل جزء من الاختبارات بشباك كمان.",
-          options=opts("Screenshots are impossible in headless mode", "It runs the real browser engine without a visible UI and is common in CI", "It only works with Internet Explorer", "Headless tests do not execute JavaScript"), correct="B", source=SRC_SEL, chapter="Selenium"))
+          options=opts("Screenshots are impossible in headless mode because nothing is rendered", "It runs the real browser engine with no visible UI; common in CI", "It only works with Internet Explorer and the older HtmlUnit driver", "Headless tests do not execute JavaScript, so pages load faster"), correct="B", source=SRC_SEL, chapter="Selenium"))
     add(q("AU-6001", "automation", "Flaky tests", 60, "written", "Real Interview Level",
           "What makes UI tests flaky, and how do you investigate and fix them (Expand Testing has a /flaky-test page to practise)?",
           "إيه اللي بيخلي اختبارات الـUI ‏flaky؟ وبتحقق فيها وتصلحها إزاي؟ (فيه صفحة /flaky-test في Expand Testing للتدريب)",
@@ -880,7 +880,7 @@ def build(q, kp, opts):
           "الـSelenium Grid بيتستخدم بالأساس في إيه؟",
           "A — running WebDriver sessions remotely on other machines/browsers, in parallel, via RemoteWebDriver (standalone, hub/node or distributed modes in Grid 4). Cloud providers offer hosted grids.",
           "الإجابة A: تشغيل sessions الـWebDriver على أجهزة ومتصفحات تانية، وبالتوازي، عن طريق RemoteWebDriver. وفيه providers على الـcloud بيقدموا grids جاهزة.",
-          options=opts("Running tests remotely and in parallel across browsers/machines", "Recording tests without code", "Generating test data", "Replacing TestNG"), correct="A", source=SRC_SEL, chapter="Selenium Grid"))
+          options=opts("Running tests remotely and in parallel across browsers/machines", "Recording browser tests without writing any code", "Generating test data for each browser before the tests start", "Replacing TestNG as the runner that executes and reports tests"), correct="A", source=SRC_SEL, chapter="Selenium Grid"))
 
     # ================================================================ GenAI
     add(q("GA-7602", "genai", "Prompting for test design", 76, "written", "Intermediate",
@@ -900,7 +900,7 @@ def build(q, kp, opts):
           "أنهي حاجة متلصقهاش في AI chatbot عام وإنت بتختبر؟",
           "C — real customer data, credentials and secrets must never be shared; use the organisation's approved tools and anonymised or synthetic data. Public requirements text and your own synthetic data are generally fine if policy allows.",
           "الإجابة C: بيانات العملاء الحقيقية والباسوردات والأسرار متتشاركش أبدًا. استخدم أدوات الشركة المعتمدة، وبيانات متخفية أو مصطنعة.",
-          options=opts("A public requirement from the practice lab", "Synthetic test data you invented", "A production database export with real customer emails and passwords", "A generic question about BVA"), correct="C", source="Authored for SW Trainer", chapter="CT-GenAI / risks"))
+          options=opts("A public requirement copied from the practice lab's documentation", "Synthetic test data you invented with obviously fake names", "A production database export with real customer emails and passwords", "A generic question about boundary value analysis"), correct="C", source="Authored for SW Trainer", chapter="CT-GenAI / risks"))
     add(q("GA-7801", "genai", "Evaluating AI-generated test cases", 78, "scenario", "Intermediate",
           "An AI tool generated 40 test cases for checkout in seconds. How do you evaluate whether they are any good before using them?",
           "أداة AI طلّعت 40 test case للـcheckout في ثواني. هتقيّمها إزاي قبل ما تستخدمها؟",
@@ -930,7 +930,7 @@ def build(q, kp, opts):
           "ليه مختبرين الأداء بيكتبوا p95 وp99 لزمن الاستجابة بدل المتوسط بس؟",
           "B — averages hide slow outliers; percentiles show what most users experience in the worst cases (p95 = 95% of requests were at or below this time). Report them together with throughput and error rate under a defined load.",
           "الإجابة B: المتوسط بيخبّي الطلبات البطيئة جدًا. الـpercentiles بتوضح تجربة أغلب المستخدمين في أسوأ الحالات: الـp95 معناها إن 95% من الطلبات كانت أسرع من الرقم ده أو مساوية له. وبنكتبهم مع الـthroughput ونسبة الأخطاء تحت حمل محدد.",
-          options=opts("Percentiles are easier to compute than averages", "Averages hide slow outliers; percentiles show the tail experience", "Averages are not allowed in JMeter", "p99 is always lower than the average"), correct="B", source=SRC_500, chapter="Performance"))
+          options=opts("Percentiles are easier to compute than averages for large test runs", "Averages hide slow outliers; percentiles show the tail experience", "Averages are not allowed in JMeter reports since version 5", "p99 is usually lower than the average, so it looks better in reports"), correct="B", source=SRC_500, chapter="Performance"))
     add(q("NF-8501", "nonfunctional", "Accessibility checks", 85, "written", "Intermediate",
           "List practical accessibility checks for a login form, and name the principles behind WCAG.",
           "اذكر فحوصات accessibility عملية لفورم login، واذكر المبادئ اللي ورا WCAG.",
@@ -1010,13 +1010,13 @@ def build(q, kp, opts):
           "حسب بروشور ITI Next-Gen Software Testing ‏(يوليو 2026)، إيه ترتيب مراحل الاختيار؟",
           "B — 1) IQ & English exam (online, problem-solving aptitude and English), 2) technical exam (computer-based, core fundamentals), 3) technical interview with the technical committee, 4) interpersonal interview for candidates who pass the technical interview. Intake details can change — confirm on iti.gov.eg.",
           "الإجابة B:\n1. امتحان IQ وإنجليزي، أونلاين.\n2. امتحان تقني على الكمبيوتر.\n3. مقابلة تقنية مع اللجنة.\n4. مقابلة شخصية للي عدّى المقابلة التقنية.\n\nالتفاصيل ممكن تتغير، فاتأكد من iti.gov.eg.",
-          options=opts("Technical interview → IQ exam → technical exam → HR", "IQ & English exam → technical exam → technical interview → interpersonal interview", "Interpersonal interview → technical exam → IQ exam", "Only one technical interview"), correct="B", source=SRC_ITI, chapter="ITI admission"))
+          options=opts("Technical interview → IQ & English exam → technical exam → interpersonal interview", "IQ & English exam → technical exam → technical interview → interpersonal interview", "Interpersonal interview → IQ & English exam → technical exam → technical interview", "IQ & English exam → technical interview → technical exam → interpersonal interview"), correct="B", source=SRC_ITI, chapter="ITI admission"))
     add(q("HR-9605", "capstone", "ITI track certifications", 96, "mcq", "Beginner",
           "Which certifications does the current ITI Next-Gen Software Testing brochure list for the track?",
           "أنهي شهادات البروشور الحالي لـITI Next-Gen Software Testing بيذكرها للتراك؟",
           "C — ISTQB CTFL (Certified Tester Foundation Level) and ISTQB CT-GenAI (testing with generative AI). Confirm current details with ITI.",
           "الإجابة C: الـISTQB CTFL والـISTQB CT-GenAI. واتأكد من التفاصيل الحالية مع ITI.",
-          options=opts("ISTQB Advanced Test Manager only", "No certifications", "ISTQB CTFL and ISTQB CT-GenAI", "Oracle Java certification"), correct="C", source=SRC_ITI, chapter="ITI admission"))
+          options=opts("ISTQB Advanced Test Manager only", "No certifications are listed", "ISTQB CTFL and ISTQB CT-GenAI", "Oracle Java SE certification"), correct="C", source=SRC_ITI, chapter="ITI admission"))
     add(q("HR-9901", "capstone", "Team conflict", 99, "scenario", "Real Interview Level",
           "Answer in English with STAR: \"Tell me about a disagreement with a teammate and how you resolved it.\"",
           "جاوب بالإنجليزي بطريقة STAR: \"Tell me about a disagreement with a teammate and how you resolved it.\"",

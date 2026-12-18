@@ -84,19 +84,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Only testers are responsible for quality, but they sit with developers."
+     "text": "Only testers are responsible for quality, but they sit with the developers to learn the code."
     },
     {
      "id": "B",
-     "text": "Everyone on the team is responsible for quality and any member with the necessary skills may perform any task."
+     "text": "Everyone is responsible for quality, and any member with the right skills may do any task."
     },
     {
      "id": "C",
-     "text": "Testing is postponed until the whole team finishes development."
+     "text": "Testing is postponed until the whole team finishes development, so everyone can then test together."
     },
     {
      "id": "D",
-     "text": "Business representatives replace testers during acceptance testing."
+     "text": "Business representatives replace testers during acceptance testing, and testers focus on system testing."
     }
    ],
    "correct": "B",
@@ -122,11 +122,11 @@
    "options": [
     {
      "id": "A",
-     "text": "Component testing"
+     "text": "Component testing (unit testing)"
     },
     {
      "id": "B",
-     "text": "System testing"
+     "text": "System integration testing"
     },
     {
      "id": "C",
@@ -237,11 +237,11 @@
     },
     {
      "id": "C",
-     "text": "Asking users to report problems after go-live"
+     "text": "Asking users to report problems after go-live through a feedback form"
     },
     {
      "id": "D",
-     "text": "Running performance tests in production"
+     "text": "Running performance tests in production after the release is deployed"
     }
    ],
    "correct": "A",
@@ -267,19 +267,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Verify SAVE10 gives 10% off"
+     "text": "Verify SAVE10 gives 10% off the subtotal, rounded to two decimals"
     },
     {
      "id": "B",
-     "text": "Verify logout destroys the session"
+     "text": "Verify logout destroys the session and blocks the cart API"
     },
     {
      "id": "C",
-     "text": "Verify sort high-to-low orders by price"
+     "text": "Verify sort high-to-low orders the products by price, highest first"
     },
     {
      "id": "D",
-     "text": "Measure product list response time with 50 concurrent users"
+     "text": "Measure product list response time under 50 concurrent users"
     }
    ],
    "correct": "D",
@@ -828,19 +828,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Test environment is available"
+     "text": "The test environment is available and configured for the system tests"
     },
     {
      "id": "B",
-     "text": "Test data is prepared"
+     "text": "Test data for all planned system test cases has been prepared"
     },
     {
      "id": "C",
-     "text": "The build passed smoke tests"
+     "text": "The build delivered to the test team has passed the smoke tests"
     },
     {
      "id": "D",
-     "text": "Planned tests executed and no open critical defects remain"
+     "text": "Planned tests executed; no open critical defects"
     }
    ],
    "correct": "D",
@@ -874,11 +874,11 @@
     },
     {
      "id": "C",
-     "text": "Ratios"
+     "text": "Estimation based on ratios"
     },
     {
      "id": "D",
-     "text": "Test pyramid"
+     "text": "Three-point estimation"
     }
    ],
    "correct": "B",
@@ -908,7 +908,7 @@
     },
     {
      "id": "B",
-     "text": "A key tester resigns"
+     "text": "A key tester resigns mid-way through testing"
     },
     {
      "id": "C",
@@ -916,7 +916,7 @@
     },
     {
      "id": "D",
-     "text": "The budget for tools is cut"
+     "text": "The budget for test tools is cut by half this year"
     }
    ],
    "correct": "C",
@@ -997,19 +997,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Planned vs executed, requirement/risk coverage and open defects by severity"
+     "text": "Planned vs executed tests, risk coverage and open defects by severity"
     },
     {
      "id": "B",
-     "text": "The number of testers on the team"
+     "text": "The number of testers on the team and how many test cases each one wrote"
     },
     {
      "id": "C",
-     "text": "The number of hours testers worked"
+     "text": "The number of hours testers worked, broken down per day and per tester"
     },
     {
      "id": "D",
-     "text": "The total lines of test code"
+     "text": "The total lines of test code and the number of test scripts in the repository"
     }
    ],
    "correct": "A",
@@ -1113,19 +1113,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Faster, repeatable regression runs"
+     "text": "Faster regression runs that can be repeated on every build"
     },
     {
      "id": "B",
-     "text": "Unrealistic expectations and underestimated maintenance effort"
+     "text": "Unrealistic expectations and underestimated maintenance"
     },
     {
      "id": "C",
-     "text": "More consistent execution"
+     "text": "More consistent execution of the same steps and checks"
     },
     {
      "id": "D",
-     "text": "Objective measures such as coverage reports"
+     "text": "Objective measures, such as coverage, that are hard for humans to derive"
     }
    ],
    "correct": "B",
@@ -1567,7 +1567,7 @@
    "options": [
     {
      "id": "A",
-     "text": "400 Bad Request"
+     "text": "422 Unprocessable Content"
     },
     {
      "id": "B",
@@ -4482,7 +4482,7 @@
    "options": [
     {
      "id": "A",
-     "text": "PUT responses can be cached because PUT is idempotent"
+     "text": "PUT responses can be cached by default because PUT is idempotent"
     },
     {
      "id": "B",
@@ -4490,11 +4490,11 @@
     },
     {
      "id": "C",
-     "text": "POST is idempotent, so retrying it is always harmless"
+     "text": "POST is idempotent, so a client can retry it after a timeout without risk"
     },
     {
      "id": "D",
-     "text": "DELETE is safe because it only removes data"
+     "text": "DELETE is safe because it only removes data that the client already owns"
     }
    ],
    "correct": "B",
@@ -4986,19 +4986,19 @@
    "options": [
     {
      "id": "A",
-     "text": "It replaces the need for negative tests"
+     "text": "It replaces the need for negative tests, because inputs are validated"
     },
     {
      "id": "B",
-     "text": "It stores the API's database"
+     "text": "It stores the API's database tables so tests can query them directly"
     },
     {
      "id": "C",
-     "text": "It describes endpoints, schemas, status codes and auth as a contract you can test against"
+     "text": "It describes endpoints, schemas, status codes and auth as a testable contract"
     },
     {
      "id": "D",
-     "text": "It is a load-testing tool"
+     "text": "It is a load-testing tool that generates traffic against each endpoint"
     }
    ],
    "correct": "C",
@@ -5024,19 +5024,19 @@
    "options": [
     {
      "id": "A",
-     "text": "XML cannot represent nested data"
+     "text": "XML cannot represent nested data, so APIs flatten it into attributes"
     },
     {
      "id": "B",
-     "text": "JSON has native types such as number, boolean and null, while XML uses tagged elements"
+     "text": "JSON has native number, boolean and null types; XML wraps data in tags"
     },
     {
      "id": "C",
-     "text": "JSON requires a WSDL"
+     "text": "JSON APIs require a WSDL file that describes every operation"
     },
     {
      "id": "D",
-     "text": "REST APIs are not allowed to return XML"
+     "text": "REST APIs are not allowed to return XML, only JSON or plain text"
     }
    ],
    "correct": "B",
@@ -5401,7 +5401,7 @@
    "options": [
     {
      "id": "A",
-     "text": "CREATE, ALTER, DROP"
+     "text": "CREATE, ALTER, DROP, TRUNCATE"
     },
     {
      "id": "B",
@@ -5409,11 +5409,11 @@
     },
     {
      "id": "C",
-     "text": "GRANT, REVOKE"
+     "text": "GRANT, REVOKE, DENY"
     },
     {
      "id": "D",
-     "text": "COMMIT, ROLLBACK, SAVEPOINT"
+     "text": "BEGIN TRAN, COMMIT, ROLLBACK, SAVE TRAN"
     }
    ],
    "correct": "B",
@@ -5443,7 +5443,7 @@
     },
     {
      "id": "B",
-     "text": "UPDATE products SET discount = 0;"
+     "text": "UPDATE products SET discount = 0.00 WHERE discount IS NULL;"
     },
     {
      "id": "C",
@@ -5451,7 +5451,7 @@
     },
     {
      "id": "D",
-     "text": "MODIFY products ADD COLUMN discount;"
+     "text": "MODIFY TABLE products ADD COLUMN discount DECIMAL(5,2);"
     }
    ],
    "correct": "A",
@@ -5699,11 +5699,11 @@
    "options": [
     {
      "id": "A",
-     "text": "Authentication failed"
+     "text": "Authentication failed because the session cookie expired"
     },
     {
      "id": "B",
-     "text": "The server crashed"
+     "text": "The server crashed while loading the admin page"
     },
     {
      "id": "C",
@@ -5711,7 +5711,7 @@
     },
     {
      "id": "D",
-     "text": "The resource does not exist"
+     "text": "The /admin page does not exist on this server"
     }
    ],
    "correct": "C",
@@ -5737,11 +5737,11 @@
    "options": [
     {
      "id": "A",
-     "text": "head -n 10 app.log"
+     "text": "head -n 10 app.log | grep ERROR"
     },
     {
      "id": "B",
-     "text": "cat app.log"
+     "text": "cat app.log | grep ERROR"
     },
     {
      "id": "C",
@@ -5813,7 +5813,7 @@
    "options": [
     {
      "id": "A",
-     "text": "All three at the physical layer"
+     "text": "HTTP, TCP and IP all at the physical layer (1)"
     },
     {
      "id": "B",
@@ -5821,7 +5821,7 @@
     },
     {
      "id": "C",
-     "text": "HTTP transport, TCP network, IP data link"
+     "text": "HTTP transport (4), TCP network (3), IP data link (2)"
     },
     {
      "id": "D",
@@ -6045,11 +6045,11 @@
    "options": [
     {
      "id": "A",
-     "text": "Product backlog"
+     "text": "Product Backlog ordered by value"
     },
     {
      "id": "B",
-     "text": "Definition of Done"
+     "text": "Definition of Done checklist"
     },
     {
      "id": "C",
@@ -6057,7 +6057,7 @@
     },
     {
      "id": "D",
-     "text": "User story"
+     "text": "User story map"
     }
    ],
    "correct": "C",
@@ -6083,19 +6083,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Git deletes it from the repository automatically"
+     "text": "Git deletes it from the repository and from the old history automatically"
     },
     {
      "id": "B",
-     "text": "It stays tracked until you run git rm --cached and commit; it also remains in history"
+     "text": "It stays tracked until git rm --cached and a commit; it also stays in history"
     },
     {
      "id": "C",
-     "text": "Git stops tracking it immediately"
+     "text": "Git stops tracking it immediately, but the old commits still contain it"
     },
     {
      "id": "D",
-     "text": ".gitignore deletes the local file"
+     "text": ".gitignore deletes the local file the next time you commit"
     }
    ],
    "correct": "B",
@@ -6297,15 +6297,15 @@
     },
     {
      "id": "B",
-     "text": "matches(\"tester@example\", \"Test1234!\")"
+     "text": "matches(\"tester@example.test.com\", \"Test1234!\")"
     },
     {
      "id": "C",
-     "text": "matches(\"tester@example.test\", \"Test1234! \")"
+     "text": "matches(\"tester@example.test\", \" Test1234! \")"
     },
     {
      "id": "D",
-     "text": "matches(\"tester@example.test\", \"test1234!\")"
+     "text": "matches(\"  TESTER@example.test\", \"test1234!\")"
     }
    ],
    "correct": "A",
@@ -6331,19 +6331,19 @@
    "options": [
     {
      "id": "A",
-     "text": "The JVM compiles .java files to .class files"
+     "text": "The JVM compiles .java files to .class files before running them"
     },
     {
      "id": "B",
-     "text": "The JRE contains javac"
+     "text": "The JRE contains javac, so the JDK is only needed for IDEs"
     },
     {
      "id": "C",
-     "text": "The JDK includes the compiler (javac) and the runtime; the JVM executes bytecode"
+     "text": "The JDK includes javac and a runtime; the JVM executes the bytecode"
     },
     {
      "id": "D",
-     "text": "You only need a browser driver to run Java tests"
+     "text": "You only need a browser driver to run Java tests, not a JDK or JRE"
     }
    ],
    "correct": "C",
@@ -6675,8 +6675,8 @@
    "promptAr": "بتخزّن قيم متوقعة في map وعايز تطبعها بنفس ترتيب الإضافة. أنهي class؟",
    "hint": "",
    "keyPoints": [],
-   "modelEn": "B — LinkedHashMap keeps insertion order. HashMap gives no ordering guarantee (and allows one null key); Hashtable is a legacy synchronized class without null keys/values; TreeMap sorts by key.",
-   "explainAr": "الإجابة B: الـLinkedHashMap بتحافظ على ترتيب الإضافة. الـHashMap مش بتضمن أي ترتيب. الـHashtable قديمة وsynchronized ومش بتقبل null. والـTreeMap بترتب بالـkey.",
+   "modelEn": "B — LinkedHashMap keeps insertion order. HashMap gives no ordering guarantee (and allows one null key); ConcurrentHashMap is thread-safe but, like HashMap, gives no ordering guarantee; TreeMap sorts by key.",
+   "explainAr": "الإجابة B: الـLinkedHashMap بتحافظ على ترتيب الإضافة. الـHashMap مش بتضمن أي ترتيب. الـConcurrentHashMap آمنة مع الـthreads، بس زي الـHashMap مش بتضمن ترتيب. والـTreeMap بترتب بالـkey.",
    "example": "",
    "options": [
     {
@@ -6689,7 +6689,7 @@
     },
     {
      "id": "C",
-     "text": "Hashtable"
+     "text": "ConcurrentHashMap"
     },
     {
      "id": "D",
@@ -6719,19 +6719,19 @@
    "options": [
     {
      "id": "A",
-     "text": "String is immutable, so concatenation in a loop creates many new objects"
+     "text": "String is immutable, so each loop concatenation creates new objects"
     },
     {
      "id": "B",
-     "text": "StringBuilder is synchronized"
+     "text": "StringBuilder is synchronized, so it is safe to share between threads"
     },
     {
      "id": "C",
-     "text": "String cannot be used in loops"
+     "text": "String concatenation inside a loop does not compile in modern Java"
     },
     {
      "id": "D",
-     "text": "StringBuilder sorts text automatically"
+     "text": "StringBuilder sorts the appended parts automatically for faster output"
     }
    ],
    "correct": "A",
@@ -6950,11 +6950,11 @@
    "options": [
     {
      "id": "A",
-     "text": "/html/body/div[2]/form/div[3]/button"
+     "text": "/html/body/div[2]/div[1]/form/div[3]/button[1]"
     },
     {
      "id": "B",
-     "text": "(//button)[3]"
+     "text": "(//div[@class='container']//button)[3]"
     },
     {
      "id": "C",
@@ -6962,7 +6962,7 @@
     },
     {
      "id": "D",
-     "text": "//button"
+     "text": "//button[contains(@class,'btn-primary') and position()=2]"
     }
    ],
    "correct": "C",
@@ -7056,11 +7056,11 @@
     },
     {
      "id": "B",
-     "text": "findElement throws because there are two matches"
+     "text": "findElement throws an error because there are two matches"
     },
     {
      "id": "C",
-     "text": "Both return a list"
+     "text": "Both return a list, and the test must pick an item from it"
     },
     {
      "id": "D",
@@ -7090,7 +7090,7 @@
    "options": [
     {
      "id": "A",
-     "text": "close() ends the session and quit() closes one tab"
+     "text": "close() ends the whole session, while quit() closes only the current tab"
     },
     {
      "id": "B",
@@ -7098,11 +7098,11 @@
     },
     {
      "id": "C",
-     "text": "Both are identical"
+     "text": "Both close every open window and end the WebDriver session immediately"
     },
     {
      "id": "D",
-     "text": "quit() only clears cookies"
+     "text": "quit() only clears cookies and local storage but keeps the browser window open"
     }
    ],
    "correct": "B",
@@ -7128,15 +7128,15 @@
    "options": [
     {
      "id": "A",
-     "text": "driver.findElement(By.id(\"in-frame\")).sendKeys(\"x\"); driver.findElement(By.id(\"ok\")).click();"
+     "text": "driver.findElement(By.id(\"in-frame\")).sendKeys(\"x\"); driver.findElement(By.id(\"ok\")).click(); driver.switchTo().alert().accept();"
     },
     {
      "id": "B",
-     "text": "driver.switchTo().window(\"frame1\"); ...; driver.switchTo().alert().dismiss();"
+     "text": "driver.switchTo().window(\"frame1\"); input.sendKeys(\"x\"); driver.switchTo().defaultContent(); confirmBtn.click(); driver.switchTo().alert().dismiss();"
     },
     {
      "id": "C",
-     "text": "driver.switchTo().frame(\"frame1\"); driver.switchTo().alert().accept(); driver.switchTo().defaultContent();"
+     "text": "driver.switchTo().frame(\"frame1\"); input.sendKeys(\"x\"); confirmBtn.click(); driver.switchTo().alert().accept(); driver.switchTo().defaultContent();"
     },
     {
      "id": "D",
@@ -7212,11 +7212,11 @@
     },
     {
      "id": "C",
-     "text": "driver.switchTo().frame(host)"
+     "text": "driver.switchTo().frame(host).findElement(By.cssSelector(\"button\"))"
     },
     {
      "id": "D",
-     "text": "It is impossible to automate shadow DOM"
+     "text": "It cannot be automated; shadow DOM content is hidden from WebDriver"
     }
    ],
    "correct": "B",
@@ -7246,15 +7246,15 @@
     },
     {
      "id": "B",
-     "text": "By.relative(\"below\", \"email\")"
+     "text": "By.relative(By.tagName(\"input\")).below(By.id(\"email\"))"
     },
     {
      "id": "C",
-     "text": "driver.findBelow(\"email\")"
+     "text": "driver.findElementBelow(By.id(\"email\"), By.tagName(\"input\"))"
     },
     {
      "id": "D",
-     "text": "By.xpath(\"below(email)\")"
+     "text": "RelativeLocator.below(By.id(\"email\")).with(By.tagName(\"input\"))"
     }
    ],
    "correct": "A",
@@ -7280,11 +7280,11 @@
    "options": [
     {
      "id": "A",
-     "text": "driver.get(\"newtab\")"
+     "text": "driver.navigate().to(\"about:blank\")"
     },
     {
      "id": "B",
-     "text": "driver.manage().window().newTab()"
+     "text": "driver.manage().window().newTab(WindowType.TAB)"
     },
     {
      "id": "C",
@@ -7292,7 +7292,7 @@
     },
     {
      "id": "D",
-     "text": "Selenium cannot open tabs"
+     "text": "Selenium cannot open tabs; use a JavaScript window.open() call"
     }
    ],
    "correct": "C",
@@ -7318,19 +7318,19 @@
    "options": [
     {
      "id": "A",
-     "text": "To make every findElement wait globally"
+     "text": "To make every findElement call wait globally for the whole session"
     },
     {
      "id": "B",
-     "text": "To poll at a custom interval and ignore specific exceptions while waiting for a condition"
+     "text": "To poll at a custom interval, ignoring chosen exceptions, until a condition holds"
     },
     {
      "id": "C",
-     "text": "To pause the test for a fixed time"
+     "text": "To pause the test for a fixed time before each step, the same as a sleep"
     },
     {
      "id": "D",
-     "text": "To replace assertions"
+     "text": "To replace assertions, because a wait that passes already proves the result"
     }
    ],
    "correct": "B",
@@ -7474,19 +7474,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Thread.sleep(5000)"
+     "text": "Thread.sleep(5000); driver.findElement(By.id(\"finish\")).getText();"
     },
     {
      "id": "B",
-     "text": "driver.navigate().refresh()"
+     "text": "driver.navigate().refresh(); driver.findElement(By.id(\"finish\")).isDisplayed();"
     },
     {
      "id": "C",
-     "text": "An implicit wait of 60 seconds for the whole suite"
+     "text": "driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(60)); driver.findElement(By.id(\"finish\")).getText();"
     },
     {
      "id": "D",
-     "text": "new WebDriverWait(driver, Duration.ofSeconds(10)).until(ExpectedConditions.visibilityOfElementLocated(By.id(\"finish\")))"
+     "text": "new WebDriverWait(driver, Duration.ofSeconds(10)).until(visibilityOfElementLocated(By.id(\"finish\")))"
     }
    ],
    "correct": "D",
@@ -7524,7 +7524,7 @@
     },
     {
      "id": "D",
-     "text": "Test, BeforeMethod, AfterMethod, BeforeClass, AfterClass"
+     "text": "Test, BeforeMethod, AfterMethod, BeforeClass, AfterClass, BeforeTest, AfterTest, BeforeSuite, AfterSuite"
     }
    ],
    "correct": "A",
@@ -8157,19 +8157,19 @@
    "options": [
     {
      "id": "A",
-     "text": "That login succeeds with any credentials"
+     "text": "That login succeeds with any credentials and returns a session"
     },
     {
      "id": "B",
-     "text": "That the server is down"
+     "text": "That the server is down and returns a 400 page instead of JSON"
     },
     {
      "id": "C",
-     "text": "That a malformed email is rejected with 400 and an error message"
+     "text": "That a malformed email gets 400 with an error message"
     },
     {
      "id": "D",
-     "text": "That the session cookie is set"
+     "text": "That the session cookie is set after a successful login request"
     }
    ],
    "correct": "C",
@@ -8251,19 +8251,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Screenshots are impossible in headless mode"
+     "text": "Screenshots are impossible in headless mode because nothing is rendered"
     },
     {
      "id": "B",
-     "text": "It runs the real browser engine without a visible UI and is common in CI"
+     "text": "It runs the real browser engine with no visible UI; common in CI"
     },
     {
      "id": "C",
-     "text": "It only works with Internet Explorer"
+     "text": "It only works with Internet Explorer and the older HtmlUnit driver"
     },
     {
      "id": "D",
-     "text": "Headless tests do not execute JavaScript"
+     "text": "Headless tests do not execute JavaScript, so pages load faster"
     }
    ],
    "correct": "B",
@@ -8429,15 +8429,15 @@
     },
     {
      "id": "B",
-     "text": "Recording tests without code"
+     "text": "Recording browser tests without writing any code"
     },
     {
      "id": "C",
-     "text": "Generating test data"
+     "text": "Generating test data for each browser before the tests start"
     },
     {
      "id": "D",
-     "text": "Replacing TestNG"
+     "text": "Replacing TestNG as the runner that executes and reports tests"
     }
    ],
    "correct": "A",
@@ -8540,11 +8540,11 @@
    "options": [
     {
      "id": "A",
-     "text": "A public requirement from the practice lab"
+     "text": "A public requirement copied from the practice lab's documentation"
     },
     {
      "id": "B",
-     "text": "Synthetic test data you invented"
+     "text": "Synthetic test data you invented with obviously fake names"
     },
     {
      "id": "C",
@@ -8552,7 +8552,7 @@
     },
     {
      "id": "D",
-     "text": "A generic question about BVA"
+     "text": "A generic question about boundary value analysis"
     }
    ],
    "correct": "C",
@@ -8717,7 +8717,7 @@
    "options": [
     {
      "id": "A",
-     "text": "Percentiles are easier to compute than averages"
+     "text": "Percentiles are easier to compute than averages for large test runs"
     },
     {
      "id": "B",
@@ -8725,11 +8725,11 @@
     },
     {
      "id": "C",
-     "text": "Averages are not allowed in JMeter"
+     "text": "Averages are not allowed in JMeter reports since version 5"
     },
     {
      "id": "D",
-     "text": "p99 is always lower than the average"
+     "text": "p99 is usually lower than the average, so it looks better in reports"
     }
    ],
    "correct": "B",
@@ -9189,7 +9189,7 @@
    "options": [
     {
      "id": "A",
-     "text": "Technical interview → IQ exam → technical exam → HR"
+     "text": "Technical interview → IQ & English exam → technical exam → interpersonal interview"
     },
     {
      "id": "B",
@@ -9197,11 +9197,11 @@
     },
     {
      "id": "C",
-     "text": "Interpersonal interview → technical exam → IQ exam"
+     "text": "Interpersonal interview → IQ & English exam → technical exam → technical interview"
     },
     {
      "id": "D",
-     "text": "Only one technical interview"
+     "text": "IQ & English exam → technical interview → technical exam → interpersonal interview"
     }
    ],
    "correct": "B",
@@ -9231,7 +9231,7 @@
     },
     {
      "id": "B",
-     "text": "No certifications"
+     "text": "No certifications are listed"
     },
     {
      "id": "C",
@@ -9239,7 +9239,7 @@
     },
     {
      "id": "D",
-     "text": "Oracle Java certification"
+     "text": "Oracle Java SE certification"
     }
    ],
    "correct": "C",
@@ -9399,15 +9399,15 @@
     },
     {
      "id": "B",
-     "text": "Black-box and white-box testing can be applied at any test level; who performs them depends on the team and the level."
+     "text": "Black-box and white-box testing can both be applied at any test level."
     },
     {
      "id": "C",
-     "text": "Grey-box testing is one of the four test types in CTFL v4.0."
+     "text": "Grey-box testing is one of the four test types defined in CTFL v4.0."
     },
     {
      "id": "D",
-     "text": "Black-box testing means the tester knows nothing about the system."
+     "text": "Black-box testing means the tester knows nothing about the system at all."
     }
    ],
    "correct": "B",
@@ -9501,19 +9501,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Verification is always static (reviews) and validation is always dynamic (running code)."
+     "text": "Verification is always static and validation is always dynamic."
     },
     {
      "id": "B",
-     "text": "Reviewing user stories with real users to check they solve the users' problem is validation, even though no code runs."
+     "text": "Reviewing user stories with users to check they meet the users' needs is validation."
     },
     {
      "id": "C",
-     "text": "Validation can only start after coding is finished."
+     "text": "Validation can only start after coding is finished and a build exists."
     },
     {
      "id": "D",
-     "text": "Verification is done only by QA, and validation only by end users."
+     "text": "Verification is done only by QA, and validation is done only by end users."
     }
    ],
    "correct": "B",
@@ -9539,11 +9539,11 @@
    "options": [
     {
      "id": "A",
-     "text": "Both rows are accepted because NULL never equals NULL."
+     "text": "Both rows are accepted because NULL never equals NULL in SQL Server."
     },
     {
      "id": "B",
-     "text": "The second insert fails: SQL Server allows only one NULL in a single-column UNIQUE constraint."
+     "text": "The second insert fails: a single-column UNIQUE constraint allows one NULL."
     },
     {
      "id": "C",
@@ -9610,19 +9610,19 @@
    "options": [
     {
      "id": "A",
-     "text": "TOP returns random rows on purpose."
+     "text": "TOP returns random rows on purpose, to spread the read load across data pages."
     },
     {
      "id": "B",
-     "text": "Without ORDER BY the row order is not guaranteed, so TOP 3 can return different rows; 'latest' must be defined with ORDER BY plus a unique tie-breaker."
+     "text": "Without ORDER BY the row order is not guaranteed, so TOP 3 may change."
     },
     {
      "id": "C",
-     "text": "The restart corrupted the table."
+     "text": "The restart corrupted the table, so some of the newest rows were silently lost."
     },
     {
      "id": "D",
-     "text": "TOP only works together with GROUP BY."
+     "text": "TOP only works together with GROUP BY, so without it the result is undefined."
     }
    ],
    "correct": "B",
@@ -9648,19 +9648,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Still Mona: NOT IN ignores NULLs."
+     "text": "Still Mona: NOT IN ignores NULLs in the subquery, so nothing changes."
     },
     {
      "id": "B",
-     "text": "No rows at all; use NOT EXISTS (or LEFT JOIN … IS NULL), which still returns Mona."
+     "text": "No rows; NOT EXISTS (or LEFT JOIN … IS NULL) still returns Mona."
     },
     {
      "id": "C",
-     "text": "All three customers."
+     "text": "All three customers, because NULL matches no customer id at all."
     },
     {
      "id": "D",
-     "text": "An error, because NOT IN cannot compare with NULL."
+     "text": "An error, because NOT IN cannot compare a customer id with NULL values."
     }
    ],
    "correct": "B",
@@ -9694,7 +9694,7 @@
     },
     {
      "id": "C",
-     "text": "3 rows"
+     "text": "3 rows (Omar, Salma and Youssef)"
     },
     {
      "id": "D",
@@ -9724,11 +9724,11 @@
    "options": [
     {
      "id": "A",
-     "text": "0 rows: TRUNCATE can never be rolled back."
+     "text": "0 rows: TRUNCATE can never be rolled back, even inside a transaction."
     },
     {
      "id": "B",
-     "text": "The original rows are back: in SQL Server a TRUNCATE inside a transaction is rolled back with it."
+     "text": "The original rows: a TRUNCATE inside a transaction is rolled back."
     },
     {
      "id": "C",
@@ -9736,7 +9736,7 @@
     },
     {
      "id": "D",
-     "text": "Half of the rows, because TRUNCATE is minimally logged."
+     "text": "Half of the rows, because TRUNCATE is minimally logged and only partly undone."
     }
    ],
    "correct": "B",
@@ -9833,19 +9833,19 @@
    "options": [
     {
      "id": "A",
-     "text": "EXISTS is always faster than IN, so always rewrite IN as EXISTS."
+     "text": "EXISTS is always faster than IN, so every IN should be rewritten as EXISTS in reviews."
     },
     {
      "id": "B",
-     "text": "For a positive check, optimizers often produce the same plan for IN and EXISTS; the behaviour that really differs is NOT IN vs NOT EXISTS when the subquery can return NULL."
+     "text": "Plans for IN and EXISTS are often the same; NOT IN vs NOT EXISTS differs with NULLs."
     },
     {
      "id": "C",
-     "text": "IN cannot be used with a subquery."
+     "text": "IN cannot be used with a subquery; it accepts only a fixed list of literal values."
     },
     {
      "id": "D",
-     "text": "EXISTS returns the values found by the subquery."
+     "text": "EXISTS returns the values found by the subquery, so it can be used in the SELECT list."
     }
    ],
    "correct": "B",
@@ -9935,19 +9935,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Rejected correctly: the user is 17."
+     "text": "Rejected correctly: the formula gives 17, the user's real age."
     },
     {
      "id": "B",
-     "text": "Accepted: 6570 days / 365 = 18, although the user is 17 until 2026-12-20; leap days make the formula count the birthday early."
+     "text": "Accepted: 6570 days / 365 = 18, though the user turns 18 only on 2026-12-20."
     },
     {
      "id": "C",
-     "text": "Accepted only because 2026 is a leap year."
+     "text": "Accepted only because 2026 is a leap year with 366 days in it."
     },
     {
      "id": "D",
-     "text": "The formula is exact, so the result depends only on the time zone."
+     "text": "The formula is exact, so only the time zone affects the result."
     }
    ],
    "correct": "B",
@@ -10390,15 +10390,15 @@
     },
     {
      "id": "B",
-     "text": "It is a 15-minute event for the Developers to inspect progress toward the Sprint Goal and adapt the Sprint Backlog; they choose its structure."
+     "text": "It is a 15-minute event where the Developers inspect progress toward the Sprint Goal and adapt their plan."
     },
     {
      "id": "C",
-     "text": "It is a 30-minute event that the Product Owner must lead."
+     "text": "It is a 30-minute event that the Product Owner must lead and use to assign the day's tasks."
     },
     {
      "id": "D",
-     "text": "Testers report only at the Sprint Review, so they skip it."
+     "text": "Testers report only at the Sprint Review, so they skip the Daily Scrum and update the board instead."
     }
    ],
    "correct": "B",
@@ -10591,7 +10591,7 @@
     },
     {
      "id": "D",
-     "text": "Estimating the development effort for the next release"
+     "text": "Estimating the development effort for a release"
     }
    ],
    "correct": "B",
@@ -10619,19 +10619,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Evaluating work products such as user stories and designs"
+     "text": "Evaluating work products such as requirements, user stories, designs and code"
     },
     {
      "id": "B",
-     "text": "Ensuring the required coverage of the test object"
+     "text": "Ensuring the required coverage of the test object is achieved before release"
     },
     {
      "id": "C",
-     "text": "Triggering failures and finding defects"
+     "text": "Triggering failures and finding defects so that they can be fixed early"
     },
     {
      "id": "D",
-     "text": "Verifying that the test object complies with contractual, legal and regulatory requirements"
+     "text": "Verifying compliance with contractual, legal and regulatory requirements"
     }
    ],
    "correct": "D",
@@ -10711,7 +10711,7 @@
     },
     {
      "id": "D",
-     "text": "The reviewer must fix the requirement, because testing and debugging are the same activity"
+     "text": "The reviewer must fix it, since testing and debugging are the same activity"
     }
    ],
    "correct": "A",
@@ -10739,19 +10739,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Testing guarantees that the delivered system has no defects"
+     "text": "Testing guarantees that the delivered system has no defects left in production"
     },
     {
      "id": "B",
-     "text": "Testing replaces the need for quality assurance"
+     "text": "Testing replaces the need for quality assurance activities such as process reviews and audits"
     },
     {
      "id": "C",
-     "text": "Testing is only necessary when a contract requires it"
+     "text": "Testing is only necessary when a contract or a regulator explicitly requires it"
     },
     {
      "id": "D",
-     "text": "Testers give users indirect representation by keeping users' needs in view throughout development"
+     "text": "Testers represent users indirectly by keeping their needs in view during development"
     }
    ],
    "correct": "D",
@@ -10779,19 +10779,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Directly: testers fix the defects they find"
+     "text": "Directly: testers fix the defects they find as part of the test process"
     },
     {
      "id": "B",
-     "text": "By making the release decision on its own, outside project management"
+     "text": "By making the release decision on its own, outside of project management and the business"
     },
     {
      "id": "C",
-     "text": "Indirectly: testing detects defects cost-effectively, and debugging then removes them"
+     "text": "Indirectly: testing finds defects cost-effectively, and debugging removes them"
     },
     {
      "id": "D",
-     "text": "By proving before each release that no defects remain"
+     "text": "By proving before each release that no defects remain in the test object"
     }
    ],
    "correct": "C",
@@ -10827,11 +10827,11 @@
     },
     {
      "id": "C",
-     "text": "Testing and QA are two names for the same activity"
+     "text": "Testing and QA are two names for the same activity in most teams"
     },
     {
      "id": "D",
-     "text": "QA is the responsibility of the test team only"
+     "text": "QA is the responsibility of the test team only, not of the whole team"
     }
    ],
    "correct": "A",
@@ -10859,7 +10859,7 @@
    "options": [
     {
      "id": "A",
-     "text": "To fix the defects in the test object"
+     "text": "To fix the defects in the test object before the release decision"
     },
     {
      "id": "B",
@@ -10867,11 +10867,11 @@
     },
     {
      "id": "C",
-     "text": "They are not used in QA, only in quality control"
+     "text": "They are not used in QA at all, only in quality control activities"
     },
     {
      "id": "D",
-     "text": "As feedback on how well the development and test processes are performing"
+     "text": "As feedback on how well the development and test processes perform"
     }
    ],
    "correct": "D",
@@ -10939,19 +10939,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Every defect always results in a failure"
+     "text": "Every defect always results in a failure when the code is executed"
     },
     {
      "id": "B",
-     "text": "Failures can also be caused by environmental conditions, such as radiation affecting firmware"
+     "text": "Failures can also be caused by environmental conditions, such as radiation"
     },
     {
      "id": "C",
-     "text": "A failure is the human action that produces a defect"
+     "text": "A failure is the human action that produces a defect in the code"
     },
     {
      "id": "D",
-     "text": "Root cause analysis is mainly used to reproduce failures"
+     "text": "Root cause analysis is mainly used to reproduce failures in the test environment"
     }
    ],
    "correct": "B",
@@ -11099,19 +11099,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Comparing actual results with expected results"
+     "text": "Comparing actual results with expected results for each test case"
     },
     {
      "id": "B",
-     "text": "Assembling test cases into test procedures and test suites"
+     "text": "Assembling test cases into test procedures and test suites for execution"
     },
     {
      "id": "C",
-     "text": "Deriving coverage items from the test conditions"
+     "text": "Deriving coverage items and test cases from the test conditions"
     },
     {
      "id": "D",
-     "text": "Creating change requests or product backlog items for defects that are still unresolved"
+     "text": "Creating change requests or backlog items for unresolved defects"
     }
    ],
    "correct": "D",
@@ -11183,15 +11183,15 @@
     },
     {
      "id": "B",
-     "text": "Fewer test levels, because medical software is simpler"
+     "text": "Fewer test levels, because medical software is simpler to test"
     },
     {
      "id": "C",
-     "text": "Dropping exit criteria to release faster"
+     "text": "Dropping exit criteria so the product can be released faster"
     },
     {
      "id": "D",
-     "text": "Using only exploratory testing"
+     "text": "Using only exploratory testing, without written test cases"
     }
    ],
    "correct": "A",
@@ -11299,19 +11299,19 @@
    "options": [
     {
      "id": "A",
-     "text": "It updates the affected test cases automatically"
+     "text": "It updates the affected test cases automatically in the tool"
     },
     {
      "id": "B",
-     "text": "It shows which test cases and results are affected, supporting impact analysis"
+     "text": "It shows which test cases and results are affected, for impact analysis"
     },
     {
      "id": "C",
-     "text": "It removes the need for regression testing"
+     "text": "It removes the need for regression testing of the changed area"
     },
     {
      "id": "D",
-     "text": "It proves that the changed requirement is correct"
+     "text": "It proves that the changed requirement is correct and complete"
     }
    ],
    "correct": "B",
@@ -11379,11 +11379,11 @@
    "options": [
     {
      "id": "A",
-     "text": "Test planning, test monitoring and control, and test completion"
+     "text": "Test planning, test monitoring and control, and test completion activities"
     },
     {
      "id": "B",
-     "text": "Debugging and fixing the defects found"
+     "text": "Debugging and fixing the defects found during test execution"
     },
     {
      "id": "C",
@@ -11391,7 +11391,7 @@
     },
     {
      "id": "D",
-     "text": "Approving the release budget"
+     "text": "Approving the release budget and the project schedule"
     }
    ],
    "correct": "C",
@@ -11423,7 +11423,7 @@
     },
     {
      "id": "B",
-     "text": "One person can never hold both roles"
+     "text": "One person can never hold both roles, even in a small team or project"
     },
     {
      "id": "C",
@@ -11431,7 +11431,7 @@
     },
     {
      "id": "D",
-     "text": "Different people may take these roles at different times, and in Agile teams some test management tasks may be handled by the team"
+     "text": "Different people may hold these roles at different times, depending on the context"
     }
    ],
    "correct": "D",
@@ -11459,19 +11459,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Testers often bring bad news, and confirmation bias can make people resist information that contradicts their beliefs"
+     "text": "Testers often bring bad news, and confirmation bias makes people resist it"
     },
     {
      "id": "B",
-     "text": "Testers must convince developers to fix defects without reporting them"
+     "text": "Testers must convince developers to fix defects without reports"
     },
     {
      "id": "C",
-     "text": "Communication skills replace the need for testing knowledge"
+     "text": "Communication skills replace the need for detailed testing knowledge"
     },
     {
      "id": "D",
-     "text": "Testers are responsible for marketing the product"
+     "text": "Testers are responsible for marketing the product to the end users"
     }
    ],
    "correct": "A",
@@ -11499,7 +11499,7 @@
    "options": [
     {
      "id": "A",
-     "text": "Domain knowledge: to understand and communicate with end users and business representatives"
+     "text": "Domain knowledge: to understand and communicate with end users and the business"
     },
     {
      "id": "B",
@@ -11507,11 +11507,11 @@
     },
     {
      "id": "C",
-     "text": "Curiosity: to make testing more efficient by using tools"
+     "text": "Curiosity: to make testing more efficient by using the right tools"
     },
     {
      "id": "D",
-     "text": "Active listening: to measure code coverage"
+     "text": "Active listening: to measure code coverage during component testing"
     }
    ],
    "correct": "A",
@@ -11539,11 +11539,11 @@
    "options": [
     {
      "id": "A",
-     "text": "It improves team dynamics, communication and collaboration, and creates synergy between different skill sets"
+     "text": "It improves team dynamics, communication and collaboration"
     },
     {
      "id": "B",
-     "text": "It removes the need for testers on the team"
+     "text": "It removes the need for dedicated testers on the team"
     },
     {
      "id": "C",
@@ -11551,7 +11551,7 @@
     },
     {
      "id": "D",
-     "text": "It makes only the testers responsible for quality"
+     "text": "It makes only the testers responsible for the quality of the product"
     }
    ],
    "correct": "A",
@@ -11579,7 +11579,7 @@
    "options": [
     {
      "id": "A",
-     "text": "A small team working in one shared workspace"
+     "text": "A small team working in one shared workspace on a web shop"
     },
     {
      "id": "B",
@@ -11619,7 +11619,7 @@
    "options": [
     {
      "id": "A",
-     "text": "No independence"
+     "text": "No independence at all"
     },
     {
      "id": "B",
@@ -11699,19 +11699,19 @@
    "options": [
     {
      "id": "A",
-     "text": "They review requirements and do test analysis and test design; dynamic testing usually starts later, when code exists"
+     "text": "They review requirements and do test analysis and design; dynamic tests come later"
     },
     {
      "id": "B",
-     "text": "They run dynamic tests on every component from the first week"
+     "text": "They run dynamic tests on every component from the very first week of the project"
     },
     {
      "id": "C",
-     "text": "They wait until the system is complete before doing any test activity"
+     "text": "They wait until the whole system is complete before doing any test activity at all"
     },
     {
      "id": "D",
-     "text": "They write production code to speed up delivery"
+     "text": "They write production code to speed up delivery until testing can start"
     }
    ],
    "correct": "A",
@@ -11739,19 +11739,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Detailed test documentation written before any code exists"
+     "text": "Detailed test documentation written and approved before any code exists"
     },
     {
      "id": "B",
-     "text": "No regression testing, because requirements do not change"
+     "text": "No regression testing, because requirements do not change within a sprint"
     },
     {
      "id": "C",
-     "text": "Lightweight documentation and extensive test automation to make regression testing easier"
+     "text": "Lightweight documentation and extensive automation to ease regression testing"
     },
     {
      "id": "D",
-     "text": "Mostly scripted manual tests designed with formal techniques far in advance"
+     "text": "Mostly scripted manual tests designed with formal techniques far in advance of coding"
     }
    ],
    "correct": "C",
@@ -11783,15 +11783,15 @@
     },
     {
      "id": "B",
-     "text": "Testers review work products only after they are approved"
+     "text": "Testers review work products only after they are approved and baselined"
     },
     {
      "id": "C",
-     "text": "Testing starts only when coding is finished"
+     "text": "Testing starts only when coding is finished for the whole release scope"
     },
     {
      "id": "D",
-     "text": "Test analysis and design for a test level begin during the corresponding development phase"
+     "text": "Test analysis and design for a level start in the matching development phase"
     }
    ],
    "correct": "D",
@@ -11831,7 +11831,7 @@
     },
     {
      "id": "D",
-     "text": "Static analysis"
+     "text": "Acceptance test-driven development (ATDD)"
     }
    ],
    "correct": "B",
@@ -11859,11 +11859,11 @@
    "options": [
     {
      "id": "A",
-     "text": "Write a test, write code that makes it pass, then refactor the tests and the code"
+     "text": "Write a test, write code to make it pass, then refactor tests and code"
     },
     {
      "id": "B",
-     "text": "Write code, write a test for it, then release"
+     "text": "Write code, write a test for it, then release once the test passes"
     },
     {
      "id": "C",
@@ -11871,7 +11871,7 @@
     },
     {
      "id": "D",
-     "text": "Refactor the code, write a test, then delete the test"
+     "text": "Refactor the code, write a test for it, then delete the test"
     }
    ],
    "correct": "A",
@@ -11903,15 +11903,15 @@
     },
     {
      "id": "B",
-     "text": "CI/CD tools need no maintenance once introduced"
+     "text": "CI/CD tools need no maintenance once they are introduced and running"
     },
     {
      "id": "C",
-     "text": "Fast feedback on code quality and on whether changes adversely affect existing code"
+     "text": "Fast feedback on code quality and on whether changes break existing code"
     },
     {
      "id": "D",
-     "text": "Test automation needs no additional resources"
+     "text": "Test automation needs no additional resources or skills in the team"
     }
    ],
    "correct": "C",
@@ -11943,15 +11943,15 @@
     },
     {
      "id": "B",
-     "text": "Automated regression tests run on every change"
+     "text": "Automated regression tests run on every change that is pushed to the repository"
     },
     {
      "id": "C",
-     "text": "Non-functional quality characteristics get more attention"
+     "text": "Non-functional quality characteristics get more attention from the whole team"
     },
     {
      "id": "D",
-     "text": "The delivery pipeline must be defined and established, and CI/CD tools must be introduced and maintained"
+     "text": "The delivery pipeline must be defined and established, and CI/CD tools maintained"
     }
    ],
    "correct": "D",
@@ -11983,15 +11983,15 @@
     },
     {
      "id": "B",
-     "text": "Running static analysis on source code before dynamic testing, or as part of an automated process"
+     "text": "Running static analysis on the source code before dynamic testing"
     },
     {
      "id": "C",
-     "text": "Skipping system testing because component tests exist"
+     "text": "Skipping system testing because the component tests already exist"
     },
     {
      "id": "D",
-     "text": "Starting test design only after the system is integrated"
+     "text": "Starting test design only after the system has been integrated"
     }
    ],
    "correct": "B",
@@ -12019,19 +12019,19 @@
    "options": [
     {
      "id": "A",
-     "text": "It may need extra training, effort or cost early, which is expected to save effort and cost later"
+     "text": "It may cost extra training and effort early, expected to save effort later"
     },
     {
      "id": "B",
-     "text": "It means testing later in the SDLC can be skipped"
+     "text": "It means testing later in the SDLC can be skipped once the early tests pass"
     },
     {
      "id": "C",
-     "text": "It does not need stakeholder buy-in"
+     "text": "It does not need stakeholder buy-in, because only testers change their work"
     },
     {
      "id": "D",
-     "text": "It applies only to sequential development models"
+     "text": "It applies only to sequential development models such as the V-model"
     }
    ],
    "correct": "A",
@@ -12099,19 +12099,19 @@
    "options": [
     {
      "id": "A",
-     "text": "An evaluation of each team member's individual performance"
+     "text": "An evaluation of each team member's individual performance and output"
     },
     {
      "id": "B",
-     "text": "Shorter meetings, because only testers attend"
+     "text": "Shorter meetings, because only the testers attend and report on testing"
     },
     {
      "id": "C",
-     "text": "No need to follow up improvements once they are agreed"
+     "text": "No need to follow up on improvements once they are agreed by the team"
     },
     {
      "id": "D",
-     "text": "Better quality of the test basis, because gaps in the requirements can be addressed"
+     "text": "Better test basis quality, because requirement gaps can be addressed"
     }
    ],
    "correct": "D",
@@ -12147,7 +12147,7 @@
     },
     {
      "id": "C",
-     "text": "Component testing"
+     "text": "Component testing (unit testing)"
     },
     {
      "id": "D",
@@ -12187,11 +12187,11 @@
     },
     {
      "id": "C",
-     "text": "Confirmation testing"
+     "text": "Confirmation testing (re-testing)"
     },
     {
      "id": "D",
-     "text": "Static analysis"
+     "text": "Static analysis of the code base"
     }
    ],
    "correct": "A",
@@ -12219,19 +12219,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Non-functional testing can only start after system testing"
+     "text": "Non-functional testing can only start after system testing is complete"
     },
     {
      "id": "B",
-     "text": "White-box testing applies only to component testing"
+     "text": "White-box testing applies only to component testing by developers"
     },
     {
      "id": "C",
-     "text": "Functional, non-functional, black-box and white-box testing can be applied at all test levels"
+     "text": "Every test type can be applied at every test level"
     },
     {
      "id": "D",
-     "text": "Black-box testing derives tests from the code structure"
+     "text": "Black-box testing derives tests from the internal code structure"
     }
    ],
    "correct": "C",
@@ -12267,7 +12267,7 @@
     },
     {
      "id": "C",
-     "text": "It is a confirmation test"
+     "text": "It is a confirmation test of the search feature"
     },
     {
      "id": "D",
@@ -12299,19 +12299,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Running the full regression suite"
+     "text": "Running the full regression suite for the whole checkout area"
     },
     {
      "id": "B",
-     "text": "Executing the steps that reproduced the failure and checking that it no longer occurs"
+     "text": "Re-running the steps that reproduced the failure and checking it is gone"
     },
     {
      "id": "C",
-     "text": "Running only new tests for unrelated features"
+     "text": "Running only new tests for unrelated features in the same release"
     },
     {
      "id": "D",
-     "text": "Reviewing the code change without executing anything"
+     "text": "Reviewing the code change with the developer, without executing any test"
     }
    ],
    "correct": "B",
@@ -12339,11 +12339,11 @@
    "options": [
     {
      "id": "A",
-     "text": "A modification, such as a planned enhancement"
+     "text": "A modification, such as a planned enhancement or a fix"
     },
     {
      "id": "B",
-     "text": "Retirement"
+     "text": "Retirement of the on-premises application"
     },
     {
      "id": "C",
@@ -12351,7 +12351,7 @@
     },
     {
      "id": "D",
-     "text": "A hot fix"
+     "text": "A hot fix for a defect found in production"
     }
    ],
    "correct": "C",
@@ -12379,19 +12379,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Testing of new features before retirement"
+     "text": "Testing of new features before the application is retired"
     },
     {
      "id": "B",
-     "text": "No testing, because the application is retired"
+     "text": "No testing, because the application is retired and switched off"
     },
     {
      "id": "C",
-     "text": "Only performance testing of the archived system"
+     "text": "Only performance testing of the archived system under load"
     },
     {
      "id": "D",
-     "text": "Testing of data archiving, and of the restore and retrieval procedures"
+     "text": "Testing data archiving and the restore and retrieval procedures"
     }
    ],
    "correct": "D",
@@ -12419,19 +12419,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Third-party executable code that must not be analysed for legal reasons"
+     "text": "Third-party executable code that legally may not be analysed"
     },
     {
      "id": "B",
-     "text": "A test charter"
+     "text": "A test charter written for an exploratory session"
     },
     {
      "id": "C",
-     "text": "A contract"
+     "text": "A contract between the customer and the supplier"
     },
     {
      "id": "D",
-     "text": "A product backlog item"
+     "text": "A product backlog item with its acceptance criteria"
     }
    ],
    "correct": "A",
@@ -12459,19 +12459,19 @@
    "options": [
     {
      "id": "A",
-     "text": "A running test environment"
+     "text": "A running test environment with production-like data and users"
     },
     {
      "id": "B",
-     "text": "A structure to check it against, such as code or a model with a formal syntax"
+     "text": "A formal structure, such as code or a model with a formal syntax"
     },
     {
      "id": "C",
-     "text": "A finished user interface"
+     "text": "A finished user interface that testers can click through"
     },
     {
      "id": "D",
-     "text": "An approved test plan"
+     "text": "An approved test plan that names the static analysis tool to use"
     }
    ],
    "correct": "B",
@@ -12539,19 +12539,19 @@
    "options": [
     {
      "id": "A",
-     "text": "It makes reviews free of cost"
+     "text": "It makes reviews free of cost, because no tools are needed"
     },
     {
      "id": "B",
-     "text": "It removes the need for dynamic testing"
+     "text": "It removes the need for dynamic testing of the reviewed items"
     },
     {
      "id": "C",
-     "text": "It allows the participants to be evaluated"
+     "text": "It allows the participants to be evaluated by their managers"
     },
     {
      "id": "D",
-     "text": "It creates a shared understanding among the stakeholders and improves communication"
+     "text": "It builds shared understanding and improves communication"
     }
    ],
    "correct": "D",
@@ -12579,19 +12579,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Static testing finds defects directly; dynamic testing causes failures whose defects are found by later analysis"
+     "text": "Static testing finds defects directly, while dynamic testing causes failures first"
     },
     {
      "id": "B",
-     "text": "Static testing can only be applied to executable code"
+     "text": "Static testing can only be applied to executable code, such as compiled components"
     },
     {
      "id": "C",
-     "text": "Dynamic testing is better suited to measuring maintainability"
+     "text": "Dynamic testing is better suited than static testing to measuring maintainability"
     },
     {
      "id": "D",
-     "text": "Static and dynamic testing find exactly the same types of defects"
+     "text": "Static and dynamic testing find exactly the same types of defects, at about the same cost"
     }
    ],
    "correct": "A",
@@ -12619,11 +12619,11 @@
    "options": [
     {
      "id": "A",
-     "text": "A mismatched number, type or order of parameters in an interface specification"
+     "text": "Mismatched parameter number, type or order in an interface specification"
     },
     {
      "id": "B",
-     "text": "A slow response time at peak load"
+     "text": "A slow response time at peak load when many users check out together"
     },
     {
      "id": "C",
@@ -12659,19 +12659,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Requirements will never change during the project"
+     "text": "Requirements will never change during the project once feedback is given"
     },
     {
      "id": "B",
-     "text": "Testers no longer need to review user stories"
+     "text": "Testers no longer need to review the user stories before they are implemented"
     },
     {
      "id": "C",
-     "text": "Misunderstandings about requirements can be prevented, and changes are understood and implemented earlier"
+     "text": "Requirement misunderstandings are prevented and changes are understood earlier"
     },
     {
      "id": "D",
-     "text": "The development team can ignore the identified risks"
+     "text": "The development team can ignore the identified risks for the next release"
     }
    ],
    "correct": "C",
@@ -12707,7 +12707,7 @@
     },
     {
      "id": "C",
-     "text": "Planning"
+     "text": "Fixing and reporting"
     },
     {
      "id": "D",
@@ -12739,19 +12739,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Creating defect reports for the defects found"
+     "text": "Creating defect reports for the defects found in the review"
     },
     {
      "id": "B",
-     "text": "Defining the scope: the purpose, the work product, the exit criteria and the time frame"
+     "text": "Defining the scope: purpose, work product, exit criteria and time frame"
     },
     {
      "id": "C",
-     "text": "Logging anomalies, recommendations and questions"
+     "text": "Logging anomalies, recommendations and questions about the work product"
     },
     {
      "id": "D",
-     "text": "Making sure the participants have access to the work product"
+     "text": "Making sure every participant has access to the work product to review"
     }
    ],
    "correct": "B",
@@ -12899,19 +12899,19 @@
    "options": [
     {
      "id": "A",
-     "text": "They do not follow a defined process"
+     "text": "They do not follow a defined process, so each team runs them in its own way each time"
     },
     {
      "id": "B",
-     "text": "They are the most formal review type, their main objective is to find the maximum number of anomalies, and metrics are collected"
+     "text": "The most formal review type: its main goal is finding the most anomalies, using metrics"
     },
     {
      "id": "C",
-     "text": "They are led by the author"
+     "text": "They are led by the author, who also decides which of the anomalies need to be fixed"
     },
     {
      "id": "D",
-     "text": "Their main objective is to educate the reviewers"
+     "text": "Their main objective is to educate the reviewers about the work product and its domain"
     }
    ],
    "correct": "B",
@@ -12939,7 +12939,7 @@
    "options": [
     {
      "id": "A",
-     "text": "Using review results to evaluate the participants"
+     "text": "Using review results to evaluate the participants' performance"
     },
     {
      "id": "B",
@@ -12951,7 +12951,7 @@
     },
     {
      "id": "D",
-     "text": "Using the same review type for every work product"
+     "text": "Using the same review type for every work product in the project"
     }
    ],
    "correct": "C",
@@ -13019,19 +13019,19 @@
    "options": [
     {
      "id": "A",
-     "text": "They can only be used after the code is written"
+     "text": "They can only be used after the code has been written and deployed to test"
     },
     {
      "id": "B",
-     "text": "They depend on the tester's skills more than any other category"
+     "text": "They depend on the tester's skills and experience more than any other technique category"
     },
     {
      "id": "C",
-     "text": "They are based on the internal structure of the test object"
+     "text": "They are based on the internal structure and the code of the test object"
     },
     {
      "id": "D",
-     "text": "Their test cases do not depend on how the software is implemented, so they stay useful if the implementation changes but the required behaviour does not"
+     "text": "Test cases do not depend on the implementation, so they stay useful if only the code changes"
     }
    ],
    "correct": "D",
@@ -13059,7 +13059,7 @@
    "options": [
     {
      "id": "A",
-     "text": "They give an objective measure of code coverage"
+     "text": "They give an objective measure of code coverage for the test object"
     },
     {
      "id": "B",
@@ -13067,11 +13067,11 @@
     },
     {
      "id": "C",
-     "text": "They can only be used when no specification exists"
+     "text": "They can only be used when no specification of the test object exists"
     },
     {
      "id": "D",
-     "text": "Their effectiveness does not depend on the tester's skills"
+     "text": "Their effectiveness does not depend on the tester's skills or experience"
     }
    ],
    "correct": "B",
@@ -13499,19 +13499,19 @@
    "options": [
     {
      "id": "A",
-     "text": "The condition is infeasible for this rule"
+     "text": "The condition is infeasible for this rule and must be removed"
     },
     {
      "id": "B",
-     "text": "The action should not occur"
+     "text": "The action should not occur when this rule applies"
     },
     {
      "id": "C",
-     "text": "The condition is false"
+     "text": "The condition is false (not met) for this rule"
     },
     {
      "id": "D",
-     "text": "The value of the condition is irrelevant for the action outcome"
+     "text": "Its value does not matter for the action outcome"
     }
    ],
    "correct": "D",
@@ -13699,19 +13699,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Full all states coverage guarantees full valid transitions coverage"
+     "text": "Full all states coverage guarantees full valid transitions coverage as well"
     },
     {
      "id": "B",
-     "text": "Valid transitions coverage requires attempting every invalid transition"
+     "text": "Valid transitions coverage requires attempting every invalid transition at least once"
     },
     {
      "id": "C",
-     "text": "All states coverage is the most widely used criterion"
+     "text": "All states coverage is the most widely used criterion in practice today"
     },
     {
      "id": "D",
-     "text": "Full all transitions coverage guarantees full valid transitions coverage and full all states coverage"
+     "text": "All transitions coverage subsumes valid transitions and all states coverage"
     }
    ],
    "correct": "D",
@@ -13779,19 +13779,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Every branch of every decision has been exercised"
+     "text": "Every branch of every decision has been exercised, so all outcomes were tested"
     },
     {
      "id": "B",
-     "text": "Every executable statement ran at least once, but data-dependent defects, such as a division by zero, may still be missed"
+     "text": "Every executable statement ran at least once, but some defects may still be missed"
     },
     {
      "id": "C",
-     "text": "All defects in the executed statements have been detected"
+     "text": "All defects in the executed statements have been detected, since each statement ran"
     },
     {
      "id": "D",
-     "text": "It is a stronger criterion than branch coverage"
+     "text": "It is a stronger criterion than branch coverage, because statements outnumber branches"
     }
    ],
    "correct": "B",
@@ -13899,19 +13899,19 @@
    "options": [
     {
      "id": "A",
-     "text": "It can detect defects even when the specification is vague, outdated or incomplete, because the whole implementation is considered"
+     "text": "It can find defects even when the specification is vague or outdated"
     },
     {
      "id": "B",
-     "text": "It reliably detects requirements that were never implemented"
+     "text": "It reliably detects requirements that were never implemented in the code"
     },
     {
      "id": "C",
-     "text": "It can only be done after the system is fully integrated"
+     "text": "It can only be done after the system is fully integrated and deployed"
     },
     {
      "id": "D",
-     "text": "It removes the need for black-box testing"
+     "text": "It removes the need for black-box testing at the component level"
     }
    ],
    "correct": "A",
@@ -13947,11 +13947,11 @@
     },
     {
      "id": "C",
-     "text": "Black-box testing alone gives no measure of actual code coverage; white-box measures show where more tests are needed"
+     "text": "Black-box testing alone gives no measure of actual code coverage"
     },
     {
      "id": "D",
-     "text": "White-box coverage can only be measured on pseudocode"
+     "text": "White-box coverage can only be measured on pseudocode, not on real code"
     }
    ],
    "correct": "C",
@@ -13979,11 +13979,11 @@
    "options": [
     {
      "id": "A",
-     "text": "A security test that tries to break into the system"
+     "text": "A security test that tries to break into the system with known exploits"
     },
     {
      "id": "B",
-     "text": "An exploratory session without a test charter"
+     "text": "An exploratory session without a test charter or a time box"
     },
     {
      "id": "C",
@@ -13991,7 +13991,7 @@
     },
     {
      "id": "D",
-     "text": "A methodical approach to error guessing: create or acquire a list of possible errors, defects and failures, then design tests to expose them"
+     "text": "A methodical form of error guessing that targets a list of likely failures"
     }
    ],
    "correct": "D",
@@ -14019,19 +14019,19 @@
    "options": [
     {
      "id": "A",
-     "text": "The number of lines of code in each module"
+     "text": "The number of lines of code in each module of the application"
     },
     {
      "id": "B",
-     "text": "The types of failures that have occurred in other, similar applications"
+     "text": "Failures that have occurred in other, similar applications"
     },
     {
      "id": "C",
-     "text": "The code coverage achieved by the unit tests"
+     "text": "The code coverage achieved by the unit tests in the last build"
     },
     {
      "id": "D",
-     "text": "The order in which the test cases were written"
+     "text": "The order in which the test cases were written by the team"
     }
    ],
    "correct": "B",
@@ -14099,19 +14099,19 @@
    "options": [
     {
      "id": "A",
-     "text": "When a regulator requires fully scripted test procedures"
+     "text": "When a regulator requires fully scripted and approved test procedures"
     },
     {
      "id": "B",
-     "text": "When the tester has no domain knowledge and little experience"
+     "text": "When the tester has no domain knowledge and very little test experience"
     },
     {
      "id": "C",
-     "text": "Only after automated regression tests have failed"
+     "text": "Only after the automated regression tests have failed in the pipeline"
     },
     {
      "id": "D",
-     "text": "When specifications are few or inadequate, or there is significant time pressure"
+     "text": "When specifications are few or inadequate, or time pressure is high"
     }
    ],
    "correct": "D",
@@ -14139,15 +14139,15 @@
    "options": [
     {
      "id": "A",
-     "text": "Is the software of good quality?"
+     "text": "Is the software of good quality and ready for users?"
     },
     {
      "id": "B",
-     "text": "Does each error message tell the user how to correct the input?"
+     "text": "Does each error message say how to fix the input?"
     },
     {
      "id": "C",
-     "text": "Has the build passed the automated compile step?"
+     "text": "Has the build passed the automated compile step in CI?"
     },
     {
      "id": "D",
@@ -14179,19 +14179,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Checklists must grow without limit to stay useful"
+     "text": "Checklists must grow without limit to stay useful for testers"
     },
     {
      "id": "B",
-     "text": "Updating them makes checklist-based tests fully repeatable"
+     "text": "Updating them makes checklist-based tests fully repeatable each run"
     },
     {
      "id": "C",
-     "text": "Some items lose effectiveness as developers learn to avoid those errors, and new high-severity defects may need new items"
+     "text": "Items lose effectiveness as developers learn to avoid those errors"
     },
     {
      "id": "D",
-     "text": "Checklist items expire automatically after each release"
+     "text": "Checklist items expire automatically after each release of the product"
     }
    ],
    "correct": "C",
@@ -14259,19 +14259,19 @@
    "options": [
     {
      "id": "A",
-     "text": "The story is not clear enough, does not reflect something valuable to them, or they just need help with testing"
+     "text": "The story is unclear, has no value for them, or they need help with testing"
     },
     {
      "id": "B",
-     "text": "The story is complete and ready for development"
+     "text": "The story is complete, so it can go to development in the next sprint"
     },
     {
      "id": "C",
-     "text": "Only testers should write acceptance criteria"
+     "text": "Only testers should write the acceptance criteria for the user stories"
     },
     {
      "id": "D",
-     "text": "The story should be implemented first and tested later"
+     "text": "The story should be implemented first, and tested afterwards by QA"
     }
    ],
    "correct": "A",
@@ -14459,7 +14459,7 @@
    "options": [
     {
      "id": "A",
-     "text": "Test cases add features the product owner might want later"
+     "text": "Test cases add features the product owner might want in later releases"
     },
     {
      "id": "B",
@@ -14467,11 +14467,11 @@
     },
     {
      "id": "C",
-     "text": "Each test case covers a different characteristic of the story; no two test cases describe the same characteristic"
+     "text": "Each test case covers a different characteristic; no two describe the same one"
     },
     {
      "id": "D",
-     "text": "Test cases are written only by testers, in technical language"
+     "text": "Test cases are written only by testers, in precise technical language"
     }
    ],
    "correct": "C",
@@ -14499,19 +14499,19 @@
    "options": [
     {
      "id": "A",
-     "text": "It serves as a means of communication with team members and other stakeholders"
+     "text": "It is a means of communication with team members and stakeholders"
     },
     {
      "id": "B",
-     "text": "It records the actual result of every test execution"
+     "text": "It records the actual result of every test execution in the project"
     },
     {
      "id": "C",
-     "text": "It replaces the organisation's test policy and test strategy"
+     "text": "It replaces the organisation's test policy and its test strategy"
     },
     {
      "id": "D",
-     "text": "It lists all defects found in the previous release"
+     "text": "It lists all defects found in the previous release and their status"
     }
    ],
    "correct": "A",
@@ -14539,19 +14539,19 @@
    "options": [
     {
      "id": "A",
-     "text": "The actual result of each executed test case"
+     "text": "The actual result of each test case executed so far"
     },
     {
      "id": "B",
-     "text": "The code coverage achieved by the last build"
+     "text": "The code coverage achieved by the last nightly build"
     },
     {
      "id": "C",
-     "text": "The root cause of each defect fixed in the sprint"
+     "text": "The root cause of each defect fixed in the last sprint"
     },
     {
      "id": "D",
-     "text": "The risk register, with product risks and project risks"
+     "text": "The risk register with product and project risks"
     }
    ],
    "correct": "D",
@@ -14579,19 +14579,19 @@
    "options": [
     {
      "id": "A",
-     "text": "By helping write testable user stories and acceptance criteria and taking part in project and quality risk analyses"
+     "text": "By helping write testable stories and acceptance criteria, and joining risk analyses"
     },
     {
      "id": "B",
-     "text": "By breaking the stories of the current iteration into tasks"
+     "text": "By breaking the stories of the current iteration into small tasks for each developer"
     },
     {
      "id": "C",
-     "text": "By fixing defects before the release date"
+     "text": "By fixing the open defects before the release date is announced to customers"
     },
     {
      "id": "D",
-     "text": "By approving the release budget"
+     "text": "By approving the release budget and deciding the number of iterations"
     }
    ],
    "correct": "A",
@@ -14619,19 +14619,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Defining and re-defining the product backlog for the whole release"
+     "text": "Defining and re-defining the product backlog for the whole release and its roadmap"
     },
     {
      "id": "B",
-     "text": "Choosing which developers join the team"
+     "text": "Choosing which developers join the team for the next iteration"
     },
     {
      "id": "C",
-     "text": "Determining the testability of user stories and breaking them down into tasks, especially testing tasks"
+     "text": "Assessing story testability and breaking stories into tasks, especially testing tasks"
     },
     {
      "id": "D",
-     "text": "Writing the test completion report for the release"
+     "text": "Writing the test completion report for the whole release at the iteration start"
     }
    ],
    "correct": "C",
@@ -14659,7 +14659,7 @@
    "options": [
     {
      "id": "A",
-     "text": "All planned tests have been executed"
+     "text": "All planned tests have been executed and logged"
     },
     {
      "id": "B",
@@ -14667,7 +14667,7 @@
     },
     {
      "id": "C",
-     "text": "All regression tests are automated"
+     "text": "All regression tests are automated and in CI"
     },
     {
      "id": "D",
@@ -14699,19 +14699,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Never: exit criteria must always be fully met"
+     "text": "Never: exit criteria must always be fully met before any release"
     },
     {
      "id": "B",
-     "text": "When the stakeholders have reviewed and accepted the risk of going live without further testing"
+     "text": "When stakeholders have reviewed and accepted the risk of going live"
     },
     {
      "id": "C",
-     "text": "Only when the test manager alone approves it"
+     "text": "Only when the test manager alone approves it in writing"
     },
     {
      "id": "D",
-     "text": "Only if there are no open defects"
+     "text": "Only if there are no open defects of any severity left"
     }
    ],
    "correct": "B",
@@ -14859,7 +14859,7 @@
    "options": [
     {
      "id": "A",
-     "text": "T3, because it covers as many statements as T2"
+     "text": "T3, because it covers as many statements as T2 and runs faster"
     },
     {
      "id": "B",
@@ -14871,7 +14871,7 @@
     },
     {
      "id": "D",
-     "text": "T1 again, because it has the highest coverage"
+     "text": "T1 again, because it has the highest total statement coverage"
     }
    ],
    "correct": "B",
@@ -14899,7 +14899,7 @@
    "options": [
     {
      "id": "A",
-     "text": "They are smaller, more isolated and faster"
+     "text": "They are smaller, more isolated and faster than the unit tests"
     },
     {
      "id": "B",
@@ -14907,7 +14907,7 @@
     },
     {
      "id": "C",
-     "text": "They are generally slower, less isolated and check larger pieces of functionality, so fewer of them are needed"
+     "text": "They are slower and less isolated, and fewer of them are needed"
     },
     {
      "id": "D",
@@ -14943,15 +14943,15 @@
     },
     {
      "id": "B",
-     "text": "The top layer must contain the most tests"
+     "text": "The top layer must contain the most tests, because it is closest to users"
     },
     {
      "id": "C",
-     "text": "The pyramid applies only to manual testing"
+     "text": "The pyramid applies only to manual testing, not to test automation"
     },
     {
      "id": "D",
-     "text": "The number and naming of the layers may differ; Cohn's original model uses unit tests, service tests and UI tests"
+     "text": "The number and naming of the layers may differ between models"
     }
    ],
    "correct": "D",
@@ -15019,11 +15019,11 @@
    "options": [
     {
      "id": "A",
-     "text": "It contains user acceptance tests, which are often manual"
+     "text": "It contains user acceptance tests, which are often manual and business-facing"
     },
     {
      "id": "B",
-     "text": "It contains component and component integration tests, which should be automated and included in the CI process"
+     "text": "It contains component and component integration tests, automated and in CI"
     },
     {
      "id": "C",
@@ -15031,7 +15031,7 @@
     },
     {
      "id": "D",
-     "text": "It contains performance tests that critique the product"
+     "text": "It contains performance tests that critique the product from a technical view"
     }
    ],
    "correct": "B",
@@ -15059,11 +15059,11 @@
    "options": [
     {
      "id": "A",
-     "text": "Severity and priority"
+     "text": "Defect severity and priority"
     },
     {
      "id": "B",
-     "text": "Defect density and coverage"
+     "text": "Defect density and code coverage"
     },
     {
      "id": "C",
@@ -15071,7 +15071,7 @@
     },
     {
      "id": "D",
-     "text": "Probability and test effort"
+     "text": "Probability and estimated test effort"
     }
    ],
    "correct": "C",
@@ -15139,19 +15139,19 @@
    "options": [
     {
      "id": "A",
-     "text": "The third-party supplier of the payment component goes bankrupt"
+     "text": "The supplier of the payment component goes bankrupt"
     },
     {
      "id": "B",
-     "text": "Response times are too slow at peak hours"
+     "text": "Response times are too slow at peak hours on the checkout page"
     },
     {
      "id": "C",
-     "text": "Interest is calculated incorrectly"
+     "text": "Interest is calculated incorrectly for some savings accounts"
     },
     {
      "id": "D",
-     "text": "The checkout page is hard to use on small screens"
+     "text": "The checkout page is hard to use on small screens and tablets"
     }
    ],
    "correct": "A",
@@ -15219,11 +15219,11 @@
    "options": [
     {
      "id": "A",
-     "text": "They determine the testers' salaries"
+     "text": "They determine the testers' salaries and bonuses for the project"
     },
     {
      "id": "B",
-     "text": "They replace the need for exit criteria"
+     "text": "They replace the need for exit criteria in the test plan"
     },
     {
      "id": "C",
@@ -15231,7 +15231,7 @@
     },
     {
      "id": "D",
-     "text": "They help determine the test techniques to use and the coverage to achieve"
+     "text": "They help choose the test techniques and the coverage to achieve"
     }
    ],
    "correct": "D",
@@ -15259,19 +15259,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Generating a comprehensive list of risks in a brainstorming workshop"
+     "text": "Generating a comprehensive list of risks in a brainstorming workshop with the team"
     },
     {
      "id": "B",
-     "text": "Interviewing stakeholders to collect possible risks"
+     "text": "Interviewing stakeholders to collect possible risks for the product"
     },
     {
      "id": "C",
-     "text": "Determining each risk's likelihood, impact and level, and prioritising the risks"
+     "text": "Rating each risk's likelihood and impact, then prioritising the risks"
     },
     {
      "id": "D",
-     "text": "Drawing a cause-effect diagram to find risks"
+     "text": "Drawing a cause-effect diagram to find risks in the checkout flow"
     }
    ],
    "correct": "C",
@@ -15299,19 +15299,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Applying test techniques and coverage levels appropriate to the risk"
+     "text": "Applying test techniques and coverage levels that fit the risk"
     },
     {
      "id": "B",
-     "text": "Transferring the risk to an insurance company"
+     "text": "Transferring the risk to an insurance company or a supplier"
     },
     {
      "id": "C",
-     "text": "Accepting the risk without further action"
+     "text": "Accepting the risk without any further action from the team"
     },
     {
      "id": "D",
-     "text": "Preparing a contingency plan for production"
+     "text": "Preparing a contingency plan for production in case it happens"
     }
    ],
    "correct": "A",
@@ -15343,15 +15343,15 @@
     },
     {
      "id": "B",
-     "text": "To make sure the mitigation actions are effective, improve the risk assessment and identify emerging risks"
+     "text": "To check that mitigation works, refine the assessment and spot emerging risks"
     },
     {
      "id": "C",
-     "text": "To list every possible risk at the start of the project"
+     "text": "To list every possible risk at the start of the project in a single workshop"
     },
     {
      "id": "D",
-     "text": "To calculate the test effort for each risk"
+     "text": "To calculate the test effort for each risk, based on its likelihood"
     }
    ],
    "correct": "B",
@@ -15499,19 +15499,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Reporting to others in the same team is often frequent and informal, while reporting on a completed project follows a template and happens once"
+     "text": "Reporting within a team is frequent and informal; completion reports follow a template"
     },
     {
      "id": "B",
-     "text": "All audiences should receive the same report at the same frequency"
+     "text": "All audiences should receive the same report at the same frequency and level of detail"
     },
     {
      "id": "C",
-     "text": "Test completion reports are produced daily"
+     "text": "Test completion reports are produced daily by every tester during test execution"
     },
     {
      "id": "D",
-     "text": "Test progress reports are produced only at the end of the project"
+     "text": "Test progress reports are produced only at the end of the project, never during it"
     }
    ],
    "correct": "A",
@@ -15543,15 +15543,15 @@
     },
     {
      "id": "B",
-     "text": "Dashboards should not be used for test status"
+     "text": "Dashboards should not be used for test status in distributed teams"
     },
     {
      "id": "C",
-     "text": "More formal communication may be more appropriate, because face-to-face communication is not always possible"
+     "text": "More formal communication may suit better when meeting in person is hard"
     },
     {
      "id": "D",
-     "text": "All stakeholders need exactly the same information"
+     "text": "All stakeholders need exactly the same information at the same time"
     }
    ],
    "correct": "C",
@@ -15619,19 +15619,19 @@
    "options": [
     {
      "id": "A",
-     "text": "It becomes a baseline that can only be changed through a formal change control process"
+     "text": "It becomes a baseline, changed only through formal change control"
     },
     {
      "id": "B",
-     "text": "It is deleted after each test run"
+     "text": "It is deleted after each test run and rebuilt for the next one"
     },
     {
      "id": "C",
-     "text": "Anyone may change it at any time without a record"
+     "text": "Anyone may change it at any time, without keeping a record"
     },
     {
      "id": "D",
-     "text": "It is kept out of version control because it is not code"
+     "text": "It is kept out of version control, because it is not source code"
     }
    ],
    "correct": "A",
@@ -15659,19 +15659,19 @@
    "options": [
     {
      "id": "A",
-     "text": "All configuration items, including test items, are uniquely identified, version controlled and tracked, so traceability is kept and earlier results can be reproduced"
+     "text": "All items are identified, version controlled and tracked, keeping traceability"
     },
     {
      "id": "B",
-     "text": "It prioritises test cases by risk"
+     "text": "It prioritises the test cases by product risk"
     },
     {
      "id": "C",
-     "text": "It estimates the test effort for each release"
+     "text": "It estimates the test effort for each release from previous versions"
     },
     {
      "id": "D",
-     "text": "It replaces the need for defect reports"
+     "text": "It replaces the need for defect reports, because every change is versioned"
     }
    ],
    "correct": "A",
@@ -15699,19 +15699,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Add the tester's opinion of which developer caused it"
+     "text": "Add the tester's opinion of which developer caused it, to speed up the fix"
     },
     {
      "id": "B",
-     "text": "Set the priority to 'highest' so that it is fixed faster"
+     "text": "Set the priority to 'highest' so that it is fixed faster by the team"
     },
     {
      "id": "C",
-     "text": "Add numbered reproduction steps with the test data, the environment (build, browser) and the expected and actual results"
+     "text": "Add numbered steps with test data, environment and expected and actual results"
     },
     {
      "id": "D",
-     "text": "Shorten the description to one word"
+     "text": "Shorten the description to one word so it is quicker to read"
     }
    ],
    "correct": "C",
@@ -15739,19 +15739,19 @@
    "options": [
     {
      "id": "A",
-     "text": "PDF problem"
+     "text": "PDF problem found while running the test cases in Firefox"
     },
     {
      "id": "B",
-     "text": "TC-17 failed"
+     "text": "TC-17 failed on build 2.4.1 in Firefox during regression"
     },
     {
      "id": "C",
-     "text": "Developers broke the export again"
+     "text": "Developers broke the PDF export on the order page again"
     },
     {
      "id": "D",
-     "text": "Export PDF on the order history page creates an empty file"
+     "text": "Export PDF on order history creates an empty file"
     }
    ],
    "correct": "D",
@@ -15819,19 +15819,19 @@
    "options": [
     {
      "id": "A",
-     "text": "They replace functional testing"
+     "text": "They replace functional testing, because they also check the features"
     },
     {
      "id": "B",
-     "text": "They are needed to manage requirements and defects"
+     "text": "They are needed to manage the requirements and the defects"
     },
     {
      "id": "C",
-     "text": "They are required for every review"
+     "text": "They are required for every review, so that anomalies are logged"
     },
     {
      "id": "D",
-     "text": "They allow non-functional testing that is difficult or impossible to perform manually, such as simulating many concurrent users"
+     "text": "They allow non-functional tests that are hard to do manually, such as load"
     }
    ],
    "correct": "D",
@@ -15939,11 +15939,11 @@
    "options": [
     {
      "id": "A",
-     "text": "Testers no longer need critical thinking"
+     "text": "Testers no longer need critical thinking during test analysis"
     },
     {
      "id": "B",
-     "text": "No effort is needed to maintain the test scripts"
+     "text": "No effort is needed to maintain the test scripts after release"
     },
     {
      "id": "C",
@@ -15951,7 +15951,7 @@
     },
     {
      "id": "D",
-     "text": "The tool vendor guarantees support forever"
+     "text": "The tool vendor guarantees support and updates for as long as needed"
     }
    ],
    "correct": "C",
@@ -15979,19 +15979,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Faster feedback on changes"
+     "text": "Faster feedback on the changes that developers commit during the day"
     },
     {
      "id": "B",
-     "text": "More consistent and repeatable test execution"
+     "text": "More consistent and repeatable test execution on every build"
     },
     {
      "id": "C",
-     "text": "Easier access to statistics about test progress"
+     "text": "Easier access to statistics about test progress and failure rates"
     },
     {
      "id": "D",
-     "text": "Relying on the tool too much and ignoring the need for human critical thinking"
+     "text": "Over-relying on the tool and ignoring the need for critical thinking"
     }
    ],
    "correct": "D",
@@ -16023,15 +16023,15 @@
     },
     {
      "id": "B",
-     "text": "The project may be abandoned, so that no further updates are available"
+     "text": "The project may be abandoned, so no further updates become available"
     },
     {
      "id": "C",
-     "text": "Open-source tools cannot run regression tests"
+     "text": "Open-source tools cannot run regression tests in a CI pipeline"
     },
     {
      "id": "D",
-     "text": "Open source removes the need to train testers"
+     "text": "Open source removes the need to train the testers who use it"
     }
    ],
    "correct": "B",
@@ -17617,11 +17617,11 @@
    "options": [
     {
      "id": "A",
-     "text": "work"
+     "text": "has worked"
     },
     {
      "id": "B",
-     "text": "worked"
+     "text": "was working"
     },
     {
      "id": "C",
@@ -18001,7 +18001,7 @@
     },
     {
      "id": "B",
-     "text": "would find"
+     "text": "would have been found"
     },
     {
      "id": "C",
@@ -18153,11 +18153,11 @@
     },
     {
      "id": "B",
-     "text": "more serious"
+     "text": "the more serious"
     },
     {
      "id": "C",
-     "text": "most seriously"
+     "text": "the most seriously"
     },
     {
      "id": "D",
@@ -18233,7 +18233,7 @@
     },
     {
      "id": "C",
-     "text": "have you"
+     "text": "shouldn't you"
     },
     {
      "id": "D",
@@ -18409,13 +18409,13 @@
    "promptAr": "أنهي كلمة عكس 'consistent'؟",
    "hint": "",
    "keyPoints": [],
-   "modelEn": "D — 'Consistent' means always the same; 'irregular' means not the same each time. 'Steady', 'reliable' and 'uniform' are close in meaning to 'consistent'.",
-   "explainAr": "الإجابة D. 'consistent' معناها ثابت دايمًا بنفس الشكل، و'irregular' معناها مش ثابت. أما steady وreliable وuniform فمعناهم قريب من consistent.",
+   "modelEn": "D — 'Consistent' means always the same; 'irregular' means not the same each time. 'Predictable', 'reliable' and 'uniform' are close in meaning to 'consistent'.",
+   "explainAr": "الإجابة D. 'consistent' معناها ثابت دايمًا بنفس الشكل، و'irregular' معناها مش ثابت. أما predictable وreliable وuniform فمعناهم قريب من consistent.",
    "example": "",
    "options": [
     {
      "id": "A",
-     "text": "steady"
+     "text": "predictable"
     },
     {
      "id": "B",
@@ -18495,7 +18495,7 @@
     },
     {
      "id": "B",
-     "text": "pretend"
+     "text": "prescribe"
     },
     {
      "id": "C",
@@ -18643,7 +18643,7 @@
    "options": [
     {
      "id": "A",
-     "text": "perform"
+     "text": "performative"
     },
     {
      "id": "B",
@@ -18681,19 +18681,19 @@
    "options": [
     {
      "id": "A",
-     "text": "A line that marks a broken feature"
+     "text": "A line that marks a broken feature in the source code"
     },
     {
      "id": "B",
-     "text": "The latest time by which something must be finished"
+     "text": "The latest time by which something must be done"
     },
     {
      "id": "C",
-     "text": "The first day of a project"
+     "text": "The first day of a project, when work begins"
     },
     {
      "id": "D",
-     "text": "A list of finished tasks"
+     "text": "A list of finished tasks for the whole week"
     }
    ],
    "correct": "B",
@@ -18719,11 +18719,11 @@
    "options": [
     {
      "id": "A",
-     "text": "A bug in the code of the app"
+     "text": "A bug in the app's code that made the checkout crash"
     },
     {
      "id": "B",
-     "text": "A missing payment page"
+     "text": "A payment page that was missing from the requirements"
     },
     {
      "id": "C",
@@ -18731,7 +18731,7 @@
     },
     {
      "id": "D",
-     "text": "Two requirements that said opposite things about cancelling orders"
+     "text": "Two requirements that disagreed about cancelling orders"
     }
    ],
    "correct": "D",
@@ -18761,15 +18761,15 @@
     },
     {
      "id": "B",
-     "text": "She changed the requirement herself"
+     "text": "She changed the second requirement herself"
     },
     {
      "id": "C",
-     "text": "She guessed which requirement was right"
+     "text": "She guessed which of the two requirements was right"
     },
     {
      "id": "D",
-     "text": "She reported it to the restaurant"
+     "text": "She reported the problem to the restaurant owner"
     }
    ],
    "correct": "A",
@@ -18799,15 +18799,15 @@
     },
     {
      "id": "B",
-     "text": "The app was released a week early"
+     "text": "The app was released a week earlier than planned"
     },
     {
      "id": "C",
-     "text": "The problem was found before any code was written, which saved days of work"
+     "text": "It was found before coding and saved days of work"
     },
     {
      "id": "D",
-     "text": "The product owner hired more testers"
+     "text": "The product owner hired more testers for the team"
     }
    ],
    "correct": "C",
@@ -18833,7 +18833,7 @@
    "options": [
     {
      "id": "A",
-     "text": "supported"
+     "text": "were similar to"
     },
     {
      "id": "B",
@@ -18845,7 +18845,7 @@
     },
     {
      "id": "D",
-     "text": "explained"
+     "text": "depended on"
     }
    ],
    "correct": "B",
@@ -18871,19 +18871,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Automated tests find every problem in a product"
+     "text": "Automated tests find every problem in a product if they run nightly"
     },
     {
      "id": "B",
-     "text": "Exploratory testing should replace automation"
+     "text": "Exploratory testing should replace automation in most teams"
     },
     {
      "id": "C",
-     "text": "Teams should stop running tests at night"
+     "text": "Teams should stop running regression tests at night to save time"
     },
     {
      "id": "D",
-     "text": "Automated tests are useful, but teams also need people exploring the product"
+     "text": "Automation helps, but people should also explore the product"
     }
    ],
    "correct": "D",
@@ -18909,19 +18909,19 @@
    "options": [
     {
      "id": "A",
-     "text": "When a new layout confuses users but the checked behaviour still works"
+     "text": "When a new layout confuses users, though the checks still pass"
     },
     {
      "id": "B",
-     "text": "When the test runs during the day"
+     "text": "When the test runs during the working day instead of at night"
     },
     {
      "id": "C",
-     "text": "When the team uses exploratory testing"
+     "text": "When the team also uses exploratory testing on the same screen"
     },
     {
      "id": "D",
-     "text": "When a feature worked yesterday"
+     "text": "When a feature worked yesterday and it still works in the same way today"
     }
    ],
    "correct": "A",
@@ -18947,11 +18947,11 @@
    "options": [
     {
      "id": "A",
-     "text": "ignores"
+     "text": "ignores completely"
     },
     {
      "id": "B",
-     "text": "builds"
+     "text": "builds quickly"
     },
     {
      "id": "C",
@@ -18959,7 +18959,7 @@
     },
     {
      "id": "D",
-     "text": "sells"
+     "text": "sells to customers"
     }
    ],
    "correct": "C",
@@ -18985,19 +18985,19 @@
    "options": [
     {
      "id": "A",
-     "text": "To thank him for fixing a defect"
+     "text": "To thank him for fixing a defect before the meeting"
     },
     {
      "id": "B",
-     "text": "To ask him to recheck a test result and to tell him about a meeting change"
+     "text": "To ask him to recheck a result and tell him the meeting moved"
     },
     {
      "id": "C",
-     "text": "To cancel the meeting with the client"
+     "text": "To cancel the meeting with the client that was planned for Tuesday"
     },
     {
      "id": "D",
-     "text": "To ask him to write a new test report"
+     "text": "To ask him to write a new test report for the client"
     }
    ],
    "correct": "B",
@@ -19031,7 +19031,7 @@
     },
     {
      "id": "C",
-     "text": "Wednesday at 1 p.m."
+     "text": "Wednesday at 1:30 p.m."
     },
     {
      "id": "D",
@@ -19065,7 +19065,7 @@
     },
     {
      "id": "B",
-     "text": "A new test plan"
+     "text": "A new test plan for the client"
     },
     {
      "id": "C",
@@ -19139,19 +19139,19 @@
    "options": [
     {
      "id": "A",
-     "text": "The number of users who can chat with the model at the same time"
+     "text": "The number of users who can chat with the model at the same time, per account"
     },
     {
      "id": "B",
-     "text": "The list of websites the model is allowed to search"
+     "text": "The list of websites the model is allowed to search during a chat"
     },
     {
      "id": "C",
-     "text": "The part of the screen where the answer appears"
+     "text": "The part of the screen where the answer appears, in characters"
     },
     {
      "id": "D",
-     "text": "How much preceding text, measured in tokens, the model can take into account"
+     "text": "How much preceding text, in tokens, the model can take into account"
     }
    ],
    "correct": "D",
@@ -19179,19 +19179,19 @@
    "options": [
     {
      "id": "A",
-     "text": "The model predicts statistically plausible next tokens, which is not the same as checking facts"
+     "text": "It predicts plausible next tokens; it does not check facts"
     },
     {
      "id": "B",
-     "text": "LLMs always copy text from the internet"
+     "text": "LLMs always copy text from the internet without checking it"
     },
     {
      "id": "C",
-     "text": "Tokens are always whole words, so details are lost"
+     "text": "Tokens are always whole words, so small details are lost in answers"
     },
     {
      "id": "D",
-     "text": "The context window deletes facts after each answer"
+     "text": "The context window deletes the stored facts after each answer"
     }
    ],
    "correct": "A",
@@ -19263,15 +19263,15 @@
     },
     {
      "id": "B",
-     "text": "A multimodal (vision-language) model that processes images and text"
+     "text": "A multimodal (vision-language) model that takes images and text"
     },
     {
      "id": "C",
-     "text": "A symbolic rule engine"
+     "text": "A symbolic rule engine with hand-written rules for each screen"
     },
     {
      "id": "D",
-     "text": "A classical regression model"
+     "text": "A classical regression model trained on past defect data"
     }
    ],
    "correct": "B",
@@ -19299,19 +19299,19 @@
    "options": [
     {
      "id": "A",
-     "text": "An AI chatbot used by hand for every run"
+     "text": "An AI chatbot that a tester uses by hand for every run"
     },
     {
      "id": "B",
-     "text": "A printed list of prompts"
+     "text": "A printed list of prompts that testers type in each time"
     },
     {
      "id": "C",
-     "text": "Pasting results into a chat window after each run"
+     "text": "Pasting results into a chat window after each run by hand"
     },
     {
      "id": "D",
-     "text": "An LLM-powered testing application integrated through an API"
+     "text": "An LLM-powered test application integrated via an API"
     }
    ],
    "correct": "D",
@@ -19339,7 +19339,7 @@
    "options": [
     {
      "id": "A",
-     "text": "Role, temperature, seed, tokens, embeddings, context window"
+     "text": "Role, temperature, seed, tokens, embeddings, context window, top-p"
     },
     {
      "id": "B",
@@ -19351,7 +19351,7 @@
     },
     {
      "id": "D",
-     "text": "Severity, priority, status, environment, steps, attachments"
+     "text": "Severity, priority, status, environment, steps, attachments, owner"
     }
    ],
    "correct": "C",
@@ -19459,19 +19459,19 @@
    "options": [
     {
      "id": "A",
-     "text": "It is typed by the end user in every message"
+     "text": "It is typed by the end user again at the start of every new message"
     },
     {
      "id": "B",
-     "text": "It is set by the developer or tester, defines the model's behaviour and stays the same for the session"
+     "text": "Set in advance, it defines the model's behaviour for the whole session"
     },
     {
      "id": "C",
-     "text": "It is the model's answer to the user"
+     "text": "It is the model's first answer to the user at the start of each session"
     },
     {
      "id": "D",
-     "text": "It is another name for the context window"
+     "text": "It is another name for the context window that holds the conversation"
     }
    ],
    "correct": "B",
@@ -19539,19 +19539,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Execution success rate of the generated test scripts"
+     "text": "Execution success rate of generated test scripts"
     },
     {
      "id": "B",
-     "text": "The temperature used"
+     "text": "The temperature used for each prompt in the chain"
     },
     {
      "id": "C",
-     "text": "The length of the system prompt"
+     "text": "The length of the system prompt in tokens"
     },
     {
      "id": "D",
-     "text": "How many team members liked the answer"
+     "text": "How many team members liked the generated answer"
     }
    ],
    "correct": "A",
@@ -19579,19 +19579,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Accept the output, because LLM output is ground truth"
+     "text": "Accept the output as it is, because LLM output is ground truth for test design"
     },
     {
      "id": "B",
-     "text": "Evaluate the output against the requirements, refine the prompt (for example add the missing constraint or an example) and evaluate again"
+     "text": "Evaluate it against the requirements, refine the prompt, then evaluate again"
     },
     {
      "id": "C",
-     "text": "Raise the temperature until negative cases appear by chance"
+     "text": "Raise the temperature until negative cases appear by chance in the output"
     },
     {
      "id": "D",
-     "text": "Stop using test design techniques"
+     "text": "Stop using test design techniques and rely on the model's own coverage"
     }
    ],
    "correct": "B",
@@ -19663,7 +19663,7 @@
     },
     {
      "id": "B",
-     "text": "Bias"
+     "text": "Bias in training data"
     },
     {
      "id": "C",
@@ -19699,11 +19699,11 @@
    "options": [
     {
      "id": "A",
-     "text": "Lower the temperature, fix a random seed where supported, and automate parts of the output verification"
+     "text": "Lower the temperature, fix a seed where possible, and automate output checks"
     },
     {
      "id": "B",
-     "text": "Raise the temperature"
+     "text": "Raise the temperature so that answers vary more"
     },
     {
      "id": "C",
@@ -19743,15 +19743,15 @@
     },
     {
      "id": "B",
-     "text": "Share only the data that is needed and anonymise or pseudonymise sensitive fields first"
+     "text": "Share only the data needed, and anonymise or pseudonymise sensitive fields"
     },
     {
      "id": "C",
-     "text": "Share the real data and delete the chat history afterwards"
+     "text": "Share the real data and delete the chat history afterwards to be safe"
     },
     {
      "id": "D",
-     "text": "Use real data, because synthetic data cannot be used for testing"
+     "text": "Use real data, because synthetic data cannot be used for realistic testing"
     }
    ],
    "correct": "B",
@@ -19779,19 +19779,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Any free public chatbot, because they are all the same"
+     "text": "Any free public chatbot, because they all protect the data in the same way"
     },
     {
      "id": "B",
-     "text": "A browser extension from an unknown publisher"
+     "text": "A browser extension from an unknown publisher that promises privacy"
     },
     {
      "id": "C",
-     "text": "One personal account shared by the whole team"
+     "text": "One personal account shared by the whole team to limit the exposure"
     },
     {
      "id": "D",
-     "text": "A secure operating environment, such as an approved secure commercial offering, a secure cloud or an on-premises installation"
+     "text": "An approved secure environment, such as a secure cloud or on-premises"
     }
    ],
    "correct": "D",
@@ -19819,19 +19819,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Generate images instead of text, because images are cheaper"
+     "text": "Generate images instead of text, because images are cheaper to produce"
     },
     {
      "id": "B",
-     "text": "Repeat every prompt many times to be safe"
+     "text": "Repeat every prompt many times to be safe and compare all the answers"
     },
     {
      "id": "C",
-     "text": "Avoid unnecessary model interactions, especially resource-heavy ones such as image generation"
+     "text": "Avoid unnecessary interactions, above all heavy ones like image generation"
     },
     {
      "id": "D",
-     "text": "Nothing: energy use does not depend on usage"
+     "text": "Nothing: energy use does not depend on how much or how often the team uses it"
     }
    ],
    "correct": "C",
@@ -19899,19 +19899,19 @@
    "options": [
     {
      "id": "A",
-     "text": "It retrains the model's weights on every query"
+     "text": "It retrains the model's weights on every query, using the retrieved documents"
     },
     {
      "id": "B",
-     "text": "It retrieves relevant chunks from external documents (for example from a vector database) and gives them to the LLM as context, so the answer is grounded in those documents"
+     "text": "It retrieves relevant document chunks and gives them to the LLM as context"
     },
     {
      "id": "C",
-     "text": "It removes the need to review the output"
+     "text": "It removes the need to review the output, because answers are grounded"
     },
     {
      "id": "D",
-     "text": "It translates the prompt into tokens"
+     "text": "It translates the prompt into tokens before the model reads it"
     }
    ],
    "correct": "B",
@@ -19939,19 +19939,19 @@
    "options": [
     {
      "id": "A",
-     "text": "They never make mistakes, because their tools check everything"
+     "text": "They never make mistakes, because their tools check everything they do"
     },
     {
      "id": "B",
-     "text": "They cannot interact with external systems"
+     "text": "They cannot interact with external systems such as APIs or browsers"
     },
     {
      "id": "C",
-     "text": "They remove the need for test management"
+     "text": "They remove the need for test management, test planning and test reporting"
     },
     {
      "id": "D",
-     "text": "They act semi-autonomously by calling tools, share LLM risks such as hallucinations, and should keep a human in the loop for critical tasks"
+     "text": "They use tools semi-autonomously, share LLM risks and need human oversight"
     }
    ],
    "correct": "D",
@@ -19979,19 +19979,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Changing the temperature for one prompt"
+     "text": "Changing the temperature and the seed for one prompt"
     },
     {
      "id": "B",
-     "text": "Writing a better system prompt"
+     "text": "Writing a better system prompt with examples of the domain"
     },
     {
      "id": "C",
-     "text": "Further training a pre-trained model on a targeted dataset to adapt it to a domain or task"
+     "text": "Further training a pre-trained model on targeted domain data"
     },
     {
      "id": "D",
-     "text": "Retrieving documents at query time"
+     "text": "Retrieving domain documents at query time and adding them as context"
     }
    ],
    "correct": "C",
@@ -20019,19 +20019,19 @@
    "options": [
     {
      "id": "A",
-     "text": "The practices, tools and processes for developing, deploying and maintaining LLMs in production"
+     "text": "Practices and tools to develop, deploy and maintain LLMs in production"
     },
     {
      "id": "B",
-     "text": "Only the choice of the chatbot's colour theme"
+     "text": "Only the choice of the chatbot's colour theme and its user interface"
     },
     {
      "id": "C",
-     "text": "Manual test execution without any tools"
+     "text": "Manual test execution without any tools, done by the operations team each night"
     },
     {
      "id": "D",
-     "text": "Writing user stories for the product backlog"
+     "text": "Writing user stories for the product backlog with an LLM's help"
     }
    ],
    "correct": "A",
@@ -20059,19 +20059,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Prompt chaining; it has no risk"
+     "text": "Prompt chaining; it has no risk, because the chat stays on the tester's laptop"
     },
     {
      "id": "B",
-     "text": "Shadow AI; it risks security and data privacy, compliance and intellectual property"
+     "text": "Shadow AI; it risks privacy, security, compliance and intellectual property"
     },
     {
      "id": "C",
-     "text": "Fine-tuning; it only risks overfitting"
+     "text": "Fine-tuning; it only risks overfitting the model to the specification"
     },
     {
      "id": "D",
-     "text": "RAG; it only affects energy use"
+     "text": "RAG; it only affects the energy use of the chatbot provider's data centre"
     }
    ],
    "correct": "B",
@@ -20099,15 +20099,15 @@
    "options": [
     {
      "id": "A",
-     "text": "Utilisation; discovery; retirement"
+     "text": "Utilisation and iteration; discovery; retirement and replacement"
     },
     {
      "id": "B",
-     "text": "Fine-tuning; prompting; release"
+     "text": "Fine-tuning; prompt engineering and testing; release and support"
     },
     {
      "id": "C",
-     "text": "Planning; execution; closure"
+     "text": "Planning and estimation; execution and monitoring; closure and archiving"
     },
     {
      "id": "D",
@@ -20139,19 +20139,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Testers stop reviewing output because the AI is responsible for quality"
+     "text": "Testers stop reviewing output, because the AI becomes responsible for quality"
     },
     {
      "id": "B",
-     "text": "Test managers are no longer needed"
+     "text": "Test managers are no longer needed, because the AI plans and reports the testing"
     },
     {
      "id": "C",
-     "text": "Testers become AI-assisted specialists who review and refine AI output; test managers take on AI strategy, risk management, governance and hybrid teams"
+     "text": "Testers review and refine AI output; managers handle AI strategy and governance"
     },
     {
      "id": "D",
-     "text": "Nothing changes in roles or processes"
+     "text": "Nothing changes in roles or processes, only the tools that testers use"
     }
    ],
    "correct": "C",
@@ -20973,11 +20973,11 @@
     },
     {
      "id": "C",
-     "text": "try { item.setQuantity(0); } catch (IllegalArgumentException e) { }"
+     "text": "try { item.setQuantity(0); } catch (IllegalArgumentException e) { /* ok */ }"
     },
     {
      "id": "D",
-     "text": "assertTrue(item.getQuantity() != 0);"
+     "text": "assertTrue(item.getQuantity() != 0, \"quantity must not be 0\");"
     }
    ],
    "correct": "B",
@@ -21127,15 +21127,15 @@
    "options": [
     {
      "id": "A",
-     "text": "Inside every method of the CheckoutPage class"
+     "text": "Inside every method of the CheckoutPage class, after each action"
     },
     {
      "id": "B",
-     "text": "In the WebDriver setup class"
+     "text": "In the WebDriver setup class, after the browser has started"
     },
     {
      "id": "C",
-     "text": "In the test method: the page object returns the total (for example getTotal()) and the test asserts it"
+     "text": "In the test method: the page object returns getTotal(), and the test asserts it"
     },
     {
      "id": "D",
@@ -21238,19 +21238,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Thread.sleep(5000) before every step"
+     "text": "Thread.sleep(5000) before every step that touches the new element on the page"
     },
     {
      "id": "B",
-     "text": "A long implicit wait combined with explicit waits"
+     "text": "A long implicit wait combined with explicit waits, for extra safety on slow pages"
     },
     {
      "id": "C",
-     "text": "Refreshing the page until the element appears"
+     "text": "Refreshing the page in a loop until the element appears in the DOM"
     },
     {
      "id": "D",
-     "text": "An explicit wait (WebDriverWait) for a specific condition, without also setting an implicit wait"
+     "text": "An explicit wait for a specific condition, with no implicit wait also set"
     }
    ],
    "correct": "D",
@@ -21423,19 +21423,19 @@
    "options": [
     {
      "id": "A",
-     "text": "Revoke or rotate the key, then remove it from the repository history and add protection against repeats"
+     "text": "Revoke or rotate the key, then clean the history and add protection"
     },
     {
      "id": "B",
-     "text": "Delete the file in a new commit and carry on"
+     "text": "Delete the file in a new commit and carry on with the same key"
     },
     {
      "id": "C",
-     "text": "Make the repository private and keep using the key"
+     "text": "Make the repository private and keep using the same key as before, unchanged"
     },
     {
      "id": "D",
-     "text": "Rename the variable that holds the key"
+     "text": "Rename the variable that holds the key so it is harder to find"
     }
    ],
    "correct": "A",
@@ -21461,15 +21461,15 @@
    "options": [
     {
      "id": "A",
-     "text": "A container is a template; an image is a running instance"
+     "text": "A container is a read-only template; an image is a running instance of it"
     },
     {
      "id": "B",
-     "text": "An image is a read-only template; a container is a runnable instance created from an image"
+     "text": "An image is a read-only template; a container is a runnable instance of it"
     },
     {
      "id": "C",
-     "text": "Images and containers are two names for the same thing"
+     "text": "Images and containers are two names for the same thing in Docker"
     },
     {
      "id": "D",
@@ -21499,19 +21499,19 @@
    "options": [
     {
      "id": "A",
-     "text": "It clicks immediately, so every test needs Thread.sleep"
+     "text": "It clicks immediately, so every test needs Thread.sleep before each click"
     },
     {
      "id": "B",
-     "text": "It reloads the page to make sure the element exists"
+     "text": "It reloads the page to make sure the element exists before each click"
     },
     {
      "id": "C",
-     "text": "It waits until actionability checks pass (for example visible, stable, receives events, enabled) and fails with a timeout if they do not"
+     "text": "It waits for actionability checks (visible, stable, enabled), or times out"
     },
     {
      "id": "D",
-     "text": "It waits a fixed 30 seconds before every action"
+     "text": "It waits a fixed 30 seconds before every action, whatever the page state"
     }
    ],
    "correct": "C",

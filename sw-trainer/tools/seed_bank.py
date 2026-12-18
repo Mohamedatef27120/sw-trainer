@@ -8,6 +8,7 @@ official syllabus before relying on it for the exam. SQL expected results were
 produced by executing the queries against lab/sql_practice.sql.
 """
 import json
+import re
 from pathlib import Path
 
 SRC = "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)"
@@ -55,10 +56,10 @@ QUESTIONS = [
       "أنهي جملة بتوصف الـwhole-team approach بشكل أدق؟",
       "B is correct: in the whole-team approach any team member with the right knowledge and skills can perform any task, and everyone is responsible for quality. Testers still contribute specific testing expertise; quality is not delegated to one role.",
       "الإجابة B. الفكرة إن الجودة مسؤولية الفريق كله، وأي حد عنده المهارة يقدر يساهم في أي مهمة. ده مش معناه إن مفيش testers؛ الـtester بيضيف خبرة الاختبار جوه الفريق.",
-      options=opts("Only testers are responsible for quality, but they sit with developers.",
-                   "Everyone on the team is responsible for quality and any member with the necessary skills may perform any task.",
-                   "Testing is postponed until the whole team finishes development.",
-                   "Business representatives replace testers during acceptance testing."),
+      options=opts("Only testers are responsible for quality, but they sit with the developers to learn the code.",
+                   "Everyone is responsible for quality, and any member with the right skills may do any task.",
+                   "Testing is postponed until the whole team finishes development, so everyone can then test together.",
+                   "Business representatives replace testers during acceptance testing, and testers focus on system testing."),
       correct="B", rationale="A keeps quality in one role; C contradicts early testing; D is not the definition.", chapter="CTFL 1.5"),
     # ------------------------------------------------------------------ CTFL chapter 2 (day 3-4)
     q("CT-301", "ctfl", "Test levels", 3, "mcq", "Beginner",
@@ -66,7 +67,7 @@ QUESTIONS = [
       "فريق بيختبر الـinterfaces والتفاعل بين موديول Cart وموديول Pricing بعد ما كل واحد اتعمله unit testing. ده أنهي test level؟",
       "C — component integration testing focuses on interactions and interfaces between components.",
       "الإجابة C. الـcomponent integration testing بيركز على التفاعل بين المكونات. الـsystem testing بيبص على النظام كله، والـsystem integration بين أنظمة مختلفة (زي بوابة دفع خارجية).",
-      options=opts("Component testing", "System testing", "Component integration testing", "Acceptance testing"),
+      options=opts("Component testing (unit testing)", "System integration testing", "Component integration testing", "Acceptance testing"),
       correct="C", rationale="System integration would be ShopLab ↔ an external system; component testing is one module in isolation.", chapter="CTFL 2.2"),
     q("CT-302", "ctfl", "System vs integration testing", 3, "written", "Intermediate",
       "What is the difference between integration testing and system testing? Use ShopLab to give one example of each.",
@@ -86,16 +87,16 @@ QUESTIONS = [
       "الإجابة A. الـshift-left معناه إننا نبدأ الاختبار بدري: مراجعة المتطلبات قبل الكود، وكتابة الحالات قبل التنفيذ، والـstatic analysis. الاختيارات التانية كلها بعد ما المنتج اتعمل.",
       options=opts("Reviewing checkout requirements for ambiguities before coding starts",
                    "Running a full regression suite the day before release",
-                   "Asking users to report problems after go-live",
-                   "Running performance tests in production"),
+                   "Asking users to report problems after go-live through a feedback form",
+                   "Running performance tests in production after the release is deployed"),
       correct="A", chapter="CTFL 2.1"),
     q("CT-304", "ctfl", "Functional vs non-functional", 3, "mcq", "Beginner",
       "Which of the following is a non-functional test for ShopLab?",
       "أنهي واحد من دول non-functional test لـShopLab؟",
       "D — measuring response time under load evaluates a quality characteristic (performance efficiency), not what the system does.",
       "الإجابة D. الـfunctional بيسأل النظام بيعمل إيه (الخصم صح؟ الدخول بينجح؟). الـnon-functional بيسأل بيعمله إزاي: أداء، أمان، usability، إتاحة.",
-      options=opts("Verify SAVE10 gives 10% off", "Verify logout destroys the session", "Verify sort high-to-low orders by price",
-                   "Measure product list response time with 50 concurrent users"),
+      options=opts("Verify SAVE10 gives 10% off the subtotal, rounded to two decimals", "Verify logout destroys the session and blocks the cart API", "Verify sort high-to-low orders the products by price, highest first",
+                   "Measure product list response time under 50 concurrent users"),
       correct="D", chapter="CTFL 2.2"),
     q("CT-401", "ctfl", "Maintenance testing", 4, "mcq", "Intermediate",
       "Which set lists typical triggers for maintenance testing?",
@@ -195,22 +196,22 @@ QUESTIONS = [
       "أنهي واحد يعتبر exit criterion معتاد للـsystem testing؟",
       "D — an agreed level of coverage and no open critical defects is a typical exit criterion. A, B and C are entry conditions.",
       "الإجابة D. الـexit criteria بتحدد امتى نقول خلصنا: زي تغطية متفق عليها ومفيش critical defects مفتوحة. أما الاختيارات A وB وC فدي entry criteria، يعني شروط لازم تتحقق عشان نبدأ أصلًا.",
-      options=opts("Test environment is available", "Test data is prepared", "The build passed smoke tests",
-                   "Planned tests executed and no open critical defects remain"),
+      options=opts("The test environment is available and configured for the system tests", "Test data for all planned system test cases has been prepared", "The build delivered to the test team has passed the smoke tests",
+                   "Planned tests executed; no open critical defects"),
       correct="D", chapter="CTFL 5.1"),
     q("CT-1102", "ctfl", "Estimation techniques", 11, "mcq", "Intermediate",
       "Experts estimate independently, discuss the differences and re-estimate until they converge. Which technique is this?",
       "خبراء بيقدّروا كل واحد لوحده، وبعدين يناقشوا الاختلافات ويعيدوا التقدير لحد ما يقربوا من بعض. دي أنهي تقنية؟",
       "B — Wideband Delphi (planning poker is a variant). It is an expert-based technique.",
       "الإجابة B: الـWideband Delphi، وهي تقنية معتمدة على الخبراء، والـplanning poker نسخة منها. التقنيات المعتمدة على البيانات زي الـratios والـextrapolation بتستخدم أرقام مشاريع سابقة.",
-      options=opts("Extrapolation", "Wideband Delphi", "Ratios", "Test pyramid"), correct="B", chapter="CTFL 5.1"),
+      options=opts("Extrapolation", "Wideband Delphi", "Estimation based on ratios", "Three-point estimation"), correct="B", chapter="CTFL 5.1"),
     q("CT-1201", "ctfl", "Product vs project risk", 12, "mcq", "Intermediate",
       "Which is a PRODUCT risk?",
       "أنهي واحد يعتبر product risk؟",
       "C — a wrong discount calculation is a risk related to product quality. A, B and D are project risks (affecting management and control of the project).",
       "الإجابة C. الـproduct risk مرتبط بجودة المنتج نفسه، زي حساب خصم غلط أو بطء أو ثغرة أمنية. أما الـproject risk فمرتبط بإدارة المشروع: تأخير، نقص أفراد، أدوات مش جاهزة.",
-      options=opts("The test environment is delivered two weeks late", "A key tester resigns", "Discounts may be calculated incorrectly at checkout",
-                   "The budget for tools is cut"), correct="C", chapter="CTFL 5.2"),
+      options=opts("The test environment is delivered two weeks late", "A key tester resigns mid-way through testing", "Discounts may be calculated incorrectly at checkout",
+                   "The budget for test tools is cut by half this year"), correct="C", chapter="CTFL 5.2"),
     q("CT-1202", "ctfl", "Risk level and risk-based testing", 12, "written", "Intermediate",
       "How is risk level determined, and how should it influence test prioritisation for ShopLab checkout vs product sorting?",
       "مستوى الخطر بيتحدد إزاي؟ وإزاي يأثر على أولوية الاختبار بين الـcheckout وترتيب المنتجات في ShopLab؟",
@@ -225,8 +226,8 @@ QUESTIONS = [
       "جملة \"نفذنا 120 test case\" مقياس تقدم ضعيف. أنهي إضافة تخليه له معنى أكتر؟",
       "A — relating executed tests to planned tests, requirement/risk coverage and defect status shows real progress; a raw count does not.",
       "الإجابة A. العدد لوحده ملوش معنى. اللي له معنى إنك تقول: اتنفذ قد إيه من المخطط، وأنهي متطلبات ومخاطر اتغطت، وإيه حالة العيوب المفتوحة.",
-      options=opts("Planned vs executed, requirement/risk coverage and open defects by severity", "The number of testers on the team",
-                   "The number of hours testers worked", "The total lines of test code"), correct="A", chapter="CTFL 5.3"),
+      options=opts("Planned vs executed tests, risk coverage and open defects by severity", "The number of testers on the team and how many test cases each one wrote",
+                   "The number of hours testers worked, broken down per day and per tester", "The total lines of test code and the number of test scripts in the repository"), correct="A", chapter="CTFL 5.3"),
     q("CT-1401", "ctfl", "Defect report contents", 14, "written", "Beginner",
       "List the essential parts of a good defect report and explain why reproducibility matters.",
       "اذكر الأجزاء الأساسية لـdefect report كويس، واشرح ليه الـreproducibility مهمة.",
@@ -244,8 +245,8 @@ QUESTIONS = [
       "أنهي واحد يعتبر risk من مخاطر الـtest automation؟",
       "B — unrealistic expectations about benefits (and underestimating maintenance effort) is a classic automation risk. A, C and D are benefits.",
       "الإجابة B. من المخاطر: توقعات مبالغ فيها، والاستهانة بمجهود الصيانة، والاعتماد الزيادة على الأداة. أما الاختيارات A وC وD فدي فوايد.",
-      options=opts("Faster, repeatable regression runs", "Unrealistic expectations and underestimated maintenance effort",
-                   "More consistent execution", "Objective measures such as coverage reports"), correct="B", chapter="CTFL 6.2"),
+      options=opts("Faster regression runs that can be repeated on every build", "Unrealistic expectations and underestimated maintenance",
+                   "More consistent execution of the same steps and checks", "Objective measures, such as coverage, that are hard for humans to derive"), correct="B", chapter="CTFL 6.2"),
     q("CT-1602", "ctfl", "Test pyramid", 16, "written", "Intermediate",
       "Explain the test pyramid and what it implies for ShopLab automation.",
       "اشرح الـtest pyramid، ويعني إيه بالنسبة لأتمتة ShopLab.",
@@ -323,7 +324,7 @@ QUESTIONS = [
       "client مش عامل login بيطلب GET /api/cart في ShopLab. حسب عقد الـAPI، إيه الـstatus المتوقع؟",
       "B — 401. The contract says protected endpoints without a valid session return 401 (not authenticated). 403 means authenticated but not allowed; 400 is a malformed/invalid request.",
       "الإجابة B: 401. العقد بيقول إن أي endpoint محمي من غير session صالحة يرجع 401، ومعناها إنك مش متعرّف عليك أصلًا. الـ403 معناها إنك متعرّف عليك بس ممنوع، والـ400 معناها الطلب نفسه غلط.",
-      options=opts("400 Bad Request", "401 Unauthorized", "403 Forbidden", "404 Not Found"), correct="B", source=SRC_GEN, chapter="ShopLab API"),
+      options=opts("422 Unprocessable Content", "401 Unauthorized", "403 Forbidden", "404 Not Found"), correct="B", source=SRC_GEN, chapter="ShopLab API"),
     q("API-301", "api", "Assertions beyond status code", 3, "written", "Intermediate",
       "After POST /api/cart {id:1, quantity:2}, what would you assert besides the status code? List at least four checks.",
       "بعد POST /api/cart {id:1, quantity:2}، هتعمل assert على إيه غير الـstatus code؟ اذكر 4 حاجات على الأقل.",
@@ -807,6 +808,46 @@ FLASHCARDS = [
 ]
 
 
+# Item-writing guard (v6): the correct option must not stand out by length or by the absence of absolute words.
+# Measured as the score of a learner who guesses without reading the question. Aptitude items are numeric and exempt.
+ABSOLUTE = re.compile(r"\b(always|never|only|all|every|guarantee[sd]?|completely|entirely|impossible|100%|exhaustive(ly)?|must)\b", re.I)
+
+
+def guess_rates(pool):
+    longest = shortest = no_absolute = ratio = 0.0
+    for x in pool:
+        lens = [len(o["text"]) for o in x["options"]]
+        corr = next(o for o in x["options"] if o["id"] == x["correct"])
+        top = [o for o, n in zip(x["options"], lens) if n == max(lens)]
+        low = [o for o, n in zip(x["options"], lens) if n == min(lens)]
+        longest += (corr in top) / len(top)
+        shortest += (corr in low) / len(low)
+        keep = [o for o in x["options"] if not ABSOLUTE.search(o["text"])] or x["options"]
+        no_absolute += (corr in keep) / len(keep)
+        others = [n for o, n in zip(x["options"], lens) if o is not corr]
+        ratio += len(corr["text"]) / (sum(others) / len(others))
+    n = len(pool)
+    return {"n": n, "longest": longest / n, "shortest": shortest / n, "noAbsolute": no_absolute / n, "ratio": ratio / n}
+
+
+def check_mcq_cues(questions):
+    mcq = [x for x in questions if x["options"] and x["subject"] != "aptitude"]
+    problems = []
+    overall = guess_rates(mcq)
+    if not 0.15 <= overall["longest"] <= 0.33 or overall["shortest"] > 0.33 or overall["noAbsolute"] > 0.32:
+        problems.append(f"all MCQs: {overall}")
+    by = {}
+    for x in mcq:
+        by.setdefault(x["subject"], []).append(x)
+    for subj, pool in by.items():
+        r = guess_rates(pool)
+        big = len(pool) >= 25
+        if r["longest"] > (0.35 if big else 0.5) or r["shortest"] > (0.35 if big else 0.5) or not (0.85 if big else 0.8) <= r["ratio"] <= (1.15 if big else 1.2):
+            problems.append(f"{subj}: {r}")
+    assert not problems, "MCQ answer cues (guessable without reading):\n  " + "\n  ".join(problems)
+    return overall
+
+
 def main():
     import importlib.util
     here = Path(__file__).resolve().parent
@@ -882,6 +923,7 @@ def main():
             assert rq in known, f"practice {t['id']} references unknown question {rq}"
     for s_ in pr["sites"]:
         assert s_["url"].startswith(("https://", "http://")), s_["id"]
+    cues = check_mcq_cues(questions)
     data = {"generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py + tools/seed_v5.py", "questions": questions,
             "logQuestionAdditions": LOG_ADDITIONS, "lessons": lessons, "flashcards": flash, "practice": practice,
             "speaking": v5.speaking_drills()}
@@ -889,6 +931,7 @@ def main():
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(questions)} questions ({len(extra_questions)} reviewed v2, {len(v3_questions)} v3, {len(v4_questions)} v4, {len(v5_questions)} v5), {len(lessons)} lessons, "
           f"{len(flash)} flashcards, {len(practice['tasks'])} external practice tasks -> {out}")
+    print(f"MCQ guess check: longest {cues['longest']:.0%}, shortest {cues['shortest']:.0%}, no-absolute-words {cues['noAbsolute']:.0%} (chance 25%)")
 
 
 if __name__ == "__main__":

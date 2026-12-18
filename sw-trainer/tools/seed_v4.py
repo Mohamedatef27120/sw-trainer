@@ -198,9 +198,9 @@ def build(q, kp, opts):
           "تحديث التستر المفيد بيقول إيه اللي اتقدم ناحية الـSprint Goal، زي 'checkout tests: 12 of 15 run, two defects logged'، "
           "وإيه اللي جاي، وإيه اللي واقف.",
           options=opts("It is a status meeting run by the Scrum Master in which every person must answer the same three questions.",
-                       "It is a 15-minute event for the Developers to inspect progress toward the Sprint Goal and adapt the Sprint Backlog; they choose its structure.",
-                       "It is a 30-minute event that the Product Owner must lead.",
-                       "Testers report only at the Sprint Review, so they skip it."),
+                       "It is a 15-minute event where the Developers inspect progress toward the Sprint Goal and adapt their plan.",
+                       "It is a 30-minute event that the Product Owner must lead and use to assign the day's tasks.",
+                       "Testers report only at the Sprint Review, so they skip the Daily Scrum and update the board instead."),
           correct="B", source=SRC_SCRUM, chapter="Scrum events"))
 
     # ================================================================ career (day 98: CV / GitHub / LinkedIn review)
