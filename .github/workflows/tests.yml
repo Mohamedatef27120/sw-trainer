@@ -1,0 +1,89 @@
+# SW Trainer checks on every push and pull request.
+# Runs the same suites as reports/TEST_RESULTS.md: privacy guard, rebuild comparison, node unit tests,
+# Python server/SQL/Java tests and the browser end-to-end run against the local server.
+# Nothing here deploys or publishes anything.
+name: tests
+
+on:
+  push:
+    branches: [main, "wip/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: sw-trainer
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Privacy guard (no personal answers, logs, backups or secrets in the repository)
+        working-directory: .
+        run: |
+          bad=$(git ls-files | grep -E -i '(^|/)(Beyond_ITI_Interview_Log\.md|QUESTION_LOG[^/]*|REVIEW_QUEUE[^/]*|HANDOFF\.md|\.env|[^/]*backup[^/]*\.json|Pasted text[^/]*|[^/]*chat[-_ ]?export[^/]*)$' || true)
+          keys=$(git grep -n -I -E 'sk-ant-[A-Za-z0-9_-]{8,}' || true)
+          if [ -n "$bad$keys" ]; then echo "Refusing: personal or secret files are tracked:"; echo "$bad"; echo "$keys"; exit 1; fi
+          echo "privacy guard: clean"
+
+      - name: Rebuild the question bank and content; compare with the committed files
+        run: |
+          # the committed build was made with pdftotext available; without it the build notes a warning and would differ
+          command -v pdftotext > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils; }
+          python -I tools/seed_bank.py
+          python -I tools/build_content.py ..
+          git diff --exit-code -- data/question_seed.json
+          python - <<'EOF'
+          import re, subprocess, sys
+          strip = lambda s: re.sub(r'"builtAt":\s*"[^"]*"', '"builtAt":""', s)
+          committed = subprocess.run(["git", "show", "HEAD:sw-trainer/data/content.js"], capture_output=True, text=True, check=True).stdout
+          rebuilt = open("data/content.js", encoding="utf-8").read()
+          if strip(committed) != strip(rebuilt):
+              sys.exit("data/content.js differs from a fresh build (apart from builtAt): rebuild and commit it")
+          print("content.js: identical to a fresh build except builtAt")
+          EOF
+
+      - name: Unit tests (node)
+        run: node --test tests/*.test.js
+
+      - name: Server, SQL answer and Java answer tests (python)
+        run: python -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py
+
+      - name: Browser end-to-end run
+        run: |
+          python -m pip install --quiet playwright
+          CHROME="$(command -v google-chrome || true)"
+          if [ -z "$CHROME" ]; then python -m playwright install --with-deps chromium; fi
+          python -I server.py > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 50); do curl -fsS http://127.0.0.1:8770/api/health > /dev/null && break; sleep 0.2; done
+          python tests/e2e_test.py --chrome "$CHROME" --shots "$RUNNER_TEMP/shots"
+
+      - name: Keep the screenshots when the browser run fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore

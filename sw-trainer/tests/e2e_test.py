@@ -39,7 +39,7 @@ def goto(pg, route):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--log", default=str(HERE / "fixtures" / "sample_interview_log.md"))
-    ap.add_argument("--chrome", default="/usr/bin/google-chrome")
+    ap.add_argument("--chrome", default="/usr/bin/google-chrome", help='path to Chrome; "" uses the Chromium installed by "playwright install"')
     ap.add_argument("--shots", default=str(Path(tempfile.gettempdir()) / "sw-trainer-shots"))
     a = ap.parse_args()
     shots = Path(a.shots); shots.mkdir(parents=True, exist_ok=True)
@@ -48,7 +48,7 @@ def main():
     errors = []
     with sync_playwright() as p:
         # a fake microphone, so the optional drill recording can be tested without real audio
-        b = p.chromium.launch(executable_path=a.chrome, args=["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
+        b = p.chromium.launch(executable_path=a.chrome or None, args=["--no-sandbox", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
         ctx = b.new_context(viewport={"width": 1366, "height": 900}, accept_downloads=True, permissions=["clipboard-read", "clipboard-write", "microphone"])
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errors.append(str(e)))
