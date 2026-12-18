@@ -78,8 +78,13 @@
     document.documentElement.lang = s.lang;
     document.documentElement.dir = s.lang === 'ar' ? 'rtl' : 'ltr';
     var theme = s.theme === 'auto' ? (root.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : s.theme;
+    if (!THEME_BAR[theme]) theme = 'light';
     document.documentElement.setAttribute('data-theme', theme);
+    // the phone's status bar follows the theme, so the black theme is black edge to edge
+    var bar = document.querySelector('meta[name="theme-color"]'); if (bar) bar.setAttribute('content', THEME_BAR[theme]);
   }
+  /** The three themes in the order the top-bar button steps through them, with the status-bar colour of each. */
+  var THEMES = ['light', 'dark', 'black'], THEME_BAR = { light: '#0f6e6e', dark: '#0f1419', black: '#000000' };
   function shell() {
     var due = St.dueReviews().length;
     var nav = NAV.map(function (g) {
@@ -157,8 +162,8 @@
     menu: function (el) { var n = document.getElementById('nav'); var open = n.classList.toggle('open'); el.setAttribute('aria-expanded', open); },
     lang: function () { var s = St.settings(); return St.setSettings({ lang: s.lang === 'ar' ? 'en' : 'ar' }).then(function () { applyPrefs(); rerenderShell(); }); },
     theme: function () {
-      var s = St.settings(); var cur = document.documentElement.getAttribute('data-theme');
-      return St.setSettings({ theme: cur === 'dark' ? 'light' : 'dark' }).then(function () { applyPrefs(); });
+      var cur = document.documentElement.getAttribute('data-theme'), next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+      return St.setSettings({ theme: next }).then(function () { applyPrefs(); BI.dom.toast(T('theme') + ': ' + T(next), ''); });
     },
     skip: function (el, e) { e.preventDefault(); document.getElementById('main').focus(); },
     'close-modal': function () { BI.dom.closeModal(); }
@@ -180,7 +185,10 @@
         var b = e.target.closest('[data-timer]'); if (b) timerAction(b.getAttribute('data-timer'));
         if (e.target.closest('.nav a')) document.getElementById('nav').classList.remove('open');
       });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { BI.dom.closeModal(); document.getElementById('nav').classList.remove('open'); } });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { BI.dom.closeModal(); document.getElementById('nav').classList.remove('open'); }
+        else if (e.key === 'Enter' && BI.ui.qaKey) BI.ui.qaKey(e);
+      });
       root.addEventListener('hashchange', function () { BI.dom.closeModal(); render(); var m = document.getElementById('main'); if (m) m.focus({ preventScroll: true }); root.scrollTo(0, 0); });
       St.onChange(function (what) { if (what === 'error') BI.dom.toast(T('errSaving'), 'bad'); });
       render();

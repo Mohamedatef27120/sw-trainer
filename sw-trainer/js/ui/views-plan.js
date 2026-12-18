@@ -226,7 +226,7 @@
       var h = '<div class="page-head"><div><h1>' + esc(T('settings')) + '</h1></div></div><div class="grid cols-2">';
       h += '<form class="panel" data-form="prefs"><h2>' + esc(T('preferences')) + '</h2><div class="form-grid">' +
         '<div class="field"><label>Language / اللغة</label><select name="lang"><option value="ar"' + (s.lang === 'ar' ? ' selected' : '') + '>العربية</option><option value="en"' + (s.lang === 'en' ? ' selected' : '') + '>English</option></select></div>' +
-        '<div class="field"><label>' + esc(T('theme')) + '</label><select name="theme">' + ['auto', 'light', 'dark'].map(function (x) { return '<option value="' + x + '"' + (s.theme === x ? ' selected' : '') + '>' + esc(T(x)) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field"><label>' + esc(T('theme')) + '</label><select name="theme">' + ['auto', 'light', 'dark', 'black'].map(function (x) { return '<option value="' + x + '"' + (s.theme === x ? ' selected' : '') + '>' + esc(T(x)) + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label>' + esc(T('round')) + '</label><input type="number" name="round" min="1" max="9" value="' + s.round + '"></div>' +
         '<div class="field"><label for="pref-newcards">' + esc(T('newCardsPerDay')) + '</label><input id="pref-newcards" type="number" name="newCardsPerDay" min="1" max="50" value="' + (s.newCardsPerDay || 10) + '"></div>' +
         '<div class="field"><label>' + esc(T('shoplabUrl')) + '</label><input type="text" name="shoplabUrl" class="ltr" value="' + esc(s.shoplabUrl) + '"></div>' +

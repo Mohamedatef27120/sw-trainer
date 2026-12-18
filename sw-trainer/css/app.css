@@ -19,6 +19,16 @@
   --info: #7fa9ff; --info-soft: #172640; --shadow: none;
   color-scheme: dark;
 }
+/* Black: a true dark theme for long study sessions at night. The page is pure black, cards sit one step above it,
+   text is soft white rather than pure white, and every status colour is dimmed so nothing glares. */
+[data-theme="black"] {
+  --bg: #000000; --surface: #0b0b0c; --surface-2: #151517; --border: #26262a; --border-strong: #3a3a40;
+  --text: #e4e4e7; --text-2: #b0b0b8; --text-3: #85858e;
+  --accent: #3fa9a3; --accent-2: #5cc3bd; --accent-soft: #0b2423; --on-accent: #001514;
+  --ok: #4cc27a; --ok-soft: #0b2215; --warn: #e0a640; --warn-soft: #261b07; --bad: #f26d6d; --bad-soft: #2a0f0f;
+  --info: #78a2f5; --info-soft: #0f1a2e; --focus: #f0a500; --shadow: none;
+  color-scheme: dark;
+}
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { font-family: var(--font); font-size: 15px; line-height: 1.55; color: var(--text); background: var(--bg); }
@@ -178,6 +188,18 @@ table.data tr.clickable:hover td { background: var(--surface-2); }
 .option:hover { background: var(--surface-2); }
 .option.correct { border-color: var(--ok); background: var(--ok-soft); }
 .option.wrong { border-color: var(--bad); background: var(--bad-soft); }
+/* after an answer: verdict, explanation and one button up front; the rest folded under «More details» */
+.qa-verdict { font-size: 17px; font-weight: 700; margin: 0 0 10px; }
+.qa-verdict.ok { color: var(--ok); }
+.qa-verdict.bad { color: var(--bad); }
+.qa-verdict.ok::before { content: "✓ "; }
+.qa-verdict.bad::before { content: "✗ "; }
+.qa-explain { margin-top: 10px; padding: 10px 12px; border-inline-start: 3px solid var(--accent); background: var(--surface-2); border-radius: var(--radius-sm); }
+.qa-go-row { margin-top: 14px; }
+.qa-go-row .btn-primary { min-width: 180px; min-height: 42px; font-size: 15px; }
+.qa-more { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 10px; }
+.qa-more > summary { cursor: pointer; color: var(--text-3); font-size: 13px; width: max-content; }
+.qa-more[open] > summary { margin-bottom: 10px; }
 .answer-frozen { white-space: pre-wrap; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; }
 .kp { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px dashed var(--border); }
 .kp:last-child { border-bottom: 0; }
@@ -231,4 +253,11 @@ table.data tr.clickable:hover td { background: var(--surface-2); }
 }
 mark { background: #fde68a; color: inherit; padding: 0 2px; border-radius: 2px; }
 [data-theme="dark"] mark { background: #6b5310; }
+[data-theme="black"] mark { background: #4a3a0c; }
+/* on the dark themes the status colours are light, so the words on them are dark (white on light green or red is hard to read) */
+[data-theme="dark"] .toast.ok, [data-theme="dark"] .toast.bad, [data-theme="dark"] .stepper a.done .n,
+[data-theme="black"] .toast.ok, [data-theme="black"] .toast.bad, [data-theme="black"] .stepper a.done .n { color: #000; }
+[data-theme="black"] .modal-back { background: rgba(0, 0, 0, .72); }
+[data-theme="black"] .modal { border-color: var(--border-strong); }
+[data-theme="black"] .nav { box-shadow: none; }
 @media print { .nav, .topbar, .toasts, button { display: none !important; } .app { display: block; } }

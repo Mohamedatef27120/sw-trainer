@@ -144,6 +144,10 @@ def main():
         pg.click("[data-act=qa-submit]"); pg.wait_for_timeout(400)
         att = [x for x in idb(pg, "attempts") if x["questionId"] == q and x["source"] == "SW Trainer"][-1]
         check("8b original answer frozen", att["originalAnswer"].startswith("E2E answer") and att["assistance"] == "independent")
+        check("answer screen: the model answer and one main button show, the rest is folded under More details",
+              model[:60] in pg.inner_text("[data-qa=train]") and pg.locator("[data-qa=train] [data-testid=qa-go]").count() == 1
+              and pg.locator("[data-qa=train] details.qa-more:not([open])").count() == 1 and pg.locator("[data-act=qa-model]").count() == 0)
+        pg.click("[data-qa=train] details.qa-more > summary"); pg.wait_for_timeout(150)
         # free chat grading bridge (18: works without AI API)
         pg.click("[data-act=qa-copy-prompt]"); pg.wait_for_timeout(400)
         prompt = pg.input_value("textarea[id^=qa-prompt-]")
@@ -151,9 +155,9 @@ def main():
         reply = "BI-GRADE v1\n" + json.dumps({"items": [{"ref": att["id"], "correct": ["traceability purpose"], "missing": ["testware examples beyond cases"], "misconceptions": [], "explanationAr": "شرح تجريبي", "followUpEn": "Why?", "followUpAr": "ليه؟"}]}, ensure_ascii=False)
         pg.fill("textarea[id^=qa-paste-]", reply); pg.click("[data-act=qa-paste]"); pg.wait_for_timeout(300)
         check("18b pasted Claude grading applied", "testware examples beyond cases" in pg.inner_text("main"))
-        pg.click("[data-act=qa-model]"); pg.wait_for_timeout(200)
+        check("More details stays open after the card repaints", pg.locator("[data-qa=train] details.qa-more[open]").count() == 1)
         pg.check("input[name=wmode][value=new]"); pg.fill("input[name=wtitle]", "E2E weakness")
-        pg.click("form[data-form=qa-weak] button[type=submit]"); pg.wait_for_timeout(600)
+        pg.click("[data-qa=train] [data-testid=qa-go]"); pg.wait_for_timeout(600)
         att2 = [x for x in idb(pg, "attempts") if x["id"] == att["id"]][0]
         check("8c feedback stored separately, original unchanged", att2["originalAnswer"] == att["originalAnswer"] and att2["assessment"]["mode"] == "chat-coaching" and att2["feedback"])
         w = [x for x in idb(pg, "weaknesses") if x["title"] == "E2E weakness"]
@@ -168,8 +172,9 @@ def main():
             else:
                 pg.fill("textarea.answer", "second answer")
             pg.click("[data-act=qa-submit]"); pg.wait_for_timeout(300)
-            pg.click("[data-act=qa-model]"); pg.wait_for_timeout(200)
-            pg.check("input[name=wmode][value=none]"); pg.click("form[data-form=qa-weak] button[type=submit]"); pg.wait_for_timeout(500)
+            # Enter on the weakness choice presses the card's main button: saved, and on to the next step
+            pg.click("[data-qa=train] details.qa-more > summary"); pg.check("input[name=wmode][value=none]")
+            pg.keyboard.press("Enter"); pg.wait_for_timeout(500)
             if pg.locator("[data-act=qa-next]").count(): pg.click("[data-act=qa-next]"); pg.wait_for_timeout(300)
         check("7 practical offered after the two opening questions", pg.locator("[data-act=to-step][data-step=practical]").count() == 1)
         a_before = pg.evaluate("BI.store.attemptsFor(BI.ui.qaState('train').qid).length")
@@ -290,6 +295,18 @@ def main():
         n_ch2 = pg.evaluate("BI.store.questions().filter(q => q.subject === 'ctfl' && BI.ctfl.chapterOf(q) === 2).length")
         check("plan: 'practise chapter 2' opens the bank on CTFL chapter 2", pg.url.endswith("#/bank") and n_ch2 > 0
               and pg.locator("main table.data tbody tr").count() == n_ch2)
+        # question bank: Enter submits the picked option, Enter again opens the next question in the filtered list
+        pg.select_option("form[data-form=bank-filter] select[name=type]", "mcq"); pg.click("form[data-form=bank-filter] button[type=submit]"); pg.wait_for_timeout(400)
+        ids = pg.eval_on_selector_all("main table.data tbody tr td:first-child a", "els => els.map(e => e.textContent.trim())")
+        goto(pg, "bank/" + ids[0]); pg.click("[data-act=practice]"); pg.wait_for_timeout(300)
+        pg.locator("input[name^=qa-opt-]").first.check(); pg.keyboard.press("Enter"); pg.wait_for_timeout(500)
+        verdict = pg.locator("[data-testid=qa-verdict]").count() == 1 and pg.locator("[data-qa=bank] details.qa-more:not([open])").count() == 1
+        check("bank: Enter submits the picked option; only the verdict, the answer, the explanation and one button show", verdict
+              and pg.inner_text("[data-qa=bank] [data-testid=qa-go]").strip() in ("Next question", "السؤال اللي بعده"))
+        pg.keyboard.press("Enter"); pg.wait_for_timeout(600)
+        check("bank: Enter on the answer screen opens the next question, ready to answer", len(ids) > 1 and pg.url.endswith("#/bank/" + ids[1])
+              and pg.locator("[data-qa=bank] [data-act=qa-submit]").count() == 1, pg.url)
+        goto(pg, "bank"); pg.select_option("form[data-form=bank-filter] select[name=type]", ""); pg.click("form[data-form=bank-filter] button[type=submit]"); pg.wait_for_timeout(300)
         goto(pg, "plan")
         if pg.locator("[data-testid=plan-apply]").count():
             pg.click("[data-act=plan-apply-settings]"); pg.wait_for_timeout(400)
@@ -569,6 +586,17 @@ def main():
             const lab = el.id && document.querySelector('label[for="' + el.id + '"]'); const wrap = el.closest('label');
             return !name && !lab && !wrap; }).map(el => el.outerHTML.slice(0, 80))""")
         check("a11y: every control has an accessible name (dashboard)", not unnamed, json.dumps(unnamed)[:300])
+        # the third theme is really black: page, cards and phone status bar, with light text
+        pg.click("header [data-act=theme]"); pg.wait_for_timeout(300)
+        look = pg.evaluate("""() => ({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor,
+            card: getComputedStyle(document.querySelector('.panel')).backgroundColor, text: getComputedStyle(document.body).color,
+            bar: document.querySelector('meta[name="theme-color"]').content, saved: BI.store.settings().theme })""")
+        check("black theme: the theme button steps from dark to black; page and cards are black, text is light",
+              look["theme"] == "black" and look["saved"] == "black" and look["bg"] == "rgb(0, 0, 0)" and look["card"] == "rgb(11, 11, 12)"
+              and look["text"] == "rgb(228, 228, 231)" and look["bar"] == "#000000", json.dumps(look))
+        goto(pg, "dashboard"); pg.screenshot(path=str(shots / "dashboard_black.png"), full_page=True)
+        pg.click("header [data-act=theme]"); pg.wait_for_timeout(300)
+        check("theme button: black steps back to light", pg.evaluate("document.documentElement.getAttribute('data-theme')") == "light")
         pg.evaluate("BI.store.setSettings({theme:'light'})")
         m = ctx.new_page(); m.set_viewport_size({"width": 390, "height": 844}); m.goto(URL + "#/training"); m.wait_for_selector("main h1"); m.wait_for_timeout(500)
         m.screenshot(path=str(shots / "training_mobile.png"), full_page=True)

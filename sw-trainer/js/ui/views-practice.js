@@ -23,6 +23,29 @@
   BI.makeFlashcard = makeFlashcard;
 
   // ================================================================= QUESTION BANK
+  /** The bank's questions under the saved filter, in the order the list shows them. */
+  function bankList() {
+    var st = St(), f = st.get('kv', 'ui:bankFilter') || {};
+    var count = {}; st.list('attempts').forEach(function (a) { count[a.questionId] = (count[a.questionId] || 0) + 1; });
+    var list = st.questions().filter(function (q) {
+      if (f.subject && q.subject !== f.subject) return false;
+      if (f.chapter && (q.subject !== 'ctfl' || BI.ctfl.chapterOf(q) !== +f.chapter)) return false;
+      if (f.type && q.type !== f.type) return false;
+      if (f.difficulty && q.difficulty !== f.difficulty) return false;
+      if (f.status === 'new' && count[q.id]) return false;
+      if (f.status === 'seen' && !count[q.id]) return false;
+      if (f.q) { var n = R.normalizeForMatch(f.q); if (R.normalizeForMatch(q.id + ' ' + q.topic + ' ' + q.promptEn + ' ' + (q.promptAr || '')).indexOf(n) < 0) return false; }
+      return true;
+    }).sort(function (a, b) { return (a.contentDay || 0) - (b.contentDay || 0) || (a.id < b.id ? -1 : 1); });
+    return { list: list, count: count };
+  }
+  /** Practising from the bank: after an answer is saved, the next question in the filtered list opens; after the last one, the list. */
+  function bankPractice(id) {
+    var ids = bankList().list.map(function (q) { return q.id; }), i = ids.indexOf(id), nx = i >= 0 ? ids[i + 1] || null : null;
+    UI.qaStart('bank', id, { context: 'bank', label: 'Question bank practice', nextLabel: nx ? T('nextQuestion') : T('backToBank'), onNext: function () {
+      if (nx) { bankPractice(nx); location.hash = '#/bank/' + nx; } else { UI.qaStart('bank', null, {}); location.hash = '#/bank'; }
+    } });
+  }
   views.bank = {
     title: 'bank', onCoach: true,
     render: function (params) {
@@ -30,18 +53,7 @@
       if (params[0] === 'edit') return this.editor(params[1]);
       if (params[0]) return this.detail(params[0]);
       var st = St(), f = st.get('kv', 'ui:bankFilter') || {}, qs = st.questions();
-      var attempts = st.list('attempts');
-      var count = {}; attempts.forEach(function (a) { count[a.questionId] = (count[a.questionId] || 0) + 1; });
-      var list = qs.filter(function (q) {
-        if (f.subject && q.subject !== f.subject) return false;
-        if (f.chapter && (q.subject !== 'ctfl' || BI.ctfl.chapterOf(q) !== +f.chapter)) return false;
-        if (f.type && q.type !== f.type) return false;
-        if (f.difficulty && q.difficulty !== f.difficulty) return false;
-        if (f.status === 'new' && count[q.id]) return false;
-        if (f.status === 'seen' && !count[q.id]) return false;
-        if (f.q) { var n = R.normalizeForMatch(f.q); if (R.normalizeForMatch(q.id + ' ' + q.topic + ' ' + q.promptEn + ' ' + (q.promptAr || '')).indexOf(n) < 0) return false; }
-        return true;
-      }).sort(function (a, b) { return (a.contentDay || 0) - (b.contentDay || 0) || (a.id < b.id ? -1 : 1); });
+      var bl = bankList(), list = bl.list, count = bl.count;
       var openIssues = UI.questionIssues().filter(function (r) { return r.status === 'open'; }).length;
       var h = '<div class="page-head"><div><h1>' + esc(T('bank')) + '</h1><p>' + esc(T('bankCount', { n: qs.length })) +
         (openIssues ? ' · <a href="#/issues" data-testid="issues-link">' + esc(T('reportedOpen', { n: openIssues })) + '</a>' : '') + '</p></div><div class="row"><a class="btn btn-primary" href="#/bank/new">' + esc(T('newQuestion')) + '</a><button data-act="gen-chat">' + esc(T('genChat')) + '</button>' +
@@ -109,7 +121,7 @@
       goto: function (el, e) { if (e.target.tagName !== 'A') location.hash = el.dataset.href; },
       'gen-chat': function () { var s = UI.currentSession(), b = R.blockById(C(), s.segments[0].blockId); UI.openQuestionGen({ subject: b.subject, topic: b.text, day: s.day }); },
       practice: function (el) {
-        UI.qaStart('bank', el.dataset.id, { context: 'bank', label: 'Question bank practice', nextLabel: T('close'), onNext: function () { UI.qaStart('bank', null, {}); BI.app.render(); } });
+        bankPractice(el.dataset.id);
         BI.app.render(); window.scrollTo(0, 0);
       },
       'q-flash': function (el) { var q = St().question(el.dataset.id); return makeFlashcard(q.promptEn + (q.promptAr ? '\n' + q.promptAr : ''), q.modelEn, q.explainAr, q.topic, q.id); },

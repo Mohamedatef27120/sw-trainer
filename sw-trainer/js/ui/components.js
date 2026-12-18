@@ -67,18 +67,30 @@
         (s.ctx.allowSkip ? '<button class="btn-ghost" data-act="qa-skip" data-inst="' + inst + '">' + esc(T('skipQuestion')) + '</button>' : '') + '</div>';
       return h + '</div>';
     }
-    // feedback phases
-    var a = s.attempt;
-    h += '<h3>' + esc(T('originalAnswer')) + '</h3>';
-    if (isMcq) h += '<p class="ltr"><strong>' + esc(a.selectedOption || '—') + '</strong> ' + (a.assessment.correct ? '<span class="badge ok">' + esc(T('correct')) + '</span>' : '<span class="badge bad">' + esc(T('incorrect')) + '</span>') + '</p>';
-    h += '<div class="answer-frozen" dir="auto">' + esc(a.originalAnswer || '—') + '</div>';
-    h += '<p class="small muted">' + esc(a.hintUsed ? T('hintUsed') : T('independent')) + ' · ' + esc(a.assistance) + ' · ' + esc(T('round')) + ' ' + a.round + ' · #' + a.attemptNo + '</p>';
+    // After an answer the card shows only the verdict, the right answer, a short explanation and one button.
+    // Everything else (the frozen answer, attempt details, key points, the coach, the weakness choice) folds under
+    // «More details», so studying stays quiet; the button saves with the weakness choice as it stands there.
+    var a = s.attempt, done = s.phase === 'done';
     if (isMcq) {
+      h += '<p class="qa-verdict ' + (a.assessment.correct ? 'ok' : 'bad') + '" data-testid="qa-verdict">' + esc(a.assessment.correct ? T('correct') : T('incorrect')) + '</p>';
       h += '<div>' + q.options.map(function (o) {
         var cls = o.id === q.correct ? 'correct' : (o.id === a.selectedOption ? 'wrong' : '');
         return '<div class="option ltr ' + cls + '"><strong>' + esc(o.id) + '.</strong> ' + esc(o.text) + '</div>';
       }).join('') + '</div>';
+      if (q.explainAr) h += '<div class="rtl prose qa-explain" lang="ar">' + D.md(q.explainAr) + '</div>';
+      else if (q.modelEn) h += '<div class="ltr prose qa-explain" lang="en">' + D.md(q.modelEn) + '</div>';
+    } else {
+      h += '<div class="panel tight"><h3>' + esc(T('modelEn')) + '</h3><div class="ltr prose" lang="en">' + D.md(q.modelEn || '—') + '</div></div>';
+      if (q.explainAr) h += '<div class="rtl prose qa-explain" lang="ar">' + D.md(q.explainAr) + '</div>';
     }
+    if (!done) h += '<div class="row qa-go-row"><button class="btn-primary" type="submit" form="qa-weak-' + inst + '" data-testid="qa-go" aria-keyshortcuts="Enter">' + esc(s.ctx.nextLabel || T('saveAndContinue')) + '</button></div>';
+    else h += '<div class="callout ok" style="margin-top:10px">' + esc(T('saved')) + (a.nextReview ? ' · ' + esc(T('nextReview')) + ': ' + esc(a.nextReview) : '') + '</div>' +
+      (s.ctx.nextLabel ? '<div class="row qa-go-row"><button class="btn-primary" data-act="qa-next" data-inst="' + inst + '">' + esc(s.ctx.nextLabel) + '</button></div>' : '');
+    h += '<details class="qa-more" data-testid="qa-more"' + (s.moreOpen ? ' open' : '') + '><summary data-act="qa-more" data-inst="' + inst + '">' + esc(T('moreDetails')) + '</summary>';
+    h += '<h3>' + esc(T('originalAnswer')) + '</h3>';
+    if (isMcq) h += '<p class="ltr"><strong>' + esc(a.selectedOption || '—') + '</strong></p>';
+    h += '<div class="answer-frozen" dir="auto">' + esc(a.originalAnswer || '—') + '</div>';
+    h += '<p class="small muted">' + esc(a.hintUsed ? T('hintUsed') : T('independent')) + ' · ' + esc(a.assistance) + ' · ' + esc(T('round')) + ' ' + a.round + ' · #' + a.attemptNo + '</p>';
     var checks = R.keyPointCheck(a.originalAnswer, q.keyPoints || []);
     if (checks.length) {
       h += '<div class="panel tight" style="margin-top:10px"><h3>' + esc(T('keyPoints')) + '</h3><p class="small muted">' + esc(T('heuristicNote')) + '</p>' +
@@ -108,36 +120,35 @@
     }
     if (!s.ai) h += chatBridge('qa', inst, s.promptShown ? s.promptText : null);
     h += '</div>';
-    // model answer
-    if (!s.modelShown) h += '<div class="row" style="margin-top:10px"><button data-act="qa-model" data-inst="' + inst + '">' + esc(T('showModel')) + '</button></div>';
-    else {
-      h += '<div class="grid cols-2" style="margin-top:10px"><div class="panel tight"><h3>' + esc(T('modelEn')) + '</h3><div class="ltr prose" lang="en">' + D.md(q.modelEn || '—') + '</div>' +
-        (q.rationale ? '<p class="small muted ltr">' + esc(q.rationale) + '</p>' : '') + '</div>' +
-        '<div class="panel tight"><h3>' + esc(T('explainAr')) + '</h3><div class="rtl prose" lang="ar">' + D.md(q.explainAr || '—') + '</div></div></div>';
-      if (q.example) h += '<div class="panel tight" style="margin-top:10px"><h3>' + esc(T('practicalExample')) + '</h3><div class="prose">' + D.md(q.example) + '</div></div>';
-      if (q.expectedResult) h += '<div class="panel tight" style="margin-top:10px"><h3>' + esc(T('expected')) + '</h3>' + resultTable(q.expectedResult) + (q.solution ? '<pre>' + esc(q.solution) + '</pre>' : '') + '</div>';
-      h += '<div class="row" style="margin-top:8px">' + reportButton(q.id) + '</div>';
-    }
-    // weakness step
-    if (s.modelShown && s.phase !== 'done') {
+    // the full model answer, its source line and any worked example
+    if (isMcq && q.explainAr && q.modelEn) h += '<div class="panel tight" style="margin-top:10px"><h3>' + esc(T('modelEn')) + '</h3><div class="ltr prose" lang="en">' + D.md(q.modelEn) + '</div></div>';
+    if (q.rationale) h += '<p class="small muted ltr">' + esc(q.rationale) + '</p>';
+    if (q.example) h += '<div class="panel tight" style="margin-top:10px"><h3>' + esc(T('practicalExample')) + '</h3><div class="prose">' + D.md(q.example) + '</div></div>';
+    if (q.expectedResult) h += '<div class="panel tight" style="margin-top:10px"><h3>' + esc(T('expected')) + '</h3>' + resultTable(q.expectedResult) + (q.solution ? '<pre>' + esc(q.solution) + '</pre>' : '') + '</div>';
+    h += '<div class="row" style="margin-top:8px">' + reportButton(q.id) + '</div>';
+    // weakness choice: pre-set, so the main button can save without opening this part
+    if (!done) {
       var ws = St().list('weaknesses').filter(function (w) { return w.status !== 'Mastered'; });
       var suggested = ws.filter(function (w) { return (w.questionIds || []).indexOf(q.id) >= 0; }).map(function (w) { return w.id; });
       var missing = checks.filter(function (c, i) { return !(s.covered ? s.covered[i] : c.detected); }).map(function (c) { return c.en; });
-      var def = suggested.length ? 'link' : (missing.length || (isMcq && !a.assessment.correct) ? 'new' : 'none');
-      h += '<form class="panel tight" style="margin-top:10px" data-form="qa-weak" data-inst="' + inst + '"><h3>' + esc(T('weaknessStep')) + '</h3>' +
+      var wrong = missing.length || (isMcq && !a.assessment.correct);
+      // a wrong answer on a topic that already has an open weakness joins it, instead of opening a second one with the same name
+      var topic = String(q.topic || '').trim().toLowerCase();
+      var sameTopic = topic ? ws.filter(function (w) { return String(w.title || '').trim().toLowerCase() === topic; }).map(function (w) { return w.id; }) : [];
+      var pick = suggested[0] || (wrong ? sameTopic[0] : null);
+      var def = suggested.length ? 'link' : (wrong ? (sameTopic.length ? 'link' : 'new') : 'none');
+      h += '<form class="panel tight" style="margin-top:10px" id="qa-weak-' + inst + '" data-form="qa-weak" data-inst="' + inst + '"><h3>' + esc(T('weaknessStep')) + '</h3>' +
         '<label class="check"><input type="radio" name="wmode" value="link"' + (def === 'link' ? ' checked' : '') + '> ' + esc(T('linkWeakness')) + '</label>' +
-        '<select name="wid" aria-label="' + esc(T('linkWeakness')) + '">' + ws.map(function (w) { return '<option value="' + esc(w.id) + '"' + (suggested[0] === w.id ? ' selected' : '') + '>' + esc(w.id + ' — ' + w.title) + '</option>'; }).join('') + '</select>' +
+        '<select name="wid" aria-label="' + esc(T('linkWeakness')) + '">' + ws.map(function (w) { return '<option value="' + esc(w.id) + '"' + (pick === w.id ? ' selected' : '') + '>' + esc(w.id + ' — ' + w.title) + '</option>'; }).join('') + '</select>' +
         '<label class="check" style="margin-top:8px"><input type="radio" name="wmode" value="new"' + (def === 'new' ? ' checked' : '') + '> ' + esc(T('newWeakness')) + '</label>' +
-        '<div class="form-grid"><div class="field"><label>' + esc(T('title')) + '</label><input type="text" name="wtitle" value="' + esc(q.topic || '') + '"></div>' +
+        '<div class="form-grid"><div class="field"><label>' + esc(T('title')) + '</label><input type="text" name="wtitle" value="' + esc(q.topic || q.id) + '"></div>' +
         '<div class="field"><label>' + esc(T('priority')) + '</label><select name="wprio"><option value="High">' + esc(T('prHigh')) + '</option><option value="Medium" selected>' + esc(T('prMedium')) + '</option><option value="Low">' + esc(T('prLow')) + '</option><option value="Very High">' + esc(T('prVeryHigh')) + '</option></select></div>' +
         '<div class="field full"><label>' + esc(T('description')) + '</label><textarea name="wdesc" dir="auto">' + esc(missing.join('\n')) + '</textarea></div></div>' +
         '<label class="check"><input type="radio" name="wmode" value="none"' + (def === 'none' ? ' checked' : '') + '> ' + esc(T('noWeakness')) + '</label>' +
         '<div class="field"><label>' + esc(T('notes')) + '</label><textarea name="notes" dir="auto" placeholder="' + esc(T('reviewNotePh')) + '"></textarea></div>' +
-        '<button class="btn-primary" type="submit">' + esc(T('saveAndContinue')) + '</button></form>';
+        '</form>';
     }
-    if (s.phase === 'done') h += '<div class="callout ok" style="margin-top:10px">' + esc(T('saved')) + (a.nextReview ? ' · ' + esc(T('nextReview')) + ': ' + esc(a.nextReview) : '') + '</div>' +
-      (s.ctx.nextLabel ? '<div class="row" style="margin-top:10px"><button class="btn-primary" data-act="qa-next" data-inst="' + inst + '">' + esc(s.ctx.nextLabel) + '</button></div>' : '');
-    return h + '</div>';
+    return h + '</details></div>';
   }
   function resultTable(rows) {
     if (!rows || !rows.length) return '';
@@ -193,11 +204,16 @@
     var opt = document.querySelector('input[name="qa-opt-' + inst + '"]:checked');
     if (q.options && q.options.length && !opt) { D.toast(T('required') + ': ' + T('correctOption'), 'bad'); return; }
     if (!(q.options && q.options.length) && !ans.trim()) { D.toast(T('required') + ': ' + T('yourAnswer'), 'bad'); return; }
+    if (s.saving) return;   // a second Enter or click while the first is saving must not record a second attempt
+    s.saving = true;
     return St().recordAttempt({ questionId: q.id, answer: ans, selectedOption: opt ? opt.value : null, hintUsed: s.hintUsed, hints: s.hints,
       context: s.ctx.context, sessionId: s.ctx.sessionId, checkpointLabel: s.ctx.label }).then(function (a) {
-      s.attempt = a; s.phase = 'feedback'; repaint(inst);
-    });
+      s.saving = false; s.attempt = a; s.phase = 'feedback'; repaint(inst);
+      var go = document.querySelector('[data-qa="' + inst + '"] [data-testid=qa-go]');
+      if (go) go.focus({ preventScroll: true });   // Enter now presses it
+    }, function (e) { s.saving = false; throw e; });
   };
+  comp.actions['qa-more'] = function (el) { var s = QA[el.dataset.inst]; if (s) s.moreOpen = !el.parentNode.open; };
   comp.changes['qa-kp'] = function (el) {
     var s = QA[el.dataset.inst];
     var boxes = document.querySelectorAll('[data-qa="' + el.dataset.inst + '"] [data-change="qa-kp"]');
@@ -211,9 +227,9 @@
       .then(function (r) { s.ai = r; }).catch(function (e) { D.toast(e.message, 'bad'); })
       .finally(function () { s.busy = false; repaint(inst); });
   };
-  comp.actions['qa-model'] = function (el) { var s = QA[el.dataset.inst]; s.modelShown = true; repaint(el.dataset.inst); };
   comp.forms['qa-weak'] = function (form) {
     var inst = form.dataset.inst, s = QA[inst], q = St().question(s.qid), f = D.formData(form), a = s.attempt;
+    if (s.saving) return;
     var checks = R.keyPointCheck(a.originalAnswer, q.keyPoints || []);
     var covered = checks.map(function (c, i) { return s.covered ? s.covered[i] : c.detected; });
     var assessment = { mode: s.ai ? (s.ai.model === 'Claude chat (pasted)' ? 'chat-coaching' : 'ai-coaching') : (a.assessment.mode === 'auto-mcq' ? 'auto-mcq' : 'self-check'),
@@ -226,6 +242,7 @@
       if (!f.wtitle.trim()) { D.toast(T('required') + ': ' + T('title'), 'bad'); return; }
       p = St().createWeakness({ title: f.wtitle, questionIds: [q.id], description: f.wdesc, originalMistake: a.originalAnswer, correctExplanation: (q.modelEn || '') + '\n\n' + (q.explainAr || ''), priority: f.wprio, note: 'From ' + q.id + ' attempt ' + a.attemptNo }).then(function (w) { return w.id; });
     } else p = Promise.resolve(null);
+    s.saving = true;
     return p.then(function (wid) {
       var tasks = [];
       if (wid) tasks.push(St().scheduleReviews({ originRef: q.id + '-R' + a.round + 'A' + a.attemptNo, weaknessIds: [wid], topic: q.topic }));
@@ -233,11 +250,32 @@
         var first = res[0] && res[0][0] ? res[0][0].due : null;
         return St().attachFeedback(a.id, { text: fbText, detail: s.ai ? s.ai.json || null : null, assessment: assessment, reviewNotes: f.notes }).then(function (n) {
           n.weaknessIds = wid ? [wid] : []; n.nextReview = first;
-          return St().put('attempts', n).then(function () { s.attempt = n; s.phase = 'done'; repaint(inst); if (s.ctx.onSaved) s.ctx.onSaved(n); });
+          return St().put('attempts', n).then(function () {
+            s.saving = false; s.attempt = n;
+            // where the card has a next step (question bank, training), saving goes straight to it
+            if (s.ctx.onNext) { if (s.ctx.onSaved) s.ctx.onSaved(n); return s.ctx.onNext(n); }
+            s.phase = 'done'; repaint(inst); if (s.ctx.onSaved) s.ctx.onSaved(n);
+          });
         });
       });
-    });
+    }).catch(function (e) { s.saving = false; throw e; });
   };
+  /** Enter moves on without the mouse: on an answered card it presses the card's main button; on an unanswered
+   *  multiple-choice card with an option picked it submits. Ctrl+Enter submits a written answer from its box.
+   *  Typing in a text field, and Enter on a button, link or menu, keep their usual behaviour. */
+  function qaKey(e) {
+    if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.isComposing || document.getElementById('modal')) return;
+    var t = e.target || {}, tag = t.tagName, ctrl = e.ctrlKey || e.metaKey;
+    var card = t.closest ? t.closest('[data-qa]') : null;
+    if (!card) { var all = document.querySelectorAll('[data-qa]'); if (all.length !== 1) return; card = all[0]; }
+    var go = card.querySelector('[data-testid=qa-go], [data-act=qa-next]');
+    var submit = card.querySelector('[data-act=qa-submit]');
+    if (tag === 'TEXTAREA') { if (ctrl && submit && /^qa-ans-/.test(t.id)) { e.preventDefault(); submit.click(); } return; }
+    if (ctrl || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY' || t.isContentEditable) return;
+    if (tag === 'INPUT' && t.type !== 'radio' && t.type !== 'checkbox') return;
+    if (!go && submit && card.querySelector('input[name^="qa-opt-"]:checked')) go = submit;
+    if (go && !go.disabled) { e.preventDefault(); go.click(); }
+  }
   comp.actions['qa-next'] = function (el) { var s = QA[el.dataset.inst]; if (s.ctx.onNext) s.ctx.onNext(s.attempt); };
   comp.actions['qa-skip'] = function (el) { var s = QA[el.dataset.inst]; if (s.ctx.onSkip) s.ctx.onSkip(); };
 
@@ -454,5 +492,5 @@
   }
 
   BI.ui = { subjectName: subjectName, domainLabel: domainLabel, splitRuleText: splitRuleText, diffLabel: diffLabel, prioLabel: prioLabel, cardQueue: cardQueue, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
-    qaStart: qaStart, qaRender: qaRender, chatBridge: chatBridge, backupReminder: backupReminder, backupState: backupState, hasLearnerData: hasLearnerData, openQuestionGen: openQuestionGen, copyText: copyText, attemptBridge: attemptBridge, qaState: function (i) { return QA[i]; }, evidenceList: evidenceList, openTcEditor: openTcEditor, nextTcId: nextTcId, resultTable: resultTable };
+    qaStart: qaStart, qaRender: qaRender, qaKey: qaKey, chatBridge: chatBridge, backupReminder: backupReminder, backupState: backupState, hasLearnerData: hasLearnerData, openQuestionGen: openQuestionGen, copyText: copyText, attemptBridge: attemptBridge, qaState: function (i) { return QA[i]; }, evidenceList: evidenceList, openTcEditor: openTcEditor, nextTcId: nextTcId, resultTable: resultTable };
 })(typeof self !== 'undefined' ? self : this);

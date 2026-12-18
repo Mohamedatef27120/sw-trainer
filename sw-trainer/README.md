@@ -2,7 +2,7 @@
 
 Personal QA training platform built on the **Beyond ITI — QA Complete Program (Java, 3h)**: ISTQB CTFL v4, manual & API testing, SQL / SQL Server, Java OOP, automation, GenAI, interviews and ITI preparation — 600 planned hours in 200 sessions of 180 minutes over 40 weeks (`../STUDY_3H.md`).
 
-Arabic (RTL) is the default interface; English (LTR) is one click away. Light and dark themes. Works offline; data stays in your browser.
+Arabic (RTL) is the default interface; English (LTR) is one click away. Light, dark and black (true dark) themes. Works offline; data stays in your browser.
 
 ## Run it
 
