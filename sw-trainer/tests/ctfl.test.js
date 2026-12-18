@@ -129,21 +129,23 @@ test('official sample results are validated and never trusted blindly', () => {
   bad({ minutesUsed: 0 }, 'offErrMinutes');
 });
 
-test('the CTFL gate counts only unseen, full, timed, independent results >= 90% on two different days', () => {
+test('the CTFL gate is the plan booking rule: two different official sets, first attempts, closed book, in time, 30/40 or more', () => {
   const mock = (id, day, pct, o) => Object.assign({ id, mode: 'ctfl', finalized: true, independent: true, fullLength: true, repeats: [], durationMin: 60, scorePct: pct, finishedAt: day + 'T10:00:00Z' }, o);
   const off = (id, set, day, score, o) => Object.assign({ id }, C.officialRecord({ set, date: day, score, minutesUsed: 60, nonNative: true, independent: true }, '2030-01-01').record, o);
-  assert.equal(C.gate([mock('m1', '2026-12-01', 92), mock('m2', '2026-12-03', 95)]).passed, true);
-  assert.equal(C.gate([mock('m1', '2026-12-01', 92), mock('m2', '2026-12-01', 95)]).passed, false, 'same day');
-  assert.equal(C.gate([mock('m1', '2026-12-01', 92), mock('m2', '2026-12-03', 95, { repeats: ['CT-101'] })]).passed, false, 'repeats');
-  assert.equal(C.gate([mock('m1', '2026-12-01', 92), mock('m2', '2026-12-03', 95, { durationMin: 120 })]).passed, false, 'untimed');
-  assert.equal(C.gate([mock('m1', '2026-12-01', 92), mock('m2', '2026-12-03', 95, { fullLength: false })]).passed, false, 'short');
-  assert.equal(C.gate([mock('m1', '2026-12-01', 92), off('o1', 'A', '2026-12-04', 37)]).passed, true, 'official sample counts');
-  assert.equal(C.gate([off('o1', 'A', '2026-12-01', 30), off('o2', 'A', '2026-12-04', 38), mock('m1', '2026-12-05', 92)]).passed, false, 'a repeated set is not fresh');
+  assert.equal(C.gate([off('o1', 'A', '2026-12-01', 30), off('o2', 'B', '2026-12-04', 31)]).passed, true, '30/40 and 31/40 on two sets');
+  assert.equal(C.gate([off('o1', 'A', '2026-12-01', 30), off('o2', 'B', '2026-12-01', 31)]).passed, true, 'the same day is fine');
+  assert.equal(C.gate([off('o1', 'A', '2026-12-01', 29), off('o2', 'B', '2026-12-04', 38)]).passed, false, '29/40 is below the rule');
+  assert.equal(C.gate([mock('m1', '2026-12-01', 98), mock('m2', '2026-12-03', 99)]).passed, false, 'SW Trainer mocks are practice only');
+  assert.equal(C.gate([mock('m1', '2026-12-01', 98), off('o1', 'A', '2026-12-04', 37)]).passed, false, 'one official set is not enough');
+  assert.equal(C.gate([off('o1', 'A', '2026-12-01', 25), off('o2', 'A', '2026-12-04', 38), off('o3', 'B', '2026-12-05', 36)]).passed, false, 'a repeated set is not fresh');
   assert.equal(C.gate([off('o1', 'A', '2026-12-01', 37), off('o2', 'B', '2026-12-04', 38, { withinTime: false })]).passed, false, 'over time');
   assert.equal(C.gate([off('o1', 'A', '2026-12-01', 37), off('o2', 'B', '2026-12-04', 38, { independent: false })]).passed, false, 'assisted');
-  assert.equal(C.gate([off('o1', 'A', '2026-12-01', 35), off('o2', 'B', '2026-12-04', 38)]).passed, false, '35/40 = 87.5%');
+  assert.deepEqual(C.gate([off('o1', 'C', '2026-12-01', 33), off('o2', 'A', '2026-12-04', 30)]).sets, ['A', 'C']);
   const first = C.firstOfficialIds([off('o2', 'A', '2026-12-04', 38), off('o1', 'A', '2026-12-01', 30)]);
   assert.equal(first.A, 'o1', 'the earliest attempt of a set is the fresh one, whatever the entry order');
   assert.equal(C.gateReason(off('o2', 'A', '2026-12-04', 38), first), 'gateWhyRepeatSet');
-  assert.equal(C.gateReason(mock('m', '2026-12-01', 80)), 'gateWhyScore');
+  assert.equal(C.gateReason(off('o1', 'A', '2026-12-01', 29)), 'gateWhyScore');
+  assert.equal(C.gateReason(mock('m', '2026-12-01', 100)), 'gateWhyMock');
+  assert.equal(C.gateReason(Object.assign(mock('m', '2026-12-01', 100), { finalized: false })), 'gateWhyUnfinished');
+  assert.equal(C.gateReason({ id: 'x', mode: 'sql', finalized: true }), 'gateWhyMode');
 });

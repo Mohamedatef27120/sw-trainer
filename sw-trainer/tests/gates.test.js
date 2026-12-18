@@ -19,30 +19,30 @@ test('there is one rule per gate in the content, in the same order', () => {
   assert.ok(res.every(r => !r.passed && r.checks.length && r.checks.every(c => typeof c.ok === 'boolean')), 'nothing passes on empty records');
 });
 
-test('CTFL needs two counting days AND every missed question corrected by a passed review', () => {
+test('the CTFL gate is the booking rule of the plan: two official sample sets at 30/40 or more', () => {
   const d = base();
+  const off = (id, set, day, score, o) => Object.assign({ id, mode: 'ctfl-official', officialSet: set, selfReported: true, independent: true, finalized: true,
+    score, max: 40, scorePct: score * 2.5, minutesUsed: 60, limitMin: 75, withinTime: true, fullLength: true, finishedAt: day + 'T12:00:00.000Z' }, o || {});
   d.exams = [mock('E1', '2026-12-10'), mock('E2', '2026-12-12')];
   let r = gate(G.evaluate(d), 'CTFL');
-  assert.equal(r.checks[0].ok, true, 'two counting days');
-  assert.equal(r.passed, false, 'q2 was missed in both and nothing was corrected');
-  assert.match(r.checks[1].detail, /q2/);
-  d.weaknesses = [{ id: 'W1', questionIds: ['q2'] }];
-  d.reviews = [{ id: 'R1', weaknessIds: ['W1'], status: 'Done (needs practice)', completedAt: '2026-12-13' }];
-  assert.equal(gate(G.evaluate(d), 'CTFL').passed, false, 'a failed review does not correct a concept');
-  d.reviews.push({ id: 'R2', weaknessIds: ['W1'], status: 'Done', completedAt: '2026-12-11' });
-  assert.equal(gate(G.evaluate(d), 'CTFL').passed, false, 'a review passed before the second mock does not cover it');
-  d.reviews.push({ id: 'R3', weaknessIds: ['W1'], status: 'Done', completedAt: '2026-12-13' });
-  assert.equal(gate(G.evaluate(d), 'CTFL').passed, true);
+  assert.equal(r.passed, false, 'SW Trainer mocks never pass the CTFL gate');
+  assert.deepEqual(r.checks.map(c => c.key), ['ctflOfficialSets']);
+  d.exams.push(off('O1', 'A', '2026-12-13', 30));
+  r = gate(G.evaluate(d), 'CTFL');
+  assert.equal(r.passed, false); assert.equal(r.checks[0].have, 1); assert.equal(r.checks[0].need, 2);
+  d.exams.push(off('O2', 'B', '2026-12-13', 34, { missesReviewed: false }));
+  r = gate(G.evaluate(d), 'CTFL');
+  assert.equal(r.passed, true, 'two sets on the same day, misses not yet reviewed: the booking rule is met');
+  assert.equal(r.checks[0].detail, 'A, B');
 });
 
-test('official samples count only with the learner statement about missed questions', () => {
+test('reviewing missed questions stays advice: missesCorrected still reports open misses', () => {
   const d = base();
-  const off = (id, set, day, reviewed) => ({ id, mode: 'ctfl-official', officialSet: set, selfReported: true, independent: true, finalized: true,
-    score: 37, max: 40, scorePct: 92.5, minutesUsed: 60, limitMin: 75, withinTime: true, fullLength: true, finishedAt: day + 'T12:00:00.000Z', missesReviewed: reviewed });
-  d.exams = [off('O1', 'A', '2026-12-10', true), off('O2', 'B', '2026-12-12', false)];
-  assert.equal(gate(G.evaluate(d), 'CTFL').passed, false);
-  d.exams[1].missesReviewed = true;
-  assert.equal(gate(G.evaluate(d), 'CTFL').passed, true);
+  const e = mock('E1', '2026-12-10');
+  assert.deepEqual(G.missesCorrected(e, d).open, ['q2']);
+  d.weaknesses = [{ id: 'W1', questionIds: ['q2'] }];
+  d.reviews = [{ id: 'R3', weaknessIds: ['W1'], status: 'Done', completedAt: '2026-12-13' }];
+  assert.equal(G.missesCorrected(e, d).ok, true);
 });
 
 test('interview gates need an independent, unseen result at the target plus real practice', () => {

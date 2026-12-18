@@ -71,8 +71,8 @@
     };
   }
 
-  /** The CTFL gate from js/core/gates.js — the same rule the dashboard uses (ASSESSMENT.md: two unseen full timed
-      results >= 90% on different days, and every missed concept corrected). */
+  /** The CTFL gate from js/core/gates.js — the same rule the dashboard uses: the plan's booking rule (ASSESSMENT.md, since
+      2026-12-18): two different official sample sets, first attempts, closed book, within time, 30/40 or more. */
   function ctflGatePassed(d) {
     return GATES.evaluate(Array.isArray(d) ? { exams: d } : d)[0].passed;
   }

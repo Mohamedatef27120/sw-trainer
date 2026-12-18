@@ -419,7 +419,7 @@ test('balancedPick spreads interview questions evenly over subjects and puts uns
 test('admission practice (IQ & English) is labelled general practice and kept out of daily questions', () => {
   ['aptitude', 'english'].forEach(sub => {
     const qs = content.questions.filter(q => q.subject === sub && q.type === 'mcq');
-    assert.equal(qs.length, 40, sub);
+    assert.ok(qs.length >= 40, sub + ': ' + qs.length);
     assert.ok(content.subjects.some(s => s.id === sub), sub + ' is a subject');
     qs.forEach(q => {
       assert.equal(q.type, 'mcq', q.id);
@@ -429,7 +429,7 @@ test('admission practice (IQ & English) is labelled general practice and kept ou
       assert.ok(q.promptAr && q.explainAr.startsWith('الإجابة ' + q.correct + '.'), q.id);
     });
     const letters = {}; qs.forEach(q => { letters[q.correct] = (letters[q.correct] || 0) + 1; });
-    Object.values(letters).forEach(n => assert.ok(n >= 9 && n <= 11, sub + ' letters ' + JSON.stringify(letters)));
+    Object.values(letters).forEach(n => assert.ok(n >= Math.floor(qs.length / 4) - 1 && n <= Math.ceil(qs.length / 4) + 1, sub + ' letters ' + JSON.stringify(letters)));
   });
   for (let day = 2; day <= 100; day++) {
     rules.pickOpeningQuestions(content, content.questions, day, 2, [], 2).forEach(id => {

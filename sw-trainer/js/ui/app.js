@@ -8,12 +8,12 @@
   var state = { view: null, params: [], storage: null, timerTick: null, targetNotifiedFor: null };
 
   var NAV = [
-    ['navLearn', [['today', '#/today'], ['dashboard', '#/dashboard'], ['continueTraining', '#/training'], ['curriculum', '#/curriculum'], ['library', '#/library']]],
+    ['navLearn', [['myPlan', '#/plan'], ['today', '#/today'], ['dashboard', '#/dashboard'], ['continueTraining', '#/training'], ['curriculum', '#/curriculum'], ['library', '#/library']]],
     ['navPractice', [['bank', '#/bank'], ['flashcards', '#/flashcards'], ['labs', '#/labs'], ['testcases', '#/testcases'], ['bugs', '#/bugs'], ['speaking', '#/speaking']]],
     ['navAssess', [['exams', '#/exams'], ['grade', '#/grade'], ['weaknesses', '#/weaknesses'], ['gates', '#/gates'], ['readiness', '#/readiness']]],
     ['navPlan', [['planner', '#/planner'], ['weekly', '#/weekly'], ['analytics', '#/analytics'], ['settings', '#/settings']]]
   ];
-  var ROUTES = { today: 'today', dashboard: 'dashboard', training: 'training', curriculum: 'curriculum', library: 'library', bank: 'bank', flashcards: 'flashcards',
+  var ROUTES = { plan: 'plan', today: 'today', dashboard: 'dashboard', training: 'training', curriculum: 'curriculum', library: 'library', bank: 'bank', flashcards: 'flashcards',
     labs: 'labs', testcases: 'testcases', bugs: 'bugs', exams: 'exams', weaknesses: 'weaknesses', planner: 'planner', analytics: 'analytics', settings: 'settings', readiness: 'readiness', grade: 'grade', speaking: 'speaking', issues: 'issues', gates: 'gates', weekly: 'weekly' };
 
   // ---------------------------------------------------------------- timer (persisted in localStorage for reload safety)

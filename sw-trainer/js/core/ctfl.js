@@ -15,8 +15,10 @@
     cells: { 1: { K1: 2, K2: 6 }, 2: { K1: 2, K2: 4 }, 3: { K1: 2, K2: 2 }, 4: { K2: 6, K3: 5 }, 5: { K1: 1, K2: 5, K3: 3 }, 6: { K1: 1, K2: 1 } },
     source: 'ISTQB CTFL v4.0 Exam Structure Tables v1.18 (checked 2026-12-17)'
   };
-  /** The learner's own gate (ASSESSMENT.md): 90% on two distinct unseen full timed mocks on different days. */
-  var GATE_PCT = 90;
+  /** The booking rule of the CTFL + ITI plan (2026-12-18, ASSESSMENT.md): two different official sample sets, first
+      attempts, closed book and within the time limit, each at 30/40 or more. SW Trainer mocks are practice only. */
+  var BOOK = { score: 30, sets: 2 };
+  var GATE_PCT = 75;
   var SAMPLE_SETS = ['A', 'B', 'C', 'D'];
   var CHAPTERS = [1, 2, 3, 4, 5, 6];
 
@@ -177,41 +179,35 @@
     return first;
   }
 
-  /** Why a record does or does not count toward the gate: '' when it counts, else an i18n key. */
+  /** Why a record does or does not count toward the booking rule: '' when it counts, else an i18n key. */
   function gateReason(e, first) {
     if (!e || !e.finalized) return 'gateWhyUnfinished';
-    if (e.mode !== 'ctfl' && e.mode !== 'ctfl-official') return 'gateWhyMode';
+    if (e.mode === 'ctfl') return 'gateWhyMock';
+    if (e.mode !== 'ctfl-official') return 'gateWhyMode';
     if (!e.independent) return 'gateWhyAssisted';
-    if (e.mode === 'ctfl') {
-      if (!e.fullLength) return 'gateWhyShort';
-      if (e.repeats && e.repeats.length) return 'gateWhyRepeats';
-      if (e.durationMin != null && e.durationMin > OFFICIAL.minutesNonNative) return 'gateWhyUntimed';
-    } else {
-      if (!e.withinTime) return 'gateWhyUntimed';
-      if ((first || firstOfficialIds([e]))[e.officialSet] !== e.id) return 'gateWhyRepeatSet';
-    }
-    if (!(e.scorePct >= GATE_PCT)) return 'gateWhyScore';
+    if (!e.withinTime) return 'gateWhyUntimed';
+    if ((first || firstOfficialIds([e]))[e.officialSet] !== e.id) return 'gateWhyRepeatSet';
+    if (!(e.score >= BOOK.score)) return 'gateWhyScore';
     return '';
   }
 
   /**
-   * CTFL gate: two qualifying results on different days. A result qualifies when it is independent,
-   * scores >= 90%, and is either a full unseen app mock within 75 minutes or the first recorded
-   * attempt of an official sample set, kept to its time limit.
+   * CTFL gate = the plan's booking rule: two different official sample sets whose first recorded attempt was closed
+   * book, within the time limit and 30/40 or more. Returns { passed, sets: [set letters that count], counted: [ids] }.
    */
   function gate(exams) {
     exams = exams || [];
-    var first = firstOfficialIds(exams), days = {}, counted = [];
+    var first = firstOfficialIds(exams), sets = [], counted = [];
     exams.forEach(function (e) {
       if (gateReason(e, first)) return;
-      counted.push(e.id); days[String(e.finishedAt || '').slice(0, 10)] = 1;
+      counted.push(e.id); if (sets.indexOf(e.officialSet) < 0) sets.push(e.officialSet);
     });
-    var list = Object.keys(days).sort();
-    return { passed: list.length >= 2, days: list, counted: counted };
+    sets.sort();
+    return { passed: sets.length >= BOOK.sets, sets: sets, counted: counted, need: BOOK.sets, score: BOOK.score };
   }
 
   return {
-    OFFICIAL: OFFICIAL, GATE_PCT: GATE_PCT, SAMPLE_SETS: SAMPLE_SETS, CHAPTERS: CHAPTERS,
+    OFFICIAL: OFFICIAL, GATE_PCT: GATE_PCT, BOOK: BOOK, SAMPLE_SETS: SAMPLE_SETS, CHAPTERS: CHAPTERS,
     chapterOf: chapterOf, kLevelOf: kLevelOf, kBreakdown: kBreakdown, quotas: quotas, pickMock: pickMock, freshMocksLeft: freshMocksLeft, isOfficialMix: isOfficialMix,
     chapterBreakdown: chapterBreakdown, officialRecord: officialRecord, firstOfficialIds: firstOfficialIds,
     gateReason: gateReason, gate: gate

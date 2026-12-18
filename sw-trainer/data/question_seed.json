@@ -1,5 +1,5 @@
 {
- "generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py + tools/seed_v5.py + tools/seed_v6.py + tools/seed_v7.py",
+ "generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py + tools/seed_v5.py + tools/seed_v6.py + tools/seed_v7.py + tools/seed_v8.py",
  "questions": [
   {
    "id": "CT-201",
@@ -27797,6 +27797,3692 @@
    "source": "Authored for SW Trainer — C11 / C++17 rules; topics follow ITI's pre-interview MaharaTech courses (outlines checked 2026-12-18). Not an ITI question.",
    "version": "seed-7",
    "chapter": "C++ · OOP concepts (MaharaTech OOP, CH01)"
+  },
+  {
+   "id": "DS-4601",
+   "subject": "dsa",
+   "topic": "Array vs linked list: reading by index",
+   "contentDay": 46,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "You need to read the element at index k many times. Why is an array faster than a singly linked list for this?",
+   "promptAr": "محتاج تقرا العنصر اللي في الـindex رقم k كذا مرة. ليه الـarray أسرع من الـsingly linked list في ده؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — Array elements sit next to each other in memory, so the address of element k is computed at once (base + k × size). A linked list only knows its head, so it follows k links to reach node k.",
+   "explainAr": "الإجابة B. عناصر الـarray جنب بعض في الميموري، فعنوان العنصر k بيتحسب على طول (البداية + k × الحجم). الـlinked list عارفة أول node بس، فلازم تمشي k خطوة عشان توصل للـnode رقم k.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "An array keeps its elements sorted, so it can use binary search to find index k."
+    },
+    {
+     "id": "B",
+     "text": "An array reaches any index directly in O(1); a list must walk k nodes, O(k)."
+    },
+    {
+     "id": "C",
+     "text": "A linked list copies all of its nodes every time one element is read from it."
+    },
+    {
+     "id": "D",
+     "text": "An array stores fewer bytes per element, and smaller data is always read faster."
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4602",
+   "subject": "dsa",
+   "topic": "Linked list: insert at the head",
+   "contentDay": 46,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What is the time complexity of inserting a new node at the head (front) of a singly linked list?",
+   "promptAr": "إيه الـtime complexity لإضافة node جديدة في أول (head) الـsingly linked list؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — Two pointer changes do it: new->next = head; head = new. No other node is touched, whatever the list length.",
+   "explainAr": "الإجابة A. كفاية تغيّر pointerين: new->next = head وبعدين head = new. مفيش أي node تانية بتتلمس، مهما كان طول الـlist.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "O(1): link the new node to the old head, then make it the head."
+    },
+    {
+     "id": "B",
+     "text": "O(n): every node must move one place to make room at the front."
+    },
+    {
+     "id": "C",
+     "text": "O(log n): the list is split in half until the front is reached."
+    },
+    {
+     "id": "D",
+     "text": "O(n²): each node is compared with every other node first."
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4603",
+   "subject": "dsa",
+   "topic": "Stack trace (LIFO)",
+   "contentDay": 46,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Starting with an empty stack: push(1), push(2), push(3), pop(), push(4), pop(). Which value is on top now?",
+   "promptAr": "ابدأ بـstack فاضي: push(1)، push(2)، push(3)، pop()، push(4)، pop(). إيه القيمة اللي فوق دلوقتي؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — LIFO: after 1, 2, 3 the first pop removes 3; push(4) puts 4 on top; the second pop removes 4, leaving [1, 2] with 2 on top.",
+   "explainAr": "الإجابة D. الـstack بيشيل آخر حاجة دخلت (LIFO): بعد 1 و2 و3 أول pop بيشيل 3، وpush(4) بيحط 4 فوق، وتاني pop بيشيل 4، فيفضل [1، 2] واللي فوق 2.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "3"
+    },
+    {
+     "id": "B",
+     "text": "4"
+    },
+    {
+     "id": "C",
+     "text": "1"
+    },
+    {
+     "id": "D",
+     "text": "2"
+    }
+   ],
+   "correct": "D",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4604",
+   "subject": "dsa",
+   "topic": "Queue trace (FIFO)",
+   "contentDay": 46,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Starting with an empty queue: enqueue(5), enqueue(8), enqueue(2), dequeue(), enqueue(7), dequeue(). Which value is at the front now?",
+   "promptAr": "ابدأ بـqueue فاضية: enqueue(5)، enqueue(8)، enqueue(2)، dequeue()، enqueue(7)، dequeue(). إيه القيمة اللي في الأول دلوقتي؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — FIFO: the first dequeue removes 5, enqueue(7) adds 7 at the back, the second dequeue removes 8, leaving [2, 7] with 2 at the front.",
+   "explainAr": "الإجابة B. الـqueue بتشيل أول حاجة دخلت (FIFO): أول dequeue بيشيل 5، وenqueue(7) بيحط 7 في الآخر، وتاني dequeue بيشيل 8، فيفضل [2، 7] واللي في الأول 2.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "8"
+    },
+    {
+     "id": "B",
+     "text": "2"
+    },
+    {
+     "id": "C",
+     "text": "7"
+    },
+    {
+     "id": "D",
+     "text": "5"
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4605",
+   "subject": "dsa",
+   "topic": "Choosing a stack: undo",
+   "contentDay": 46,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "An editor's Undo must cancel the most recent change first. Which data structure fits best?",
+   "promptAr": "زرار Undo في الـeditor لازم يلغي آخر تعديل الأول. أنهي data structure أنسب؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — Undo reverses changes newest first, which is exactly last-in, first-out. The browser Back button and the function call stack work the same way.",
+   "explainAr": "الإجابة B. الـUndo بيرجع التعديلات من الأحدث للأقدم، وده بالظبط LIFO. زرار Back في المتصفح والـcall stack بيشتغلوا بنفس الطريقة.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "A queue: the first change saved is the first one undone (FIFO)."
+    },
+    {
+     "id": "B",
+     "text": "A stack: the last change pushed is the first one popped (LIFO)."
+    },
+    {
+     "id": "C",
+     "text": "A hash table: each change is found by its key in O(1) time."
+    },
+    {
+     "id": "D",
+     "text": "A sorted array: the changes are kept in order by their size."
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4606",
+   "subject": "dsa",
+   "topic": "Choosing a queue: BFS",
+   "contentDay": 46,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "Breadth-first search (BFS) visits a graph level by level. Which structure holds the nodes waiting to be visited?",
+   "promptAr": "الـBreadth-first search (BFS) بيزور الـgraph مستوى مستوى. أنهي structure بيشيل الـnodes اللي مستنية دورها؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — BFS adds each newly found neighbour at the back of a queue and always visits the front, so all nodes at distance 1 come before distance 2. Depth-first search (DFS) uses a stack or recursion instead.",
+   "explainAr": "الإجابة A. الـBFS بيحط كل جار جديد في آخر الـqueue وبيزور اللي في الأول، فكل الـnodes اللي على بعد 1 بتيجي قبل اللي على بعد 2. أما الـDFS فبيستخدم stack أو recursion.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "A queue, so nodes are visited in the order they were discovered."
+    },
+    {
+     "id": "B",
+     "text": "A stack, so the most recently discovered node is visited first."
+    },
+    {
+     "id": "C",
+     "text": "A heap, so the node with the smallest value is always visited first."
+    },
+    {
+     "id": "D",
+     "text": "An array sorted by node name and searched with binary search."
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4701",
+   "subject": "dsa",
+   "topic": "Binary search: requirement and cost",
+   "contentDay": 47,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Binary search on an array of n elements: what does it need, and how many comparisons does it make in the worst case?",
+   "promptAr": "الـbinary search على array فيها n عنصر: محتاج إيه، وبيعمل كام مقارنة في أسوأ حالة؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — Binary search only works on sorted data: it compares the middle element and throws away the half that cannot hold the value. Halving n repeatedly reaches one element after about log₂ n steps (1,000,000 elements → about 20). A linked list cannot jump to its middle in O(1).",
+   "explainAr": "الإجابة B. الـbinary search بيشتغل على بيانات مترتبة بس: بيقارن بالعنصر اللي في النص وبيرمي النص اللي مستحيل يكون فيه الرقم. لما تقسم n على 2 كذا مرة بتوصل لعنصر واحد بعد حوالي log₂ n خطوة (مليون عنصر = حوالي 20 خطوة). والـlinked list مش بتقدر تروح للنص في O(1).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "Any array; about n / 2 comparisons, because it starts searching from the middle."
+    },
+    {
+     "id": "B",
+     "text": "A sorted array; about log₂ n comparisons, because each step halves the range."
+    },
+    {
+     "id": "C",
+     "text": "A sorted array; about n comparisons, because it may check every element once."
+    },
+    {
+     "id": "D",
+     "text": "A linked list; about log₂ n comparisons, by jumping to the middle node directly."
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4702",
+   "subject": "dsa",
+   "topic": "Binary search trace",
+   "contentDay": 47,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "Binary search for 42 in [3, 8, 15, 21, 34, 42, 57], with mid = (low + high) / 2 rounded down. Which elements are compared with 42, in order?",
+   "promptAr": "بتدور على 42 بالـbinary search في [3، 8، 15، 21، 34، 42، 57]، والـmid = (low + high) / 2 مقرّب لتحت. أنهي عناصر بتتقارن بـ42، بالترتيب؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — low = 0, high = 6, mid = 3 → 21 < 42, so low = 4. mid = (4 + 6) / 2 = 5 → 42, found after two comparisons.",
+   "explainAr": "الإجابة D. low = 0 وhigh = 6، فالـmid = 3 ← 21 أصغر من 42، فـlow = 4. بعدين mid = (4 + 6) / 2 = 5 ← 42، لقيناه بعد مقارنتين.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "21, 34, then 42"
+    },
+    {
+     "id": "B",
+     "text": "34, then 42"
+    },
+    {
+     "id": "C",
+     "text": "15, 21, then 42"
+    },
+    {
+     "id": "D",
+     "text": "21, then 42"
+    }
+   ],
+   "correct": "D",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4703",
+   "subject": "dsa",
+   "topic": "Linear search: worst case",
+   "contentDay": 47,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What is the worst-case time of linear search in an unsorted array of n elements, and when does it happen?",
+   "promptAr": "إيه أسوأ وقت للـlinear search في array مش مترتبة فيها n عنصر، وبيحصل إمتى؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — Linear search checks elements one by one. If the value is at the end or absent, all n are checked: O(n). The first position is the best case, O(1).",
+   "explainAr": "الإجابة C. الـlinear search بيبص على العناصر واحد واحد. لو الرقم في الآخر أو مش موجود، بيبص على الـn كلهم: O(n). ولو في أول مكان دي أحسن حالة: O(1).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "O(1): when the value is in the first position of the array."
+    },
+    {
+     "id": "B",
+     "text": "O(log n): when the array has to be split in half at every step."
+    },
+    {
+     "id": "C",
+     "text": "O(n): the value is last or missing, so every element is checked."
+    },
+    {
+     "id": "D",
+     "text": "O(n²): when every element is compared with every other element."
+    }
+   ],
+   "correct": "C",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4801",
+   "subject": "dsa",
+   "topic": "Bubble sort: one pass",
+   "contentDay": 48,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "Bubble sort (ascending) compares neighbours from left to right and swaps them when the left one is bigger. What is the array after the first full pass over [5, 1, 4, 2, 8]?",
+   "promptAr": "الـbubble sort (تصاعدي) بيقارن كل عنصرين جنب بعض من الشمال لليمين، وبيبدّلهم لو اللي على الشمال أكبر. الـarray بتبقى إيه بعد أول لفة كاملة على [5، 1، 4، 2، 8]؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — (5,1) swap → [1,5,4,2,8]; (5,4) swap → [1,4,5,2,8]; (5,2) swap → [1,4,2,5,8]; (5,8) no swap. One pass moves the largest value to the end; the array is not sorted yet.",
+   "explainAr": "الإجابة B. (5،1) تبديل ← [1،5،4،2،8]، و(5،4) تبديل ← [1،4،5،2،8]، و(5،2) تبديل ← [1،4،2،5،8]، و(5،8) من غير تبديل. اللفة الواحدة بتودّي أكبر رقم للآخر، لكن الـarray لسه مش مترتبة.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "[1, 2, 4, 5, 8]"
+    },
+    {
+     "id": "B",
+     "text": "[1, 4, 2, 5, 8]"
+    },
+    {
+     "id": "C",
+     "text": "[1, 5, 4, 2, 8]"
+    },
+    {
+     "id": "D",
+     "text": "[1, 4, 5, 2, 8]"
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4802",
+   "subject": "dsa",
+   "topic": "Bubble sort: best and worst case",
+   "contentDay": 48,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "Bubble sort with a 'swapped' flag stops when a pass makes no swap. What are its worst-case and best-case times?",
+   "promptAr": "الـbubble sort اللي فيه flag اسمه swapped بيقف لما لفة متعملش ولا تبديل. إيه وقته في أسوأ حالة وأحسن حالة؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — Reversed input needs about n passes of up to n comparisons: O(n²). On sorted input the first pass makes no swap, the flag stays false, and it stops after n − 1 comparisons: O(n).",
+   "explainAr": "الإجابة C. الـinput المعكوس محتاج حوالي n لفة في كل واحدة لحد n مقارنة: O(n²). ولو الـinput مترتب، أول لفة متعملش تبديل، فالـflag يفضل false ويقف بعد n − 1 مقارنة: O(n).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "Worst O(n log n) on random input; best O(log n) on input already sorted."
+    },
+    {
+     "id": "B",
+     "text": "Worst O(n²) on any input; best O(n²) too, because every pass is always done."
+    },
+    {
+     "id": "C",
+     "text": "Worst O(n²) on reversed input; best O(n) on input that is already sorted."
+    },
+    {
+     "id": "D",
+     "text": "Worst O(n) on reversed input; best O(1) when the first two are in order."
+    }
+   ],
+   "correct": "C",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4803",
+   "subject": "dsa",
+   "topic": "Selection sort",
+   "contentDay": 48,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "Selection sort finds the smallest remaining element and swaps it into place. For n elements, how many swaps does it make at most, and what is its time complexity?",
+   "promptAr": "الـselection sort بيدوّر على أصغر عنصر فاضل وبيبدّله في مكانه. لـn عنصر، بيعمل كام swap بالكتير، وإيه الـtime complexity بتاعه؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — Each of the n − 1 passes ends with at most one swap. Finding the minimum still scans the whole unsorted part every pass, so comparisons are about n²/2 even on sorted input: O(n²).",
+   "explainAr": "الإجابة D. كل لفة من الـn − 1 بتخلص بـswap واحد بالكتير. لكن الدور على أصغر عنصر بيلف على كل الجزء اللي مش مترتب في كل لفة، فالمقارنات حوالي n²/2 حتى لو الـinput مترتب: O(n²).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "At most n² swaps; O(n log n) time in the average case."
+    },
+    {
+     "id": "B",
+     "text": "At most log n swaps; O(n) time when the input is sorted."
+    },
+    {
+     "id": "C",
+     "text": "Exactly one swap per comparison; O(n²) only when reversed."
+    },
+    {
+     "id": "D",
+     "text": "At most n − 1 swaps; about n²/2 comparisons, so O(n²) always."
+    }
+   ],
+   "correct": "D",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4804",
+   "subject": "dsa",
+   "topic": "Insertion sort: best case",
+   "contentDay": 48,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "Which input gives insertion sort its best case, and what is that time?",
+   "promptAr": "أنهي input بيدي الـinsertion sort أحسن حالة، ووقتها كام؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — Insertion sort compares each new element with the one before it. If the array is already sorted, that single comparison says 'stay', so the work is n − 1 comparisons: O(n). Reversed input is its worst case, O(n²).",
+   "explainAr": "الإجابة C. الـinsertion sort بيقارن كل عنصر جديد باللي قبله. لو الـarray مترتبة أصلًا، المقارنة الواحدة بتقول «خليك مكانك»، فالشغل كله n − 1 مقارنة: O(n). والـinput المعكوس هو أسوأ حالة: O(n²).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "An array sorted in reverse: O(n), since every element moves once."
+    },
+    {
+     "id": "B",
+     "text": "An array whose values are all zero: O(1), since nothing is compared."
+    },
+    {
+     "id": "C",
+     "text": "An array that is already sorted: O(n), one comparison per element."
+    },
+    {
+     "id": "D",
+     "text": "A random array: O(n log n), because it splits the array in halves."
+    }
+   ],
+   "correct": "C",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4805",
+   "subject": "dsa",
+   "topic": "Merge sort",
+   "contentDay": 48,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "What are merge sort's time complexity and extra memory for n elements?",
+   "promptAr": "إيه الـtime complexity والميموري الزيادة بتوع الـmerge sort لـn عنصر؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — Merge sort always splits in half (log n levels) and merges each level in O(n): O(n log n) whatever the input. The usual array version merges into a temporary array of size n.",
+   "explainAr": "الإجابة A. الـmerge sort دايمًا بيقسم نصين (log n مستوى) وبيدمج كل مستوى في O(n)، فالنتيجة O(n log n) مهما كان الـinput. والنسخة المعتادة على array بتدمج في array مؤقتة حجمها n.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "O(n log n) in every case, with O(n) extra memory for merging."
+    },
+    {
+     "id": "B",
+     "text": "O(n²) in the worst case, with no extra memory at all."
+    },
+    {
+     "id": "C",
+     "text": "O(n log n) on average, but O(n²) when the input is sorted."
+    },
+    {
+     "id": "D",
+     "text": "O(n) in every case, with O(log n) extra memory used for merging."
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4806",
+   "subject": "dsa",
+   "topic": "Quick sort: worst case",
+   "contentDay": 48,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "A quick sort always takes the first element as the pivot. Which input makes it slowest, and how slow?",
+   "promptAr": "quick sort بياخد دايمًا أول عنصر كـpivot. أنهي input بيخليه أبطأ حاجة، وبيبقى بطيء قد إيه؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — With the first element as pivot, a sorted array puts every other element on one side, so each step removes only the pivot: n levels of up to n work, O(n²). Its average case is O(n log n).",
+   "explainAr": "الإجابة C. لما الـpivot يبقى أول عنصر، الـarray المترتبة بتحط كل العناصر التانية في ناحية واحدة، فكل خطوة بتشيل الـpivot بس: n مستوى وفي كل واحد لحد n شغل، يعني O(n²). والمتوسط بتاعه O(n log n).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "A random array: the pivot usually lands near the middle, O(n log n)."
+    },
+    {
+     "id": "B",
+     "text": "An array of distinct values: every split is even, so it is O(n)."
+    },
+    {
+     "id": "C",
+     "text": "An already sorted array: one side is empty every time, O(n²)."
+    },
+    {
+     "id": "D",
+     "text": "A reversed array: the recursion stops at once, so it is O(log n)."
+    }
+   ],
+   "correct": "C",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4807",
+   "subject": "dsa",
+   "topic": "Stable sorting",
+   "contentDay": 48,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "A sort is stable when equal keys keep their original order. Which of these sorts is stable in its usual form?",
+   "promptAr": "الـsort يبقى stable لو العناصر اللي ليها نفس القيمة فضلت بنفس ترتيبها الأصلي. أنهي واحد من دول stable في شكله المعتاد؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — Merge sort keeps equal keys in order when the merge takes from the left half on ties. Selection sort, the usual quick sort and heap sort can swap equal keys past each other. (Bubble and insertion sort are stable too.)",
+   "explainAr": "الإجابة B. الـmerge sort بيحافظ على ترتيب العناصر المتساوية لأن الدمج بياخد من النص الشمال لما يتساووا. أما الـselection sort والـquick sort المعتاد والـheap sort ممكن يبدّلوا عناصر متساوية. (والـbubble والـinsertion sort كمان stable.)",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "Selection sort"
+    },
+    {
+     "id": "B",
+     "text": "Merge sort"
+    },
+    {
+     "id": "C",
+     "text": "Quick sort"
+    },
+    {
+     "id": "D",
+     "text": "Heap sort"
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4901",
+   "subject": "dsa",
+   "topic": "Hash table and collisions",
+   "contentDay": 49,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "Looking up a key in a hash table with a good hash function and few collisions takes how long on average, and what is a collision?",
+   "promptAr": "الدور على key في hash table فيها hash function كويسة وcollisions قليلة بياخد قد إيه في المتوسط، ويعني إيه collision؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — The hash function turns the key into a bucket index, so a lookup goes straight to one bucket. Two different keys with the same index collide; chaining (a list per bucket) or open addressing handles it. Many collisions push the worst case to O(n).",
+   "explainAr": "الإجابة D. الـhash function بتحوّل الـkey لرقم bucket، فالدور بيروح على bucket واحدة على طول. لو keyين مختلفين طلعوا على نفس الـbucket ده collision، وبيتحل بـchaining (list في كل bucket) أو open addressing. ولو الـcollisions كترت، أسوأ حالة توصل O(n).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "O(log n) on average; a collision is the same key being inserted a second time."
+    },
+    {
+     "id": "B",
+     "text": "O(n) on average; a collision is a key whose value is null or empty."
+    },
+    {
+     "id": "C",
+     "text": "O(1) on average; a collision is the table running out of free memory."
+    },
+    {
+     "id": "D",
+     "text": "O(1) on average; a collision is two different keys landing in the same bucket."
+    }
+   ],
+   "correct": "D",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4902",
+   "subject": "dsa",
+   "topic": "BST: in-order traversal",
+   "contentDay": 49,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Which traversal of a binary search tree (BST) visits the keys in ascending order?",
+   "promptAr": "أنهي traversal للـbinary search tree (BST) بيزور الـkeys بالترتيب التصاعدي؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — In a BST everything in the left subtree is smaller than the node and everything in the right subtree is larger, so left–node–right prints the keys in sorted order.",
+   "explainAr": "الإجابة A. في الـBST كل اللي في الـleft subtree أصغر من الـnode، وكل اللي في الـright subtree أكبر، فترتيب شمال ثم الـnode ثم يمين بيطلع الـkeys مترتبة.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "In-order: left subtree, node, right subtree"
+    },
+    {
+     "id": "B",
+     "text": "Pre-order: node, left subtree, right subtree"
+    },
+    {
+     "id": "C",
+     "text": "Post-order: left subtree, right subtree, node"
+    },
+    {
+     "id": "D",
+     "text": "Level-order: top level first, then the next"
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4903",
+   "subject": "dsa",
+   "topic": "BST: the unbalanced case",
+   "contentDay": 49,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "Keys 1, 2, 3, 4, 5 are inserted in this order into an empty BST without balancing. What is the cost of searching it, and why?",
+   "promptAr": "دخلنا الـkeys 1، 2، 3، 4، 5 بالترتيب ده في BST فاضي من غير balancing. الدور فيها بياخد قد إيه، وليه؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — Each new key is larger than all before it, so it becomes the right child of the last node: the tree is a linked chain of height n. Balanced trees (AVL, red-black) keep the height near log n.",
+   "explainAr": "الإجابة D. كل key جديد أكبر من كل اللي قبله، فبيبقى right child لآخر node، فالشجرة تبقى سلسلة طولها n. الأشجار الـbalanced (زي AVL وred-black) بتخلي الارتفاع قريب من log n.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "O(log n): a BST stays balanced whatever the insertion order."
+    },
+    {
+     "id": "B",
+     "text": "O(1): the root holds the middle key, so one step is enough."
+    },
+    {
+     "id": "C",
+     "text": "O(n log n): each search sorts the keys again before it starts."
+    },
+    {
+     "id": "D",
+     "text": "O(n): every key goes to the right, so the tree becomes a chain."
+    }
+   ],
+   "correct": "D",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4904",
+   "subject": "dsa",
+   "topic": "Tree traversal trace (pre-order)",
+   "contentDay": 49,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "A BST has root 8. Its left child is 3 (with children 1 and 6) and its right child is 10 (with a right child 14). What is the pre-order traversal?",
+   "promptAr": "BST الـroot بتاعها 8. الـleft child هو 3 (وولاده 1 و6)، والـright child هو 10 (وليه right child هو 14). إيه الـpre-order traversal؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — Pre-order is node, then left subtree, then right subtree: 8, then 3 with 1 and 6, then 10 with 14. (1, 3, 6, 8, 10, 14 is in-order; 1, 6, 3, 14, 10, 8 is post-order; 8, 3, 10, 1, 6, 14 is level-order.)",
+   "explainAr": "الإجابة A. الـpre-order يعني الـnode الأول، وبعدين الـleft subtree، وبعدين الـright subtree: 8، وبعدين 3 مع 1 و6، وبعدين 10 مع 14. (والـin-order هو 1، 3، 6، 8، 10، 14، والـpost-order هو 1، 6، 3، 14، 10، 8، والـlevel-order هو 8، 3، 10، 1، 6، 14.)",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "8, 3, 1, 6, 10, 14"
+    },
+    {
+     "id": "B",
+     "text": "1, 3, 6, 8, 10, 14"
+    },
+    {
+     "id": "C",
+     "text": "1, 6, 3, 14, 10, 8"
+    },
+    {
+     "id": "D",
+     "text": "8, 3, 10, 1, 6, 14"
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4905",
+   "subject": "dsa",
+   "topic": "Big O: nested loops",
+   "contentDay": 49,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What is the time complexity of this code?\n```c\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++)\n        count++;\n```",
+   "promptAr": "إيه الـtime complexity بتاع الكود اللي فوق؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — The inner loop runs n times for each of the n outer iterations: n × n = n² increments.",
+   "explainAr": "الإجابة C. الـloop الداخلية بتلف n مرة لكل لفة من الـn لفة بتوع الـloop الخارجية: n × n = n² مرة.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "O(n)"
+    },
+    {
+     "id": "B",
+     "text": "O(2n)"
+    },
+    {
+     "id": "C",
+     "text": "O(n²)"
+    },
+    {
+     "id": "D",
+     "text": "O(n log n)"
+    }
+   ],
+   "correct": "C",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4906",
+   "subject": "dsa",
+   "topic": "Big O: a doubling loop",
+   "contentDay": 49,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "What is the time complexity of this loop?\n```c\nfor (int i = 1; i < n; i *= 2)\n    count++;\n```",
+   "promptAr": "إيه الـtime complexity بتاع الـloop اللي فوق؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — i takes the values 1, 2, 4, 8, … and doubles each time, so it passes n after about log₂ n iterations.",
+   "explainAr": "الإجابة B. الـi بتاخد القيم 1، 2، 4، 8، … وبتتضاعف كل مرة، فبتعدّي n بعد حوالي log₂ n لفة.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "O(n)"
+    },
+    {
+     "id": "B",
+     "text": "O(log n)"
+    },
+    {
+     "id": "C",
+     "text": "O(n / 2)"
+    },
+    {
+     "id": "D",
+     "text": "O(n²)"
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4907",
+   "subject": "dsa",
+   "topic": "Big O: keeping the biggest term",
+   "contentDay": 49,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "An algorithm takes 3n² + 5n + 7 steps for input size n. What is its Big O?",
+   "promptAr": "algorithm بياخد 3n² + 5n + 7 خطوة لـinput حجمه n. الـBig O بتاعه إيه؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — Big O keeps the fastest-growing term and drops constant factors: for large n, 3n² dominates 5n + 7, and the 3 is dropped.",
+   "explainAr": "الإجابة C. الـBig O بيسيب أسرع حد بيكبر وبيشيل المعاملات الثابتة: لما n تكبر، 3n² بيغلب 5n + 7، والـ3 بتتشال.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "O(3n²)"
+    },
+    {
+     "id": "B",
+     "text": "O(n² + n)"
+    },
+    {
+     "id": "C",
+     "text": "O(n²)"
+    },
+    {
+     "id": "D",
+     "text": "O(n³)"
+    }
+   ],
+   "correct": "C",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-5001",
+   "subject": "dsa",
+   "topic": "Recursion without a base case",
+   "contentDay": 50,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "A recursive function has no base case. What happens when it runs?",
+   "promptAr": "recursive function ملهاش base case. إيه اللي بيحصل لما تشتغل؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — Every call takes a new stack frame. With nothing to stop the calls, frames pile up until the stack is full: a stack overflow (a crash, or StackOverflowError in Java).",
+   "explainAr": "الإجابة C. كل call بتاخد stack frame جديد. ولو مفيش حاجة توقف الـcalls، الـframes بتتراكم لحد ما الـstack يتملي: stack overflow (البرنامج يقع، أو StackOverflowError في Java).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "The compiler adds a base case automatically, so it returns 0 after one call."
+    },
+    {
+     "id": "B",
+     "text": "It runs once and then stops, because a function cannot call itself twice."
+    },
+    {
+     "id": "C",
+     "text": "It keeps calling itself until the call stack overflows and the program crashes."
+    },
+    {
+     "id": "D",
+     "text": "It loops forever without using any extra memory, exactly like an empty while loop."
+    }
+   ],
+   "correct": "C",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-5002",
+   "subject": "dsa",
+   "topic": "Priority queue and heap",
+   "contentDay": 50,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "A priority queue must always give back the smallest value next. Which structure is the usual choice, and how fast is an insert?",
+   "promptAr": "priority queue لازم دايمًا ترجّع أصغر قيمة الأول. إيه الـstructure المعتاد، والإضافة بتاخد قد إيه؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — A binary min-heap keeps the smallest value at the root. An insert goes to the end and swaps upward at most the tree height, log n levels; removing the minimum is also O(log n).",
+   "explainAr": "الإجابة A. الـbinary min-heap بيخلي أصغر قيمة في الـroot. الإضافة بتروح في الآخر وبتطلع لفوق بالتبديل بالكتير قد ارتفاع الشجرة، يعني log n مستوى، وشيل أصغر قيمة كمان O(log n).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "A binary heap; insert is O(log n) because the new value sifts up one level at a time."
+    },
+    {
+     "id": "B",
+     "text": "A sorted linked list; insert is O(1) because the new value always goes at the head."
+    },
+    {
+     "id": "C",
+     "text": "A stack; insert is O(1) and the smallest value is always the last one pushed."
+    },
+    {
+     "id": "D",
+     "text": "An unsorted array; insert is O(log n) because the array is split in halves."
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-5003",
+   "subject": "dsa",
+   "topic": "Doubly linked list: deleting a node",
+   "contentDay": 50,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "You have a pointer to a node in the middle of a list and want to delete that node. Why is a doubly linked list easier here than a singly linked list?",
+   "promptAr": "معاك pointer على node في نص الـlist وعايز تمسحها. ليه الـdoubly linked list أسهل هنا من الـsingly linked list؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — To unlink a node you must change its predecessor's next pointer. A doubly linked node has prev, so prev->next = node->next and next->prev = node->prev take O(1); a singly linked list must walk from the head to find the predecessor, O(n).",
+   "explainAr": "الإجابة A. عشان تفصل node لازم تغيّر الـnext بتاع اللي قبلها. الـnode في الـdoubly linked list فيها prev، فـprev->next = node->next وnext->prev = node->prev بياخدوا O(1)، أما الـsingly linked list فلازم تمشي من الأول عشان تلاقي اللي قبلها: O(n).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "Each node knows its previous node, so the links around it are fixed in O(1)."
+    },
+    {
+     "id": "B",
+     "text": "A doubly linked list stores its nodes in one array, so a delete is just a shift."
+    },
+    {
+     "id": "C",
+     "text": "A doubly linked list is always sorted, so the node is found by binary search."
+    },
+    {
+     "id": "D",
+     "text": "A singly linked list cannot delete nodes at all once they have been inserted."
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-5004",
+   "subject": "dsa",
+   "topic": "Array: inserting at the front",
+   "contentDay": 50,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Inserting a value at position 0 of an array that already holds n values (with free space at the end) takes how long, and why?",
+   "promptAr": "إضافة قيمة في المكان 0 في array فيها n قيمة (وفيه مكان فاضي في الآخر) بتاخد قد إيه، وليه؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — Array elements must stay next to each other, so making room at index 0 moves all n values one place to the right before writing the new one.",
+   "explainAr": "الإجابة D. عناصر الـarray لازم تفضل جنب بعض، فعشان تفضّي المكان 0 لازم تحرّك الـn قيمة كلهم خطوة لليمين قبل ما تكتب الجديدة.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "O(1): arrays support inserting anywhere without moving any values."
+    },
+    {
+     "id": "B",
+     "text": "O(log n): half of the values move, then half of the rest, and so on."
+    },
+    {
+     "id": "C",
+     "text": "O(n²): each value is compared with all the others before moving."
+    },
+    {
+     "id": "D",
+     "text": "O(n): every existing value must shift one place to the right first."
+    }
+   ],
+   "correct": "D",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-5005",
+   "subject": "dsa",
+   "topic": "Space complexity of a matrix",
+   "contentDay": 50,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "A program stores an n × n matrix of integers. How does its memory grow with n?",
+   "promptAr": "برنامج بيخزن matrix أرقام حجمها n × n. الميموري بتاعه بتكبر إزاي مع n؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — Space complexity counts the memory the data needs: n rows of n integers is n² values, so doubling n multiplies the memory by four.",
+   "explainAr": "الإجابة D. الـspace complexity بتعدّ الميموري اللي البيانات محتاجاها: n صف في كل واحد n رقم يعني n² قيمة، فلو n اتضاعفت الميموري تتضرب في 4.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "O(n): it holds one row at a time"
+    },
+    {
+     "id": "B",
+     "text": "O(log n): rows are compressed"
+    },
+    {
+     "id": "C",
+     "text": "O(1): integers have a fixed size"
+    },
+    {
+     "id": "D",
+     "text": "O(n²): it holds n × n integer values"
+    }
+   ],
+   "correct": "D",
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4610",
+   "subject": "dsa",
+   "topic": "Stack vs queue",
+   "contentDay": 46,
+   "type": "written",
+   "difficulty": "Beginner",
+   "promptEn": "Explain the difference between a stack and a queue: their order, their main operations and costs, and one real example of each.",
+   "promptAr": "اشرح الفرق بين الـstack والـqueue: الترتيب، والعمليات الأساسية وتكلفتها، ومثال حقيقي لكل واحد.",
+   "hint": "فكّر في كوم أطباق وطابور فرن: مين بيطلع الأول في كل واحد؟",
+   "keyPoints": [
+    {
+     "en": "Stack = LIFO",
+     "ar": "الـstack = LIFO",
+     "kw": [
+      "LIFO",
+      "last in",
+      "آخر"
+     ]
+    },
+    {
+     "en": "Queue = FIFO",
+     "ar": "الـqueue = FIFO",
+     "kw": [
+      "FIFO",
+      "first in",
+      "أول"
+     ]
+    },
+    {
+     "en": "push/pop vs enqueue/dequeue",
+     "ar": "push/pop وenqueue/dequeue",
+     "kw": [
+      "push",
+      "pop",
+      "enqueue",
+      "dequeue"
+     ]
+    },
+    {
+     "en": "Operations are O(1)",
+     "ar": "العمليات O(1)",
+     "kw": [
+      "O(1)"
+     ]
+    },
+    {
+     "en": "A real example of each",
+     "ar": "مثال لكل واحد",
+     "kw": [
+      "undo",
+      "back",
+      "printer",
+      "line",
+      "طابور",
+      "BFS"
+     ]
+    }
+   ],
+   "modelEn": "A stack is last-in, first-out (LIFO): push adds on top, pop removes the top, peek reads it; each is O(1). Examples: Undo, the browser Back button, the function call stack.\n\nA queue is first-in, first-out (FIFO): enqueue adds at the back, dequeue removes from the front; each is O(1) with a linked list or a circular array. Examples: a printer queue, customers in line, breadth-first search.",
+   "explainAr": "الـstack بيمشي بـLIFO: آخر حاجة تدخل هي أول حاجة تطلع. push بيحط فوق، وpop بيشيل اللي فوق، وpeek بيقرا اللي فوق، وكلهم O(1). أمثلة: الـUndo، وزرار Back، والـcall stack.\n\nالـqueue بتمشي بـFIFO: أول حاجة تدخل هي أول حاجة تطلع. enqueue بيحط في الآخر، وdequeue بيشيل من الأول، وكلهم O(1) لو اتعملت بـlinked list أو circular array. أمثلة: طابور الطباعة، وطابور الناس، والـBFS.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4710",
+   "subject": "dsa",
+   "topic": "Explain and write binary search",
+   "contentDay": 47,
+   "type": "written",
+   "difficulty": "Intermediate",
+   "promptEn": "Explain how binary search works and why it is O(log n). Then write it in C: return the index of x in a sorted int array, or -1.",
+   "promptAr": "اشرح الـbinary search بيشتغل إزاي، وليه هو O(log n). وبعدين اكتبه بـC: يرجّع الـindex بتاع x في array أرقام مترتبة، أو -1 لو مش موجود.",
+   "hint": "ابدأ بـlow = 0 وhigh = n - 1، وفكّر: لو a[mid] أصغر من x، النص الشمال لسه ممكن يكون فيه x؟",
+   "keyPoints": [
+    {
+     "en": "Needs a sorted array",
+     "ar": "محتاج array مترتبة",
+     "kw": [
+      "sorted",
+      "مترتب"
+     ]
+    },
+    {
+     "en": "low, high and mid",
+     "ar": "low وhigh وmid",
+     "kw": [
+      "low",
+      "high",
+      "mid"
+     ]
+    },
+    {
+     "en": "Discard half each step",
+     "ar": "يرمي النص كل خطوة",
+     "kw": [
+      "half",
+      "نص"
+     ]
+    },
+    {
+     "en": "O(log n)",
+     "ar": "O(log n)",
+     "kw": [
+      "log"
+     ]
+    },
+    {
+     "en": "Loop while low <= high, return -1 when absent",
+     "ar": "يلف طول ما low <= high ويرجّع -1",
+     "kw": [
+      "<=",
+      "-1"
+     ]
+    }
+   ],
+   "modelEn": "Binary search needs a sorted array. Keep low and high; take mid = low + (high - low) / 2; if a[mid] equals x, return mid; if a[mid] < x the value can only be on the right, so low = mid + 1; otherwise high = mid - 1. Stop when low > high and return -1. Each step halves the range, so at most about log₂ n steps.\n\n```c\nint binary_search(const int a[], int n, int x) {\n    int low = 0, high = n - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (a[mid] == x) return mid;\n        if (a[mid] < x) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}\n```",
+   "explainAr": "الـbinary search محتاج array مترتبة. بنمسك low وhigh، وناخد mid = low + (high - low) / 2. لو a[mid] = x نرجّع mid. لو a[mid] أصغر من x يبقى الرقم في اليمين بس، فـlow = mid + 1، وإلا high = mid - 1. نقف لما low يعدّي high ونرجّع -1.\n\nكل خطوة بتقسم المسافة نصين، فبالكتير حوالي log₂ n خطوة. والـmid بالشكل ده بيتجنب overflow لو low وhigh كبار.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4810",
+   "subject": "dsa",
+   "topic": "Explain bubble sort",
+   "contentDay": 48,
+   "type": "written",
+   "difficulty": "Intermediate",
+   "promptEn": "Explain bubble sort: what one pass does, why the algorithm is O(n²), and how a 'swapped' flag makes the best case O(n).",
+   "promptAr": "اشرح الـbubble sort: اللفة الواحدة بتعمل إيه، وليه الـalgorithm ده O(n²)، وإزاي flag اسمه swapped بيخلي أحسن حالة O(n).",
+   "hint": "جرّب بإيدك على [3، 1، 2] وعدّ المقارنات في كل لفة.",
+   "keyPoints": [
+    {
+     "en": "Compare and swap neighbours",
+     "ar": "مقارنة وتبديل الجيران",
+     "kw": [
+      "neighbo",
+      "adjacent",
+      "swap",
+      "جنب"
+     ]
+    },
+    {
+     "en": "Largest value moves to the end each pass",
+     "ar": "أكبر قيمة تروح للآخر",
+     "kw": [
+      "largest",
+      "end",
+      "أكبر",
+      "آخر"
+     ]
+    },
+    {
+     "en": "O(n²): about n passes of n comparisons",
+     "ar": "O(n²)",
+     "kw": [
+      "n²",
+      "n^2",
+      "n*n"
+     ]
+    },
+    {
+     "en": "Flag: stop when a pass makes no swap",
+     "ar": "الـflag يوقف لو مفيش تبديل",
+     "kw": [
+      "flag",
+      "swapped",
+      "no swap"
+     ]
+    },
+    {
+     "en": "Best case O(n) on sorted input",
+     "ar": "أحسن حالة O(n)",
+     "kw": [
+      "O(n)",
+      "sorted",
+      "مترتب"
+     ]
+    }
+   ],
+   "modelEn": "One pass walks through the array comparing each pair of neighbours and swaps them when they are out of order, so the largest remaining value 'bubbles' to the end. After pass k the last k elements are in place, so up to n − 1 passes of up to n − 1 comparisons: about n² comparisons, O(n²). With a swapped flag, a pass that makes no swap proves the array is sorted, so the sort stops; on sorted input that happens after the first pass: O(n).",
+   "explainAr": "اللفة الواحدة بتمشي على الـarray وبتقارن كل عنصرين جنب بعض، وتبدّلهم لو مش مترتبين، فأكبر قيمة فاضلة «بتطلع» للآخر زي الفقاعة.\n\nبعد اللفة رقم k، آخر k عنصر بيبقوا في مكانهم، فعندنا لحد n − 1 لفة وفي كل واحدة لحد n − 1 مقارنة: حوالي n² مقارنة، يعني O(n²).\n\nالـflag بيقول لو اللفة معملتش ولا تبديل، يبقى الـarray مترتبة ونقف. ولو الـinput مترتب أصلًا ده بيحصل بعد أول لفة: O(n).",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-4910",
+   "subject": "dsa",
+   "topic": "Explain Big O",
+   "contentDay": 49,
+   "type": "written",
+   "difficulty": "Beginner",
+   "promptEn": "What is Big O notation? Explain it simply to an interviewer and give one example each of O(1), O(log n), O(n) and O(n²).",
+   "promptAr": "يعني إيه Big O notation؟ اشرحها ببساطة لإنترفيور، واديله مثال لكل واحد من O(1) وO(log n) وO(n) وO(n²).",
+   "hint": "متقولش «سرعة البرنامج بالثواني»: الـBig O عن إزاي الوقت بيكبر لما الـinput يكبر.",
+   "keyPoints": [
+    {
+     "en": "Growth of time or memory with input size n",
+     "ar": "النمو مع حجم الـinput",
+     "kw": [
+      "grow",
+      "input",
+      "size",
+      "بيكبر",
+      "حجم"
+     ]
+    },
+    {
+     "en": "Usually worst case; constants dropped",
+     "ar": "أسوأ حالة ومن غير الثوابت",
+     "kw": [
+      "worst",
+      "constant",
+      "أسوأ",
+      "ثابت"
+     ]
+    },
+    {
+     "en": "O(1) example",
+     "ar": "مثال O(1)",
+     "kw": [
+      "O(1)",
+      "index"
+     ]
+    },
+    {
+     "en": "O(log n) example",
+     "ar": "مثال O(log n)",
+     "kw": [
+      "log",
+      "binary"
+     ]
+    },
+    {
+     "en": "O(n) and O(n²) examples",
+     "ar": "مثال O(n) وO(n²)",
+     "kw": [
+      "O(n)",
+      "n²",
+      "n^2",
+      "nested",
+      "bubble"
+     ]
+    }
+   ],
+   "modelEn": "Big O describes how the running time (or memory) of an algorithm grows as the input size n grows, usually in the worst case, ignoring constants and smaller terms. O(1): reading an array element by index. O(log n): binary search in a sorted array. O(n): linear search or summing an array. O(n²): bubble sort, or two nested loops over the same array.",
+   "explainAr": "الـBig O بيوصف وقت التشغيل (أو الميموري) بيكبر إزاي لما حجم الـinput (n) يكبر، وغالبًا في أسوأ حالة، ومن غير الأرقام الثابتة والحدود الصغيرة.\n\nأمثلة: O(1) قراءة عنصر من array بالـindex، وO(log n) الـbinary search، وO(n) الـlinear search أو جمع array، وO(n²) الـbubble sort أو loopين جوه بعض على نفس الـarray.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-5010",
+   "subject": "dsa",
+   "topic": "Array vs linked list",
+   "contentDay": 50,
+   "type": "written",
+   "difficulty": "Beginner",
+   "promptEn": "Compare an array and a linked list: access by index, inserting or deleting at the front and in the middle, and memory. When would you choose each?",
+   "promptAr": "قارن بين الـarray والـlinked list: الوصول بالـindex، والإضافة أو المسح في الأول وفي النص، والميموري. إمتى تختار كل واحد؟",
+   "hint": "فكّر في صف كراسي ثابت (array) وفي سلسلة ناس ماسكين إيدين بعض (linked list).",
+   "keyPoints": [
+    {
+     "en": "Array index access O(1)",
+     "ar": "الـarray بالـindex O(1)",
+     "kw": [
+      "O(1)",
+      "index"
+     ]
+    },
+    {
+     "en": "Linked list index access O(n)",
+     "ar": "الـlist بالـindex O(n)",
+     "kw": [
+      "O(n)",
+      "walk",
+      "traverse",
+      "تمشي"
+     ]
+    },
+    {
+     "en": "Array insert/delete shifts elements, O(n)",
+     "ar": "الـarray بتحرّك العناصر",
+     "kw": [
+      "shift",
+      "تحرّك"
+     ]
+    },
+    {
+     "en": "List insert/delete O(1) at a known node",
+     "ar": "الـlist بتضيف وتمسح O(1)",
+     "kw": [
+      "pointer",
+      "node",
+      "O(1)"
+     ]
+    },
+    {
+     "en": "When to choose each",
+     "ar": "إمتى تختار كل واحد",
+     "kw": [
+      "choose",
+      "when",
+      "اختار",
+      "إمتى"
+     ]
+    }
+   ],
+   "modelEn": "Array: elements are next to each other, so access by index is O(1), but inserting or deleting at the front or middle shifts elements, O(n); a fixed-size array may waste or run out of space. Linked list: access by index walks the nodes, O(n), but inserting or deleting once you hold the node (or at the head) is O(1); each node spends extra memory on pointers. Choose an array for frequent reads by position; choose a linked list for frequent inserts and deletes at known places.",
+   "explainAr": "الـarray عناصرها جنب بعض، فالوصول بالـindex O(1)، لكن الإضافة أو المسح في الأول أو النص بيحرّك العناصر: O(n). والـarray الثابتة ممكن تهدر مكان أو مكانها يخلص.\n\nالـlinked list الوصول فيها بالـindex بيمشي على الـnodes: O(n)، لكن الإضافة أو المسح وإنت ماسك الـnode (أو في الأول) O(1). وكل node بتصرف ميموري زيادة على الـpointers.\n\nاختار الـarray لو هتقرا بالمكان كتير، والـlinked list لو هتضيف وتمسح كتير في أماكن معروفة.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "DS-5011",
+   "subject": "dsa",
+   "topic": "Hash tables",
+   "contentDay": 50,
+   "type": "written",
+   "difficulty": "Intermediate",
+   "promptEn": "What is a hash table? Explain hashing, what a collision is and one way to handle it, and why lookups are O(1) on average but O(n) in the worst case.",
+   "promptAr": "يعني إيه hash table؟ اشرح الـhashing، ويعني إيه collision وطريقة واحدة للتعامل معاها، وليه الدور بياخد O(1) في المتوسط لكن O(n) في أسوأ حالة.",
+   "hint": "فكّر في دولاب أدراج: رقم الدرج بيتحسب من اسم الحاجة نفسها.",
+   "keyPoints": [
+    {
+     "en": "Key-value pairs in buckets",
+     "ar": "key وvalue في buckets",
+     "kw": [
+      "key",
+      "value",
+      "bucket"
+     ]
+    },
+    {
+     "en": "Hash function gives the index",
+     "ar": "الـhash function بتدي الـindex",
+     "kw": [
+      "hash function",
+      "index"
+     ]
+    },
+    {
+     "en": "Collision: two keys, same bucket",
+     "ar": "collision: keyين في نفس الـbucket",
+     "kw": [
+      "collision",
+      "same"
+     ]
+    },
+    {
+     "en": "Chaining or open addressing",
+     "ar": "chaining أو open addressing",
+     "kw": [
+      "chain",
+      "open addressing",
+      "prob"
+     ]
+    },
+    {
+     "en": "O(1) average, O(n) worst",
+     "ar": "O(1) متوسط وO(n) أسوأ",
+     "kw": [
+      "O(1)",
+      "O(n)",
+      "average",
+      "worst"
+     ]
+    }
+   ],
+   "modelEn": "A hash table stores key-value pairs in an array of buckets. A hash function turns the key into a bucket index, so put and get jump straight to one bucket: O(1) on average. A collision is two different keys with the same index; chaining keeps a small list in each bucket (open addressing probes for another free slot). If many keys collide, one bucket holds most of them and a lookup scans it: O(n). Java's HashMap and C++'s unordered_map are hash tables.",
+   "explainAr": "الـhash table بتخزن key ومعاه value في array من الـbuckets. الـhash function بتحوّل الـkey لرقم bucket، فالـput والـget بيروحوا على bucket واحدة على طول: O(1) في المتوسط.\n\nالـcollision يعني keyين مختلفين طلعوا على نفس الـbucket. الـchaining بيخلي في كل bucket list صغيرة (والـopen addressing بيدور على مكان فاضي تاني).\n\nلو keys كتير وقعوا في نفس الـbucket، الدور هيلف عليهم كلهم: O(n). والـHashMap في Java والـunordered_map في C++ أمثلة على hash tables.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer from standard data-structures facts; every trace is recomputed by tests/test_dsa_answers.py. Topics follow the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Data structures and algorithms"
+  },
+  {
+   "id": "PS-3601",
+   "subject": "ps",
+   "topic": "Even or odd",
+   "contentDay": 36,
+   "type": "code",
+   "difficulty": "Beginner",
+   "promptEn": "Read one whole number and print Even if it is even, or Odd if it is odd. Negative numbers must work too (-3 is Odd).",
+   "promptAr": "اقرا رقم صحيح واحد، واطبع Even لو زوجي أو Odd لو فردي. والأرقام السالبة لازم تشتغل كمان (‎-3 فردي).",
+   "hint": "إيه باقي قسمة 7 على 2؟ وإيه باقي قسمة ‎-3 على 2 في C؟",
+   "keyPoints": [
+    {
+     "en": "n % 2 == 0 means even",
+     "ar": "n % 2 == 0 يبقى زوجي",
+     "kw": [
+      "% 2",
+      "%2"
+     ]
+    },
+    {
+     "en": "Compare with 0, not 1 (negatives)",
+     "ar": "قارن بـ0 مش 1 عشان السالب",
+     "kw": [
+      "== 0",
+      "!= 0"
+     ]
+    },
+    {
+     "en": "Reads the input and prints one word",
+     "ar": "بيقرا الـinput ويطبع كلمة",
+     "kw": [
+      "scanf",
+      "Scanner",
+      "Even",
+      "Odd"
+     ]
+    }
+   ],
+   "modelEn": "```c\n#include <stdio.h>\n\nint main(void) {\n    int n;\n    scanf(\"%d\", &n);\n    if (n % 2 == 0)\n        printf(\"Even\\n\");\n    else\n        printf(\"Odd\\n\");\n    return 0;\n}\n```\n\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt();\n        System.out.println(n % 2 == 0 ? \"Even\" : \"Odd\");\n    }\n}\n```\n\nn % 2 is the remainder after dividing by 2: 0 means even. Test n % 2 == 0, not n % 2 == 1: in C and Java -3 % 2 is -1, so the second test would call -3 even.",
+   "explainAr": "الـn % 2 هو باقي القسمة على 2: لو 0 يبقى زوجي. اختبر n % 2 == 0 مش n % 2 == 1، لأن في C وJava ‎-3 % 2 بتطلع ‎-1، فالشرط التاني هيقول إن ‎-3 زوجي.",
+   "example": "Input: 4 → Output: Even\nInput: 7 → Output: Odd\nInput: 0 → Output: Even",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer; the C and Java model answers are compiled and run on the listed inputs by tests/test_ps_answers.py. Problem names from the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Problem solving on paper"
+  },
+  {
+   "id": "PS-3602",
+   "subject": "ps",
+   "topic": "The third digit from the right",
+   "contentDay": 36,
+   "type": "code",
+   "difficulty": "Beginner",
+   "promptEn": "Read a whole number and print its third digit from the right (the hundreds digit). If the number has fewer than three digits, print No third digit. Treat a negative number like its absolute value. Examples: 45873 → 8, 507 → 5, 99 → No third digit.",
+   "promptAr": "اقرا رقم صحيح، واطبع تالت رقم من اليمين (خانة المئات). لو الرقم أقل من 3 خانات، اطبع No third digit. والرقم السالب اتعامل معاه زي الموجب. أمثلة: 45873 ← 8، و507 ← 5، و99 ← No third digit.",
+   "hint": "إيه اللي بيحصل لـ45873 لو قسمته على 100 في int؟",
+   "keyPoints": [
+    {
+     "en": "n / 100 drops two digits",
+     "ar": "n / 100 بتشيل رقمين",
+     "kw": [
+      "/ 100",
+      "/100"
+     ]
+    },
+    {
+     "en": "% 10 takes the last digit",
+     "ar": "% 10 بتاخد آخر رقم",
+     "kw": [
+      "% 10",
+      "%10"
+     ]
+    },
+    {
+     "en": "Fewer than three digits handled",
+     "ar": "أقل من 3 خانات",
+     "kw": [
+      "< 100",
+      "No third digit"
+     ]
+    },
+    {
+     "en": "Negative numbers made positive",
+     "ar": "السالب يبقى موجب",
+     "kw": [
+      "abs",
+      "-n",
+      "< 0"
+     ]
+    }
+   ],
+   "modelEn": "```c\n#include <stdio.h>\n\nint main(void) {\n    long n;\n    scanf(\"%ld\", &n);\n    if (n < 0) n = -n;\n    if (n < 100)\n        printf(\"No third digit\\n\");\n    else\n        printf(\"%ld\\n\", (n / 100) % 10);\n    return 0;\n}\n```\n\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        long n = Math.abs(in.nextLong());\n        if (n < 100)\n            System.out.println(\"No third digit\");\n        else\n            System.out.println((n / 100) % 10);\n    }\n}\n```\n\nDividing by 100 drops the last two digits (45873 / 100 = 458), and % 10 keeps the last digit of what is left (8). Numbers below 100 have no hundreds digit.",
+   "explainAr": "القسمة على 100 بتشيل آخر رقمين (45873 / 100 = 458)، والـ% 10 بتاخد آخر رقم من الباقي (8). والأرقام اللي أقل من 100 ملهاش خانة مئات.",
+   "example": "Input: 45873 → Output: 8\nInput: 507 → Output: 5\nInput: 99 → Output: No third digit",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer; the C and Java model answers are compiled and run on the listed inputs by tests/test_ps_answers.py. Problem names from the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Problem solving on paper"
+  },
+  {
+   "id": "PS-3701",
+   "subject": "ps",
+   "topic": "Elapsed time: days to years, weeks and days",
+   "contentDay": 37,
+   "type": "code",
+   "difficulty": "Beginner",
+   "promptEn": "Read a number of days (0 or more) and print it as years, weeks and days, taking a year as 365 days. Output format: Years: 2, Weeks: 38, Days: 4 (for 1000).",
+   "promptAr": "اقرا عدد أيام (0 أو أكتر)، واطبعه سنين وأسابيع وأيام، على اعتبار إن السنة 365 يوم. شكل الطباعة: Years: 2, Weeks: 38, Days: 4 (لـ1000 يوم).",
+   "hint": "ابدأ بالسنين: 1000 فيها كام 365؟ والباقي كام؟",
+   "keyPoints": [
+    {
+     "en": "days / 365 gives years",
+     "ar": "القسمة على 365 بتدي السنين",
+     "kw": [
+      "/ 365",
+      "/365"
+     ]
+    },
+    {
+     "en": "% keeps the remainder",
+     "ar": "% بتاخد الباقي",
+     "kw": [
+      "% 365",
+      "%365"
+     ]
+    },
+    {
+     "en": "Remainder / 7 and % 7 for weeks and days",
+     "ar": "الباقي على 7",
+     "kw": [
+      "/ 7",
+      "% 7",
+      "/7",
+      "%7"
+     ]
+    },
+    {
+     "en": "Prints the three values",
+     "ar": "بيطبع التلاتة",
+     "kw": [
+      "Years",
+      "Weeks",
+      "Days"
+     ]
+    }
+   ],
+   "modelEn": "```c\n#include <stdio.h>\n\nint main(void) {\n    int days;\n    scanf(\"%d\", &days);\n    int years = days / 365;\n    int rest = days % 365;\n    int weeks = rest / 7;\n    int left = rest % 7;\n    printf(\"Years: %d, Weeks: %d, Days: %d\\n\", years, weeks, left);\n    return 0;\n}\n```\n\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int days = in.nextInt();\n        int years = days / 365;\n        int rest = days % 365;\n        System.out.println(\"Years: \" + years + \", Weeks: \" + rest / 7 + \", Days: \" + rest % 7);\n    }\n}\n```\n\nInteger division gives the whole years (1000 / 365 = 2) and % gives what is left (1000 % 365 = 270); the same two steps with 7 turn 270 days into 38 weeks and 4 days.",
+   "explainAr": "القسمة الصحيحة بتدي السنين الكاملة (1000 / 365 = 2)، والـ% بتدي الباقي (1000 % 365 = 270)، ونفس الخطوتين مع 7 بيحوّلوا الـ270 يوم لـ38 أسبوع و4 أيام.",
+   "example": "Input: 1000 → Output: Years: 2, Weeks: 38, Days: 4\nInput: 365 → Output: Years: 1, Weeks: 0, Days: 0\nInput: 0 → Output: Years: 0, Weeks: 0, Days: 0",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer; the C and Java model answers are compiled and run on the listed inputs by tests/test_ps_answers.py. Problem names from the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Problem solving on paper"
+  },
+  {
+   "id": "PS-3702",
+   "subject": "ps",
+   "topic": "Reverse a number and check a palindrome number",
+   "contentDay": 37,
+   "type": "code",
+   "difficulty": "Beginner",
+   "promptEn": "Read a whole number (0 or more). Print it reversed on one line, then print Palindrome if it reads the same both ways, or Not palindrome. Examples: 12321 → 12321 then Palindrome; 1230 → 321 then Not palindrome.",
+   "promptAr": "اقرا رقم صحيح (0 أو أكتر). اطبعه معكوس في سطر، وبعدين اطبع Palindrome لو بيتقري زي ما هو من الناحيتين، أو Not palindrome. أمثلة: 12321 ← 12321 وبعدين Palindrome، و1230 ← 321 وبعدين Not palindrome.",
+   "hint": "جرّب بإيدك على 123: أول خطوة reversed = 3 وn = 12. كمّل.",
+   "keyPoints": [
+    {
+     "en": "reversed = reversed * 10 + n % 10",
+     "ar": "reversed * 10 + n % 10",
+     "kw": [
+      "* 10",
+      "*10"
+     ]
+    },
+    {
+     "en": "n /= 10 drops the last digit",
+     "ar": "n /= 10 بتشيل آخر رقم",
+     "kw": [
+      "/= 10",
+      "/ 10"
+     ]
+    },
+    {
+     "en": "Keep the original to compare",
+     "ar": "نسخة من الأصل للمقارنة",
+     "kw": [
+      "original",
+      "copy",
+      "نسخة"
+     ]
+    },
+    {
+     "en": "Prints the verdict",
+     "ar": "بيطبع النتيجة",
+     "kw": [
+      "Palindrome"
+     ]
+    }
+   ],
+   "modelEn": "```c\n#include <stdio.h>\n\nint main(void) {\n    long n, reversed = 0;\n    scanf(\"%ld\", &n);\n    long original = n;\n    while (n > 0) {\n        reversed = reversed * 10 + n % 10;\n        n /= 10;\n    }\n    printf(\"%ld\\n\", reversed);\n    printf(reversed == original ? \"Palindrome\\n\" : \"Not palindrome\\n\");\n    return 0;\n}\n```\n\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        long n = in.nextLong(), original = n, reversed = 0;\n        while (n > 0) {\n            reversed = reversed * 10 + n % 10;\n            n /= 10;\n        }\n        System.out.println(reversed);\n        System.out.println(reversed == original ? \"Palindrome\" : \"Not palindrome\");\n    }\n}\n```\n\nEach step moves the last digit of n (n % 10) onto the end of reversed (reversed * 10 + digit) and drops it from n (n /= 10). Keep a copy of the original to compare at the end; a trailing zero disappears (1230 → 321).",
+   "explainAr": "كل خطوة بتاخد آخر رقم من n (n % 10) وتحطه في آخر reversed (reversed * 10 + الرقم)، وبتشيله من n (n /= 10). خلّي نسخة من الرقم الأصلي عشان تقارن في الآخر، والصفر اللي في الآخر بيختفي (1230 ← 321).",
+   "example": "Input: 12321 → Output: 12321 / Palindrome\nInput: 1230 → Output: 321 / Not palindrome\nInput: 7 → Output: 7 / Palindrome",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer; the C and Java model answers are compiled and run on the listed inputs by tests/test_ps_answers.py. Problem names from the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Problem solving on paper"
+  },
+  {
+   "id": "PS-3801",
+   "subject": "ps",
+   "topic": "Palindrome word",
+   "contentDay": 38,
+   "type": "code",
+   "difficulty": "Beginner",
+   "promptEn": "Read one word (no spaces, at most 100 characters) and print Palindrome if it reads the same forwards and backwards, or Not palindrome. Compare characters exactly, so Level is Not palindrome.",
+   "promptAr": "اقرا كلمة واحدة (من غير مسافات، و100 حرف بالكتير)، واطبع Palindrome لو بتتقري زي ما هي من الأول ومن الآخر، أو Not palindrome. قارن الحروف بالظبط، فكلمة Level تبقى Not palindrome.",
+   "hint": "قارن أول حرف بآخر حرف، وبعدين التاني باللي قبل الآخر… لحد إمتى؟",
+   "keyPoints": [
+    {
+     "en": "Two indexes from both ends",
+     "ar": "مؤشرين من الطرفين",
+     "kw": [
+      "i",
+      "j",
+      "length",
+      "strlen"
+     ]
+    },
+    {
+     "en": "Stop at the first mismatch",
+     "ar": "يقف عند أول اختلاف",
+     "kw": [
+      "!=",
+      "break"
+     ]
+    },
+    {
+     "en": "Loop while i < j",
+     "ar": "يلف طول ما i < j",
+     "kw": [
+      "i < j"
+     ]
+    },
+    {
+     "en": "Prints the verdict",
+     "ar": "بيطبع النتيجة",
+     "kw": [
+      "Palindrome"
+     ]
+    }
+   ],
+   "modelEn": "```c\n#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[101];\n    scanf(\"%100s\", s);\n    int i = 0, j = (int)strlen(s) - 1, ok = 1;\n    while (i < j) {\n        if (s[i] != s[j]) {\n            ok = 0;\n            break;\n        }\n        i++;\n        j--;\n    }\n    printf(ok ? \"Palindrome\\n\" : \"Not palindrome\\n\");\n    return 0;\n}\n```\n\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        String s = in.next();\n        int i = 0, j = s.length() - 1;\n        boolean ok = true;\n        while (i < j) {\n            if (s.charAt(i) != s.charAt(j)) {\n                ok = false;\n                break;\n            }\n            i++;\n            j--;\n        }\n        System.out.println(ok ? \"Palindrome\" : \"Not palindrome\");\n    }\n}\n```\n\nTwo indexes walk inwards from both ends; the first mismatch proves it is not a palindrome. Stopping when i meets j handles odd and even lengths, and a one-letter word is a palindrome.",
+   "explainAr": "مؤشرين بيمشوا لجوه من الطرفين، وأول اختلاف بيثبت إنها مش palindrome. والوقوف لما i يقابل j بيمشي مع الطول الفردي والزوجي، والكلمة اللي حرف واحد palindrome.",
+   "example": "Input: level → Output: Palindrome\nInput: Level → Output: Not palindrome\nInput: abba → Output: Palindrome",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer; the C and Java model answers are compiled and run on the listed inputs by tests/test_ps_answers.py. Problem names from the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Problem solving on paper"
+  },
+  {
+   "id": "PS-3802",
+   "subject": "ps",
+   "topic": "Reverse a string in place",
+   "contentDay": 38,
+   "type": "code",
+   "difficulty": "Beginner",
+   "promptEn": "Read one word (no spaces, at most 100 characters) and print it reversed. Reverse it yourself by swapping characters from both ends; do not call a ready-made reverse function.",
+   "promptAr": "اقرا كلمة واحدة (من غير مسافات، و100 حرف بالكتير)، واطبعها معكوسة. اعكسها بنفسك بتبديل الحروف من الطرفين، ومتستخدمش function جاهزة بتعكس.",
+   "hint": "محتاج متغير مؤقت (temp) عشان تبدّل حرفين.",
+   "keyPoints": [
+    {
+     "en": "Swap from both ends",
+     "ar": "تبديل من الطرفين",
+     "kw": [
+      "swap",
+      "temp",
+      "t ="
+     ]
+    },
+    {
+     "en": "Indexes move inwards until they meet",
+     "ar": "المؤشرين يتقابلوا",
+     "kw": [
+      "i < j",
+      "i++",
+      "j--"
+     ]
+    },
+    {
+     "en": "No ready-made reverse",
+     "ar": "من غير function جاهزة",
+     "kw": [
+      "char",
+      "toCharArray"
+     ]
+    },
+    {
+     "en": "O(n)",
+     "ar": "O(n)",
+     "kw": [
+      "O(n)",
+      "n / 2"
+     ]
+    }
+   ],
+   "modelEn": "```c\n#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[101];\n    scanf(\"%100s\", s);\n    int i = 0, j = (int)strlen(s) - 1;\n    while (i < j) {\n        char t = s[i];\n        s[i] = s[j];\n        s[j] = t;\n        i++;\n        j--;\n    }\n    printf(\"%s\\n\", s);\n    return 0;\n}\n```\n\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        char[] c = in.next().toCharArray();\n        int i = 0, j = c.length - 1;\n        while (i < j) {\n            char t = c[i];\n            c[i] = c[j];\n            c[j] = t;\n            i++;\n            j--;\n        }\n        System.out.println(new String(c));\n    }\n}\n```\n\nSwap the first and last characters, then move both indexes inwards until they meet: n / 2 swaps, O(n) time, no extra array. In Java a String cannot change, so work on a char array (or use StringBuilder.reverse() when the interviewer allows it).",
+   "explainAr": "بدّل أول حرف بآخر حرف، وبعدين قرّب المؤشرين لجوه لحد ما يتقابلوا: n / 2 تبديل، ووقت O(n)، ومن غير array زيادة. وفي Java الـString مبيتغيرش، فاشتغل على char array (أو StringBuilder.reverse() لو الإنترفيور سمح).",
+   "example": "Input: testing → Output: gnitset\nInput: ITI → Output: ITI\nInput: ab → Output: ba",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer; the C and Java model answers are compiled and run on the listed inputs by tests/test_ps_answers.py. Problem names from the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Problem solving on paper"
+  },
+  {
+   "id": "PS-3901",
+   "subject": "ps",
+   "topic": "Sum of digits",
+   "contentDay": 39,
+   "type": "code",
+   "difficulty": "Beginner",
+   "promptEn": "Read a whole number (0 or more) and print the sum of its digits. Example: 4096 → 19.",
+   "promptAr": "اقرا رقم صحيح (0 أو أكتر)، واطبع مجموع أرقامه. مثال: 4096 ← 19.",
+   "hint": "نفس فكرة عكس الرقم، بس بدل ما تبني رقم جديد بتجمع.",
+   "keyPoints": [
+    {
+     "en": "n % 10 is the last digit",
+     "ar": "n % 10 آخر رقم",
+     "kw": [
+      "% 10",
+      "%10"
+     ]
+    },
+    {
+     "en": "n /= 10 removes it",
+     "ar": "n /= 10 بتشيله",
+     "kw": [
+      "/= 10",
+      "/ 10"
+     ]
+    },
+    {
+     "en": "Loop until n is 0",
+     "ar": "يلف لحد ما n = 0",
+     "kw": [
+      "while",
+      "> 0"
+     ]
+    },
+    {
+     "en": "Sum starts at 0",
+     "ar": "المجموع يبدأ بـ0",
+     "kw": [
+      "sum = 0",
+      "sum"
+     ]
+    }
+   ],
+   "modelEn": "```c\n#include <stdio.h>\n\nint main(void) {\n    long n;\n    int sum = 0;\n    scanf(\"%ld\", &n);\n    while (n > 0) {\n        sum += n % 10;\n        n /= 10;\n    }\n    printf(\"%d\\n\", sum);\n    return 0;\n}\n```\n\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        long n = in.nextLong();\n        int sum = 0;\n        while (n > 0) {\n            sum += n % 10;\n            n /= 10;\n        }\n        System.out.println(sum);\n    }\n}\n```\n\nn % 10 is the last digit; add it, then n /= 10 removes it; stop at 0. The loop runs once per digit: O(number of digits).",
+   "explainAr": "الـn % 10 هو آخر رقم: اجمعه، وبعدين n /= 10 بتشيله، واقف لما n تبقى 0. الـloop بتلف مرة لكل رقم.",
+   "example": "Input: 4096 → Output: 19\nInput: 0 → Output: 0\nInput: 99999 → Output: 45",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer; the C and Java model answers are compiled and run on the listed inputs by tests/test_ps_answers.py. Problem names from the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Problem solving on paper"
+  },
+  {
+   "id": "PS-3902",
+   "subject": "ps",
+   "topic": "Largest element and its position",
+   "contentDay": 39,
+   "type": "code",
+   "difficulty": "Beginner",
+   "promptEn": "Read n (1 to 100), then n whole numbers. Print the largest number and the position (counting from 1) where it first appears. Example: 5 then 4 9 2 9 1 → 9 2.",
+   "promptAr": "اقرا n (من 1 لـ100)، وبعدين n رقم صحيح. اطبع أكبر رقم، والمكان (بالعدّ من 1) اللي ظهر فيه أول مرة. مثال: 5 وبعدين 4 9 2 9 1 ← 9 2.",
+   "hint": "لو كل الأرقام سالبة، الـmax لو بدأ بـ0 هيبقى غلط ليه؟",
+   "keyPoints": [
+    {
+     "en": "max starts at the first element",
+     "ar": "الـmax يبدأ بأول عنصر",
+     "kw": [
+      "first",
+      "max ="
+     ]
+    },
+    {
+     "en": "Compare with >, keep the first position",
+     "ar": "مقارنة بـ> وأول مكان",
+     "kw": [
+      ">",
+      "pos"
+     ]
+    },
+    {
+     "en": "Position counted from 1",
+     "ar": "المكان من 1",
+     "kw": [
+      "pos = 1",
+      "i = 2",
+      "+ 1"
+     ]
+    },
+    {
+     "en": "Negative numbers work",
+     "ar": "الأرقام السالبة",
+     "kw": [
+      "negative",
+      "سالب",
+      "-"
+     ]
+    }
+   ],
+   "modelEn": "```c\n#include <stdio.h>\n\nint main(void) {\n    int n, x, max, pos = 1;\n    scanf(\"%d\", &n);\n    scanf(\"%d\", &max);\n    for (int i = 2; i <= n; i++) {\n        scanf(\"%d\", &x);\n        if (x > max) {\n            max = x;\n            pos = i;\n        }\n    }\n    printf(\"%d %d\\n\", max, pos);\n    return 0;\n}\n```\n\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt();\n        int max = in.nextInt(), pos = 1;\n        for (int i = 2; i <= n; i++) {\n            int x = in.nextInt();\n            if (x > max) {\n                max = x;\n                pos = i;\n            }\n        }\n        System.out.println(max + \" \" + pos);\n    }\n}\n```\n\nStart max at the first value, not at 0, or an all-negative input gives 0. Using > (not >=) keeps the first position when the largest value repeats.",
+   "explainAr": "ابدأ الـmax بأول قيمة مش بـ0، وإلا لو كل الأرقام سالبة هيطلع 0. واستخدام > (مش >=) بيحافظ على أول مكان لو أكبر رقم اتكرر.",
+   "example": "Input: 5 / 4 9 2 9 1 → Output: 9 2\nInput: 3 / -5 -2 -9 → Output: -2 2\nInput: 1 / 7 → Output: 7 1",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer; the C and Java model answers are compiled and run on the listed inputs by tests/test_ps_answers.py. Problem names from the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Problem solving on paper"
+  },
+  {
+   "id": "PS-4001",
+   "subject": "ps",
+   "topic": "Count the vowels",
+   "contentDay": 40,
+   "type": "code",
+   "difficulty": "Beginner",
+   "promptEn": "Read one word (letters only, at most 100) and print how many vowels it has: a, e, i, o or u, upper or lower case. Example: Education → 5.",
+   "promptAr": "اقرا كلمة واحدة (حروف بس، و100 بالكتير)، واطبع فيها كام حرف متحرك: a أو e أو i أو o أو u، كابيتال أو سمول. مثال: Education ← 5.",
+   "hint": "إزاي تخلّي A وa يتحسبوا مرة واحدة من غير ما تكتب 10 شروط؟",
+   "keyPoints": [
+    {
+     "en": "Lower-case first",
+     "ar": "تحويل لسمول",
+     "kw": [
+      "tolower",
+      "toLowerCase"
+     ]
+    },
+    {
+     "en": "Compare with a, e, i, o, u",
+     "ar": "مقارنة بالخمس حروف",
+     "kw": [
+      "aeiou",
+      "'a'"
+     ]
+    },
+    {
+     "en": "Loop over every character",
+     "ar": "لفة على كل حرف",
+     "kw": [
+      "for",
+      "length",
+      "\\0"
+     ]
+    },
+    {
+     "en": "Counter starts at 0",
+     "ar": "العدّاد يبدأ بـ0",
+     "kw": [
+      "count = 0",
+      "count++"
+     ]
+    }
+   ],
+   "modelEn": "```c\n#include <stdio.h>\n#include <ctype.h>\n\nint main(void) {\n    char s[101];\n    int count = 0;\n    scanf(\"%100s\", s);\n    for (int i = 0; s[i] != '\\0'; i++) {\n        char c = (char)tolower((unsigned char)s[i]);\n        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u')\n            count++;\n    }\n    printf(\"%d\\n\", count);\n    return 0;\n}\n```\n\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        String s = in.next().toLowerCase();\n        int count = 0;\n        for (int i = 0; i < s.length(); i++) {\n            if (\"aeiou\".indexOf(s.charAt(i)) >= 0)\n                count++;\n        }\n        System.out.println(count);\n    }\n}\n```\n\nLower-case each letter first so 'E' and 'e' count the same, then compare with the five vowels. In C the loop stops at the '\\0' that ends the string.",
+   "explainAr": "حوّل كل حرف لسمول الأول عشان E وe يتحسبوا زي بعض، وبعدين قارنه بالخمس حروف. وفي C الـloop بتقف عند الـ'\\0' اللي في آخر الـstring.",
+   "example": "Input: Education → Output: 5\nInput: rhythm → Output: 0\nInput: AEIOU → Output: 5",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer; the C and Java model answers are compiled and run on the listed inputs by tests/test_ps_answers.py. Problem names from the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Problem solving on paper"
+  },
+  {
+   "id": "PS-4002",
+   "subject": "ps",
+   "topic": "Prime check",
+   "contentDay": 40,
+   "type": "code",
+   "difficulty": "Intermediate",
+   "promptEn": "Read a whole number n and print Prime or Not prime. Numbers below 2 are not prime. Try divisors only up to the square root of n.",
+   "promptAr": "اقرا رقم صحيح n، واطبع Prime أو Not prime. الأرقام اللي أقل من 2 مش prime. جرّب القواسم لحد الجذر التربيعي لـn بس.",
+   "hint": "لو 49 ليها قاسم، لازم تجرّب لحد كام عشان تلاقيه؟",
+   "keyPoints": [
+    {
+     "en": "Below 2 is not prime",
+     "ar": "أقل من 2 مش prime",
+     "kw": [
+      "< 2",
+      ">= 2"
+     ]
+    },
+    {
+     "en": "Try divisors from 2",
+     "ar": "يجرّب من 2",
+     "kw": [
+      "d = 2",
+      "% d"
+     ]
+    },
+    {
+     "en": "Only up to √n (d * d <= n)",
+     "ar": "لحد الجذر بس",
+     "kw": [
+      "d * d",
+      "sqrt",
+      "√"
+     ]
+    },
+    {
+     "en": "Stop at the first divisor",
+     "ar": "يقف عند أول قاسم",
+     "kw": [
+      "break",
+      "prime = 0",
+      "false"
+     ]
+    }
+   ],
+   "modelEn": "```c\n#include <stdio.h>\n\nint main(void) {\n    int n, prime = 1;\n    scanf(\"%d\", &n);\n    if (n < 2)\n        prime = 0;\n    for (int d = 2; prime && (long)d * d <= n; d++) {\n        if (n % d == 0)\n            prime = 0;\n    }\n    printf(prime ? \"Prime\\n\" : \"Not prime\\n\");\n    return 0;\n}\n```\n\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int n = in.nextInt();\n        boolean prime = n >= 2;\n        for (int d = 2; prime && (long) d * d <= n; d++) {\n            if (n % d == 0)\n                prime = false;\n        }\n        System.out.println(prime ? \"Prime\" : \"Not prime\");\n    }\n}\n```\n\nIf n has a divisor bigger than √n, it also has one smaller than √n, so checking d * d <= n is enough: O(√n). Writing d * d <= n avoids a square root, and the long cast avoids overflow near the int limit.",
+   "explainAr": "لو n ليها قاسم أكبر من الجذر، يبقى ليها قاسم أصغر منه كمان، فكفاية تجرّب لحد d * d <= n: يعني O(√n). وكتابة d * d <= n بتغنيك عن حساب الجذر، والـlong بيمنع الـoverflow عند أرقام كبيرة.",
+   "example": "Input: 2 → Output: Prime\nInput: 1 → Output: Not prime\nInput: 0 → Output: Not prime",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer; the C and Java model answers are compiled and run on the listed inputs by tests/test_ps_answers.py. Problem names from the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Problem solving on paper"
+  },
+  {
+   "id": "PS-4003",
+   "subject": "ps",
+   "topic": "Leap year",
+   "contentDay": 40,
+   "type": "code",
+   "difficulty": "Beginner",
+   "promptEn": "Read a year and print Leap or Not leap. A year is a leap year when it is divisible by 4 but not by 100, or when it is divisible by 400. Examples: 2024 → Leap, 1900 → Not leap, 2000 → Leap.",
+   "promptAr": "اقرا سنة واطبع Leap أو Not leap. السنة تبقى كبيسة لو بتقبل القسمة على 4 ومش بتقبل القسمة على 100، أو لو بتقبل القسمة على 400. أمثلة: 2024 ← Leap، و1900 ← Not leap، و2000 ← Leap.",
+   "hint": "1900 بتقبل القسمة على 4. هي كبيسة؟",
+   "keyPoints": [
+    {
+     "en": "Divisible by 4",
+     "ar": "القسمة على 4",
+     "kw": [
+      "% 4"
+     ]
+    },
+    {
+     "en": "Not by 100",
+     "ar": "مش على 100",
+     "kw": [
+      "% 100",
+      "!= 0"
+     ]
+    },
+    {
+     "en": "Or by 400",
+     "ar": "أو على 400",
+     "kw": [
+      "% 400",
+      "||"
+     ]
+    },
+    {
+     "en": "Tested with 1900 and 2000",
+     "ar": "جرّب 1900 و2000",
+     "kw": [
+      "1900",
+      "2000"
+     ]
+    }
+   ],
+   "modelEn": "```c\n#include <stdio.h>\n\nint main(void) {\n    int y;\n    scanf(\"%d\", &y);\n    if ((y % 4 == 0 && y % 100 != 0) || y % 400 == 0)\n        printf(\"Leap\\n\");\n    else\n        printf(\"Not leap\\n\");\n    return 0;\n}\n```\n\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int y = in.nextInt();\n        boolean leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;\n        System.out.println(leap ? \"Leap\" : \"Not leap\");\n    }\n}\n```\n\nDivisible by 4 is not enough: century years (1900) are not leap unless divisible by 400 (2000). The brackets around the && part make the rule read exactly like the sentence.",
+   "explainAr": "القسمة على 4 لوحدها مش كفاية: سنين القرون (زي 1900) مش كبيسة غير لو بتقبل القسمة على 400 (زي 2000). والأقواس حوالين جزء الـ&& بتخلي الشرط زي الجملة بالظبط.",
+   "example": "Input: 2024 → Output: Leap\nInput: 1900 → Output: Not leap\nInput: 2000 → Output: Leap",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer; the C and Java model answers are compiled and run on the listed inputs by tests/test_ps_answers.py. Problem names from the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Problem solving on paper"
+  },
+  {
+   "id": "PS-4004",
+   "subject": "ps",
+   "topic": "Swap two numbers without a third variable",
+   "contentDay": 40,
+   "type": "code",
+   "difficulty": "Beginner",
+   "promptEn": "Read two whole numbers a and b, swap them without using a third variable, and print a = …, b = …. Example: 3 8 → a = 8, b = 3.",
+   "promptAr": "اقرا رقمين صحاح a وb، وبدّلهم من غير ما تستخدم متغير تالت، واطبع a = …, b = …. مثال: 3 8 ← a = 8, b = 3.",
+   "hint": "لو عرفت المجموع وعرفت رقم واحد، تعرف التاني إزاي؟",
+   "keyPoints": [
+    {
+     "en": "a = a + b",
+     "ar": "a = a + b",
+     "kw": [
+      "a + b"
+     ]
+    },
+    {
+     "en": "b = a - b",
+     "ar": "b = a - b",
+     "kw": [
+      "a - b"
+     ]
+    },
+    {
+     "en": "a = a - b",
+     "ar": "a = a - b",
+     "kw": [
+      "a - b"
+     ]
+    },
+    {
+     "en": "Mentions overflow or XOR",
+     "ar": "يذكر الـoverflow أو XOR",
+     "kw": [
+      "overflow",
+      "XOR",
+      "^"
+     ]
+    }
+   ],
+   "modelEn": "```c\n#include <stdio.h>\n\nint main(void) {\n    int a, b;\n    scanf(\"%d %d\", &a, &b);\n    a = a + b;\n    b = a - b;\n    a = a - b;\n    printf(\"a = %d, b = %d\\n\", a, b);\n    return 0;\n}\n```\n\n```java\nimport java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        int a = in.nextInt(), b = in.nextInt();\n        a = a + b;\n        b = a - b;\n        a = a - b;\n        System.out.println(\"a = \" + a + \", b = \" + b);\n    }\n}\n```\n\nAfter a = a + b, the sum holds both values: b = sum − old b gives old a, then a = sum − new b gives old b. Mention the limit: a + b can overflow for very large ints (XOR swapping avoids that), and in real code a temp variable is clearer.",
+   "explainAr": "بعد a = a + b، المجموع شايل القيمتين: b = المجموع − b القديم بيدي a القديم، وبعدين a = المجموع − b الجديد بيدي b القديم. واذكر العيب: a + b ممكن يعمل overflow لو الأرقام كبيرة جدًا (والـXOR بيتجنب ده)، وفي الكود الحقيقي المتغير المؤقت أوضح.",
+   "example": "Input: 3 8 → Output: a = 8, b = 3\nInput: -4 10 → Output: a = 10, b = -4\nInput: 5 5 → Output: a = 5, b = 5",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer; the C and Java model answers are compiled and run on the listed inputs by tests/test_ps_answers.py. Problem names from the ITI posts the learner shared (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": "Problem solving on paper"
+  },
+  {
+   "id": "SQL-2506",
+   "subject": "sql",
+   "topic": "One-to-many: where the foreign key goes",
+   "contentDay": 25,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "A customer can place many orders, and each order belongs to exactly one customer. What is this relationship, and where does the foreign key go?",
+   "promptAr": "العميل ممكن يعمل orders كتير، وكل order تبع عميل واحد بس. دي علاقة إيه، والـforeign key يتحط فين؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — On the 'many' side each row points to its one parent, so Orders gets customer_id. A column in Customers could hold only one order per customer.",
+   "explainAr": "الإجابة A. في ناحية الـmany كل صف بيشاور على الأب بتاعه، فجدول Orders هو اللي ياخد customer_id. ولو حطيت order_id في Customers، العميل هيبقى ليه order واحد بس.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "One-to-many; the Orders table holds a customer_id foreign key."
+    },
+    {
+     "id": "B",
+     "text": "Many-to-many; a third table holds customer_id and order_id."
+    },
+    {
+     "id": "C",
+     "text": "One-to-one; the Customers table holds an order_id foreign key."
+    },
+    {
+     "id": "D",
+     "text": "One-to-many; the Customers table holds an order_id foreign key."
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer; the ITI posts the learner shared (2026-12-18) list these SQL terms; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "SQL-2507",
+   "subject": "sql",
+   "topic": "Many-to-many: the junction table",
+   "contentDay": 25,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "A student takes many courses and a course has many students. How is this relationship stored in a relational database?",
+   "promptAr": "الطالب بياخد كورسات كتير، والكورس فيه طلبة كتير. العلاقة دي بتتخزن إزاي في relational database؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — A many-to-many relationship is split into two one-to-many relationships through a junction (link) table whose rows pair a student_id with a course_id, each a foreign key, often together as the primary key.",
+   "explainAr": "الإجابة A. علاقة الـmany-to-many بتتفك لعلاقتين one-to-many عن طريق junction table، كل صف فيه student_id وcourse_id، وكل واحد فيهم foreign key، وغالبًا الاتنين مع بعض هما الـprimary key.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "A junction table such as Enrollments(student_id, course_id), keyed to both."
+    },
+    {
+     "id": "B",
+     "text": "A course_ids column in Students that lists the courses as text, like '3,7,9'."
+    },
+    {
+     "id": "C",
+     "text": "A student_id column in Courses, repeating each course row once per student."
+    },
+    {
+     "id": "D",
+     "text": "One big table holding every column of Students and every column of Courses."
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer; the ITI posts the learner shared (2026-12-18) list these SQL terms; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "SQL-2508",
+   "subject": "sql",
+   "topic": "One-to-one: enforcing it",
+   "contentDay": 25,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "Each employee has at most one parking badge, and each badge belongs to one employee. How can the database enforce this one-to-one rule?",
+   "promptAr": "كل موظف ليه parking badge واحدة بالكتير، وكل badge تبع موظف واحد. الـdatabase تقدر تفرض علاقة الـone-to-one دي إزاي؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — The foreign key links each badge to one employee; UNIQUE stops a second badge row for the same employee. Without UNIQUE the design is one-to-many.",
+   "explainAr": "الإجابة B. الـforeign key بيربط كل badge بموظف واحد، والـUNIQUE بيمنع badge تانية لنفس الموظف. ومن غير الـUNIQUE التصميم يبقى one-to-many.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "Put employee_id in Badges as a foreign key with no other constraint."
+    },
+    {
+     "id": "B",
+     "text": "Put employee_id in Badges as a foreign key with a UNIQUE constraint."
+    },
+    {
+     "id": "C",
+     "text": "Store both tables in one view so that duplicates are hidden on reads."
+    },
+    {
+     "id": "D",
+     "text": "Add an index on the badge number so that each badge is read faster."
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer; the ITI posts the learner shared (2026-12-18) list these SQL terms; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "SQL-2509",
+   "subject": "sql",
+   "topic": "What an index gives and costs",
+   "contentDay": 25,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What does an index on Orders(customer_id) give you, and what does it cost?",
+   "promptAr": "الـindex على Orders(customer_id) بيديك إيه، وتمنه إيه؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — An index is a sorted lookup structure (usually a B-tree) on the column, so WHERE customer_id = … and joins find rows without scanning the table. Every INSERT, UPDATE and DELETE must also update the index, and it takes space. Duplicates are blocked only by a UNIQUE index; existence is checked by a foreign key.",
+   "explainAr": "الإجابة C. الـindex هو structure مترتب للدور (غالبًا B-tree) على العمود، فـWHERE customer_id = … والـjoins بيلاقوا الصفوف من غير ما يلفوا على الجدول كله. لكن كل INSERT وUPDATE وDELETE لازم يحدّث الـindex كمان، وبياخد مساحة. ومنع التكرار بيبقى بـUNIQUE index بس، والتأكد إن العميل موجود ده شغل الـforeign key.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "Faster inserts into Orders; customer_id values can no longer be duplicated."
+    },
+    {
+     "id": "B",
+     "text": "A saved copy of the query results; it must be refreshed by hand each day."
+    },
+    {
+     "id": "C",
+     "text": "Faster lookups and joins on customer_id; slower writes and extra storage."
+    },
+    {
+     "id": "D",
+     "text": "Automatic checks that every customer_id exists in the Customers table."
+    }
+   ],
+   "correct": "C",
+   "rationale": "",
+   "source": "Authored for SW Trainer; the ITI posts the learner shared (2026-12-18) list these SQL terms; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "SQL-2510",
+   "subject": "sql",
+   "topic": "What a view is",
+   "contentDay": 25,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What is a view in SQL?",
+   "promptAr": "يعني إيه view في SQL؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — A view is a named query: SELECT … FROM the view runs its stored SELECT on the base tables. Views simplify complex joins and can hide columns for security. (Materialized or indexed views do store results; a plain view does not.)",
+   "explainAr": "الإجابة D. الـview هي query ليها اسم: لما تعمل SELECT منها، بتشغّل الـSELECT المتخزنة على الجداول الأصلية. بتبسّط الـjoins المعقدة وممكن تخبي أعمدة عشان الأمان. (الـmaterialized أو indexed views بتخزن نتايج، لكن الـview العادية لأ.)",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "A copy of a table's rows that is refreshed every time a row is inserted."
+    },
+    {
+     "id": "B",
+     "text": "An index that keeps the rows of a table in a different order on disk."
+    },
+    {
+     "id": "C",
+     "text": "A read-only user account that can see the tables but cannot change them."
+    },
+    {
+     "id": "D",
+     "text": "A saved SELECT that you query like a table; it holds no data of its own."
+    }
+   ],
+   "correct": "D",
+   "rationale": "",
+   "source": "Authored for SW Trainer; the ITI posts the learner shared (2026-12-18) list these SQL terms; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "SQL-2511",
+   "subject": "sql",
+   "topic": "Relationship types",
+   "contentDay": 25,
+   "type": "written",
+   "difficulty": "Beginner",
+   "promptEn": "Explain the three kinds of relationships between tables (one-to-one, one-to-many, many-to-many) with an example of each, and how a many-to-many relationship is stored.",
+   "promptAr": "اشرح التلات أنواع من العلاقات بين الجداول (one-to-one وone-to-many وmany-to-many) بمثال لكل واحد، وإزاي علاقة الـmany-to-many بتتخزن.",
+   "hint": "فكّر في جدول Enrollments: كل صف فيه إيه؟",
+   "keyPoints": [
+    {
+     "en": "One-to-one with an example (UNIQUE foreign key)",
+     "ar": "one-to-one بمثال",
+     "kw": [
+      "one-to-one",
+      "unique"
+     ]
+    },
+    {
+     "en": "One-to-many with an example; the many side holds the foreign key",
+     "ar": "one-to-many بمثال",
+     "kw": [
+      "one-to-many",
+      "foreign key"
+     ]
+    },
+    {
+     "en": "Many-to-many with an example",
+     "ar": "many-to-many بمثال",
+     "kw": [
+      "many-to-many"
+     ]
+    },
+    {
+     "en": "Junction table with two foreign keys",
+     "ar": "junction table فيها foreign keyين",
+     "kw": [
+      "junction",
+      "link",
+      "bridge",
+      "Enrollments",
+      "جدول وسيط"
+     ]
+    }
+   ],
+   "modelEn": "One-to-one: an employee and their parking badge; Badges.employee_id is a foreign key with UNIQUE. One-to-many: a customer and their orders; Orders.customer_id is a foreign key (the 'many' side holds it). Many-to-many: students and courses; a junction table Enrollments(student_id, course_id) holds one row per pair, with a foreign key to each table and the pair as its primary key.",
+   "explainAr": "الـone-to-one: موظف والـbadge بتاعته، وBadges.employee_id يبقى foreign key ومعاه UNIQUE.\n\nالـone-to-many: عميل والـorders بتاعته، وOrders.customer_id يبقى foreign key (ناحية الـmany هي اللي بتشيله).\n\nالـmany-to-many: طلبة وكورسات، وبتتخزن في junction table زي Enrollments(student_id, course_id)، صف لكل طالب مع كورس، وفيه foreign key لكل جدول، والاتنين مع بعض primary key.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer; the ITI posts the learner shared (2026-12-18) list these SQL terms; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "HR-9910",
+   "subject": "capstone",
+   "topic": "What have you done since graduation?",
+   "contentDay": 99,
+   "type": "written",
+   "difficulty": "Real Interview Level",
+   "promptEn": "The most common ITI interview question: 'What have you done since you graduated?' Write your answer (true facts only) in English, then say it in Arabic too.",
+   "promptAr": "أشهر سؤال في إنترفيو ITI: «عملت إيه من بعد التخرج؟». اكتب إجابتك (حاجات حقيقية بس) بالإنجليزي، وبعدين قولها بالعربي كمان.",
+   "hint": "رتّبها زي خط زمني: التخرج، وبعدين اللي اتعلمته، وبعدين ليه التراك ده دلوقتي.",
+   "keyPoints": [
+    {
+     "en": "When and from which faculty",
+     "ar": "اتخرجت إمتى ومنين",
+     "kw": [
+      "graduat",
+      "faculty",
+      "اتخرجت",
+      "كلية"
+     ]
+    },
+    {
+     "en": "Concrete learning steps in order",
+     "ar": "خطوات تعلم واضحة",
+     "kw": [
+      "course",
+      "studied",
+      "practi",
+      "كورس",
+      "ذاكرت"
+     ]
+    },
+    {
+     "en": "Any work or volunteering, honestly",
+     "ar": "شغل أو تطوع بصدق",
+     "kw": [
+      "work",
+      "intern",
+      "volunteer",
+      "شغل"
+     ]
+    },
+    {
+     "en": "Links the path to this track",
+     "ar": "بيربط ده بالتراك",
+     "kw": [
+      "testing",
+      "track",
+      "ITI",
+      "التراك"
+     ]
+    }
+   ],
+   "modelEn": "A structure, filled only with what is true:\n1. When you graduated and from which faculty.\n2. What you did to learn testing, in order: for example the MaharaTech ISTQB course, [the CTFL exam if you sat it], practice with test cases and bug reports, Java and SQL basics.\n3. Any work, internship or volunteering, even outside IT, and one thing it taught you.\n4. Why that path leads to this track now.\nExample: \"I graduated from [faculty] in [year]. Since then I have been preparing for software testing: I studied ISTQB Foundation v4 on MaharaTech, practised writing test cases and bug reports, and learned Java and SQL basics. I want structured, hands-on training now, which is why I applied to ITI.\"",
+   "explainAr": "الإنترفيور عايز يشوف إنك بتتعلم ومش مستني المنحة. رتّب إجابتك: اتخرجت إمتى ومن أنهي كلية، وعملت إيه عشان تتعلم الـtesting بالترتيب، وأي شغل أو تدريب أو تطوع حتى لو برّه الـIT، وليه ده بيوصلك للتراك دلوقتي.\n\nقول الحقيقة بس، لأنه هيسألك على كل كلمة. ومتقولش إنك مخلّص التراك وجاهز للشغل: البوستات بتقول إن ده ممكن يخرجك من الإنترفيو.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's LinkedIn posts (2026-12-18); a structure to fill with true facts, not an ITI answer key.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "HR-9911",
+   "subject": "capstone",
+   "topic": "If ITI does not accept you",
+   "contentDay": 99,
+   "type": "written",
+   "difficulty": "Real Interview Level",
+   "promptEn": "'What will you do if you are not accepted?' Give an honest backup plan that shows your learning does not depend on the scholarship.",
+   "promptAr": "«هتعمل إيه لو متقبلتش؟». قول خطة بديلة حقيقية، توضح إن تعلّمك مش متعلق بالمنحة.",
+   "hint": "ITI بيدوّر على حد مش معلّق نفسه بالمنحة. إجابتك بتبيّن ده؟",
+   "keyPoints": [
+    {
+     "en": "ITI is the first choice",
+     "ar": "ITI الاختيار الأول",
+     "kw": [
+      "first choice",
+      "اختياري الأول"
+     ]
+    },
+    {
+     "en": "Keeps learning anyway",
+     "ar": "هكمّل تعلّم",
+     "kw": [
+      "keep",
+      "continue",
+      "study",
+      "هكمّل"
+     ]
+    },
+    {
+     "en": "Applies for jobs or internships",
+     "ar": "هقدّم على شغل",
+     "kw": [
+      "job",
+      "intern",
+      "apply",
+      "شغل"
+     ]
+    },
+    {
+     "en": "Would reapply",
+     "ar": "هقدّم تاني",
+     "kw": [
+      "again",
+      "next intake",
+      "reapply",
+      "تاني"
+     ]
+    }
+   ],
+   "modelEn": "Calm and concrete: \"ITI is my first choice, but my plan does not stop. I would keep studying [your next steps, e.g. the CTFL exam and test practice], apply for junior testing roles and internships, and apply to ITI again in the next intake with stronger basics.\" Avoid both extremes: 'I have no other plan' sounds dependent; 'I don't really need ITI' sounds like you came for the certificate.",
+   "explainAr": "البوستات بتقول إن ITI بيدوّر على حد عنده خطة بديلة ومش معلّق نفسه بالمنحة. قول بهدوء إن ITI اختيارك الأول، وإنك هتكمّل خطتك (زي امتحان CTFL والتمرين)، وهتقدّم على شغل junior أو internships، وهتقدّم تاني في الدفعة الجاية بأساسيات أقوى.\n\nابعد عن «مليش خطة تانية» لأنها بتبيّن إنك معتمد عليها، وعن «أنا مش محتاج ITI» لأنها بتبيّن إنك جاي للشهادة.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's LinkedIn posts (2026-12-18); a structure to fill with true facts, not an ITI answer key.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "HR-9912",
+   "subject": "capstone",
+   "topic": "Your second choice",
+   "contentDay": 99,
+   "type": "written",
+   "difficulty": "Real Interview Level",
+   "promptEn": "'What is your second choice?' Answer in a way that is honest and matches what you chose in your application.",
+   "promptAr": "«إيه رغبتك التانية؟». جاوب بصدق، وبشكل يتفق مع اللي اخترته في الـapplication.",
+   "hint": "الإنترفيور ممكن يكون قدامه الفورم بتاعك.",
+   "keyPoints": [
+    {
+     "en": "Names the real second choice",
+     "ar": "يقول الرغبة الحقيقية",
+     "kw": [
+      "second",
+      "التانية"
+     ]
+    },
+    {
+     "en": "One reason for it",
+     "ar": "سبب واحد",
+     "kw": [
+      "because",
+      "لأن"
+     ]
+    },
+    {
+     "en": "Returns to why testing is first",
+     "ar": "يرجع لليه الـtesting الأول",
+     "kw": [
+      "testing",
+      "first",
+      "الأول"
+     ]
+    },
+    {
+     "en": "Consistent with the application",
+     "ar": "متفق مع الـapplication",
+     "kw": [
+      "application",
+      "form",
+      "الفورم"
+     ]
+    }
+   ],
+   "modelEn": "Name the real second choice you wrote in the application and give one reason that connects it to testing or to your strengths, then come back to why testing is first. Example: \"My second choice is [track], because it also needs [skill], but testing is first because I enjoy finding problems before users do and I have already started preparing for it.\" Never invent a choice that contradicts your form.",
+   "explainAr": "قول الرغبة التانية اللي كتبتها فعلًا في الـapplication، وسبب واحد بيربطها بالـtesting أو بمهاراتك، وبعدين ارجع لليه الـtesting هو الأول.\n\nمتألّفش رغبة مختلفة عن الفورم، لأن الإنترفيور ممكن يكون قدامه.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's LinkedIn posts (2026-12-18); a structure to fill with true facts, not an ITI answer key.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "HR-9913",
+   "subject": "capstone",
+   "topic": "Expectations from the scholarship",
+   "contentDay": 99,
+   "type": "written",
+   "difficulty": "Real Interview Level",
+   "promptEn": "'What do you expect from the scholarship?' Give realistic expectations, and say what you will give in return.",
+   "promptAr": "«إيه توقعاتك عن المنحة؟». قول توقعات واقعية، وقول إنت هتدي إيه في المقابل.",
+   "hint": "الإنترفيور عايز يعرف إنت جاي تتعلم ولا جاي تاخد شهادة.",
+   "keyPoints": [
+    {
+     "en": "Hands-on practice and projects",
+     "ar": "شغل عملي ومشاريع",
+     "kw": [
+      "hands-on",
+      "project",
+      "lab",
+      "عملي",
+      "مشاريع"
+     ]
+    },
+    {
+     "en": "Specific to the testing track",
+     "ar": "خاص بالتراك",
+     "kw": [
+      "testing",
+      "ISTQB",
+      "tool"
+     ]
+    },
+    {
+     "en": "What you will give: commitment",
+     "ar": "هتدي إيه: التزام",
+     "kw": [
+      "commit",
+      "team",
+      "التزام"
+     ]
+    },
+    {
+     "en": "No 'guaranteed job' or 'just a certificate'",
+     "ar": "مش شغل مضمون ولا شهادة بس",
+     "kw": [
+      "realistic",
+      "واقعي",
+      "learn"
+     ]
+    }
+   ],
+   "modelEn": "Realistic and specific to the track: hands-on labs and real projects, feedback from instructors, practice with the tools the market uses, and the certifications ITI lists for graduates of this track (ISTQB Foundation and a GenAI certification, per the July 2026 brochure). Then your side: full commitment to the schedule, teamwork, and learning beyond the sessions. Avoid 'a guaranteed job' or 'a certificate for my CV' as the main expectation.",
+   "explainAr": "خليها واقعية وخاصة بالتراك: لابات عملية ومشاريع حقيقية، وfeedback من المدربين، وتمرين على الأدوات اللي السوق بيستخدمها، والشهادات اللي البروشور بيقول إن خريجي التراك لازم ياخدوها (ISTQB Foundation وشهادة GenAI، حسب بروشور يوليو 2026).\n\nوبعدين قول إنت هتدي إيه: التزام كامل بالمواعيد، وشغل في فريق، وتعلّم برّه المحاضرات. وابعد عن «شغل مضمون» أو «شهادة للـCV» كتوقع أساسي.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's LinkedIn posts (2026-12-18); a structure to fill with true facts, not an ITI answer key.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "HR-9914",
+   "subject": "capstone",
+   "topic": "Your biggest achievement",
+   "contentDay": 99,
+   "type": "written",
+   "difficulty": "Real Interview Level",
+   "promptEn": "'What is the biggest achievement of your life?' Pick one true achievement and tell it in a short STAR form.",
+   "promptAr": "«إيه أكبر إنجاز في حياتك؟». اختار إنجاز حقيقي واحد، واحكيه باختصار بشكل STAR.",
+   "hint": "STAR = Situation، Task، Action، Result.",
+   "keyPoints": [
+    {
+     "en": "Situation and task",
+     "ar": "الموقف والمهمة",
+     "kw": [
+      "situation",
+      "task",
+      "الموقف"
+     ]
+    },
+    {
+     "en": "Your own actions ('I')",
+     "ar": "اللي عملته بنفسك",
+     "kw": [
+      " I ",
+      "my",
+      "أنا"
+     ]
+    },
+    {
+     "en": "A result, ideally measurable",
+     "ar": "نتيجة وياريت برقم",
+     "kw": [
+      "result",
+      "%",
+      "نتيجة"
+     ]
+    },
+    {
+     "en": "What you learned",
+     "ar": "اتعلمت إيه",
+     "kw": [
+      "learn",
+      "اتعلمت"
+     ]
+    }
+   ],
+   "modelEn": "STAR in about a minute: Situation (where and when), Task (what you had to achieve), Action (what you did yourself, with 'I', not 'we'), Result (what changed, with a number if you have one) and what you learned. It does not have to be technical; a real, specific story beats a big vague one. Be ready for follow-up questions about every detail.",
+   "explainAr": "احكيه في حوالي دقيقة بشكل STAR: الموقف (فين وإمتى)، والمهمة (كان مطلوب إيه)، والفعل (إنت عملت إيه بنفسك، قول «أنا» مش «إحنا»)، والنتيجة (إيه اللي اتغير، ولو فيه رقم يبقى أحسن)، وإيه اللي اتعلمته.\n\nمش لازم يكون تقني: قصة حقيقية ومحددة أحسن من قصة كبيرة ومش واضحة. وجهّز نفسك لأسئلة على كل تفصيلة.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's LinkedIn posts (2026-12-18); a structure to fill with true facts, not an ITI answer key.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "HR-9915",
+   "subject": "capstone",
+   "topic": "Your graduation project",
+   "contentDay": 99,
+   "type": "written",
+   "difficulty": "Real Interview Level",
+   "promptEn": "'Tell me about your graduation project.' Prepare a short answer, knowing the interviewer will ask about every term you use.",
+   "promptAr": "«احكيلي عن مشروع التخرج». جهّز إجابة قصيرة، وإنت عارف إن الإنترفيور هيسألك على كل كلمة هتقولها.",
+   "hint": "أي كلمة هتقولها ممكن تتسأل عليها: متقولش أداة مش فاهمها.",
+   "keyPoints": [
+    {
+     "en": "The problem and the users",
+     "ar": "المشكلة ولمين",
+     "kw": [
+      "problem",
+      "users",
+      "مشكلة"
+     ]
+    },
+    {
+     "en": "Your own role",
+     "ar": "دورك إنت",
+     "kw": [
+      "role",
+      "responsible",
+      "دوري"
+     ]
+    },
+    {
+     "en": "Only tools you can explain",
+     "ar": "أدوات تقدر تشرحها",
+     "kw": [
+      "tool",
+      "used",
+      "أدوات"
+     ]
+    },
+    {
+     "en": "Links it to testing",
+     "ar": "يربطه بالـtesting",
+     "kw": [
+      "test",
+      "اختبار"
+     ]
+    }
+   ],
+   "modelEn": "Four parts: what problem it solved and for whom; your own role in the team; the tools or methods, only the ones you can explain; and one thing you would test or improve now, linking it to testing. Example: \"It was [system] for [users]. I was responsible for [part]. We used [tools]. If I tested it today, I would start with [a risky feature] because [reason].\" If the project is far from testing, say so plainly and go to what you learned.",
+   "explainAr": "أربع حتت: المشروع حل مشكلة إيه ولمين، ودورك إنت في الفريق، والأدوات أو الطرق اللي تقدر تشرحها بس، وحاجة واحدة كنت هتختبرها أو تحسّنها دلوقتي، عشان تربطه بالـtesting.\n\nالبوستات بتقول إن السؤال ده بيتسأل في أغلب الإنترفيوهات، وإن الإنترفيور بياخد آخر كلمة قلتها ويسألك «يعني إيه؟». ولو المشروع بعيد عن الـtesting، قول ده ببساطة وروح على اللي اتعلمته.",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's LinkedIn posts (2026-12-18); a structure to fill with true facts, not an ITI answer key.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "JV-4106",
+   "subject": "java",
+   "topic": "OOP vs procedural programming",
+   "contentDay": 41,
+   "type": "written",
+   "difficulty": "Beginner",
+   "promptEn": "An interviewer asks: 'What is OOP? How is it different from procedural programming?' Answer with a small example.",
+   "promptAr": "الإنترفيور بيسألك: «يعني إيه OOP؟ وإيه الفرق بينها وبين الـprocedural programming؟». جاوب بمثال صغير.",
+   "hint": "فكّر في struct وfunctions في C، وفي class فيها fields وmethods في Java.",
+   "keyPoints": [
+    {
+     "en": "Procedural: functions working on separate data",
+     "ar": "الـprocedural: functions وبيانات لوحدها",
+     "kw": [
+      "function",
+      "procedur",
+      "struct"
+     ]
+    },
+    {
+     "en": "OOP: data and behaviour together in objects/classes",
+     "ar": "الـOOP: بيانات وسلوك في object",
+     "kw": [
+      "object",
+      "class"
+     ]
+    },
+    {
+     "en": "The four pillars named",
+     "ar": "الأربع pillars",
+     "kw": [
+      "encapsulation",
+      "inheritance",
+      "polymorphism",
+      "abstraction"
+     ]
+    },
+    {
+     "en": "A small example",
+     "ar": "مثال صغير",
+     "kw": [
+      "Account",
+      "example",
+      "مثال"
+     ]
+    }
+   ],
+   "modelEn": "Procedural programming (like C) organises a program as functions that work on data kept separately, for example a struct Account and a function deposit(Account *a, double x). Object-oriented programming (Java, C++) puts the data and the behaviour that belongs to it in one unit, the object, built from a class: class Account { private double balance; void deposit(double x) { … } }. OOP rests on four pillars: encapsulation, inheritance, polymorphism and abstraction. So OOP is not a kind of procedural programming; it is a different way to organise code.",
+   "explainAr": "الـprocedural programming (زي C) بيقسم البرنامج لـfunctions بتشتغل على بيانات متخزنة لوحدها، زي struct Account وfunction deposit(Account *a, double x).\n\nالـOOP (زي Java وC++) بيحط البيانات والسلوك بتاعها في وحدة واحدة هي الـobject، اللي بيتعمل من class: class Account فيها balance private وmethod deposit.\n\nالـOOP قايمة على أربع pillars: encapsulation وinheritance وpolymorphism وabstraction. يعني الـOOP مش نوع من الـprocedural programming، دي طريقة مختلفة لتنظيم الكود. (فيه بوست بيقول إن الـOOP «Procedural Programming»، وده غلط.)",
+   "example": "",
+   "options": [],
+   "correct": null,
+   "rationale": "",
+   "source": "Authored for SW Trainer; corrects a sample answer in one of the learner's ITI posts (2026-12-18).",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "IQ-9741",
+   "subject": "aptitude",
+   "topic": "Number series",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What number comes next? 2, 6, 12, 20, 30, ?",
+   "promptAr": "إيه الرقم اللي بعد كده؟ 2، 6، 12، 20، 30، ؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — The differences grow by 2: 4, 6, 8, 10, so the next difference is 12: 30 + 12 = 42.",
+   "explainAr": "الإجابة A. الفرق بيزيد 2 كل مرة: 4، 6، 8، 10، فالفرق الجاي 12: ‎30 + 12 = 42.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "42"
+    },
+    {
+     "id": "B",
+     "text": "40"
+    },
+    {
+     "id": "C",
+     "text": "44"
+    },
+    {
+     "id": "D",
+     "text": "36"
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer; every answer is recomputed by tests/test_dsa_answers.py; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "IQ-9742",
+   "subject": "aptitude",
+   "topic": "Number series",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What number comes next? 3, 9, 27, 81, ?",
+   "promptAr": "إيه الرقم اللي بعد كده؟ 3، 9، 27، 81، ؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — Each term is the previous one times 3: 81 × 3 = 243.",
+   "explainAr": "الإجابة B. كل رقم هو اللي قبله مضروب في 3: ‎81 × 3 = 243.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "162"
+    },
+    {
+     "id": "B",
+     "text": "243"
+    },
+    {
+     "id": "C",
+     "text": "108"
+    },
+    {
+     "id": "D",
+     "text": "324"
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer; every answer is recomputed by tests/test_dsa_answers.py; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "IQ-9743",
+   "subject": "aptitude",
+   "topic": "Number series",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What number comes next? 1, 4, 9, 16, 25, ?",
+   "promptAr": "إيه الرقم اللي بعد كده؟ 1، 4، 9، 16، 25، ؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — They are the squares 1², 2², 3², 4², 5², so next is 6² = 36.",
+   "explainAr": "الإجابة A. دول مربعات: 1² و2² و3² و4² و5²، فاللي بعده 6² = 36.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "36"
+    },
+    {
+     "id": "B",
+     "text": "30"
+    },
+    {
+     "id": "C",
+     "text": "35"
+    },
+    {
+     "id": "D",
+     "text": "49"
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer; every answer is recomputed by tests/test_dsa_answers.py; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "IQ-9744",
+   "subject": "aptitude",
+   "topic": "Number series",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What number comes next? 5, 11, 23, 47, ?",
+   "promptAr": "إيه الرقم اللي بعد كده؟ 5، 11، 23، 47، ؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — Each term is the previous one × 2 + 1: 47 × 2 + 1 = 95.",
+   "explainAr": "الإجابة B. كل رقم هو اللي قبله × 2 + 1: ‎47 × 2 + 1 = 95.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "94"
+    },
+    {
+     "id": "B",
+     "text": "95"
+    },
+    {
+     "id": "C",
+     "text": "71"
+    },
+    {
+     "id": "D",
+     "text": "96"
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer; every answer is recomputed by tests/test_dsa_answers.py; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "IQ-9745",
+   "subject": "aptitude",
+   "topic": "Number series",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What number comes next? 2, 3, 5, 7, 11, 13, ?",
+   "promptAr": "إيه الرقم اللي بعد كده؟ 2، 3، 5، 7، 11، 13، ؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — These are the prime numbers in order; the prime after 13 is 17 (15 = 3 × 5).",
+   "explainAr": "الإجابة C. دي الأرقام الأولية بالترتيب، واللي بعد 13 هو 17 (لأن 15 = 3 × 5).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "15"
+    },
+    {
+     "id": "B",
+     "text": "19"
+    },
+    {
+     "id": "C",
+     "text": "17"
+    },
+    {
+     "id": "D",
+     "text": "16"
+    }
+   ],
+   "correct": "C",
+   "rationale": "",
+   "source": "Authored for SW Trainer; every answer is recomputed by tests/test_dsa_answers.py; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "IQ-9746",
+   "subject": "aptitude",
+   "topic": "Number series",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What number comes next? 1, 1, 2, 3, 5, 8, ?",
+   "promptAr": "إيه الرقم اللي بعد كده؟ 1، 1، 2، 3، 5، 8، ؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — Each term is the sum of the two before it (Fibonacci): 5 + 8 = 13.",
+   "explainAr": "الإجابة D. كل رقم هو مجموع الرقمين اللي قبله (Fibonacci): ‎5 + 8 = 13.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "11"
+    },
+    {
+     "id": "B",
+     "text": "12"
+    },
+    {
+     "id": "C",
+     "text": "16"
+    },
+    {
+     "id": "D",
+     "text": "13"
+    }
+   ],
+   "correct": "D",
+   "rationale": "",
+   "source": "Authored for SW Trainer; every answer is recomputed by tests/test_dsa_answers.py; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "IQ-9747",
+   "subject": "aptitude",
+   "topic": "Number series",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What number comes next? 100, 96, 88, 76, 60, ?",
+   "promptAr": "إيه الرقم اللي بعد كده؟ 100، 96، 88، 76، 60، ؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — The numbers drop by 4, 8, 12, 16, so the next drop is 20: 60 − 20 = 40.",
+   "explainAr": "الإجابة C. الرقم بيقل 4، 8، 12، 16، فالجاي يقل 20: ‎60 − 20 = 40.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "44"
+    },
+    {
+     "id": "B",
+     "text": "42"
+    },
+    {
+     "id": "C",
+     "text": "40"
+    },
+    {
+     "id": "D",
+     "text": "36"
+    }
+   ],
+   "correct": "C",
+   "rationale": "",
+   "source": "Authored for SW Trainer; every answer is recomputed by tests/test_dsa_answers.py; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "IQ-9748",
+   "subject": "aptitude",
+   "topic": "Number series",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What number comes next? 7, 10, 8, 11, 9, 12, ?",
+   "promptAr": "إيه الرقم اللي بعد كده؟ 7، 10، 8، 11، 9، 12، ؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — The steps alternate +3, −2: 12 − 2 = 10.",
+   "explainAr": "الإجابة D. الخطوات بتتبادل: ‎+3 وبعدين ‎−2، فـ‎12 − 2 = 10.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "13"
+    },
+    {
+     "id": "B",
+     "text": "8"
+    },
+    {
+     "id": "C",
+     "text": "11"
+    },
+    {
+     "id": "D",
+     "text": "10"
+    }
+   ],
+   "correct": "D",
+   "rationale": "",
+   "source": "Authored for SW Trainer; every answer is recomputed by tests/test_dsa_answers.py; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "IQ-9749",
+   "subject": "aptitude",
+   "topic": "Number series",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What number comes next? 1, 2, 6, 24, 120, ?",
+   "promptAr": "إيه الرقم اللي بعد كده؟ 1، 2، 6، 24، 120، ؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — Multiply by 2, 3, 4, 5, then 6: 120 × 6 = 720.",
+   "explainAr": "الإجابة A. اضرب في 2، 3، 4، 5، وبعدين 6: ‎120 × 6 = 720.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "720"
+    },
+    {
+     "id": "B",
+     "text": "600"
+    },
+    {
+     "id": "C",
+     "text": "240"
+    },
+    {
+     "id": "D",
+     "text": "840"
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer; every answer is recomputed by tests/test_dsa_answers.py; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "IQ-9750",
+   "subject": "aptitude",
+   "topic": "Letter series",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Which letter comes next? A, C, F, J, O, ?",
+   "promptAr": "إيه الحرف اللي بعد كده؟ A، C، F، J، O، ؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — The steps grow by one: +2, +3, +4, +5, so the next is +6: O (15) + 6 = U (21).",
+   "explainAr": "الإجابة B. الخطوة بتزيد واحد: ‎+2، ‎+3، ‎+4، ‎+5، فالجاي ‎+6: ‏O (15) + 6 = U (21).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "T"
+    },
+    {
+     "id": "B",
+     "text": "U"
+    },
+    {
+     "id": "C",
+     "text": "V"
+    },
+    {
+     "id": "D",
+     "text": "S"
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer; every answer is recomputed by tests/test_dsa_answers.py; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "IQ-9751",
+   "subject": "aptitude",
+   "topic": "Letter series",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Which letter comes next? Z, X, U, Q, L, ?",
+   "promptAr": "إيه الحرف اللي بعد كده؟ Z، X، U، Q، L، ؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — Going back by 2, 3, 4, 5, then 6: L (12) − 6 = F (6).",
+   "explainAr": "الإجابة D. بنرجع ورا 2، 3، 4، 5، وبعدين 6: ‏L (12) − 6 = F (6).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "G"
+    },
+    {
+     "id": "B",
+     "text": "E"
+    },
+    {
+     "id": "C",
+     "text": "H"
+    },
+    {
+     "id": "D",
+     "text": "F"
+    }
+   ],
+   "correct": "D",
+   "rationale": "",
+   "source": "Authored for SW Trainer; every answer is recomputed by tests/test_dsa_answers.py; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "IQ-9752",
+   "subject": "aptitude",
+   "topic": "Letter series",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "What comes next? AZ, BY, CX, DW, ?",
+   "promptAr": "إيه اللي بعد كده؟ AZ، BY، CX، DW، ؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — The first letter moves forward from A, the second moves back from Z: E and V.",
+   "explainAr": "الإجابة C. الحرف الأول بيمشي لقدام من A، والتاني بيرجع لورا من Z: يبقى E وV.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "EU"
+    },
+    {
+     "id": "B",
+     "text": "FV"
+    },
+    {
+     "id": "C",
+     "text": "EV"
+    },
+    {
+     "id": "D",
+     "text": "DV"
+    }
+   ],
+   "correct": "C",
+   "rationale": "",
+   "source": "Authored for SW Trainer; every answer is recomputed by tests/test_dsa_answers.py; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "IQ-9753",
+   "subject": "aptitude",
+   "topic": "Number pattern",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Every group follows the same rule: (2, 5, 10), (3, 4, 12), (6, 7, ?). What is the missing number?",
+   "promptAr": "كل مجموعة ماشية بنفس القاعدة: (2، 5، 10)، و(3، 4، 12)، و(6، 7، ؟). إيه الرقم الناقص؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — The third number is the product of the first two: 6 × 7 = 42.",
+   "explainAr": "الإجابة A. الرقم التالت هو حاصل ضرب الأولين: ‎6 × 7 = 42.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "42"
+    },
+    {
+     "id": "B",
+     "text": "13"
+    },
+    {
+     "id": "C",
+     "text": "36"
+    },
+    {
+     "id": "D",
+     "text": "48"
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer; every answer is recomputed by tests/test_dsa_answers.py; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "IQ-9754",
+   "subject": "aptitude",
+   "topic": "Odd one out",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Which number does not belong? 3, 5, 7, 9, 11, 13",
+   "promptAr": "أنهي رقم مش زي الباقيين؟ 3، 5، 7، 9، 11، 13",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — All the others are prime; 9 = 3 × 3.",
+   "explainAr": "الإجابة B. كل الباقيين أرقام أولية، لكن 9 = 3 × 3.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "3"
+    },
+    {
+     "id": "B",
+     "text": "9"
+    },
+    {
+     "id": "C",
+     "text": "11"
+    },
+    {
+     "id": "D",
+     "text": "13"
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer; every answer is recomputed by tests/test_dsa_answers.py; not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "EL-9745",
+   "subject": "english",
+   "topic": "Situations: asking to repeat",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "In an interview you did not hear the question clearly. What is the best thing to say?",
+   "promptAr": "في الإنترفيو مسمعتش السؤال كويس. إيه أحسن حاجة تقولها؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — 'Sorry, could you repeat …, please?' is polite and clear. 'What? Say it again' sounds rude, and blaming the interviewer's voice is impolite.",
+   "explainAr": "الإجابة C. «Sorry, could you repeat the question, please?» مؤدبة وواضحة. أما «What? Say it again» فبتبان قلة ذوق، ولوم صوت الإنترفيور مش لطيف.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "What? Say it again, I did not hear you well."
+    },
+    {
+     "id": "B",
+     "text": "I will answer the question I prepared instead."
+    },
+    {
+     "id": "C",
+     "text": "Sorry, could you repeat the question, please?"
+    },
+    {
+     "id": "D",
+     "text": "Can you speak louder? Your voice is very low."
+    }
+   ],
+   "correct": "C",
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's posts (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "EL-9746",
+   "subject": "english",
+   "topic": "Situations: asking for a moment",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "A question is new to you and you need a moment to think. What can you say?",
+   "promptAr": "السؤال جديد عليك ومحتاج لحظة تفكر. تقدر تقول إيه؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — Asking for a moment is normal and polite; the ITI posts suggest exactly this instead of rushing or giving up.",
+   "explainAr": "الإجابة C. إنك تطلب لحظة حاجة عادية ومؤدبة، والبوستات بتنصح بكده بالظبط بدل ما تتسرّع أو تستسلم.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "I don't know this, so let's skip to the next one."
+    },
+    {
+     "id": "B",
+     "text": "Wait, wait, I need a long time to think about it."
+    },
+    {
+     "id": "C",
+     "text": "Could you give me a moment to gather my thoughts?"
+    },
+    {
+     "id": "D",
+     "text": "This question is not fair because I never studied it."
+    }
+   ],
+   "correct": "C",
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's posts (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "EL-9747",
+   "subject": "english",
+   "topic": "Situations: not knowing an answer",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "You do not know the answer to a technical question. Which reply is honest and professional?",
+   "promptAr": "مش عارف إجابة سؤال تقني. أنهي رد صادق ومحترف؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — Saying you are not sure and how you would find out is honest and shows a method. Guessing with confidence ('definitely') is the 'making up an answer' the posts warn against.",
+   "explainAr": "الإجابة A. إنك تقول مش متأكد وهتعرف إزاي ده صدق وبيبيّن إن عندك طريقة. أما التخمين بثقة («definitely») فده التأليف اللي البوستات بتحذّر منه.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "I'm not sure about that, but I would check the documentation and confirm."
+    },
+    {
+     "id": "B",
+     "text": "It is definitely the second option; I studied this topic many times before."
+    },
+    {
+     "id": "C",
+     "text": "Nobody knows that, it is not important for a junior tester at all."
+    },
+    {
+     "id": "D",
+     "text": "I know it, but I prefer not to answer this question right now."
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's posts (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "EL-9748",
+   "subject": "english",
+   "topic": "Situations: a late deadline",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "You will miss a deadline by one day. What is the most professional message to your manager?",
+   "promptAr": "هتتأخر يوم عن الـdeadline. إيه أكتر رسالة محترفة لمديرك؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — It warns early, gives a clear new time and asks politely. Blaming others, giving no date, or skipping checks are all worse.",
+   "explainAr": "الإجابة B. بتنبّه بدري، وبتدي ميعاد واضح، وبتطلب بأدب. لوم الناس، أو مفيش ميعاد، أو إنك تسيب checks، كلهم أوحش.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "The report is late because the task was not clear, so it is not my fault."
+    },
+    {
+     "id": "B",
+     "text": "I need one more day to finish the report well. Could I send it tomorrow?"
+    },
+    {
+     "id": "C",
+     "text": "Sorry, I forgot about the report. I will try to finish it when I can."
+    },
+    {
+     "id": "D",
+     "text": "Don't worry, it will be finished today even if I skip some checks."
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's posts (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "EL-9749",
+   "subject": "english",
+   "topic": "Situations: replying to thanks",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "A colleague thanks you for helping with a test plan. What is a natural reply?",
+   "promptAr": "زميل بيشكرك إنك ساعدته في test plan. إيه الرد الطبيعي؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — 'You're welcome. I'm glad I could help.' is the natural, friendly reply; the others are rude or wrong English.",
+   "explainAr": "الإجابة B. «You're welcome. I'm glad I could help.» هو الرد الطبيعي والودود، والباقي يا إما قلة ذوق يا إما إنجليزي غلط.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "Yes, you really should thank me for this."
+    },
+    {
+     "id": "B",
+     "text": "You're welcome. I'm glad I could help."
+    },
+    {
+     "id": "C",
+     "text": "Thank you too for your welcome help."
+    },
+    {
+     "id": "D",
+     "text": "No problem, it was very boring work."
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's posts (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "EL-9750",
+   "subject": "english",
+   "topic": "Situations: arriving late",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "You join an online meeting five minutes late. What do you say?",
+   "promptAr": "دخلت ميتينج أونلاين متأخر 5 دقايق. تقول إيه؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — A short apology that does not stop the meeting is best. 'Sorry for late' is wrong English: say 'Sorry I'm late' or 'Sorry for being late'.",
+   "explainAr": "الإجابة A. اعتذار قصير من غير ما توقف الميتينج هو الأحسن. و«Sorry for late» إنجليزي غلط: الصح «Sorry I'm late» أو «Sorry for being late».",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "Sorry I'm late. Please go ahead; I'll catch up."
+    },
+    {
+     "id": "B",
+     "text": "Hello everyone, I'm here now, so we can start."
+    },
+    {
+     "id": "C",
+     "text": "Sorry for late, the internet was very bad today."
+    },
+    {
+     "id": "D",
+     "text": "Why did you start without me? I was coming."
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's posts (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "EL-9751",
+   "subject": "english",
+   "topic": "Situations: a bug you cannot reproduce",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "A user reports a bug that you cannot reproduce. Which reply is best?",
+   "promptAr": "يوزر بلّغ عن bug إنت مش قادر تكررها. أنهي رد أحسن؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — Thank the user and ask for what you need to reproduce it: steps, environment, browser. 'It works for me' is not a test result.",
+   "explainAr": "الإجابة D. اشكر اليوزر واطلب اللي محتاجه عشان تكررها: الخطوات، والبيئة، والمتصفح. و«It works for me» مش نتيجة اختبار.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "I tried it and it works for me, so the problem must be on your computer."
+    },
+    {
+     "id": "B",
+     "text": "This is not a bug. Please read the user guide before sending reports."
+    },
+    {
+     "id": "C",
+     "text": "Thanks. I will close the report because I cannot see the problem."
+    },
+    {
+     "id": "D",
+     "text": "Thanks for reporting this. Could you share your steps and browser?"
+    }
+   ],
+   "correct": "D",
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's posts (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "EL-9752",
+   "subject": "english",
+   "topic": "Situations: disagreeing politely",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Choose the polite way to disagree with a teammate's idea.",
+   "promptAr": "اختار الطريقة المؤدبة إنك تختلف مع فكرة زميلك.",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — Acknowledge the other view, then give yours with 'I think'. That keeps the discussion about the work, not the person.",
+   "explainAr": "الإجابة B. اعترف برأي زميلك الأول، وبعدين قول رأيك بـ«I think». كده النقاش يفضل عن الشغل مش عن الشخص.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "Your idea is completely wrong; we must test the login page first instead."
+    },
+    {
+     "id": "B",
+     "text": "I see your point, but I think we should test the login page first."
+    },
+    {
+     "id": "C",
+     "text": "That idea is bad, everyone knows login is more important."
+    },
+    {
+     "id": "D",
+     "text": "OK, do what you want, I don't care which page we test."
+    }
+   ],
+   "correct": "B",
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's posts (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "EL-9753",
+   "subject": "english",
+   "topic": "Situations: starting 'Tell me about yourself'",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Which sentence is the best way to start answering 'Tell me about yourself' in English?",
+   "promptAr": "أنهي جملة أحسن بداية لإجابة «Tell me about yourself» بالإنجليزي؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — Name, graduation and your direction, in correct English. 'I am born' and 'I am liking … since' are grammar mistakes (I was born; I have liked … since).",
+   "explainAr": "الإجابة A. الاسم والتخرج واتجاهك، بإنجليزي صح. «I am born» و«I am liking … since» أخطاء grammar (الصح I was born وI have liked … since).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "My name is Omar. I graduated in 2025 and I'm preparing to work in testing."
+    },
+    {
+     "id": "B",
+     "text": "I am Omar, I am born in Cairo, and I am liking computers since I was a child."
+    },
+    {
+     "id": "C",
+     "text": "Tell you about me? I'm a normal person and I like many things."
+    },
+    {
+     "id": "D",
+     "text": "My name is Omar and my hobbies are football, music and movies."
+    }
+   ],
+   "correct": "A",
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's posts (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
+  },
+  {
+   "id": "EL-9754",
+   "subject": "english",
+   "topic": "Situations: your question at the end",
+   "contentDay": 97,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "At the end of the interview you are asked: 'Do you have any questions?' Which is a good question to ask?",
+   "promptAr": "في آخر الإنترفيو سألوك: «عندك أي أسئلة؟». أنهي سؤال كويس تسأله؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — A question about the learning itself shows interest. Asking to skip labs, claiming to know everything, or asking for the score leaves a bad impression.",
+   "explainAr": "الإجابة D. سؤال عن التعلّم نفسه بيبيّن اهتمامك. أما إنك تسأل عن تفويت اللابات، أو تقول إنك عارف كل حاجة، أو تسأل عن درجتك، فده بيسيب انطباع وحش.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "How many days off will I get, and can I skip some of the labs?"
+    },
+    {
+     "id": "B",
+     "text": "No, I have nothing to ask, I know everything about ITI already."
+    },
+    {
+     "id": "C",
+     "text": "Did I pass the interview? Please tell me my score right now."
+    },
+    {
+     "id": "D",
+     "text": "Could you tell me what a typical day in this track looks like?"
+    }
+   ],
+   "correct": "D",
+   "rationale": "",
+   "source": "Authored for SW Trainer from the ITI interview advice in the learner's posts (2026-12-18); not an ITI question.",
+   "version": "seed-8",
+   "chapter": ""
   }
  ],
  "logQuestionAdditions": {

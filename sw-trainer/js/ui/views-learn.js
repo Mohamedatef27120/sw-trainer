@@ -77,6 +77,8 @@
       var item = todayPractice(s), todayMin = Math.round(BI.app.todayNetMs() / 60000);
       var h = '<div class="page-head"><div><h1>' + esc(T('today')) + '</h1><p>' + esc(today) + ' · ' + esc(UI.sessionLabel(s)) + '</p></div></div>';
       h += UI.backupReminder();
+      if (BI.planUI) h += '<div style="margin-bottom:14px">' + BI.planUI.todayPanel(today, { compact: true }) + '</div>';
+      h += '<h2 class="small muted">' + esc(T('todayCurriculum')) + '</h2>';
       h += '<div class="grid cols-3">';
       h += '<section class="panel" data-testid="today-step"><h2>1 · ' + esc(T('todayStep')) + '</h2><p class="small muted">' +
         s.segments.map(function (g) { var b = R.blockById(C(), g.blockId); return esc(g.blockId + ' ' + b.track + ' ' + g.minutes + 'm'); }).join(' + ') + '</p>' +

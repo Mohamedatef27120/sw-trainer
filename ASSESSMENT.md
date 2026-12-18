@@ -1,6 +1,6 @@
 # Assessment and promotion protocol
 
-> **تحديث التوقيت:** السقف اليومي ١٨٠ دقيقة؛ حافظ على نفس الماتريال وارجع إلى [جدول الثلاث ساعات](STUDY_3H.md). المواعيد القديمة أدناه تخص تقسيم المحتوى.
+> **الخطة الحالية (من 2026-12-18):** خطة CTFL v4 وقبول ITI: 5 ساعات صافية من السبت للأربع، وساعة مراجعة يوم الخميس، والجمعة أجازة. تفاصيلها يوم بيوم في صفحة «خطتي» في SW Trainer. جدول الـ٣ ساعات ([STUDY_3H.md](STUDY_3H.md)) فاضل لمنهج Beyond ITI بعد ITI، والمواعيد القديمة أدناه تخص تقسيم المحتوى.
 
 **Daily coaching vs. assessment:** Use feedback without mandatory scoring in daily written practice. Use the rubric below only during independent assessments or formal mocks. Log unscored attempts as coaching practice. No daily score blocks hands-on work.
 
@@ -8,7 +8,7 @@ Use `templates/rubric.md` for question, test case, bug report, API and SQL score
 
 | Domain | Target | Evidence / gate |
 |---|---:|---|
-| CTFL | 90% | two distinct unseen full timed mocks on different days; correct every missed concept; official samples if available or labeled practice |
+| CTFL | 75% | booking rule of the CTFL + ITI plan (2026-12-18): two different official ISTQB sample exams, first attempts, closed book and within the time limit, each at 30/40 or more; SW Trainer mocks are practice and do not count; reviewing every missed question stays advice, not a condition |
 | Manual/design | 90% | unseen scenario, requirement coverage, meaningful negatives/boundaries, no critical explicit requirement omitted |
 | Bug reports | 90% | reproducible evidence, actual vs expected, impact, environment and traceability; if no observed defect, use labelled synthetic observation |
 | API | 85% | unseen flow including success, negative and business/state assertions, actual execution where possible |

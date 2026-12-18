@@ -9,7 +9,7 @@
 
   /** Exam mode, target and evidence per gate (the Domain names match the gate table in the content). */
   var DEFS = [
-    { domain: 'CTFL', pct: 90, ctfl: true },
+    { domain: 'CTFL', pct: 75, ctfl: true },
     { domain: 'Manual/design and reports', pct: 90, exams: ['manual'], labWeeks: [1, 2, 3, 4], tcExecuted: 1, bugsComplete: 1 },
     { domain: 'API and SQL', pct: 85, exams: ['api', 'sql'], apiLogs: 1, sqlRuns: 1 },
     { domain: 'Technical foundations', pct: 85, exams: ['foundations'], labWeeks: [5, 6, 7] },
@@ -67,16 +67,8 @@
     return DEFS.map(function (g) {
       var checks = [];
       if (g.ctfl) {
-        var first = CTFL.firstOfficialIds(d.exams), counted = d.exams.filter(function (e) { return !CTFL.gateReason(e, first); });
-        var corrected = counted.filter(function (e) { return missesCorrected(e, d).ok; });
-        var days = {}, daysCorrected = {};
-        counted.forEach(function (e) { days[day(e.finishedAt)] = 1; });
-        corrected.forEach(function (e) { daysCorrected[day(e.finishedAt)] = 1; });
-        var open = [];
-        counted.forEach(function (e) { open = open.concat(missesCorrected(e, d).open.filter(function (q) { return q !== '?'; })); });
-        checks.push({ key: 'ctflTwoDays', ok: Object.keys(days).length >= 2, have: Object.keys(days).length, need: 2 });
-        checks.push({ key: 'ctflMissesCorrected', ok: Object.keys(daysCorrected).length >= 2, have: Object.keys(daysCorrected).length, need: 2,
-          detail: open.length ? open.slice(0, 12).join(', ') : '' });
+        var gt = CTFL.gate(d.exams);
+        checks.push({ key: 'ctflOfficialSets', ok: gt.passed, have: gt.sets.length, need: gt.need, detail: gt.sets.join(', ') });
       }
       (g.exams || []).forEach(function (m) {
         var best = d.exams.filter(function (e) { return e.mode === m && e.finalized && e.independent; })

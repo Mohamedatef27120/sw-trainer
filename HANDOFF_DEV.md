@@ -6,7 +6,15 @@
 **Source of truth:** `main`. The branch `wip/questions-v2` was merged and points at the same commit.
 **Commit identity:** commit as the repo owner, `Mohamedatef27120 <187138426+Mohamedatef27120@users.noreply.github.com>` (GitHub's private noreply address). Do not commit as Claude and do not add `Co-Authored-By` trailers. The owner removed Claude from the contributors list on 2026-12-16 by rewriting the author of every commit; commit hashes changed then, and content and dates did not.
 
-## Last completed task: v7, the learner's three answers (2026-12-18)
+## Last completed task: v8, the CTFL + ITI plan inside the app (2026-12-18)
+
+- **Plan engine:** `js/core/plan.js` (pure, `tests/plan.test.js`). Start 2026-12-19 (a Saturday); weeks start on Saturday. Study days Sat–Wed = 300 min: CTFL 180 (150 with the 4-hour fallback), programming 60 (Java Sat–Tue, C/C++ Wed), English (Sat/Mon/Wed) or IQ (Sun/Tue) 60 (30 with the fallback). Thursday = 60-min review; Friday = rest. Phases: `ctfl` weeks 1–5, `exam` until the real CTFL exam, `bridge` = the week after the recorded exam (default week 8), `iti` until the ITI date (default 2027-05-01), then `itiMonth`. ITI phase: DS&A 60, C + problem solving 60 (+ SQL on Sunday and Tuesday — the plan says "two days a week"; the days are a choice), interview 60, programming 60, English/IQ 60.
+- **Page:** `js/ui/views-myplan.js`, route `#/plan` and `#/plan/day/YYYY-MM-DD`; Today embeds `BI.planUI.todayPanel(today, {compact:true})`. State in IndexedDB `kv`: `plan:settings`, `plan:ch`, `plan:milestones`, `plan:day:<date>` (in backups, never in the repository). Shared action `plan-bank` sets `ui:bankFilter` (subject, optional CTFL `chapter`); the bank got a chapter filter.
+- **CTFL gate = the plan's booking rule** (`ctfl.js` `BOOK`, `gateReason`, `gate`): two different official sample sets, first attempts, independent, within time, score ≥ 30/40; app mocks → `gateWhyMock`. `gates.js` has one CTFL check `ctflOfficialSets`; `missesCorrected` stays as advice on result pages. Defaults in `store.js`: 300 min/day, 1560/week, rest day Friday.
+- **Content v8:** `tools/seed_v8.py` + `tools/v8/{dsa,ps,more}.py`; subjects `dsa` and `ps` added in `build_content.py`; exam mode `dsa`; `iti` mode includes `dsa` and `ps`. New answer tests: `tests/test_ps_answers.py` (gcc + javac, runs every input, checks the shown code is the tested code) and `tests/test_dsa_answers.py` (recomputes traces and IQ answers). Both are in CI.
+- **Docs:** ASSESSMENT.md (CTFL row), ROADMAP.md, state/GATE_TRACKER.csv, READMEs, docs/SOURCE_REVIEW.md §8, reports/SOURCES_REGISTER.md §5, reports/CHANGES.md.
+
+## Earlier task: v7, the learner's three answers (2026-12-18)
 
 The learner answered the three open decisions and asked for everything to be finished while they were busy.
 

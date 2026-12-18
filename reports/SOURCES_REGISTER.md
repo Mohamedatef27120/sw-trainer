@@ -87,6 +87,24 @@
 | API Challenges (Evil Tester) | https://apichallenges.eviltester.com | API | Intermediate | Week 15 | Free | 2026-12-16 |
 | ShopLab | lab/ (your computer) | Contracted lab | All | All | Free | local |
 
+## 5) خطة CTFL وقبول ITI (2026-12-18)
+
+| Title | URL | Topic | Level | Why | Section | Cost | Checked |
+|---|---|---|---|---|---|---|---|
+| MaharaTech — C Programming From Basics to Mastery | https://maharatech.gov.eg/course/view.php?id=2247 | C | Beginner | Listed in the ITI brochure | My plan: programming (Wednesday) | Free | not checked |
+| MaharaTech — Mastering OOP using C++ | https://maharatech.gov.eg/course/view.php?id=2206 | C++ OOP | Beginner | Listed in the ITI brochure | My plan: programming (Wednesday) | Free | not checked |
+| The Complete Java Course SE+EE in Arabic (playlist) | https://youtube.com/playlist?list=PLfk2WzKnj2GQ6P4_4o4R2G-eSwXikXIT8 | Java SE and OOP | Beginner | The learner's choice | My plan: programming (Sat–Tue) | Free | not checked |
+| W3Schools C tutorial | https://www.w3schools.com/c/ | C | Beginner | The learner studies basics there | My plan: programming (Wednesday) | Free | 2026-12-18 (page title "C Tutorial") |
+| W3Schools C++ tutorial | https://www.w3schools.com/cpp/ | C++ | Beginner | The learner studies basics there | My plan: programming (Wednesday) | Free | not checked |
+| Data structures playlist (LinkedIn post) | https://lnkd.in/dAG3PQus | DS&A | Beginner | Named in an ITI post | My plan: DS&A hour | Free | not checked (LinkedIn short link) |
+| Data structures / SQL PDF (LinkedIn post) | https://lnkd.in/dkd_HfYY | DS&A, SQL | Beginner | Named in an ITI post (the same link for both) | My plan: DS&A and SQL | Free | not checked (LinkedIn short link) |
+| OOP PDF (LinkedIn post) | https://lnkd.in/d5j225na | OOP | Beginner | Named in an ITI post | My plan: interview hour | Free | not checked (LinkedIn short link) |
+| Soft-skills interview playlist (LinkedIn post) | https://lnkd.in/dGcjYmiy | Personal interview | — | Named in an ITI post (about two hours) | My plan: interview hour | Free | not checked (LinkedIn short link) |
+| Night-before interview PDF (LinkedIn post) | https://lnkd.in/djmwqwhb | Personal interview | — | Named in an ITI post | My plan: interview hour | Free | not checked (LinkedIn short link) |
+| ITI Values & Mission | https://iti.gov.eg/about-us | ITI | — | Listed in the ITI brochure | My plan: the week after the CTFL exam | Free | not checked |
+| Ultimate IQ Tests; Advanced IQ Tests (books) | — | IQ | — | The learner's books | My plan: IQ (Sunday, Tuesday) | — | — |
+| English summary and situations files (LinkedIn post) | — (no link reached SW Trainer) | English | — | The learner's files | My plan: English | — | — |
+
 ## مصادر قصادها تحذير
 
 - **مواقع امتحانات CTFL تجريبية غير رسمية**، زي istqb.expandtesting.com وكورسات Udemy: جودتها مش متراجعة. ابدأ بالامتحانات الرسمية A–D.

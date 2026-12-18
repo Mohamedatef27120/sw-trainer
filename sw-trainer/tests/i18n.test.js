@@ -40,7 +40,7 @@ test('dynamic readiness keys exist for every status, tier, evidence kind and not
 
 test('dynamic CTFL keys exist for every gate reason and every official-record error', () => {
   const C = require('../js/core/ctfl.js');
-  const reasons = ['gateWhyUnfinished', 'gateWhyMode', 'gateWhyAssisted', 'gateWhyShort', 'gateWhyRepeats', 'gateWhyUntimed', 'gateWhyRepeatSet', 'gateWhyScore'];
+  const reasons = ['gateWhyUnfinished', 'gateWhyMock', 'gateWhyMode', 'gateWhyAssisted', 'gateWhyUntimed', 'gateWhyRepeatSet', 'gateWhyScore'];
   const src = fs.readFileSync(path.join(ROOT, 'js/core/ctfl.js'), 'utf8');
   const used = [...src.matchAll(/'(gateWhy[A-Za-z]+|offErr[A-Za-z]+)'/g)].map(m => m[1]);
   assert.deepEqual([...new Set(used)].sort(), [...new Set(reasons.concat(['offErrSet', 'offErrDate', 'offErrScore', 'offErrMinutes']))].sort());
@@ -59,11 +59,11 @@ test('dynamic keys built in the UI exist: report kinds, speaking phases', () => 
 test('placeholders are filled everywhere they appear', () => {
   const I = sb.self.BI.i18n;
   I.setLang('en');
-  const out = I.t('ctflOfficialInfo', { q: 40, min: 60, nn: 75, pass: 26, pct: 65, gate: 90 });
-  assert.match(out, /^Official exam: 40 questions .* pass mark 26\/40 \(65%\)/);
+  const out = I.t('ctflOfficialInfo', { q: 40, min: 60, nn: 75, pass: 26, pct: 65, book: '30/40' });
+  assert.match(out, /^Official exam: 40 questions .* pass mark 26\/40 \(65%\)\. Booking rule: 30\/40 /);
   assert.doesNotMatch(out, /\{[a-z]+\}/);
   I.setLang('ar');
-  assert.doesNotMatch(I.t('ctflOfficialInfo', { q: 40, min: 60, nn: 75, pass: 26, pct: 65, gate: 90 }), /\{[a-z]+\}/);
+  assert.doesNotMatch(I.t('ctflOfficialInfo', { q: 40, min: 60, nn: 75, pass: 26, pct: 65, book: '30/40' }), /\{[a-z]+\}/);
 });
 
 test('the dictionary has no duplicate keys (a later copy would silently replace an earlier one)', () => {

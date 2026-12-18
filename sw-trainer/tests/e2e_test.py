@@ -61,6 +61,8 @@ def main():
         check("Today is the default screen with step, reviews and one practice item",
               all(pg.locator(f"[data-testid={t_}]").count() == 1 for t_ in ("today-step", "today-reviews", "today-practice"))
               and pg.get_attribute("[data-testid=today-practice]", "data-kind") in ("lab", "ext", "question"))
+        check("Today starts with today's part of the CTFL + ITI plan", pg.locator("[data-testid=plan-today][data-compact]").count() == 1
+              and pg.locator("a[href='#/plan']").count() >= 2)
         goto(pg, "flashcards")
         q_due, q_new, q_locked = (int(pg.get_attribute("[data-testid=card-queue]", a)) for a in ("data-due", "data-new", "data-locked"))
         check("day 1 shows a few flashcards, not all 71; later topics unlock with the course",
@@ -226,46 +228,79 @@ def main():
         check("full CTFL mock follows the official K-level split per chapter (8 K1, 24 K2, 8 K3)",
               cells == {"1K1": 2, "1K2": 6, "2K1": 2, "2K2": 4, "3K1": 2, "3K2": 2, "4K2": 6, "4K3": 5, "5K1": 1, "5K2": 5, "5K3": 3, "6K1": 1, "6K2": 1}
               and pg.locator("[data-testid=k-breakdown] tr[data-k]").count() == 3, json.dumps(cells))
-        # official sample exams: self-reported, first attempt per set only, two days needed
+        # official sample exams: self-reported, first attempt per set only; the booking rule needs two sets at 30/40 or more
         def record_official(set_, day, score, minutes, reviewed=False):
             goto(pg, "exams")
             pg.select_option("#off-set", set_); pg.fill("#off-date", day); pg.fill("#off-score", str(score)); pg.fill("#off-min", str(minutes))
             if reviewed: pg.check("form[data-form=ctfl-official] input[name=missesReviewed]")
             pg.click("form[data-form=ctfl-official] button[type=submit]"); pg.wait_for_timeout(600)
         today = pg.evaluate("BI.store.today()"); yday = pg.evaluate("BI.util.addDays(BI.store.today(), -1)")
-        record_official("B", yday, 37, 70)
+        record_official("B", yday, 29, 70)
         off = [e for e in idb(pg, "exams") if e["mode"] == "ctfl-official"]
         check("official sample result recorded as self-reported and timed (75 min, non-native)", len(off) == 1 and off[0]["selfReported"] and off[0]["withinTime"]
-              and off[0]["limitMin"] == 75 and off[0]["scorePct"] == 92.5 and pg.locator("[data-testid=official-result]").count() == 1)
-        check("first attempt of set B counts toward the gate", pg.get_attribute("[data-testid=gate-line]", "data-counts") == "yes")
+              and off[0]["limitMin"] == 75 and off[0]["scorePct"] == 72.5 and pg.locator("[data-testid=official-result]").count() == 1)
+        check("29/40 does not count for booking (the plan needs 30/40)", pg.get_attribute("[data-testid=gate-line]", "data-counts") == "no")
         record_official("B", today, 39, 50)
         check("a repeat of set B does not count", pg.get_attribute("[data-testid=gate-line]", "data-counts") == "no")
-        check("one qualifying day is not enough for the gate", not pg.evaluate("BI.ctfl.gate(BI.store.list('exams')).passed"))
-        record_official("C", today, 38, 60, reviewed=True)
-        check("two fresh results >= 90% on different days are two counting days", pg.evaluate("BI.ctfl.gate(BI.store.list('exams')).passed"))
+        record_official("A", yday, 34, 60)
+        check("the first attempt of set A at 34/40 counts toward booking", pg.get_attribute("[data-testid=gate-line]", "data-counts") == "yes")
+        check("one counting set is not enough to book", not pg.evaluate("BI.ctfl.gate(BI.store.list('exams')).passed"))
+        record_official("C", today, 30, 60, reviewed=True)
+        check("two different sets at 30/40 or more meet the booking rule", pg.evaluate("BI.ctfl.gate(BI.store.list('exams')).passed"))
         ctfl_gate = "BI.metrics.gates()[0].passed"
-        check("…but the CTFL gate waits until the misses of set B are reviewed (ASSESSMENT.md)", not pg.evaluate(ctfl_gate)
-              and pg.get_attribute("[data-testid=misses-line]", "data-ok") == "yes")
-        b_first = [e for e in idb(pg, "exams") if e.get("officialSet") == "B"]
-        b_first.sort(key=lambda e: e["finishedAt"])
-        goto(pg, "exams/result/" + b_first[0]["id"])
-        check("set B result asks for the missed-question review", pg.get_attribute("[data-testid=misses-line]", "data-ok") == "no")
+        check("the CTFL gate is the plan's booking rule: it passes without waiting for a misses review", pg.evaluate(ctfl_gate))
+        a_first = [e for e in idb(pg, "exams") if e.get("officialSet") == "A"]
+        goto(pg, "exams/result/" + a_first[0]["id"])
+        check("a counting result still offers the missed-question review as advice", pg.get_attribute("[data-testid=misses-line]", "data-ok") == "no")
         pg.click("[data-testid=off-reviewed]"); pg.wait_for_selector("#modal"); pg.click("#modal [data-x=yes]"); pg.wait_for_timeout(600)
-        check("after the learner's statement the CTFL gate passes", pg.evaluate(ctfl_gate) and pg.get_attribute("[data-testid=misses-line]", "data-ok") == "yes")
+        check("after the learner's statement the misses line is ticked", pg.get_attribute("[data-testid=misses-line]", "data-ok") == "yes")
         goto(pg, "gates")
         check("gates page: one checklist per gate; only CTFL passed",
               pg.locator("[data-testid=gate-card]").count() == 8 and pg.locator("[data-testid=gate-card][data-passed=yes]").count() == 1
               and pg.get_attribute("[data-testid=gate-card][data-gate=CTFL]", "data-passed") == "yes"
+              and pg.locator("[data-testid=gate-card][data-gate=CTFL] li[data-check=ctflOfficialSets][data-ok=yes]").count() == 1
               and pg.locator("[data-testid=gate-card][data-gate='Programming and OOP'] li[data-ok=no]").count() == 2)
         goto(pg, "dashboard")
         check("dashboard gate table uses the same rules", pg.get_attribute("[data-gate=CTFL]", "data-passed") == "yes"
               and pg.get_attribute("[data-gate='API and SQL']", "data-passed") == "no" and pg.locator("[data-testid=gates-link]").count() == 1)
+        # my plan: the CTFL + ITI plan of 2026-12-18 (dates are given in the address, so the run does not depend on today)
+        goto(pg, "plan/day/2026-12-19"); pg.wait_for_selector("[data-testid=plan-today]")
+        check("plan: Saturday 19 December is 5 hours (CTFL 3 h, Java 1 h, English 1 h) and starts with the diagnostic mock",
+              pg.get_attribute("[data-testid=plan-today]", "data-kind") == "study" and pg.locator("[data-testid=plan-today] li[data-block]").count() == 3
+              and pg.get_attribute("[data-testid=plan-total]", "data-planned") == "300" and pg.locator("[data-testid=plan-tasks] li[data-task=diag]").count() == 1
+              and pg.locator("[data-testid=plan-steps][data-ch='1'] input").count() == 7)
+        pg.check("li[data-block=prog] input[data-change=plan-block]"); pg.wait_for_timeout(400)
+        check("plan: a ticked block is saved on this device", pg.evaluate("((BI.store.get('kv','plan:day:2026-12-19')||{}).done||{}).prog === true")
+              and pg.get_attribute("li[data-block=prog]", "data-done") == "yes")
+        goto(pg, "plan/day/2026-12-24")
+        check("plan: Thursday is a one-hour review", pg.get_attribute("[data-testid=plan-today]", "data-kind") == "review" and pg.get_attribute("[data-testid=plan-total]", "data-planned") == "60")
+        goto(pg, "plan/day/2026-12-25")
+        check("plan: Friday is a day off", pg.get_attribute("[data-testid=plan-today]", "data-kind") == "rest")
+        goto(pg, "plan/day/2027-02-14")
+        check("plan: an ITI-preparation Sunday has DS&A, C + problem solving + SQL, interview, Java and IQ",
+              pg.get_attribute("[data-testid=plan-today]", "data-phase") == "iti" and pg.locator("[data-testid=plan-today] li[data-block]").count() == 5
+              and pg.locator("[data-testid=plan-sql]").count() == 1)
+        goto(pg, "plan")
+        check("plan: the booking rule counts sets A and C (B's first attempt was 29/40)", pg.get_attribute("[data-testid=plan-booking]", "data-passed") == "yes"
+              and pg.get_attribute("[data-testid=plan-booking]", "data-counted") == "2" and pg.get_attribute("tr[data-row=officialB]", "data-counts") == "no")
+        pg.select_option("select[data-change=plan-ch-status][data-ch='1']", "done"); pg.wait_for_timeout(400)
+        goto(pg, "plan/day/2026-12-20")
+        check("plan: with chapter 1 done, the next day's CTFL block is chapter 2", pg.locator("[data-testid=plan-steps][data-ch='2']").count() == 1)
+        pg.click("[data-testid=plan-today] button[data-act=plan-bank][data-ch='2']"); pg.wait_for_timeout(600)
+        n_ch2 = pg.evaluate("BI.store.questions().filter(q => q.subject === 'ctfl' && BI.ctfl.chapterOf(q) === 2).length")
+        check("plan: 'practise chapter 2' opens the bank on CTFL chapter 2", pg.url.endswith("#/bank") and n_ch2 > 0
+              and pg.locator("main table.data tbody tr").count() == n_ch2)
+        goto(pg, "plan")
+        if pg.locator("[data-testid=plan-apply]").count():
+            pg.click("[data-act=plan-apply-settings]"); pg.wait_for_timeout(400)
+        check("plan: the study targets follow the plan (300 min a day, Friday off)", pg.evaluate("BI.store.settings().dailyMinutes === 300 && JSON.stringify(BI.store.settings().restDays) === '[5]'")
+              and pg.locator("[data-testid=plan-apply]").count() == 0)
         goto(pg, "exams"); pg.select_option("#off-set", "D"); pg.fill("#off-date", "2099-01-01"); pg.fill("#off-score", "30")
         pg.click("form[data-form=ctfl-official] button[type=submit]"); pg.wait_for_timeout(500)
         check("a result dated in the future is refused", not any(e.get("officialSet") == "D" for e in idb(pg, "exams")))
         # admission practice: IQ & English, labelled general practice
         goto(pg, "exams")
-        check("IQ, English and C/C++ practice say they are not ITI questions", pg.locator("[data-testid=admission-note]").count() == 3)
+        check("IQ, English, C/C++ and DS&A practice say they are not ITI questions", pg.locator("[data-testid=admission-note]").count() == 4)
         f = pg.locator("form[data-mode=iq]"); f.locator("input[name=n]").fill("2"); f.locator("button[type=submit]").click(); pg.wait_for_timeout(500)
         pg.locator("input[name=ex-opt]").first.check(); pg.wait_for_timeout(150)
         pg.click("[data-act=ex-submit]"); pg.wait_for_selector("#modal"); pg.click("#modal [data-x=yes]"); pg.wait_for_timeout(900)
@@ -557,7 +592,7 @@ def main():
                 .filter(el => !(el.getAttribute('aria-label') || el.getAttribute('title') || el.innerText || '').trim()).map(el => el.outerHTML.slice(0, 90));
             return { overflow: document.documentElement.scrollWidth - window.innerWidth, unlabelled, nameless };
         }"""
-        a11y_routes = ["today", "dashboard", "training", "curriculum", "library", "library/lesson/D001-B01", "bank", "bank/CT-905", "bank/new", "flashcards", "labs", "labs/LAB-001", "labs/ext",
+        a11y_routes = ["plan", "plan/day/2026-12-19", "plan/day/2027-02-14", "today", "dashboard", "training", "curriculum", "library", "library/lesson/D001-B01", "bank", "bank/CT-905", "bank/new", "flashcards", "labs", "labs/LAB-001", "labs/ext",
                        "testcases", "bugs", "bugs/new", "speaking", "speaking/SP-04", "exams", "grade", "weaknesses", "readiness", "gates", "weekly", "issues", "planner", "analytics", "settings"]
         bad = []
         for label, page in (("phone", m), ("desktop", pg)):

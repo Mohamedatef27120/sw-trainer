@@ -17,12 +17,13 @@
     { id: 'automation', en: 'Automation Interview', ar: 'مقابلة Automation', subjects: ['automation'], n: 5, perQ: 5 },
     { id: 'foundations', en: 'Technical Foundations Interview', ar: 'مقابلة الأساسيات التقنية', subjects: ['foundations', 'engineering'], n: 6, perQ: 4 },
     { id: 'genai', en: 'CT-GenAI practice', ar: 'تدريب CT-GenAI', subjects: ['genai'], n: 10, perQ: 2 },
-    { id: 'iti', en: 'ITI Technical Interview Practice', ar: 'تدريب مقابلة ITI التقنية', subjects: ['ctfl', 'manual', 'design', 'api', 'sql', 'java', 'cpp'], n: 8, perQ: 4 },
+    { id: 'iti', en: 'ITI Technical Interview Practice', ar: 'تدريب مقابلة ITI التقنية', subjects: ['ctfl', 'manual', 'design', 'api', 'sql', 'java', 'cpp', 'dsa', 'ps'], n: 8, perQ: 4 },
     { id: 'hr', en: 'HR Interview Practice', ar: 'تدريب مقابلة HR', subjects: ['capstone'], n: 3, perQ: 4 },
     { id: 'mixed', en: 'Mixed Technical Assessment', ar: 'تقييم تقني مختلط', subjects: null, exclude: ['aptitude', 'english'], n: 10, perQ: 3 },
     { id: 'iq', en: 'Admission practice: IQ & problem solving', ar: 'تدريب القبول: IQ وحل المشكلات', subjects: ['aptitude'], mcqOnly: true, full: 20, perQ: 1.5, admission: true },
     { id: 'english', en: 'Admission practice: English', ar: 'تدريب القبول: الإنجليزي', subjects: ['english'], mcqOnly: true, full: 20, perQ: 1.5, admission: true },
-    { id: 'cpp', en: 'Admission practice: C & C++ (technical exam)', ar: 'تدريب القبول: C وC++ (الامتحان التقني)', subjects: ['cpp'], mcqOnly: true, full: 20, perQ: 1.5, admission: true }
+    { id: 'cpp', en: 'Admission practice: C & C++ (technical exam)', ar: 'تدريب القبول: C وC++ (الامتحان التقني)', subjects: ['cpp'], mcqOnly: true, full: 20, perQ: 1.5, admission: true },
+    { id: 'dsa', en: 'Admission practice: data structures & algorithms', ar: 'تدريب القبول: الـdata structures والـalgorithms', subjects: ['dsa'], mcqOnly: true, full: 20, perQ: 1.5, admission: true }
   ];
   function mode(id) { return MODES.filter(function (m) { return m.id === id; })[0]; }
   function modeLabel(m) { return BI.i18n.lang() === 'ar' ? m.ar : m.en; }
@@ -61,10 +62,10 @@
         var extra = '';
         if (m.id === 'ctfl') {
           var O = BI.ctfl.OFFICIAL, left = BI.ctfl.freshMocksLeft(p, used, O.questions);
-          extra = '<p class="small" data-testid="ctfl-official-info">' + esc(T('ctflOfficialInfo', { q: O.questions, min: O.minutes, nn: O.minutesNonNative, pass: O.passMark, pct: O.passPct, gate: BI.ctfl.GATE_PCT })) + '</p>' +
+          extra = '<p class="small" data-testid="ctfl-official-info">' + esc(T('ctflOfficialInfo', { q: O.questions, min: O.minutes, nn: O.minutesNonNative, pass: O.passMark, pct: O.passPct, book: BI.ctfl.BOOK.score + '/' + O.questions })) + '</p>' +
             '<p class="small muted" data-testid="ctfl-fresh-left" data-n="' + left + '">' + esc(T('ctflFreshLeft', { n: left })) + '</p>';
         }
-        if (m.admission) extra = '<p class="small" data-testid="admission-note">' + esc(T(m.id === 'cpp' ? 'cppNote' : 'admissionNote')) + '</p>';
+        if (m.admission) extra = '<p class="small" data-testid="admission-note">' + esc(T({ cpp: 'cppNote', dsa: 'dsaNote' }[m.id] || 'admissionNote')) + '</p>';
         return '<form class="panel" data-form="exam-start" data-mode="' + m.id + '"><h3>' + esc(modeLabel(m)) + '</h3><p class="small muted">' + esc(T('poolLine', { n: p.length, f: fresh })) + (m.mcqOnly && p.length < m.full ? ' · ' + esc(T('notFullLength', { n: p.length })) : '') + '</p>' + extra +
           '<div class="form-grid"><div class="field"><label>' + esc(T('questionsCount')) + '</label><input type="number" name="n" min="1" max="' + Math.max(1, p.length) + '" value="' + Math.max(1, n) + '"></div>' +
           '<div class="field"><label>' + esc(T('minutes')) + '</label><input type="number" name="minutes" min="1" max="240" value="' + Math.max(1, Math.round(n * m.perQ)) + '"></div></div>' +
@@ -380,7 +381,7 @@
     return T('gate_' + c.key, { have: c.have, need: c.need });
   }
   function gateCheckLink(c) {
-    return { exam: '#/exams', ctflTwoDays: '#/exams', ctflMissesCorrected: '#/weaknesses/reviews', tcExecuted: '#/testcases', bugsComplete: '#/bugs',
+    return { exam: '#/exams', ctflOfficialSets: '#/exams', tcExecuted: '#/testcases', bugsComplete: '#/bugs',
       apiLogs: '#/labs', sqlRuns: '#/labs', labs: '#/labs' }[c.key] || '#/exams';
   }
   views.gates = {

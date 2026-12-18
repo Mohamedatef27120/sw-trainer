@@ -43,6 +43,8 @@ SUBJECTS = [
     ("nonfunctional", "Performance, Mobile, Accessibility, Security, Docker, Playwright", "الأداء والموبايل والإتاحة والأمان وDocker وPlaywright"),
     ("capstone", "Capstone, Interviews & Career", "مشروع التخرج والمقابلات والتجهيز المهني"),
     ("cpp", "C & C++ (ITI admission)", "C وC++ (للقبول في ITI)"),
+    ("dsa", "Data structures & algorithms (ITI admission)", "الـdata structures والـalgorithms (للقبول في ITI)"),
+    ("ps", "Problem solving on paper (ITI admission)", "مسائل problem solving على الورق (للقبول في ITI)"),
     ("aptitude", "Admission practice: IQ & problem solving", "تدريب القبول: IQ وحل المشكلات"),
     ("english", "Admission practice: English", "تدريب القبول: الإنجليزي"),
 ]

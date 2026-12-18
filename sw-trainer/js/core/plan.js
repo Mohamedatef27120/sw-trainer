@@ -1,0 +1,226 @@
+/* The learner's CTFL v4 + ITI admission plan (agreed 2026-12-18), as data and pure rules. Pure & testable; it never
+   edits records. The plan document is the source: 5 study days a week (Saturday to Wednesday, 5 net hours), Thursday
+   is a 1-hour review, Friday is off; CTFL first (5 weeks), the real CTFL exam at the end of January or early February,
+   then ITI preparation until the ITI admission (most likely May 2027). Dates move with the start date; nothing here
+   is an ITI or ISTQB rule except the official exam facts taken from js/core/ctfl.js. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./ctfl.js'));
+  else { root.BI = root.BI || {}; root.BI.plan = factory(root.BI.ctfl); }
+})(typeof self !== 'undefined' ? self : this, function (CTFL) {
+  'use strict';
+
+  var START = '2026-12-19';          // Saturday: the first study day
+  var ITI_DATE = '2027-05-01';       // "May, most likely": the month the ITI admission is expected
+  /** Booking rule (the same object as js/core/ctfl.js): two different official sample sets, first attempts, closed book,
+      within time, 30/40 or more. */
+  var BOOK = { score: CTFL.BOOK.score, of: CTFL.OFFICIAL.questions, sets: CTFL.BOOK.sets };
+
+  var CHAPTERS = [
+    { n: 1, en: 'Fundamentals of Testing' },
+    { n: 2, en: 'Testing Throughout the SDLC' },
+    { n: 3, en: 'Static Testing' },
+    { n: 4, en: 'Test Analysis and Design' },
+    { n: 5, en: 'Managing the Test Activities' },
+    { n: 6, en: 'Test Tools' }
+  ];
+  /** CTFL weeks 1-5: chapters studied that week, and chapters that should be finished by its end. */
+  var CTFL_WEEKS = {
+    1: { chapters: [1, 2], finish: [1], tasks: ['diag'] },
+    2: { chapters: [2, 3, 4], finish: [2, 3], tasks: [] },
+    3: { chapters: [4, 5], finish: [4, 5], tasks: [] },
+    4: { chapters: [6], finish: [6], tasks: ['reviewHard', 'mock2', 'officialA'] },
+    5: { chapters: [], finish: [], tasks: ['officialB', 'officialCD'] }
+  };
+  /** Study days by weekday (0 = Sunday … 6 = Saturday): the programming hour and the English-or-IQ hour. */
+  var WEEK = {
+    6: { prog: 'java', lang: 'english' },
+    0: { prog: 'java', lang: 'iq' },
+    1: { prog: 'java', lang: 'english' },
+    2: { prog: 'java', lang: 'iq' },
+    3: { prog: 'cpp', lang: 'english' }
+  };
+  var REVIEW_DAY = 4, REST_DAY = 5;
+  /** ITI preparation: SQL goes into the C/problem-solving hour on two days a week (Sunday and Tuesday). */
+  var SQL_DAYS = [0, 2];
+  /** Steps for every CTFL chapter, in order. */
+  var STEPS = ['watch', 'quizA', 'finish', 'quizB', 'read', 'practice', 'explain'];
+  var STATUSES = ['todo', 'doing', 'done'];
+  /** The checklist in the plan document, in order. */
+  var MILESTONES = [
+    { id: 'diag', week: 1 }, { id: 'w1', week: 1 }, { id: 'w2', week: 2 }, { id: 'w3', week: 3 }, { id: 'w4', week: 4 },
+    { id: 'w5', week: 5 }, { id: 'exam', week: 6 }, { id: 'bridge', week: 8 }, { id: 'iti', week: 9 }, { id: 'itiMay', week: null }
+  ];
+  /** Sources from the plan document (labels live in the UI strings: plan_src_<id>). */
+  var SOURCES = [
+    { id: 'ctflCourse', topic: 'ctfl', url: 'https://maharatech.gov.eg/course/view.php?id=2372' },
+    { id: 'syllabus', topic: 'ctfl', url: 'https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf' },
+    { id: 'samples', topic: 'ctfl', url: 'https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0' },
+    { id: 'examRules', topic: 'ctfl', url: 'https://istqb.org/wp-content/uploads/2026/05/ISTQB_Exam-Structure-and-Rules-Tables_v1.18.pdf' },
+    { id: 'javaPlaylist', topic: 'java', url: 'https://youtube.com/playlist?list=PLfk2WzKnj2GQ6P4_4o4R2G-eSwXikXIT8' },
+    { id: 'cCourse', topic: 'cpp', url: 'https://maharatech.gov.eg/course/view.php?id=2247' },
+    { id: 'cppCourse', topic: 'cpp', url: 'https://maharatech.gov.eg/course/view.php?id=2206' },
+    { id: 'w3c', topic: 'cpp', url: 'https://www.w3schools.com/c/' },
+    { id: 'w3cpp', topic: 'cpp', url: 'https://www.w3schools.com/cpp/' },
+    { id: 'iqBooks', topic: 'iq', url: '' },
+    { id: 'englishFiles', topic: 'english', url: '' },
+    { id: 'dsaPlaylist', topic: 'dsa', url: 'https://lnkd.in/dAG3PQus' },
+    { id: 'dsaPdf', topic: 'dsa', url: 'https://lnkd.in/dkd_HfYY' },
+    { id: 'sqlPdf', topic: 'sql', url: 'https://lnkd.in/dkd_HfYY' },
+    { id: 'oopPdf', topic: 'oop', url: 'https://lnkd.in/d5j225na' },
+    { id: 'hrPlaylist', topic: 'hr', url: 'https://lnkd.in/dGcjYmiy' },
+    { id: 'hrPdf', topic: 'hr', url: 'https://lnkd.in/djmwqwhb' },
+    { id: 'introCourse', topic: 'iti', url: 'https://maharatech.gov.eg/course/view.php?id=2' },
+    { id: 'tcCourse', topic: 'iti', url: 'https://maharatech.gov.eg/course/view.php?id=4' },
+    { id: 'itiValues', topic: 'iti', url: 'https://iti.gov.eg/about-us' },
+    { id: 'secc', topic: 'price', url: 'https://itida.gov.eg/English/PressReleases/Pages/AI-and-Testing-Automation-Drive-Egypt-Software-Industry-to-New-Export-Heights.aspx' },
+    { id: 'astqb', topic: 'price', url: 'https://astqb.org/istqb-faqs/what-is-the-price-of-an-istqb-exam/' }
+  ];
+
+  // ---------------------------------------------------------------- dates (UTC, so the weekday never depends on the time zone)
+  function isIso(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return false;
+    var d = new Date(s + 'T00:00:00Z');
+    return !isNaN(d) && d.toISOString().slice(0, 10) === s;
+  }
+  function addDays(iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function dow(iso) { return new Date(iso + 'T00:00:00Z').getUTCDay(); }
+  function daysBetween(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000); }
+  /** The Saturday on or before a date. */
+  function saturdayOf(iso) { return addDays(iso, -((dow(iso) + 1) % 7)); }
+
+  /** Plan settings with defaults; a start that is not a Saturday moves back to its Saturday. */
+  function settings(s) {
+    s = s || {};
+    var start = isIso(s.start) ? saturdayOf(s.start) : START;
+    return { start: start, itiDate: isIso(s.itiDate) && s.itiDate > start ? s.itiDate : ITI_DATE, fallback: !!s.fallback };
+  }
+  /** Week number (1 = the week that starts on the start date), 0 before the start. */
+  function weekIndex(start, date) { return date < start ? 0 : Math.floor(daysBetween(start, date) / 7) + 1; }
+  function weekRange(start, w) { var a = addDays(start, 7 * (w - 1)); return { from: a, to: addDays(a, 6), studyTo: addDays(a, 4) }; }
+
+  /** The week after the recorded real CTFL exam (else week 8) is the bridge week of short courses. */
+  function bridgeWeek(start, examDone) { return isIso(examDone) && examDone >= start ? Math.max(2, weekIndex(start, examDone) + 1) : 8; }
+
+  /**
+   * Phase of a date: before | ctfl (weeks 1-5) | exam (until the real CTFL exam) | bridge (the week after it) |
+   * iti (preparation until the ITI date) | itiMonth (from the ITI date).
+   */
+  function phaseOf(date, s, examDone) {
+    s = settings(s);
+    if (date < s.start) return 'before';
+    if (date >= s.itiDate) return 'itiMonth';
+    var w = weekIndex(s.start, date), b = bridgeWeek(s.start, examDone);
+    if (w < Math.min(6, b)) return 'ctfl';
+    if (w < b) return 'exam';
+    if (w === b) return 'bridge';
+    return 'iti';
+  }
+
+  /** First chapter that is not marked done (1-6), or 0 when all six are done. */
+  function currentChapter(ch) {
+    ch = ch || {};
+    for (var i = 1; i <= 6; i++) if ((ch[i] || {}).status !== 'done') return i;
+    return 0;
+  }
+  /** Chapters that should already be finished at the start of week w but are not. */
+  function behindChapters(ch, w) {
+    ch = ch || {};
+    var due = [];
+    for (var k = 1; k < Math.min(w, 6); k++) due = due.concat((CTFL_WEEKS[k] || {}).finish || []);
+    return due.filter(function (n) { return (ch[n] || {}).status !== 'done'; });
+  }
+
+  /**
+   * Today's plan. o: { settings, chapters: {n: {status}}, examDone: 'YYYY-MM-DD' | '' }.
+   * Returns { date, dow, week, phase, kind: before|study|review|rest, blocks: [{id, minutes, ...}], tasks, chapter, behind }.
+   */
+  function dayPlan(date, o) {
+    o = o || {};
+    var s = settings(o.settings), d = dow(date), w = weekIndex(s.start, date), phase = phaseOf(date, s, o.examDone);
+    var out = { date: date, dow: d, week: w, phase: phase, kind: 'study', blocks: [], tasks: [], chapter: 0, behind: [], start: s.start };
+    if (phase === 'before') { out.kind = 'before'; return out; }
+    if (d === REST_DAY) { out.kind = 'rest'; return out; }
+    if (d === REVIEW_DAY) { out.kind = 'review'; out.blocks.push({ id: 'review', minutes: 60 }); return out; }
+    var day = WEEK[d], short = s.fallback && (phase === 'ctfl' || phase === 'exam');
+    if (phase === 'ctfl' || phase === 'exam') {
+      var cw = CTFL_WEEKS[w] || null;
+      out.chapter = currentChapter(o.chapters);
+      out.behind = phase === 'ctfl' ? behindChapters(o.chapters, w) : [];
+      out.tasks = phase === 'exam' ? ['examWindow'] : (cw ? cw.tasks.filter(function (t) { return t !== 'diag' || date === s.start; }) : []);
+      out.blocks.push({ id: 'ctfl', minutes: short ? 150 : 180, chapters: cw ? cw.chapters : [], chapter: out.chapter });
+    } else if (phase === 'bridge') {
+      out.blocks.push({ id: 'courses', minutes: 180 });
+    } else {
+      out.blocks.push({ id: 'dsa', minutes: 60 });
+      out.blocks.push({ id: 'cps', minutes: 60, sql: SQL_DAYS.indexOf(d) >= 0 });
+      out.blocks.push({ id: 'interview', minutes: 60 });
+    }
+    out.blocks.push({ id: 'prog', minutes: 60, lang: day.prog });
+    out.blocks.push({ id: 'lang', minutes: short ? 30 : 60, topic: day.lang });
+    return out;
+  }
+
+  /** Planned net minutes for a date (0 on Friday and before the start). */
+  function plannedMinutes(date, o) { return dayPlan(date, o).blocks.reduce(function (t, b) { return t + b.minutes; }, 0); }
+
+  // ---------------------------------------------------------------- exams
+  /**
+   * The booking rule from the plan: count each official sample set once (its first recorded attempt), and only when it
+   * was closed book, within the time limit and scored 30/40 or more. passed = two such sets.
+   */
+  function bookingGate(exams) {
+    exams = exams || [];
+    var first = CTFL.firstOfficialIds(exams);
+    var sets = CTFL.SAMPLE_SETS.map(function (set) {
+      var e = exams.filter(function (x) { return x.id === first[set]; })[0];
+      if (!e) return { set: set, recorded: false, counts: false };
+      var why = CTFL.gateReason(e, first);
+      return { set: set, recorded: true, id: e.id, date: String(e.finishedAt || '').slice(0, 10), score: e.score, counts: !why, why: why };
+    });
+    var counted = sets.filter(function (x) { return x.counts; }).length;
+    return { sets: sets, counted: counted, need: BOOK.sets, passed: counted >= BOOK.sets, score: BOOK.score, of: BOOK.of };
+  }
+
+  /** The SW Trainer CTFL mocks taken on or after the plan start (finalized), oldest first: the plan's mock 1 and mock 2. */
+  function appMocks(exams, start) {
+    return (exams || []).filter(function (e) { return e.mode === 'ctfl' && e.finalized && String(e.finishedAt || '').slice(0, 10) >= start; })
+      .sort(function (a, b) { return a.finishedAt < b.finishedAt ? -1 : 1; });
+  }
+
+  // ---------------------------------------------------------------- practice per chapter
+  /**
+   * "Questions in SW Trainer: how many right out of how many" per CTFL chapter. A question counts once, by its latest
+   * attempt that is graded; it is right when the MCQ was correct or the written score reached 80%.
+   */
+  function chapterPractice(questions, attempts) {
+    var chOf = {}, out = {};
+    CHAPTERS.forEach(function (c) { out[c.n] = { total: 0, answered: 0, right: 0 }; });
+    (questions || []).forEach(function (q) {
+      if (q.subject !== 'ctfl') return;
+      var c = CTFL.chapterOf(q); if (!out[c]) return;
+      chOf[q.id] = c; out[c].total++;
+    });
+    var latest = {};
+    (attempts || []).forEach(function (a) {
+      if (a.historical || !chOf[a.questionId]) return;
+      var s = a.assessment || {};
+      if (s.mode !== 'auto-mcq' && !(s.score != null && s.max)) return;
+      var cur = latest[a.questionId];
+      if (!cur || String(a.timestamp || '') >= String(cur.timestamp || '')) latest[a.questionId] = a;
+    });
+    Object.keys(latest).forEach(function (qid) {
+      var a = latest[qid], s = a.assessment, r = out[chOf[qid]];
+      r.answered++;
+      if (s.mode === 'auto-mcq' ? s.correct === true : s.score / s.max >= 0.8) r.right++;
+    });
+    return out;
+  }
+
+  return {
+    START: START, ITI_DATE: ITI_DATE, BOOK: BOOK, CHAPTERS: CHAPTERS, CTFL_WEEKS: CTFL_WEEKS, WEEK: WEEK, SQL_DAYS: SQL_DAYS,
+    REVIEW_DAY: REVIEW_DAY, REST_DAY: REST_DAY, STEPS: STEPS, STATUSES: STATUSES, MILESTONES: MILESTONES, SOURCES: SOURCES,
+    isIso: isIso, addDays: addDays, dow: dow, saturdayOf: saturdayOf, settings: settings, weekIndex: weekIndex, weekRange: weekRange,
+    bridgeWeek: bridgeWeek, phaseOf: phaseOf, currentChapter: currentChapter, behindChapters: behindChapters, dayPlan: dayPlan,
+    plannedMinutes: plannedMinutes, bookingGate: bookingGate, appMocks: appMocks, chapterPractice: chapterPractice
+  };
+});

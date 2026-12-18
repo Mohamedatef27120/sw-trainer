@@ -34,6 +34,7 @@
       var count = {}; attempts.forEach(function (a) { count[a.questionId] = (count[a.questionId] || 0) + 1; });
       var list = qs.filter(function (q) {
         if (f.subject && q.subject !== f.subject) return false;
+        if (f.chapter && (q.subject !== 'ctfl' || BI.ctfl.chapterOf(q) !== +f.chapter)) return false;
         if (f.type && q.type !== f.type) return false;
         if (f.difficulty && q.difficulty !== f.difficulty) return false;
         if (f.status === 'new' && count[q.id]) return false;
@@ -46,7 +47,7 @@
         (openIssues ? ' · <a href="#/issues" data-testid="issues-link">' + esc(T('reportedOpen', { n: openIssues })) + '</a>' : '') + '</p></div><div class="row"><a class="btn btn-primary" href="#/bank/new">' + esc(T('newQuestion')) + '</a><button data-act="gen-chat">' + esc(T('genChat')) + '</button>' +
         (BI.coach.status().available ? '<button data-act="gen-q">' + esc(T('generateAI')) + '</button>' : '') + '</div></div>';
       h += '<form class="panel tight row" data-form="bank-filter" style="margin-bottom:12px"><input type="search" name="q" value="' + esc(f.q || '') + '" placeholder="' + esc(T('search')) + '…" aria-label="' + esc(T('search')) + '" style="width:220px">' +
-        sel('subject', subjOpts(), f.subject, T('subject') + ': ' + T('all')) + sel('type', TYPES, f.type, T('type') + ': ' + T('all')) + sel('difficulty', DIFFS.map(function (d) { return [d, UI.diffLabel(d)]; }), f.difficulty, T('difficulty') + ': ' + T('all')) +
+        sel('subject', subjOpts(), f.subject, T('subject') + ': ' + T('all')) + sel('chapter', [1, 2, 3, 4, 5, 6].map(function (n) { return [String(n), T('plan_chLabel', { n: n })]; }), f.chapter, T('plan_ctflChapter') + ': ' + T('all')) + sel('type', TYPES, f.type, T('type') + ': ' + T('all')) + sel('difficulty', DIFFS.map(function (d) { return [d, UI.diffLabel(d)]; }), f.difficulty, T('difficulty') + ': ' + T('all')) +
         sel('status', [['new', T('notAttempted')], ['seen', T('attempted')]], f.status, T('status') + ': ' + T('all')) + '<button type="submit">' + esc(T('filter')) + '</button></form>';
       h += '<div class="table-wrap"><table class="data"><thead><tr><th>ID</th><th>' + esc(T('topic')) + '</th><th>' + esc(T('subject')) + '</th><th>' + esc(T('type')) + '</th><th>' + esc(T('difficulty')) + '</th><th>' + esc(T('day')) + '</th><th>' + esc(T('attempts')) + '</th></tr></thead><tbody>' +
         list.map(function (q) {

@@ -103,19 +103,17 @@ test('an incomplete observed bug report is not counted', () => {
   assert.equal(row(res, 'defects').practice.find(p => p.kind === 'bugsObserved').count, 0);
 });
 
-test('CTFL gate needs two full-length independent mocks >= 90% on different days', () => {
+test('the CTFL gate in readiness is the plan booking rule (two official sets at 30/40 or more)', () => {
   const ex = (day, pct, o) => Object.assign({ finalized: true, mode: 'ctfl', independent: true, fullLength: true, scorePct: pct, finishedAt: day + 'T10:00:00Z' }, o);
-  assert.equal(R.ctflGatePassed([ex('2026-12-01', 92), ex('2026-12-01', 95)]), false, 'same day');
-  assert.equal(R.ctflGatePassed([ex('2026-12-01', 92), ex('2026-12-03', 89)]), false, 'one below 90');
-  assert.equal(R.ctflGatePassed([ex('2026-12-01', 92), ex('2026-12-03', 95, { independent: false })]), false, 'assisted');
-  assert.equal(R.ctflGatePassed([ex('2026-12-01', 92), ex('2026-12-03', 95)]), true);
-  const withMiss = o => ex(o.day, 95, { questionIds: ['q1'], answers: { q1: { option: 'B' } } });
-  assert.equal(R.ctflGatePassed({ exams: [withMiss({ day: '2026-12-01' }), withMiss({ day: '2026-12-03' })], correctOf: { q1: 'A' } }), false,
-    'a missed question that was never corrected blocks the gate (ASSESSMENT.md)');
-  const d = base(); d.exams = [ex('2026-12-01', 92), ex('2026-12-03', 95)];
+  const off = (id, set, score, o) => Object.assign({ id, mode: 'ctfl-official', officialSet: set, finalized: true, independent: true, withinTime: true, score, max: 40, finishedAt: '2026-12-05T12:00:00Z' }, o);
+  assert.equal(R.ctflGatePassed([ex('2026-12-01', 92), ex('2026-12-03', 95)]), false, 'mocks are practice only');
+  assert.equal(R.ctflGatePassed([off('o1', 'A', 30), off('o2', 'B', 29)]), false, 'one set below 30/40');
+  assert.equal(R.ctflGatePassed([off('o1', 'A', 30), off('o2', 'B', 31, { independent: false })]), false, 'assisted');
+  assert.equal(R.ctflGatePassed([off('o1', 'A', 30), off('o2', 'B', 31)]), true);
+  const d = base(); d.exams = [ex('2026-12-01', 92), off('o1', 'A', 33), off('o2', 'D', 36)];
   const res = R.compute(d, {});
   assert.equal(row(res, 'process').info.ctflGate, true);
-  assert.equal(row(res, 'process').practice[0].count, 2);
+  assert.equal(row(res, 'process').practice[0].count, 3, 'every independent CTFL result is still practice evidence');
 });
 
 test('compute never changes its input', () => {

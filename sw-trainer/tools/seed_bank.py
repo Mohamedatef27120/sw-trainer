@@ -887,7 +887,13 @@ def main():
     v7_questions = v7.build(q, kp, opts)     # v7: C and C++ for the ITI admission exam and interview
     for x in v7_questions:
         x["version"] = "seed-7"
-    questions = QUESTIONS + extra_questions + v3_questions + v4_questions + v5_questions + v6_questions + v7_questions
+    spec8 = importlib.util.spec_from_file_location("seed_v8", here / "seed_v8.py")
+    v8 = importlib.util.module_from_spec(spec8)
+    spec8.loader.exec_module(v8)
+    v8_questions = v8.build(q, kp, opts)     # v8: the CTFL + ITI plan — DS&A, problem solving, SQL, ITI interview, IQ, English
+    for x in v8_questions:
+        x["version"] = "seed-8"
+    questions = QUESTIONS + extra_questions + v3_questions + v4_questions + v5_questions + v6_questions + v7_questions + v8_questions
     v6_tags = v6.tags()
     for x in questions:                      # v6: learning objective + K-level for the CTFL items written before v5
         if x["id"] in v6_tags:
@@ -952,12 +958,12 @@ def main():
     for s_ in pr["sites"]:
         assert s_["url"].startswith(("https://", "http://")), s_["id"]
     cues = check_mcq_cues(questions)
-    data = {"generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py + tools/seed_v5.py + tools/seed_v6.py + tools/seed_v7.py", "questions": questions,
+    data = {"generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py + tools/seed_v5.py + tools/seed_v6.py + tools/seed_v7.py + tools/seed_v8.py", "questions": questions,
             "logQuestionAdditions": log_additions, "lessons": lessons, "flashcards": flash, "practice": practice,
             "speaking": v5.speaking_drills()}
     out = here.parent / "data/question_seed.json"
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{len(questions)} questions ({len(extra_questions)} reviewed v2, {len(v3_questions)} v3, {len(v4_questions)} v4, {len(v5_questions)} v5, {len(v6_questions)} v6, {len(v7_questions)} v7), {len(lessons)} lessons, "
+    print(f"{len(questions)} questions ({len(extra_questions)} reviewed v2, {len(v3_questions)} v3, {len(v4_questions)} v4, {len(v5_questions)} v5, {len(v6_questions)} v6, {len(v7_questions)} v7, {len(v8_questions)} v8), {len(lessons)} lessons, "
           f"{len(flash)} flashcards, {len(practice['tasks'])} external practice tasks -> {out}")
     print(f"MCQ guess check: longest {cues['longest']:.0%}, shortest {cues['shortest']:.0%}, no-absolute-words {cues['noAbsolute']:.0%} (chance 25%)")
 
