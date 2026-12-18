@@ -208,6 +208,9 @@
     poolLine: ['{n} in pool · {f} unseen', '{n} في البنك · {f} جديد'],
     admissionNote: ['General practice. ITI lists an IQ & English exam as its first admission stage but does not publish its format, length or timing, so these are not ITI questions.',
       'تدريب عام. ITI بتذكر امتحان IQ وإنجليزي كأول مرحلة في القبول، بس مش بتنشر شكله ولا عدد أسئلته ولا وقته، فالأسئلة دي مش أسئلة ITI.'],
+    byKLevel: ['By K-level', 'حسب الـK-level'], kLevel: ['K-level', 'الـK-level'],
+    byKLevelHint: ['K1 = remember, K2 = understand, K3 = apply. The real exam has 8 K1, 24 K2 and 8 K3 questions; K3 questions take longer.',
+      'K1 = تفتكر، وK2 = تفهم، وK3 = تطبّق. الامتحان الحقيقي فيه 8 أسئلة K1، و24 K2، و8 K3، وأسئلة الـK3 بتاخد وقت أطول.'],
     // Speaking drills and English writing
     speaking: ['Speaking drills', 'تدريبات الكلام'],
     speakingIntro: ['Short timed answers in English. Prepare, speak out loud until the timer ends, then tick the self-checklist honestly. For written English, answer the English writing tasks in the question bank and use end-of-day grading for feedback.',

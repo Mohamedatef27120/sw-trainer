@@ -216,6 +216,10 @@ def main():
               and fx["chapterMix"] == {"1": 8, "2": 6, "3": 4, "4": 11, "5": 9, "6": 2} and fx["durationMin"] == 60, json.dumps({k: fx.get(k) for k in ("chapterMix", "repeats", "durationMin")}))
         check("CTFL result shows chapters and why it does not count", pg.locator("[data-testid=ctfl-summary] tr[data-chapter]").count() == 6
               and pg.get_attribute("[data-testid=gate-line]", "data-counts") == "no")
+        cells = fx.get("cellMix") or {}
+        check("full CTFL mock follows the official K-level split per chapter (8 K1, 24 K2, 8 K3)",
+              cells == {"1K1": 2, "1K2": 6, "2K1": 2, "2K2": 4, "3K1": 2, "3K2": 2, "4K2": 6, "4K3": 5, "5K1": 1, "5K2": 5, "5K3": 3, "6K1": 1, "6K2": 1}
+              and pg.locator("[data-testid=k-breakdown] tr[data-k]").count() == 3, json.dumps(cells))
         # official sample exams: self-reported, first attempt per set only, two days needed
         def record_official(set_, day, score, minutes):
             goto(pg, "exams")

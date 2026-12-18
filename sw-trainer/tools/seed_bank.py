@@ -875,7 +875,21 @@ def main():
     v5_questions = v5.build(q, kp, opts)
     for x in v5_questions:
         x["version"] = "seed-5"
-    questions = QUESTIONS + extra_questions + v3_questions + v4_questions + v5_questions
+    spec6 = importlib.util.spec_from_file_location("seed_v6", here / "seed_v6.py")
+    v6 = importlib.util.module_from_spec(spec6)
+    spec6.loader.exec_module(v6)
+    v6_questions = v6.build(q, kp, opts)
+    for x in v6_questions:
+        x["version"] = "seed-6"
+    questions = QUESTIONS + extra_questions + v3_questions + v4_questions + v5_questions + v6_questions
+    v6_tags = v6.tags()
+    for x in questions:                      # v6: learning objective + K-level for the CTFL items written before v5
+        if x["id"] in v6_tags:
+            assert x["subject"] == "ctfl" and not x.get("kLevel"), x["id"]
+            x["lo"], x["kLevel"] = v6_tags[x["id"]]
+    log_additions = {k: dict(v) for k, v in LOG_ADDITIONS.items()}
+    for qid in ("Q007", "Q008"):              # log CTFL items: tags are applied by build_content.py
+        log_additions.setdefault(qid, {}).update({"lo": v6_tags[qid][0], "kLevel": v6_tags[qid][1]})
     for x in questions:                      # v5: learning objectives for the four older GenAI questions
         if x["id"] in v5.lo_map():
             x["lo"] = v5.lo_map()[x["id"]]
@@ -924,12 +938,12 @@ def main():
     for s_ in pr["sites"]:
         assert s_["url"].startswith(("https://", "http://")), s_["id"]
     cues = check_mcq_cues(questions)
-    data = {"generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py + tools/seed_v5.py", "questions": questions,
-            "logQuestionAdditions": LOG_ADDITIONS, "lessons": lessons, "flashcards": flash, "practice": practice,
+    data = {"generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py + tools/seed_v5.py + tools/seed_v6.py", "questions": questions,
+            "logQuestionAdditions": log_additions, "lessons": lessons, "flashcards": flash, "practice": practice,
             "speaking": v5.speaking_drills()}
     out = here.parent / "data/question_seed.json"
     out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{len(questions)} questions ({len(extra_questions)} reviewed v2, {len(v3_questions)} v3, {len(v4_questions)} v4, {len(v5_questions)} v5), {len(lessons)} lessons, "
+    print(f"{len(questions)} questions ({len(extra_questions)} reviewed v2, {len(v3_questions)} v3, {len(v4_questions)} v4, {len(v5_questions)} v5, {len(v6_questions)} v6), {len(lessons)} lessons, "
           f"{len(flash)} flashcards, {len(practice['tasks'])} external practice tasks -> {out}")
     print(f"MCQ guess check: longest {cues['longest']:.0%}, shortest {cues['shortest']:.0%}, no-absolute-words {cues['noAbsolute']:.0%} (chance 25%)")
 

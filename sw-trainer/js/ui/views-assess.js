@@ -196,9 +196,9 @@
     forms: {
       'exam-start': function (form) {
         var f = D.formData(form), m = mode(form.dataset.mode), p = pool(m), used = usedBefore(m);
-        var n = Math.max(1, Math.min(p.length, parseInt(f.n, 10) || 1)), pick, mix = null;
+        var n = Math.max(1, Math.min(p.length, parseInt(f.n, 10) || 1)), pick, mix = null, cells = null;
         if (m.id === 'ctfl') {
-          var mk = BI.ctfl.pickMock(p, n, used); pick = mk.questions; mix = mk.mix;
+          var mk = BI.ctfl.pickMock(p, n, used); pick = mk.questions; mix = mk.mix; cells = mk.cells;
         } else {
           pick = R.balancedPick(p, n, used);
         }
@@ -208,9 +208,10 @@
         var e = { id: 'EX-' + U.uid('e'), mode: m.id, modeLabel: m.en, questionIds: pick.map(function (q) { return q.id; }), answers: {}, flags: {}, cur: 0,
           startedAt: now.toISOString(), durationMin: mins, deadline: new Date(now.getTime() + mins * 60000).toISOString(), status: 'running',
           independent: f.independent === true || f.independent === 'on',
-          fullLength: m.id === 'ctfl' ? pick.length >= m.full && !!mix && BI.ctfl.isOfficialMix(mix) : false,
+          fullLength: m.id === 'ctfl' ? pick.length >= m.full && !!mix && BI.ctfl.isOfficialMix(mix, cells) : false,
           repeats: pick.filter(function (q) { return used[q.id]; }).map(function (q) { return q.id; }) };
         if (mix) e.chapterMix = mix;
+        if (cells) e.cellMix = cells;
         return St().put('exams', e).then(function () { St().log('exam', 'Started ' + e.modeLabel + ' (' + pick.length + ' q)', e.id); location.hash = '#/exams/run/' + e.id; });
       },
       'ctfl-official': function (form) {
@@ -298,7 +299,10 @@
       '<p>' + esc(T('offPassMark')) + ': ' + O.passMark + '/' + O.questions + ' (' + O.passPct + '%) · ' + esc(T('yourResult')) + ': ' + correct + '/' + qs.length + '</p>' + gateLine(e) +
       '<div class="table-wrap"><table class="data"><thead><tr><th>' + esc(T('chapter')) + '</th><th>' + esc(T('correctOfTotal')) + '</th><th>' + esc(T('officialShare')) + '</th></tr></thead><tbody>' +
       rows.map(function (r) { return '<tr data-chapter="' + r.chapter + '"><td>' + (r.chapter || '?') + '</td><td>' + r.correct + '/' + r.total + '</td><td>' + r.official + '/' + O.questions + '</td></tr>'; }).join('') +
-      '</tbody></table></div><p class="small muted">' + esc(T('byChapterHint')) + '</p></section>';
+      '</tbody></table></div>' +
+      '<h3 style="margin-top:10px">' + esc(T('byKLevel')) + '</h3><div class="table-wrap"><table class="data" data-testid="k-breakdown"><thead><tr><th>' + esc(T('kLevel')) + '</th><th>' + esc(T('correctOfTotal')) + '</th><th>' + esc(T('officialShare')) + '</th></tr></thead><tbody>' +
+      BI.ctfl.kBreakdown(qs, e.answers || {}).map(function (r) { return '<tr data-k="' + esc(r.k) + '"><td>' + esc(r.k) + '</td><td>' + r.correct + '/' + r.total + '</td><td>' + r.official + '/' + O.questions + '</td></tr>'; }).join('') +
+      '</tbody></table></div><p class="small muted">' + esc(T('byChapterHint')) + ' ' + esc(T('byKLevelHint')) + '</p></section>';
   }
   function cur() { var id = (location.hash.split('/')[3] || ''); return Object.assign({}, St().get('exams', id)); }
   function saveCurrent() {

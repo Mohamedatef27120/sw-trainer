@@ -1,5 +1,5 @@
 {
- "generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py + tools/seed_v5.py",
+ "generator": "tools/seed_bank.py + tools/seed_extra.py + tools/seed_v3.py + tools/seed_v4.py + tools/seed_v5.py + tools/seed_v6.py",
  "questions": [
   {
    "id": "CT-201",
@@ -103,7 +103,9 @@
    "rationale": "A keeps quality in one role; C contradicts early testing; D is not the definition.",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 1.5"
+   "chapter": "CTFL 1.5",
+   "lo": "FL-1.5.2",
+   "kLevel": "K1"
   },
   {
    "id": "CT-301",
@@ -141,7 +143,9 @@
    "rationale": "System integration would be ShopLab ↔ an external system; component testing is one module in isolation.",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 2.2"
+   "chapter": "CTFL 2.2",
+   "lo": "FL-2.2.1",
+   "kLevel": "K2"
   },
   {
    "id": "CT-302",
@@ -248,7 +252,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 2.1"
+   "chapter": "CTFL 2.1",
+   "lo": "FL-2.1.5",
+   "kLevel": "K2"
   },
   {
    "id": "CT-304",
@@ -286,7 +292,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 2.2"
+   "chapter": "CTFL 2.2",
+   "lo": "FL-2.2.2",
+   "kLevel": "K2"
   },
   {
    "id": "CT-401",
@@ -324,7 +332,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 2.3"
+   "chapter": "CTFL 2.3",
+   "lo": "FL-2.3.1",
+   "kLevel": "K2"
   },
   {
    "id": "CT-402",
@@ -434,7 +444,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 3.2"
+   "chapter": "CTFL 3.2",
+   "lo": "FL-3.2.4",
+   "kLevel": "K2"
   },
   {
    "id": "CT-601",
@@ -472,7 +484,9 @@
    "rationale": "C is the 3-value set; A misses invalid neighbours.",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 4.2"
+   "chapter": "CTFL 4.2",
+   "lo": "FL-4.2.2",
+   "kLevel": "K3"
   },
   {
    "id": "CT-602",
@@ -510,7 +524,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 4.2"
+   "chapter": "CTFL 4.2",
+   "lo": "FL-4.2.2",
+   "kLevel": "K3"
   },
   {
    "id": "CT-603",
@@ -620,7 +636,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 4.2"
+   "chapter": "CTFL 4.2",
+   "lo": "FL-4.2.3",
+   "kLevel": "K3"
   },
   {
    "id": "CT-801",
@@ -710,7 +728,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 4.3"
+   "chapter": "CTFL 4.3",
+   "lo": "FL-4.3.2",
+   "kLevel": "K2"
   },
   {
    "id": "CT-902",
@@ -748,7 +768,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 4.4"
+   "chapter": "CTFL 4.4",
+   "lo": "FL-4.4.1",
+   "kLevel": "K2"
   },
   {
    "id": "CT-1001",
@@ -847,7 +869,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 5.1"
+   "chapter": "CTFL 5.1",
+   "lo": "FL-5.1.3",
+   "kLevel": "K2"
   },
   {
    "id": "CT-1102",
@@ -885,7 +909,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 5.1"
+   "chapter": "CTFL 5.1",
+   "lo": "FL-5.1.4",
+   "kLevel": "K3"
   },
   {
    "id": "CT-1201",
@@ -923,7 +949,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 5.2"
+   "chapter": "CTFL 5.2",
+   "lo": "FL-5.2.2",
+   "kLevel": "K2"
   },
   {
    "id": "CT-1202",
@@ -1016,7 +1044,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 5.3"
+   "chapter": "CTFL 5.3",
+   "lo": "FL-5.3.1",
+   "kLevel": "K1"
   },
   {
    "id": "CT-1401",
@@ -1132,7 +1162,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer (aligned to CTFL v4.0 topics — verify against the official syllabus)",
    "version": "seed-1",
-   "chapter": "CTFL 6.2"
+   "chapter": "CTFL 6.2",
+   "lo": "FL-6.2.1",
+   "kLevel": "K1"
   },
   {
    "id": "CT-1602",
@@ -3499,7 +3531,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer — topic from the 500-question manual/automation PDF (answer rewritten)",
    "version": "seed-2",
-   "chapter": "CTFL 2.2"
+   "chapter": "CTFL 2.2",
+   "lo": "FL-2.2.1",
+   "kLevel": "K2"
   },
   {
    "id": "CT-604",
@@ -3537,7 +3571,9 @@
    "rationale": "D is the 3-value set; A has no invalid values; B uses arbitrary values.",
    "source": "Authored for SW Trainer — topic from the 500-question manual/automation PDF (answer rewritten)",
    "version": "seed-2",
-   "chapter": "CTFL 4.2"
+   "chapter": "CTFL 4.2",
+   "lo": "FL-4.2.2",
+   "kLevel": "K3"
   },
   {
    "id": "CT-702",
@@ -3575,7 +3611,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer — practice scenario on Expand Testing (practice.expandtesting.com)",
    "version": "seed-2",
-   "chapter": "CTFL 4.2"
+   "chapter": "CTFL 4.2",
+   "lo": "FL-4.2.3",
+   "kLevel": "K3"
   },
   {
    "id": "CT-903",
@@ -9414,7 +9452,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer — topic from LinkedIn post 1 (Manual Testing Notes, part 1); answer aligned to CTFL v4.0",
    "version": "seed-3",
-   "chapter": "CTFL 2.2"
+   "chapter": "CTFL 2.2",
+   "lo": "FL-2.2.2",
+   "kLevel": "K2"
   },
   {
    "id": "CT-309",
@@ -9520,7 +9560,9 @@
    "rationale": "",
    "source": "Authored for SW Trainer — topic from LinkedIn post 1 (Manual Testing Notes, part 1); answer aligned to CTFL v4.0",
    "version": "seed-3",
-   "chapter": "CTFL 1.1 / 3.1"
+   "chapter": "CTFL 1.1 / 3.1",
+   "lo": "FL-3.1.2",
+   "kLevel": "K2"
   },
   {
    "id": "SQL-2105",
@@ -22530,6 +22572,646 @@
    "version": "seed-5",
    "chapter": "English · writing",
    "rubricNote": "This is an English writing task. Besides the content, judge grammar and word choice, clarity and structure, tone (polite and professional) and length. Put up to 5 concrete language corrections, written as 'original → corrected', in \"misconceptions\"."
+  },
+  {
+   "id": "CT-113",
+   "subject": "ctfl",
+   "topic": "Testing and quality control",
+   "contentDay": 1,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "According to the syllabus, which of these is a form of quality control (QC) besides testing?",
+   "promptAr": "حسب المنهج، أنهي واحد من دول شكل من أشكال الـquality control (QC) غير الـtesting؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — 1.2.2: QC is product-oriented and corrective. Testing is a major form of QC; others include formal methods (model checking and proof of correctness), simulation and prototyping. Audits, training and standards improve the process, so they are process-oriented, preventive QA activities.",
+   "explainAr": "الإجابة A. حسب 1.2.2: الـQC بيركز على المنتج وبيصحح. الـtesting أهم شكل ليه، وفيه أشكال تانية زي الـformal methods (model checking وproof of correctness) والـsimulation والـprototyping. أما الـaudits والتدريب والـstandards فبيحسّنوا طريقة الشغل، يعني أنشطة QA بتركز على العملية وبتمنع المشاكل.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "Formal methods, such as model checking and proof of correctness"
+    },
+    {
+     "id": "B",
+     "text": "Process audits that check whether the team follows its procedures"
+    },
+    {
+     "id": "C",
+     "text": "Training the team so that the development process improves over time"
+    },
+    {
+     "id": "D",
+     "text": "Defining coding standards and templates before development starts"
+    }
+   ],
+   "correct": "A",
+   "rationale": "CTFL v4.0.1 FL-1.2.2 (K1).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-1.2.2 (K1); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 1.2 · FL-1.2.2 (K1)",
+   "lo": "FL-1.2.2",
+   "kLevel": "K1"
+  },
+  {
+   "id": "CT-326",
+   "subject": "ctfl",
+   "topic": "Good testing practices for any SDLC",
+   "contentDay": 3,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Which is a good testing practice that applies to any software development lifecycle?",
+   "promptAr": "أنهي واحدة من دول good testing practice بتنفع مع أي software development lifecycle؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — 2.1.2: for every development activity there is a corresponding test activity, so all development activities are subject to quality control. Each test level has its own specific objectives, and testers review drafts as soon as they are available.",
+   "explainAr": "الإجابة B. حسب 2.1.2: كل نشاط تطوير ليه نشاط testing مقابله، فكل حاجة بتتعمل بيبقى عليها quality control. وكل test level ليه أهدافه الخاصة، والـtesters بيراجعوا المسودات أول ما تبقى جاهزة.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "Every test level has the same objectives, so nothing is missed"
+    },
+    {
+     "id": "B",
+     "text": "For every development activity there is a corresponding test activity"
+    },
+    {
+     "id": "C",
+     "text": "Dynamic testing starts only after all development activities are complete"
+    },
+    {
+     "id": "D",
+     "text": "Testers join reviews only after the documents are final and approved"
+    }
+   ],
+   "correct": "B",
+   "rationale": "CTFL v4.0.1 FL-2.1.2 (K1).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-2.1.2 (K1); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 2.1 · FL-2.1.2 (K1)",
+   "lo": "FL-2.1.2",
+   "kLevel": "K1"
+  },
+  {
+   "id": "CT-327",
+   "subject": "ctfl",
+   "topic": "Early review of drafts",
+   "contentDay": 3,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Why should testers review work products as soon as drafts are available?",
+   "promptAr": "ليه الـtesters المفروض يراجعوا الـwork products أول ما المسودات تبقى جاهزة؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — 2.1.2: testers are involved in reviewing work products as soon as drafts are available, so that this earlier testing and defect detection can support the shift-left strategy. Reviews do not replace later testing, and testers do not take over writing the requirements.",
+   "explainAr": "الإجابة C. حسب 2.1.2: الـtesters بيشاركوا في مراجعة الـwork products أول ما المسودات تبقى جاهزة، عشان الـtesting بدري واكتشاف العيوب بدري يدعموا الـshift-left. المراجعة مش بتلغي الـtesting بعد كده، والـtesters مش هم اللي بيكتبوا المتطلبات.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "So that the drafts are approved faster and development can start sooner"
+    },
+    {
+     "id": "B",
+     "text": "So that testers can rewrite the requirements before developers see them"
+    },
+    {
+     "id": "C",
+     "text": "So that early testing and defect detection support the shift-left strategy"
+    },
+    {
+     "id": "D",
+     "text": "So that later test levels and dynamic testing can be reduced or skipped"
+    }
+   ],
+   "correct": "C",
+   "rationale": "CTFL v4.0.1 FL-2.1.2 (K1).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-2.1.2 (K1); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 2.1 · FL-2.1.2 (K1)",
+   "lo": "FL-2.1.2",
+   "kLevel": "K1"
+  },
+  {
+   "id": "CT-328",
+   "subject": "ctfl",
+   "topic": "Acceptance test-driven development",
+   "contentDay": 3,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Which statement about acceptance test-driven development (ATDD) is correct?",
+   "promptAr": "أنهي جملة صح عن الـacceptance test-driven development (ATDD)؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — 2.1.3: ATDD derives tests from acceptance criteria as part of the system design process, and the tests are written before the part of the application that must satisfy them is developed.",
+   "explainAr": "الإجابة D. حسب 2.1.3: الـATDD بيطلّع الـtests من الـacceptance criteria كجزء من تصميم النظام، والـtests بتتكتب قبل ما الجزء اللي هيعدّيها يتعمل.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "Tests are written by developers only, after each component is coded"
+    },
+    {
+     "id": "B",
+     "text": "Tests are generated from the code structure to reach full branch coverage"
+    },
+    {
+     "id": "C",
+     "text": "Tests are written in Given/When/Then style only after the story is released"
+    },
+    {
+     "id": "D",
+     "text": "Tests are derived from acceptance criteria as part of the system design process"
+    }
+   ],
+   "correct": "D",
+   "rationale": "CTFL v4.0.1 FL-2.1.3 (K1).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-2.1.3 (K1); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 2.1 · FL-2.1.3 (K1)",
+   "lo": "FL-2.1.3",
+   "kLevel": "K1"
+  },
+  {
+   "id": "CT-329",
+   "subject": "ctfl",
+   "topic": "What TDD, ATDD and BDD share",
+   "contentDay": 3,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Which statement is true for all three test-first approaches: TDD, ATDD and BDD?",
+   "promptAr": "أنهي جملة صح على الـtest-first approaches التلاتة: TDD وATDD وBDD؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — 2.1.3: the three approaches implement the principle of early testing and follow a shift-left approach, because the tests are defined before the code is written. Their tests may persist as automated tests that protect the code in future changes. Only BDD typically uses Given/When/Then.",
+   "explainAr": "الإجابة A. حسب 2.1.3: التلاتة بيطبقوا مبدأ الـearly testing وماشيين بالـshift-left، لأن الـtests بتتحدد قبل الكود. والـtests دي ممكن تفضل automated tests تحمي الكود في التعديلات الجاية. والـGiven/When/Then غالبًا في الـBDD بس.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "They apply early testing, and their tests may persist as automated tests"
+    },
+    {
+     "id": "B",
+     "text": "They all need a separate test team that writes the tests after coding"
+    },
+    {
+     "id": "C",
+     "text": "They all write their tests in Given/When/Then format for business people"
+    },
+    {
+     "id": "D",
+     "text": "They all replace system testing, so it can be skipped before a release"
+    }
+   ],
+   "correct": "A",
+   "rationale": "CTFL v4.0.1 FL-2.1.3 (K1).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-2.1.3 (K1); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 2.1 · FL-2.1.3 (K1)",
+   "lo": "FL-2.1.3",
+   "kLevel": "K1"
+  },
+  {
+   "id": "CT-330",
+   "subject": "ctfl",
+   "topic": "Objectives of test levels",
+   "contentDay": 3,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Why do the test levels have specific and different test objectives?",
+   "promptAr": "ليه كل test level ليه test objectives خاصة بيه ومختلفة عن التانيين؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — 2.1.2: different test levels have specific and different test objectives, which allows testing to be appropriately comprehensive while avoiding redundancy.",
+   "explainAr": "الإجابة B. حسب 2.1.2: إن كل test level ليه أهداف خاصة ومختلفة بيخلي الـtesting شامل بالقدر المناسب من غير تكرار.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "So that each level can be skipped if the one before it passes"
+    },
+    {
+     "id": "B",
+     "text": "So testing is comprehensive enough while avoiding redundancy"
+    },
+    {
+     "id": "C",
+     "text": "So that every level is run by a different, independent team"
+    },
+    {
+     "id": "D",
+     "text": "So that the same tests can be reused unchanged at every level"
+    }
+   ],
+   "correct": "B",
+   "rationale": "CTFL v4.0.1 FL-2.1.2 (K1).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-2.1.2 (K1); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 2.1 · FL-2.1.2 (K1)",
+   "lo": "FL-2.1.2",
+   "kLevel": "K1"
+  },
+  {
+   "id": "CT-422",
+   "subject": "ctfl",
+   "topic": "Review roles",
+   "contentDay": 4,
+   "type": "mcq",
+   "difficulty": "Beginner",
+   "promptEn": "Which review role decides what is to be reviewed and provides resources, such as staff and time?",
+   "promptAr": "أنهي role في الـreview بيقرر إيه اللي هيتراجع وبيوفر الموارد زي الناس والوقت؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — 3.2.3: the manager decides what is to be reviewed and provides resources. The review leader takes overall responsibility for the review (who takes part, when and where); the moderator runs the meetings; the author creates and fixes the work product.",
+   "explainAr": "الإجابة C. حسب 3.2.3: الـmanager بيقرر إيه اللي هيتراجع وبيوفر الموارد. الـreview leader مسؤول عن الـreview كله (مين هيشارك وإمتى وفين)، والـmoderator بيدير الاجتماعات، والـauthor بيعمل الـwork product وبيصلّحه.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "Review leader"
+    },
+    {
+     "id": "B",
+     "text": "Moderator (facilitator)"
+    },
+    {
+     "id": "C",
+     "text": "Manager"
+    },
+    {
+     "id": "D",
+     "text": "Author"
+    }
+   ],
+   "correct": "C",
+   "rationale": "CTFL v4.0.1 FL-3.2.3 (K1).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-3.2.3 (K1); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 3.2 · FL-3.2.3 (K1)",
+   "lo": "FL-3.2.3",
+   "kLevel": "K1"
+  },
+  {
+   "id": "CT-615",
+   "subject": "ctfl",
+   "topic": "Categories of test techniques",
+   "contentDay": 6,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "Which statement correctly describes white-box test techniques?",
+   "promptAr": "أنهي جملة بتوصف الـwhite-box test techniques صح؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — 4.1.1: white-box techniques are based on an analysis of the test object's internal structure and processing. Black-box techniques use the specified behaviour without reference to the internal structure, and experience-based techniques use the tester's knowledge and experience.",
+   "explainAr": "الإجابة D. حسب 4.1.1: الـwhite-box techniques بتعتمد على تحليل البنية الداخلية للـtest object وطريقة معالجته. الـblack-box بتعتمد على السلوك المطلوب من غير ما تبص جوه، والـexperience-based بتعتمد على معرفة الـtester وخبرته.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "They base tests on the tester's knowledge of past defects and failures"
+    },
+    {
+     "id": "B",
+     "text": "They base tests on specified behaviour without looking at the code"
+    },
+    {
+     "id": "C",
+     "text": "They base tests only on the user interface and its visible elements"
+    },
+    {
+     "id": "D",
+     "text": "They base tests on the test object's internal structure and processing"
+    }
+   ],
+   "correct": "D",
+   "rationale": "CTFL v4.0.1 FL-4.1.1 (K2).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-4.1.1 (K2); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 4.1 · FL-4.1.1 (K2)",
+   "lo": "FL-4.1.1",
+   "kLevel": "K2"
+  },
+  {
+   "id": "CT-916",
+   "subject": "ctfl",
+   "topic": "Weakness of white-box testing",
+   "contentDay": 9,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "According to the syllabus, which is a weakness of white-box testing?",
+   "promptAr": "حسب المنهج، أنهي واحدة من دول نقطة ضعف في الـwhite-box testing؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — 4.3.3: because white-box testing looks at the implementation, it may not detect defects of omission: if a requirement was never implemented, there is no code to cover. Its strengths include working even when the specification is vague and giving objective coverage measures.",
+   "explainAr": "الإجابة A. حسب 4.3.3: الـwhite-box بيبص على الكود اللي اتكتب، فممكن ميكتشفش العيوب اللي سببها حاجة ناقصة: لو متطلب متعملش خالص، مفيش كود يتغطى. ومن نقاط قوته إنه بيشتغل حتى لو الـspecification مش واضحة، وبيدي قياس موضوعي للـcoverage.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "It may not detect defects of omission, where a requirement was never implemented"
+    },
+    {
+     "id": "B",
+     "text": "It cannot be used at the component level, only at the system test level"
+    },
+    {
+     "id": "C",
+     "text": "It needs a complete and up-to-date specification to derive any tests"
+    },
+    {
+     "id": "D",
+     "text": "It gives no objective measure of coverage, unlike black-box testing"
+    }
+   ],
+   "correct": "A",
+   "rationale": "CTFL v4.0.1 FL-4.3.3 (K2).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-4.3.3 (K2); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 4.3 · FL-4.3.3 (K2)",
+   "lo": "FL-4.3.3",
+   "kLevel": "K2"
+  },
+  {
+   "id": "CT-917",
+   "subject": "ctfl",
+   "topic": "Session-based exploratory testing",
+   "contentDay": 9,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "Which statement about session-based exploratory testing is correct?",
+   "promptAr": "أنهي جملة صح عن الـsession-based exploratory testing؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — 4.4.2: in session-based testing, exploratory testing runs within a defined time-box; a test charter with test objectives guides the tester, and a debriefing with interested stakeholders usually follows.",
+   "explainAr": "الإجابة B. حسب 4.4.2: في الـsession-based testing الـexploratory بيتعمل في وقت محدد (time-box)، والـtester ماشي بـtest charter فيه الأهداف، وغالبًا بعدها فيه debriefing مع المهتمين بالنتيجة.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "It needs detailed test scripts written in advance for every session"
+    },
+    {
+     "id": "B",
+     "text": "It runs in a time-box, guided by a test charter, often followed by a debriefing"
+    },
+    {
+     "id": "C",
+     "text": "It has no objectives, so its results cannot be discussed afterwards"
+    },
+    {
+     "id": "D",
+     "text": "It is only allowed when no specification of the test object exists"
+    }
+   ],
+   "correct": "B",
+   "rationale": "CTFL v4.0.1 FL-4.4.2 (K2).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-4.4.2 (K2); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 4.4 · FL-4.4.2 (K2)",
+   "lo": "FL-4.4.2",
+   "kLevel": "K2"
+  },
+  {
+   "id": "CT-1009",
+   "subject": "ctfl",
+   "topic": "Formats of acceptance criteria",
+   "contentDay": 10,
+   "type": "mcq",
+   "difficulty": "Intermediate",
+   "promptEn": "Acceptance criteria are written as a bullet-point verification list. Which format is this?",
+   "promptAr": "الـacceptance criteria مكتوبة كقايمة نقاط للتحقق. ده أنهي format؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — 4.5.2: the most common formats are scenario-oriented (for example Given/When/Then in BDD) and rule-oriented (for example a bullet-point verification list, or a table mapping inputs to outputs).",
+   "explainAr": "الإجابة C. حسب 4.5.2: أشهر شكلين: scenario-oriented (زي Given/When/Then في الـBDD)، وrule-oriented (زي قايمة نقاط للتحقق، أو جدول بيربط المدخلات بالمخرجات).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "Scenario-oriented acceptance criteria"
+    },
+    {
+     "id": "B",
+     "text": "Use-case-oriented acceptance criteria"
+    },
+    {
+     "id": "C",
+     "text": "Rule-oriented acceptance criteria"
+    },
+    {
+     "id": "D",
+     "text": "Test-script-oriented acceptance criteria"
+    }
+   ],
+   "correct": "C",
+   "rationale": "CTFL v4.0.1 FL-4.5.2 (K2).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-4.5.2 (K2); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 4.5 · FL-4.5.2 (K2)",
+   "lo": "FL-4.5.2",
+   "kLevel": "K2"
+  },
+  {
+   "id": "CT-1119",
+   "subject": "ctfl",
+   "topic": "Three-point estimation",
+   "contentDay": 11,
+   "type": "mcq",
+   "difficulty": "Advanced",
+   "promptEn": "For a test task the estimates are: optimistic a = 6, most likely m = 9 and pessimistic b = 18 person-days. Using three-point estimation, what are the estimate E and the standard deviation SD?",
+   "promptAr": "لمهمة testing التقديرات كالتالي: optimistic a = 6، وmost likely m = 9، وpessimistic b = 18 person-days. بالـthree-point estimation، قيمة التقدير E والـstandard deviation SD كام؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — 5.1.4: E = (a + 4m + b) / 6 = (6 + 36 + 18) / 6 = 10 and SD = (b - a) / 6 = 12 / 6 = 2. 11 is the plain average of the three values, and 12 is the range b - a.",
+   "explainAr": "الإجابة D. حسب 5.1.4: E = (a + 4m + b) / 6 = (6 + 36 + 18) / 6 = 10، وSD = (b - a) / 6 = 12 / 6 = 2. الـ11 هي متوسط التلات أرقام العادي، والـ12 هي الفرق b - a.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "E = 11, SD = 2"
+    },
+    {
+     "id": "B",
+     "text": "E = 9, SD = 4"
+    },
+    {
+     "id": "C",
+     "text": "E = 10, SD = 12"
+    },
+    {
+     "id": "D",
+     "text": "E = 10, SD = 2"
+    }
+   ],
+   "correct": "D",
+   "rationale": "CTFL v4.0.1 FL-5.1.4 (K3).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-5.1.4 (K3); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 5.1 · FL-5.1.4 (K3)",
+   "lo": "FL-5.1.4",
+   "kLevel": "K3"
+  },
+  {
+   "id": "CT-1120",
+   "subject": "ctfl",
+   "topic": "Estimation based on ratios",
+   "contentDay": 11,
+   "type": "mcq",
+   "difficulty": "Advanced",
+   "promptEn": "In past projects of this company the development-to-test effort ratio was 3:2. The development effort for a new project is estimated at 600 person-days. Using estimation based on ratios, what is the test effort?",
+   "promptAr": "في مشاريع الشركة اللي فاتت نسبة مجهود التطوير للـtesting كانت 3:2. مجهود التطوير لمشروع جديد متقدر بـ600 person-days. بالـestimation based on ratios، مجهود الـtesting كام؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "A — 5.1.4: with a 3:2 ratio, test effort = 600 x 2 / 3 = 400 person-days. 900 inverts the ratio; 240 and 360 divide by the total of 5 parts.",
+   "explainAr": "الإجابة A. حسب 5.1.4: النسبة 3:2، فمجهود الـtesting = 600 × 2 / 3 = 400 person-days. الـ900 بتقلب النسبة، والـ240 والـ360 بيقسموا على مجموع الأجزاء (5).",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "400 person-days"
+    },
+    {
+     "id": "B",
+     "text": "900 person-days"
+    },
+    {
+     "id": "C",
+     "text": "240 person-days"
+    },
+    {
+     "id": "D",
+     "text": "360 person-days"
+    }
+   ],
+   "correct": "A",
+   "rationale": "CTFL v4.0.1 FL-5.1.4 (K3).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-5.1.4 (K3); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 5.1 · FL-5.1.4 (K3)",
+   "lo": "FL-5.1.4",
+   "kLevel": "K3"
+  },
+  {
+   "id": "CT-1121",
+   "subject": "ctfl",
+   "topic": "Risk-based prioritisation with a dependency",
+   "contentDay": 11,
+   "type": "mcq",
+   "difficulty": "Advanced",
+   "promptEn": "Priorities (1 = highest): TC-A 2, TC-B 1, TC-C 3, TC-D 1. TC-B can only run after TC-C, because it needs the data that TC-C creates. Which execution order follows the priorities and the dependency?",
+   "promptAr": "الأولويات (1 = الأعلى): TC-A 2، وTC-B 1، وTC-C 3، وTC-D 1. الـTC-B مينفعش يشتغل غير بعد TC-C، لأنه محتاج البيانات اللي TC-C بيعملها. أنهي ترتيب تنفيذ ماشي على الأولويات والاعتمادية؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "B — 5.1.5: test cases run in priority order, but when a higher-priority test case depends on a lower-priority one, the lower-priority one must run first. TC-C therefore runs before TC-B, and TC-A (priority 2) runs after all the priority-1 work.",
+   "explainAr": "الإجابة B. حسب 5.1.5: الـtest cases بتشتغل بترتيب الأولوية، بس لو test case أولويته أعلى معتمد على واحد أولويته أقل، اللي أولويته أقل لازم يشتغل الأول. عشان كده TC-C قبل TC-B، والـTC-A (أولوية 2) بعد كل شغل الأولوية 1.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "TC-B, TC-D, TC-C, TC-A"
+    },
+    {
+     "id": "B",
+     "text": "TC-D, TC-C, TC-B, TC-A"
+    },
+    {
+     "id": "C",
+     "text": "TC-D, TC-B, TC-A, TC-C"
+    },
+    {
+     "id": "D",
+     "text": "TC-D, TC-A, TC-C, TC-B"
+    }
+   ],
+   "correct": "B",
+   "rationale": "CTFL v4.0.1 FL-5.1.5 (K3).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-5.1.5 (K3); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 5.1 · FL-5.1.5 (K3)",
+   "lo": "FL-5.1.5",
+   "kLevel": "K3"
+  },
+  {
+   "id": "CT-1122",
+   "subject": "ctfl",
+   "topic": "Additional coverage prioritisation",
+   "contentDay": 11,
+   "type": "mcq",
+   "difficulty": "Advanced",
+   "promptEn": "Coverage items covered by each test: T1 {1, 2, 3, 4}, T2 {3, 4, 5, 10}, T3 {5, 6, 7, 8, 9}, T4 {1, 9}. Using additional coverage prioritisation, which execution order is correct?",
+   "promptAr": "الـcoverage items اللي كل test بيغطيها: T1 {1, 2, 3, 4}، وT2 {3, 4, 5, 10}، وT3 {5, 6, 7, 8, 9}، وT4 {1, 9}. بالـadditional coverage prioritisation، أنهي ترتيب تنفيذ صح؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "C — 5.1.5: start with the test that covers the most items (T3: 5). Then pick the one that adds the most items not yet covered: T1 adds 4 (1-4), T2 adds 3 and T4 adds 1. After T3 and T1, T2 still adds item 10 and T4 adds nothing, so T2 comes before T4.",
+   "explainAr": "الإجابة C. حسب 5.1.5: نبدأ بالـtest اللي بيغطي أكتر عدد items (T3: خمسة). بعدها اللي بيضيف أكتر items لسه متغطتش: T1 بيضيف 4 (من 1 لـ4)، وT2 بيضيف 3، وT4 بيضيف واحد. بعد T3 وT1، الـT2 لسه بيضيف item 10 والـT4 مش بيضيف حاجة، فـT2 قبل T4.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "T3, T2, T1, T4"
+    },
+    {
+     "id": "B",
+     "text": "T1, T3, T2, T4"
+    },
+    {
+     "id": "C",
+     "text": "T3, T1, T2, T4"
+    },
+    {
+     "id": "D",
+     "text": "T3, T1, T4, T2"
+    }
+   ],
+   "correct": "C",
+   "rationale": "CTFL v4.0.1 FL-5.1.5 (K3).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-5.1.5 (K3); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 5.1 · FL-5.1.5 (K3)",
+   "lo": "FL-5.1.5",
+   "kLevel": "K3"
+  },
+  {
+   "id": "CT-1407",
+   "subject": "ctfl",
+   "topic": "Completing a defect report",
+   "contentDay": 14,
+   "type": "mcq",
+   "difficulty": "Advanced",
+   "promptEn": "A defect report contains a title, the test object version, the environment (browser and OS), steps to reproduce and the actual result. Which important information is still missing?",
+   "promptAr": "defect report فيه title، ونسخة الـtest object، والـenvironment (المتصفح ونظام التشغيل)، وخطوات إعادة المشكلة، والـactual result. إيه المعلومة المهمة اللي لسه ناقصة؟",
+   "hint": "",
+   "keyPoints": [],
+   "modelEn": "D — 5.5.1: a defect report describes the failure with steps to reproduce and both the expected and the actual results. Blaming a developer, unrelated pass counts and redesign opinions do not help to resolve the defect.",
+   "explainAr": "الإجابة D. حسب 5.5.1: الـdefect report بيوصف الفشل بخطوات إعادته وبالـexpected والـactual results مع بعض. تحديد مين المطور الغلطان، أو عدد الـtests اللي عدّت، أو رأي الـtester في إعادة كتابة الكود، مش بيساعدوا في حل المشكلة.",
+   "example": "",
+   "options": [
+    {
+     "id": "A",
+     "text": "The name of the developer who most likely introduced the defect in the code"
+    },
+    {
+     "id": "B",
+     "text": "The total number of test cases that passed in the same test cycle"
+    },
+    {
+     "id": "C",
+     "text": "The tester's personal opinion of how the code should be rewritten"
+    },
+    {
+     "id": "D",
+     "text": "The expected result, so the difference from the actual result is clear"
+    }
+   ],
+   "correct": "D",
+   "rationale": "CTFL v4.0.1 FL-5.5.1 (K3).",
+   "source": "Authored for SW Trainer — exam-style item written from CTFL v4.0.1 (2024-09-15), FL-5.5.1 (K3); syllabus text checked 2026-12-17. Not an ISTQB sample question.",
+   "version": "seed-6",
+   "chapter": "CTFL 5.5 · FL-5.5.1 (K3)",
+   "lo": "FL-5.5.1",
+   "kLevel": "K3"
   }
  ],
  "logQuestionAdditions": {
@@ -23005,6 +23687,14 @@
      ]
     }
    ]
+  },
+  "Q007": {
+   "lo": "FL-1.3.1",
+   "kLevel": "K2"
+  },
+  "Q008": {
+   "lo": "FL-1.3.1",
+   "kLevel": "K2"
   }
  },
  "lessons": [

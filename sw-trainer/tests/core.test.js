@@ -309,7 +309,7 @@ test('question bank integrity', () => {
   });
   ['Q007', 'Q008'].forEach(id => assert.equal(content.questions.find(q => q.id === id).type, 'mcq'));
   // reviewed v2, v3 and v4 ids encode their curriculum day (e.g. AU-5903 → day 59); older ids are kept stable for history links
-  content.questions.filter(q => ['seed-2', 'seed-3', 'seed-4', 'seed-5'].includes(q.version)).forEach(q => {
+  content.questions.filter(q => ['seed-2', 'seed-3', 'seed-4', 'seed-5', 'seed-6'].includes(q.version)).forEach(q => {
     assert.equal(q.id.replace(/^[A-Z]+-/, '').slice(0, -2), String(q.contentDay), q.id + ' day');
   });
 });

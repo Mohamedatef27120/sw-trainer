@@ -20,11 +20,24 @@ test('quotas follow the official 8/6/4/11/9/2 mix and always add up', () => {
   assert.deepEqual(C.quotas(20), { 1: 4, 2: 3, 3: 2, 4: 6, 5: 4, 6: 1 });
 });
 
-test('every CTFL MCQ has a chapter, and the bank holds four full mocks per chapter', () => {
-  assert.equal(pool.length, 160);
-  const per = {};
-  pool.forEach(q => { const c = C.chapterOf(q); assert.ok(c >= 1 && c <= 6, q.id + ' ' + q.chapter); per[c] = (per[c] || 0) + 1; });
-  assert.deepEqual(per, { 1: 32, 2: 24, 3: 16, 4: 44, 5: 36, 6: 8 });
+test('every CTFL MCQ has a chapter and a K-level, and the bank holds four full mocks per chapter and K-level', () => {
+  assert.equal(pool.length, 176);
+  const per = {}, cells = {};
+  pool.forEach(q => {
+    const c = C.chapterOf(q), k = C.kLevelOf(q);
+    assert.ok(c >= 1 && c <= 6, q.id + ' ' + q.chapter); assert.ok(k, 'K-level ' + q.id);
+    assert.match(q.lo || '', /^FL-[1-6]\.\d\.\d$/, 'learning objective ' + q.id);
+    per[c] = (per[c] || 0) + 1; cells[c + k] = (cells[c + k] || 0) + 1;
+  });
+  assert.deepEqual(per, { 1: 32, 2: 29, 3: 18, 4: 48, 5: 41, 6: 8 });
+  Object.keys(C.OFFICIAL.cells).forEach(c => Object.keys(C.OFFICIAL.cells[c]).forEach(k => {
+    assert.ok((cells[c + k] || 0) >= 4 * C.OFFICIAL.cells[c][k], 'four mocks need ' + 4 * C.OFFICIAL.cells[c][k] + ' in ' + c + k + ', have ' + cells[c + k]);
+  }));
+  const sumK = { K1: 0, K2: 0, K3: 0 };
+  Object.keys(C.OFFICIAL.cells).forEach(c => Object.keys(C.OFFICIAL.cells[c]).forEach(k => { sumK[k] += C.OFFICIAL.cells[c][k]; }));
+  assert.deepEqual(sumK, C.OFFICIAL.kLevels, 'the per-chapter K split adds up to 8/24/8');
+  assert.equal(C.kLevelOf({ chapter: 'CTFL 4.2 · FL-4.2.1 (K3)' }), 'K3');
+  assert.equal(C.kLevelOf({ chapter: 'CTFL 4.2' }), '');
   assert.equal(C.chapterOf({ chapter: 'CTFL Ch.1' }), 1);
   assert.equal(C.chapterOf({ chapter: 'CTFL 1.1 / 3.1' }), 1);
   assert.equal(C.chapterOf({ lo: 'FL-4.2.2', chapter: '' }), 4);
@@ -46,16 +59,18 @@ test('the v5 items cover all 64 learning objectives with the official K-level sp
   });
   const letters = {};
   pool.forEach(q => { letters[q.correct] = (letters[q.correct] || 0) + 1; });
-  assert.deepEqual(letters, { A: 40, B: 40, C: 40, D: 40 }, 'answer letters are balanced across the CTFL pool');
+  assert.deepEqual(letters, { A: 44, B: 44, C: 44, D: 44 }, 'answer letters are balanced across the CTFL pool');
 });
 
-test('four mocks in a row are full, unseen and disjoint; the fifth repeats and says so', () => {
+test('four mocks in a row are full, unseen and disjoint, with the official chapter and K-level split; the fifth repeats and says so', () => {
   const used = {}, rand = seeded(7), seen = [];
   for (let k = 0; k < 4; k++) {
     assert.equal(C.freshMocksLeft(pool, used, 40), 4 - k);
     const m = C.pickMock(pool, 40, used, rand);
     assert.equal(m.questions.length, 40);
-    assert.ok(C.isOfficialMix(m.mix), JSON.stringify(m.mix));
+    assert.ok(C.isOfficialMix(m.mix, m.cells), JSON.stringify(m.cells));
+    const ks = { K1: 0, K2: 0, K3: 0 }; m.questions.forEach(q => { ks[C.kLevelOf(q)]++; });
+    assert.deepEqual(ks, { K1: 8, K2: 24, K3: 8 });
     assert.deepEqual(m.repeats, []);
     const chs = m.questions.map(C.chapterOf);
     assert.deepEqual(chs, chs.slice().sort((a, b) => a - b), 'ordered by chapter');
@@ -64,19 +79,27 @@ test('four mocks in a row are full, unseen and disjoint; the fifth repeats and s
   assert.equal(seen.length, 160);
   assert.equal(C.freshMocksLeft(pool, used, 40), 0);
   const fifth = C.pickMock(pool, 40, used, rand);
-  assert.equal(fifth.repeats.length, 40);
-  assert.ok(C.isOfficialMix(fifth.mix));
+  assert.ok(fifth.repeats.length > 0, 'a fifth full mock cannot be fully unseen');
+  assert.ok(C.isOfficialMix(fifth.mix, fifth.cells));
+  assert.equal(C.isOfficialMix({ 1: 8, 2: 6, 3: 4, 4: 11, 5: 9, 6: 2 }, { '1K1': 8, '2K2': 6, '3K2': 4, '4K2': 11, '5K2': 9, '6K2': 2 }), false, 'right chapters, wrong K split');
 });
 
 test('a partly used bank still keeps the mix and puts unseen questions first', () => {
   const used = {};
-  pool.filter(q => C.chapterOf(q) === 4).slice(0, 40).forEach(q => { used[q.id] = 1; });
+  const ch4k2 = pool.filter(q => C.chapterOf(q) === 4 && C.kLevelOf(q) === 'K2');
+  ch4k2.slice(0, ch4k2.length - 2).forEach(q => { used[q.id] = 1; });
   const m = C.pickMock(pool, 40, used, seeded(3));
-  assert.ok(C.isOfficialMix(m.mix));
-  assert.equal(m.repeats.length, 7, 'chapter 4 has 4 unseen left, so 7 of its 11 repeat');
+  assert.ok(C.isOfficialMix(m.mix, m.cells));
+  assert.equal(m.repeats.length, 4, 'chapter 4 K2 has 2 unseen left, so 4 of its 6 repeat');
   const small = C.pickMock(pool, 3, {}, seeded(1));
   assert.equal(small.questions.length, 3);
   assert.equal(C.isOfficialMix(small.mix), false);
+});
+
+test('K-level breakdown counts correct answers per K-level', () => {
+  const qs = [{ id: 'a', kLevel: 'K1', correct: 'A' }, { id: 'b', kLevel: 'K3', correct: 'B' }, { id: 'c', kLevel: 'K3', correct: 'C' }];
+  assert.deepEqual(C.kBreakdown(qs, { a: { option: 'A' }, b: { option: 'C' }, c: { option: 'C' } }),
+    [{ k: 'K1', correct: 1, total: 1, official: 8 }, { k: 'K3', correct: 1, total: 2, official: 8 }]);
 });
 
 test('chapter breakdown counts correct answers per chapter', () => {
