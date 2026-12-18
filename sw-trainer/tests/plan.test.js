@@ -6,13 +6,13 @@ const P = require('../js/core/plan.js');
 const ids = p => p.blocks.map(b => b.id);
 const mins = p => p.blocks.reduce((t, b) => t + b.minutes, 0);
 
-test('the plan starts on Saturday 19 December 2026; weeks start on Saturday', () => {
+test('the default plan starts on Saturday 19 December 2026; a plan week is the 7 days from the start', () => {
   assert.equal(P.START, '2026-12-19');
   assert.equal(P.dow(P.START), 6, 'Saturday');
   assert.equal(P.weekIndex(P.START, '2026-12-18'), 0);
   assert.equal(P.weekIndex(P.START, '2026-12-25'), 1);
   assert.equal(P.weekIndex(P.START, '2026-12-26'), 2);
-  assert.equal(P.settings({ start: '2026-12-22' }).start, '2026-12-19', 'a start that is not a Saturday moves back to its Saturday');
+  assert.equal(P.settings({ start: '2026-12-22' }).start, '2026-12-22', 'the start can be any day; it is kept as chosen');
   assert.equal(P.settings({ start: 'nope' }).start, P.START);
   assert.deepEqual(P.weekRange(P.START, 4), { from: '2027-01-09', to: '2027-01-15', studyTo: '2027-01-13' }, 'week 4 = 9-13 January');
 });
@@ -115,4 +115,34 @@ test('every source has an https link or is a book/file without one', () => {
   P.SOURCES.forEach(s => assert.ok(s.url === '' || /^https:\/\//.test(s.url), s.id));
   assert.deepEqual(P.SOURCES.filter(s => !s.url).map(s => s.id), ['iqBooks', 'englishFiles']);
   assert.equal(P.MILESTONES.length, 10, 'the ten items of the plan checklist');
+});
+
+test('a start on any weekday: every 7-day plan week keeps 5 study days, the Thursday review and the Friday rest', () => {
+  for (let i = 0; i < 7; i++) {
+    const start = P.addDays('2026-12-19', i), o = { settings: { start } };
+    assert.equal(P.settings(o.settings).start, start);
+    assert.equal(P.dayPlan(P.addDays(start, -1), o).kind, 'before');
+    for (const w of [1, 2, 4]) {
+      const r = P.weekRange(start, w), kinds = [];
+      for (let k = 0; k < 7; k++) kinds.push(P.dayPlan(P.addDays(r.from, k), o).kind);
+      assert.equal(kinds.filter(k => k === 'study').length, 5, 'week ' + w + ' from ' + start);
+      assert.equal(kinds.filter(k => k === 'review').length, 1);
+      assert.equal(kinds.filter(k => k === 'rest').length, 1);
+      let mins = 0; for (let k = 0; k < 7; k++) mins += P.plannedMinutes(P.addDays(r.from, k), o);
+      assert.equal(mins, 1560, 'a full plan week is 26 hours');
+      assert.ok([4, 5].indexOf(P.dow(r.studyTo)) < 0 && r.studyTo >= r.from && r.studyTo <= r.to, 'studyTo is a study day in the week');
+    }
+  }
+});
+
+test('the diagnostic mock is on the first study day, even when the start is a Thursday or a Friday', () => {
+  const tue = { settings: { start: '2026-12-22' } };
+  assert.equal(P.firstStudyDay('2026-12-22'), '2026-12-22');
+  assert.deepEqual(P.dayPlan('2026-12-22', tue).tasks, ['diag']);
+  assert.equal(P.weekIndex('2026-12-22', '2026-12-28'), 1); assert.equal(P.weekIndex('2026-12-22', '2026-12-29'), 2);
+  const thu = { settings: { start: '2026-12-24' } };
+  assert.equal(P.firstStudyDay('2026-12-24'), '2026-12-26', 'Thursday start -> the first study day is Saturday');
+  assert.equal(P.dayPlan('2026-12-24', thu).kind, 'review');
+  assert.deepEqual(P.dayPlan('2026-12-26', thu).tasks, ['diag']);
+  assert.deepEqual(P.weekRange('2026-12-24', 1), { from: '2026-12-24', to: '2026-12-30', studyTo: '2026-12-30' });
 });

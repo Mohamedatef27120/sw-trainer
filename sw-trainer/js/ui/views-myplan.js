@@ -122,7 +122,7 @@
         : '<div class="row" data-testid="plan-daynav"><a class="btn btn-sm" href="#/plan/day/' + P().addDays(date, -1) + '">' + esc(T('planPrevDay')) + '</a>' +
           (isToday ? '' : '<a class="btn btn-sm" href="#/plan">' + esc(T('planToday')) + '</a>') +
           '<a class="btn btn-sm" href="#/plan/day/' + P().addDays(date, 1) + '">' + esc(T('planNextDay')) + '</a></div>') + '</div>';
-    if (plan.kind === 'before') return h + '<p>' + esc(T('planBefore', { date: fmtDate(plan.start) })) + '</p></section>';
+    if (plan.kind === 'before') return h + '<p>' + esc(T('planBefore', { day: T('plan_d' + P().dow(plan.start)), date: fmtDate(plan.start) })) + '</p></section>';
     if (plan.kind === 'rest') return h + '<p>' + esc(T('planRestDay')) + '</p></section>';
     if (plan.phase === 'itiMonth') h += '<p class="callout info small">' + esc(T('plan_itiMonthNote')) + '</p>';
     var total = plan.blocks.reduce(function (t, b) { return t + b.minutes; }, 0);
@@ -175,7 +175,7 @@
     var wr = function (n) { var r = P().weekRange(s.start, n); return fmtRange(r.from, r.studyTo); };
     var itiFrom = P().weekRange(s.start, b + 1).from, itiTo = P().addDays(s.itiDate, -1);
     var label = {
-      diag: T('plan_ms_diag', { date: fmtDate(s.start) }), w1: T('plan_ms_w1', { r: wr(1) }), w2: T('plan_ms_w2', { r: wr(2) }), w3: T('plan_ms_w3', { r: wr(3) }),
+      diag: T('plan_ms_diag', { day: T('plan_d' + P().dow(P().firstStudyDay(s.start))), date: fmtDate(P().firstStudyDay(s.start)) }), w1: T('plan_ms_w1', { r: wr(1) }), w2: T('plan_ms_w2', { r: wr(2) }), w3: T('plan_ms_w3', { r: wr(3) }),
       w4: T('plan_ms_w4', { r: wr(4) }), w5: T('plan_ms_w5', { r: wr(5) }), exam: T('plan_ms_exam', { r: fmtRange(P().weekRange(s.start, 6).from, P().weekRange(s.start, 7).studyTo) }),
       bridge: T('plan_ms_bridge', { r: wr(b) }), iti: T('plan_ms_iti', { r: fmtRange(itiFrom, itiTo) }), itiMay: T('plan_ms_itiMay', { m: dm(s.itiDate).m })
     };

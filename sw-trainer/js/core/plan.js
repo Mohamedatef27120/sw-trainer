@@ -2,14 +2,15 @@
    edits records. The plan document is the source: 5 study days a week (Saturday to Wednesday, 5 net hours), Thursday
    is a 1-hour review, Friday is off; CTFL first (5 weeks), the real CTFL exam at the end of January or early February,
    then ITI preparation until the ITI admission (most likely May 2027). Dates move with the start date; nothing here
-   is an ITI or ISTQB rule except the official exam facts taken from js/core/ctfl.js. */
+   is an ITI or ISTQB rule except the official exam facts taken from js/core/ctfl.js. The start may be any day: a plan
+   week is the 7 days from the start (so every week still holds 5 study days, one review day and one rest day). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./ctfl.js'));
   else { root.BI = root.BI || {}; root.BI.plan = factory(root.BI.ctfl); }
 })(typeof self !== 'undefined' ? self : this, function (CTFL) {
   'use strict';
 
-  var START = '2026-12-19';          // Saturday: the first study day
+  var START = '2026-12-19';          // the default start (a Saturday); any day can be chosen in the plan settings
   var ITI_DATE = '2027-05-01';       // "May, most likely": the month the ITI admission is expected
   /** Booking rule (the same object as js/core/ctfl.js): two different official sample sets, first attempts, closed book,
       within time, 30/40 or more. */
@@ -88,15 +89,23 @@
   /** The Saturday on or before a date. */
   function saturdayOf(iso) { return addDays(iso, -((dow(iso) + 1) % 7)); }
 
-  /** Plan settings with defaults; a start that is not a Saturday moves back to its Saturday. */
+  /** The first study day (not the review or rest day) on or after a date. */
+  function firstStudyDay(iso) { var d = iso; while (dow(d) === REVIEW_DAY || dow(d) === REST_DAY) d = addDays(d, 1); return d; }
+
+  /** Plan settings with defaults; the start can be any day of the week. */
   function settings(s) {
     s = s || {};
-    var start = isIso(s.start) ? saturdayOf(s.start) : START;
+    var start = isIso(s.start) ? s.start : START;
     return { start: start, itiDate: isIso(s.itiDate) && s.itiDate > start ? s.itiDate : ITI_DATE, fallback: !!s.fallback };
   }
   /** Week number (1 = the week that starts on the start date), 0 before the start. */
   function weekIndex(start, date) { return date < start ? 0 : Math.floor(daysBetween(start, date) / 7) + 1; }
-  function weekRange(start, w) { var a = addDays(start, 7 * (w - 1)); return { from: a, to: addDays(a, 6), studyTo: addDays(a, 4) }; }
+  /** A plan week: its 7 days from..to, and studyTo = its last study day (the review and rest days are not study days). */
+  function weekRange(start, w) {
+    var a = addDays(start, 7 * (w - 1)), last = addDays(a, 6);
+    while (dow(last) === REVIEW_DAY || dow(last) === REST_DAY) last = addDays(last, -1);
+    return { from: a, to: addDays(a, 6), studyTo: last };
+  }
 
   /** The week after the recorded real CTFL exam (else week 8) is the bridge week of short courses. */
   function bridgeWeek(start, examDone) { return isIso(examDone) && examDone >= start ? Math.max(2, weekIndex(start, examDone) + 1) : 8; }
@@ -146,7 +155,7 @@
       var cw = CTFL_WEEKS[w] || null;
       out.chapter = currentChapter(o.chapters);
       out.behind = phase === 'ctfl' ? behindChapters(o.chapters, w) : [];
-      out.tasks = phase === 'exam' ? ['examWindow'] : (cw ? cw.tasks.filter(function (t) { return t !== 'diag' || date === s.start; }) : []);
+      out.tasks = phase === 'exam' ? ['examWindow'] : (cw ? cw.tasks.filter(function (t) { return t !== 'diag' || date === firstStudyDay(s.start); }) : []);
       out.blocks.push({ id: 'ctfl', minutes: short ? 150 : 180, chapters: cw ? cw.chapters : [], chapter: out.chapter });
     } else if (phase === 'bridge') {
       out.blocks.push({ id: 'courses', minutes: 180 });
@@ -219,7 +228,7 @@
   return {
     START: START, ITI_DATE: ITI_DATE, BOOK: BOOK, CHAPTERS: CHAPTERS, CTFL_WEEKS: CTFL_WEEKS, WEEK: WEEK, SQL_DAYS: SQL_DAYS,
     REVIEW_DAY: REVIEW_DAY, REST_DAY: REST_DAY, STEPS: STEPS, STATUSES: STATUSES, MILESTONES: MILESTONES, SOURCES: SOURCES,
-    isIso: isIso, addDays: addDays, dow: dow, saturdayOf: saturdayOf, settings: settings, weekIndex: weekIndex, weekRange: weekRange,
+    isIso: isIso, addDays: addDays, dow: dow, saturdayOf: saturdayOf, firstStudyDay: firstStudyDay, settings: settings, weekIndex: weekIndex, weekRange: weekRange,
     bridgeWeek: bridgeWeek, phaseOf: phaseOf, currentChapter: currentChapter, behindChapters: behindChapters, dayPlan: dayPlan,
     plannedMinutes: plannedMinutes, bookingGate: bookingGate, appMocks: appMocks, chapterPractice: chapterPractice
   };
