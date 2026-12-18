@@ -139,7 +139,7 @@
 - 564 ساعة: Core 284 وFundamentals 100 وSoft Skills 60 ومشروع تخرج 120.
 - الشهادات: ISTQB CTFL وCT-GenAI.
 - مراحل الاختيار: IQ وإنجليزي، ثم امتحان تقني، ثم مقابلة تقنية، ثم مقابلة شخصية.
-- الـFundamentals فيها OOP بـC++، وكورسات ما قبل المقابلة فيها C وC++. SW Trainer بيعلم Java بس بطلبك، والفجوة دي متسجلة في `SOURCE_MAP.md` وفي درس `L-ITI-ADMISSION`.
+- الـFundamentals فيها OOP بـC++، وكورسات ما قبل المقابلة فيها C وC++. من 2026-12-18 وبطلبك، SW Trainer فيه مسار C وC++ ماشي على الكورسين دول (أيام المحتوى 36–55)، والـJava فاضلة لغة الـautomation.
 
 **DEPI Software Testing (P02):**
 

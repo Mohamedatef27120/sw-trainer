@@ -6,7 +6,18 @@
 **Source of truth:** `main`. The branch `wip/questions-v2` was merged and points at the same commit.
 **Commit identity:** commit as the repo owner, `Mohamedatef27120 <187138426+Mohamedatef27120@users.noreply.github.com>` (GitHub's private noreply address). Do not commit as Claude and do not add `Co-Authored-By` trailers. The owner removed Claude from the contributors list on 2026-12-16 by rewriting the author of every commit; commit hashes changed then, and content and dates did not.
 
-## Last completed task: v6, the priorities from the rating (2026-12-18)
+## Last completed task: v7, the learner's three answers (2026-12-18)
+
+The learner answered the three open decisions and asked for everything to be finished while they were busy.
+
+1. **Third-party PDFs: remove them from the public repo.** Done in the current tree (`422c3c9`): the five PDFs are untracked (`sources/` is ignored except its README), public builds write a stub `data/sources_text.js` and an empty `sources` list, the local server lists the learner's own PDFs at `/api/sources`, and CI refuses any tracked PDF or extracted text. Purging them from the **history** needs a force push of `main` and `wip/questions-v2`; the first attempt was blocked by the auto-mode safety check pending the owner's explicit approval. A full bundle of the old history is kept outside the repo. The same rewrite can also drop the 5-word answer fragment in old `tests/e2e_test.py` versions (LIMITATIONS item 4). See `reports/CHANGES.md` (v7) for the outcome.
+2. **C/C++: prepare.** The Java-only rule was set by the learner and changed by the learner on 2026-12-18. `tools/seed_v7.py` + `tools/v7/` add the `cpp` subject: 13 lessons following ITI's pre-interview MaharaTech courses (C CH01–CH11, C++ OOP CH01–CH08; outlines checked 2026-12-18), 99 MCQs (89 code questions in `tools/v7/cpp_code.py`), 12 interview questions, 29 flashcards (FC-072…FC-100), all on content days 36–55 with no extra hours. `tests/test_cpp_answers.py` compiles and runs every snippet and lesson example with gcc/g++ and the UB/address sanitizers; "Compilation error" answers are matched against the compiler message. Exam mode `cpp` (admission practice, MCQ, 20 per full set); `cpp` added to the ITI interview practice; Java-week block pages show the day's C/C++ lesson.
+3. **Phone: what to do?** Advice given (stay local unless you will study on the phone; then publish only the app). `.github/workflows/pages.yml` publishes only the app folder and runs only by `workflow_dispatch` after the owner sets Pages → Source: GitHub Actions. Nothing was published. Steps in `sw-trainer/docs/HOSTING_AND_PHONE.md`.
+
+- **Seed version:** `seed-2026-12-18-v7`.
+- **Bank:** 610 seed questions (+ 15 from the log = 625 in the app), 32 lessons, 100 flashcards.
+
+## Earlier task: v6, the priorities from the rating (2026-12-18)
 
 The learner asked for an honest score (70/100 after measuring) and then for every priority on the list, working unattended overnight. Each item is its own commit on `wip/questions-v2`; `main` was fast-forwarded to the same commit. Full list in `reports/CHANGES.md`.
 
@@ -129,7 +140,7 @@ The learner pasted two of the LinkedIn posts that could not be read automaticall
      - Practice sites go into `PRACTICE` in `tools/seed_extra.py` (`_SITES`/`_TASKS`, `day` aligned with the curriculum).
      - Then run `seed_bank.py`, which validates everything.
 2. **Audit follow-ups (2026-12-17):** see `reports/LIMITATIONS.md` for the prioritised list (C/C++ decision, repo privacy, learner log import, real-device checks).
-3. **Third-party material (resolved 2026-12-18, the owner's choice).** The five PDFs in `sources/` and their extracted text were removed from the repository and from all history (filter-branch + force push; no forks, PRs or tags existed). `sources/` is ignored except its README; public builds write a stub `data/sources_text.js` and an empty `sources` list, and the local server lists the learner's own PDFs at `/api/sources`. CI fails if a PDF or extracted text is ever tracked again. Only `--personal` builds (never committed) extract PDF text.
+3. **Third-party material (2026-12-18, the owner's choice: remove).** The five PDFs in `sources/` and their extracted text were removed from the current tree; the history purge (filter-branch + force push; no forks, PRs or tags exist) is described under the v7 task above. `sources/` is ignored except its README; public builds write a stub `data/sources_text.js` and an empty `sources` list, and the local server lists the learner's own PDFs at `/api/sources`. CI fails if a PDF or extracted text is ever tracked again. Only `--personal` builds (never committed) extract PDF text.
 4. **Optional ideas, not requested yet:**
    - A CSV export of external-practice status.
    - An analytics tile for external practice.
@@ -143,7 +154,7 @@ The learner pasted two of the LinkedIn posts that could not be read automaticall
 cd sw-trainer
 python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..
 node --test tests/*.test.js
-python3 -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py   # the Java test needs a JDK; it skips without one
+python3 -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py   # Java needs a JDK, C/C++ needs gcc/g++; each skips without them
 python3 server.py &            # then:
 python3 tests/e2e_test.py --chrome /usr/bin/google-chrome
 ```
@@ -184,7 +195,7 @@ Full text is in `sw-trainer/docs/SOURCE_REVIEW.md`. In short:
 **ITI brochure (Jul 2026):**
 - **Selection:** IQ & English exam → technical exam → technical interview → interpersonal interview.
 - **Certifications:** CTFL and CT-GenAI.
-- **Pre-interview courses:** they include C and C++. SW Trainer stays Java-only by design and tells the learner to skim C/C++ syntax before the exam.
+- **Pre-interview courses:** they include C and C++. Since v7 (the learner's request) SW Trainer has a C/C++ track that follows them; Java stays the curriculum and automation language.
 
 ## Fixed project rules
 
@@ -192,5 +203,5 @@ Full text is in `sw-trainer/docs/SOURCE_REVIEW.md`. In short:
 - **ShopLab:** don't modify ShopLab or reveal its seeded defects.
 - **Honest data:** no fabricated execution results and no fake mastery or analytics.
 - **Public practice sites:** functional testing only.
-- **Languages:** Java only for programming; Python only as the ShopLab runtime and build tooling.
+- **Languages:** Java for the curriculum and automation; C/C++ only in the ITI admission track (learner's request, 2026-12-18); Python only as the ShopLab runtime and build tooling.
 - **Replies to the user:** Egyptian Arabic, with English technical terms.

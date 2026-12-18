@@ -1,0 +1,54 @@
+# Publishes ONLY the app (index.html, css, js, icons, the manifest, the service worker and the two data files it loads)
+# to GitHub Pages, so the app can be opened and installed on a phone.
+#
+# Nothing here runs by itself. It runs only when the repository owner:
+#   1. sets Settings → Pages → Build and deployment → Source: "GitHub Actions", and
+#   2. opens Actions → "Publish the app to GitHub Pages" → Run workflow.
+# The published site is public, like the repository. Learner answers are never in it: they stay in each browser.
+# See sw-trainer/docs/HOSTING_AND_PHONE.md before running it.
+name: Publish the app to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Refuse a personal build, extracted PDF text or private files
+        run: |
+          grep -q '"dataMode":"public' sw-trainer/data/content.js || { echo "data/content.js is not a public build"; exit 1; }
+          grep -q -F 'window.BI_SOURCES_TEXT = {};' sw-trainer/data/sources_text.js || { echo "data/sources_text.js holds extracted text"; exit 1; }
+          if git ls-files | grep -i -E '\.pdf$|(^|/)(Beyond_ITI_Interview_Log\.md|QUESTION_LOG[^/]*|REVIEW_QUEUE[^/]*|HANDOFF\.md|\.env|[^/]*backup[^/]*\.json)$'; then echo "private or third-party files are tracked"; exit 1; fi
+
+      - name: Collect the app files (no tests, tools, server or reports)
+        run: |
+          site="$RUNNER_TEMP/site"
+          mkdir -p "$site/data"
+          cp -r sw-trainer/index.html sw-trainer/manifest.webmanifest sw-trainer/sw.js sw-trainer/css sw-trainer/js sw-trainer/icons "$site/"
+          cp sw-trainer/data/content.js sw-trainer/data/sources_text.js "$site/data/"
+          touch "$site/.nojekyll"
+          du -sh "$site"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

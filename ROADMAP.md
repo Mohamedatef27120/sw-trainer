@@ -2,7 +2,7 @@
 
 > **تحديث التوقيت:** السقف اليومي ١٨٠ دقيقة؛ حافظ على نفس الماتريال وارجع إلى [جدول الثلاث ساعات](STUDY_3H.md). المواعيد القديمة أدناه تخص تقسيم المحتوى.
 
-هدف: تغطية الموضوعات المعلنة في بروشور ITI Next-Gen Software Testing (Jul 2026) باستثناء دراسة C وC++ بناءً على طلب المتدرب، مع تعلم OOP باستخدام Java فقط والقدرة على استخدامها دون مساعدة، مع إضافات سوق العمل. البروشور يحدد 564 ساعة (284 Core, 100 Fundamentals, 60 Soft Skills, 120 Graduation Project)، وليس تفاصيل الاختبارات أو جميع الدروس. الـ600 ساعة إطار تقديري، وليس ضمانًا للتفوق أو للقبول.
+هدف: تغطية الموضوعات المعلنة في بروشور ITI Next-Gen Software Testing (Jul 2026) مع تعلم OOP باستخدام Java والقدرة على استخدامها دون مساعدة (ومن 2026-12-18، بطلب المتدرب، فيه مسار C وC++ في SW Trainer لامتحان القبول والمقابلة، في أيام المحتوى 36–55 من غير ساعات زيادة)، مع إضافات سوق العمل. البروشور يحدد 564 ساعة (284 Core, 100 Fundamentals, 60 Soft Skills, 120 Graduation Project)، وليس تفاصيل الاختبارات أو جميع الدروس. الـ600 ساعة إطار تقديري، وليس ضمانًا للتفوق أو للقبول.
 
 | Weeks | Hours | Content | Evidence |
 |---|---:|---|---|
@@ -36,8 +36,8 @@ Throughout: English answers, communication, ITI IQ/English, CV/LinkedIn, work et
 - https://maharatech.gov.eg/course/view.php?id=2 (Intro testing)
 - https://maharatech.gov.eg/course/view.php?id=2372 (CTFL v4)
 - https://maharatech.gov.eg/course/view.php?id=4 (Test case / bug report)
-- https://maharatech.gov.eg/course/view.php?id=2247 (C — brochure reference only; excluded from active training)
-- https://maharatech.gov.eg/course/view.php?id=2206 (C++ OOP — brochure reference only; excluded from active training)
+- https://maharatech.gov.eg/course/view.php?id=2247 (C — followed by the SW Trainer C/C++ track since 2026-12-18)
+- https://maharatech.gov.eg/course/view.php?id=2206 (C++ OOP — followed by the SW Trainer C/C++ track since 2026-12-18)
 - https://iti.gov.eg/about-us (values/mission)
 - Official ISTQB site: https://www.istqb.org/ — use CTFL syllabus and sample exams; verify version before booking.
 

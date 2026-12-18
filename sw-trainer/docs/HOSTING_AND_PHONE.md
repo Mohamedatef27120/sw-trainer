@@ -44,9 +44,17 @@
 5. الاستضافة الـstatic مش بتبعت الـsecurity headers اللي `server.py` بيبعتها (Content-Security-Policy وغيرها). التطبيق مكتوب من غير inline scripts، فلو الخدمة بتسمح بـcustom headers، حط نفس الـheaders اللي في `server.py`.
 6. البيانات على الموبايل منفصلة عن الكمبيوتر. عشان تنقلها: **Settings → نزّل نسخة احتياطية كاملة (JSON)**، وبعدين **استرجاع نسخة احتياطية** على الجهاز التاني.
 
-### لو قررت GitHub Pages (خطوات ليك إنت، مش متعملة)
+### لو قررت GitHub Pages (خطوتين ليك إنت، مش متعملين)
 
-1. الريبو لازم يكون public (أو plan مدفوع).
-2. **Settings → Pages → Build and deployment → Deploy from a branch**، واختار `main` والفولدر `/ (root)`.
-3. التطبيق هيبقى على `https://<username>.github.io/sw-trainer/sw-trainer/`. الـmanifest والـservice worker بيستخدموا مسارات نسبية، فهيشتغلوا من الفولدر ده.
+النشر متجهز في `.github/workflows/pages.yml`، بس مش بيشتغل لوحده خالص. لما تقرر:
+
+1. على GitHub افتح الريبو ← **Settings** ← **Pages** ← **Build and deployment** ← **Source**، واختار **GitHub Actions**.
+2. افتح **Actions** ← **Publish the app to GitHub Pages** ← **Run workflow**.
+3. بعد دقيقة أو اتنين التطبيق هيبقى على `https://mohamedatef27120.github.io/sw-trainer/`.
 4. افتح اللينك على الموبايل، ومن قايمة المتصفح اختار **Add to Home screen** أو **Install app**.
+
+اللي الـworkflow بيعمله:
+- بينشر ملفات التطبيق بس: `index.html` و`css` و`js` و`icons` والـmanifest والـservice worker وملفين البيانات. مش بينشر الـreports ولا الـtests ولا الـtools ولا `server.py`.
+- بيرفض ينشر لو الـbuild شخصي، أو لو فيه نص من الـPDFs، أو لو فيه ملفات خاصة متتبعة في الريبو.
+- لو حدّثت التطبيق بعد كده، شغّله تاني عشان النسخة اللي على النت تتحدث.
+- عشان توقف النشر، ادخل **Settings** ← **Pages** تاني.

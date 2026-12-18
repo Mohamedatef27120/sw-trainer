@@ -14,7 +14,7 @@
   - أسابيع 1–4: CTFL وتصميم وتنفيذ على ShopLab.
   - أسابيع 8–11: Java.
   - Selenium من أسبوع 12.
-- البرمجة Java بس، من غير C/C++.
+- البرمجة Java (ومن 2026-12-18، بطلبك، مسار C وC++ لامتحان ITI ومقابلتها بس).
 - ShopLab متغيرش، وعيوبه المزروعة متذكرتش في أي مكان.
 
 ## 1) المغطي فعلًا في المنهج
@@ -53,10 +53,7 @@
 
 ## 3) فجوات معروفة واتسابت عن قصد
 
-1. **C/C++.** بروشور ITI فيه OOP بـC++ في الـFundamentals، وكورسات ما قبل المقابلة فيها C وC++.
-   - ده قرارك، ومتسجل في `SOURCE_MAP.md` وفي درس `L-ITI-ADMISSION`، وSW Trainer بيعلّم الـOOP بـJava.
-   - **الخطر:** الامتحان التقني في ITI ممكن يبقى فيه syntax بتاع C/C++.
-   - المنهج مش هيتغير غير لو إنت قررت.
+1. **C/C++ (اتقفلت في v7، 2026-12-18، بطلبك).** بروشور ITI فيه OOP بـC++ في الـFundamentals، وكورسات ما قبل المقابلة فيها C وC++. دلوقتي فيه مسار C وC++ في التطبيق ماشي على الكورسين دول. التفاصيل في القسم 7.
 2. **Appium وautomation للموبايل native.** تنافسي، ومش داخل في الـ600 ساعة. ممكن تبدأه بعد أول وظيفة.
 3. **Cypress وJavaScript.** ظهروا في 4 إعلانات. المسار Java، والـPlaywright بتاع أسبوع 18 مقدمة بس.
 4. **Python.** ظهرت في 5 إعلانات، أغلبها وظايف متخصصة (EDA وautomotive وAI). حسب قاعدتك، Python للتشغيل بس.
@@ -87,7 +84,7 @@
 | Lost progress risk | Backup only if you remembered | Reminder after 7 days without a backup |
 | Where to start each day | Dashboard with many panels | "Today": next step, due reviews, one practice item |
 
-**لسه برا النطاق عن قصد:** C/C++، وAppium، وCypress، وPython، والأدوات الخاصة بشركات معينة (زي ما هي في القسم 3).
+**لسه برا النطاق عن قصد:** Appium، وCypress، وPython، والأدوات الخاصة بشركات معينة (زي ما هي في القسم 3).
 
 ## 6) اللي اتقفل في v6 (2026-12-18)
 
@@ -107,3 +104,11 @@
 | Phone width | The Library page scrolled sideways (38px at 390px) | No sideways scroll on any checked page |
 | Install and offline use | Needed the server running | Installable; opens offline after the first visit |
 | Automatic checks on GitHub | None | Every push: privacy guard, rebuild comparison, unit, Python and browser tests |
+
+## 7) اللي اتقفل في v7 (2026-12-18)
+
+| Gap | Before v7 | After v7 |
+|---|---|---|
+| C and C++ for ITI's technical exam and interview | Not taught (Java only, by the learner's earlier choice); only a note to skim the syntax | A C/C++ track following ITI's two pre-interview MaharaTech courses: 13 lessons, 99 MCQs (89 code questions whose answers are the real result of compiling and running them), 12 interview questions, 29 flashcards, a C/C++ admission practice mode; days 36–55, no extra hours |
+| Third-party PDFs in the public repository | Five PDFs and their full extracted text were public | Removed from the repository; public builds carry none of their text; the local server lists your own copies |
+| Phone use | Needed an https host that you set up yourself | A manual publishing workflow that publishes only the app folder after two clicks of yours (nothing published yet) |

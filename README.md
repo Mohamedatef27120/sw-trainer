@@ -3,7 +3,7 @@
 A personal, offline-first training platform (**`sw-trainer/`**) on top of the **Beyond ITI — QA Complete Program (Java, 3h)** — the curriculum, schedule, practice lab and assignments it is built from.
 
 * **600 planned hours** — 200 sessions × 180 net minutes, 5 days a week, 40 weeks (`STUDY_3H.md`), 20 content weeks / 100 content days / 360 blocks (`curriculum/`).
-* **Tracks:** ISTQB CTFL v4 · manual testing & test design · bug reporting · API testing (Postman) · SQL / SQL Server · web, networks, OS, Linux, security · Git & Agile · Java & OOP (Java only) · Selenium, TestNG, POM, Maven, CI · performance, mobile, accessibility · GenAI in testing · capstone, interviews, ITI admission & career.
+* **Tracks:** ISTQB CTFL v4 · manual testing & test design · bug reporting · API testing (Postman) · SQL / SQL Server · web, networks, OS, Linux, security · Git & Agile · Java & OOP · C & C++ for the ITI admission exam (Java only) · Selenium, TestNG, POM, Maven, CI · performance, mobile, accessibility · GenAI in testing · capstone, interviews, ITI admission & career.
 * **ShopLab** (`lab/`) — a local practice shop with intentionally seeded defects. Its requirements contract is the test oracle; do not read its source while practising.
 
 ## Quick start
