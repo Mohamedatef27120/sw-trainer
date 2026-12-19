@@ -561,6 +561,19 @@ def main():
         check("recordings are not part of the backup", "clip-" not in json.dumps(pg.evaluate("BI.store.exportBackup()"))[:2000000] and pg.evaluate("!('clips' in BI.store.exportBackup().data)"))
         pg.click("[data-act=spk-clip-del]"); pg.wait_for_selector("#modal"); pg.click("#modal [data-x=yes]"); pg.wait_for_timeout(600)
         check("a recording can be deleted", pg.get_attribute("[data-testid=spk-clips]", "data-n") == "0")
+        pg.click("[data-act=spk-skip]"); pg.wait_for_timeout(1500)
+        goto(pg, "speaking"); pg.wait_for_timeout(900)
+        check("leaving a drill while it records stops the microphone and keeps the clip",
+              pg.evaluate("BI.audio.recording()") is None and pg.evaluate("BI.audio.list('SP-02').then(r => r.length)") == 1)
+        pg.evaluate("BI.audio.clearAll()")
+        goto(pg, "speaking/SP-02")
+        pg.evaluate("() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('refused', 'NotAllowedError')); }")
+        pg.click("[data-act=spk-skip]"); pg.wait_for_timeout(800)
+        check("a refused microphone shows a message and the drill goes on without recording",
+              pg.get_attribute("[data-testid=drill-timer]", "data-phase") == "speak" and pg.evaluate("BI.audio.recording()") is None
+              and pg.locator("#toasts .toast").count() >= 1)
+        pg.reload(); pg.wait_for_selector("#spk-rec"); pg.wait_for_timeout(500)
+        pg.click("[data-act=spk-reset]"); pg.wait_for_timeout(200)
         pg.uncheck("#spk-rec"); pg.wait_for_timeout(200)
         goto(pg, "readiness")
         check("English stays unmeasured but shows the self-checks as information",

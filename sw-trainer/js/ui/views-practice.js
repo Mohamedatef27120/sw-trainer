@@ -221,6 +221,8 @@
     title: 'speaking',
     render: function (params) {
       if (spkTick) { clearInterval(spkTick); spkTick = null; }
+      // leaving a drill while it records (to the list or another drill): stop the microphone and keep the clip
+      if (BI.audio && BI.audio.recording() && BI.audio.recording() !== params[0]) BI.audio.stop();
       var ar = BI.i18n.lang() === 'ar';
       if (params[0] && drillById(params[0])) return this.drill(drillById(params[0]), ar);
       var h = '<div class="page-head"><div><h1>' + esc(T('speaking')) + '</h1><p>' + esc(T('speakingIntro')) + '</p></div></div>';
