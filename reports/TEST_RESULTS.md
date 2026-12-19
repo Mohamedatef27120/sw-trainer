@@ -1,20 +1,21 @@
 # نتايج الاختبارات (2026-12-19، تحديث v8.2)
 
 - الاختبارات اتشغلت على نسختي من الريبو (من غير أي بيانات شخصية) يوم 2026-12-19، على آخر commit في v8.2.
-- **v8.2 لسه متعملهاش push**، فمتشغلتش على GitHub Actions ولا اتنشرت. الموقع <https://mohamedatef27120.github.io/sw-trainer/> لسه عليه v8.1 (آخر نشر من commit `bd69688`). النشر يدوي، وبيحصل بعد ما اختبارات GitHub تعدّي على `main`.
+- v8.2 اترفعت على `main` يوم 2026-12-19 (commit `8de6dca`)، واختبارات GitHub عدّت عليها ([run 50459117973](https://github.com/Mohamedatef27120/sw-trainer/actions/runs/50459117973)): Unit 103 (102 pass و1 skipped)، وPython ‏30/30، وE2E ‏152/152. وعدّت كمان على `wip/questions-v2` ([run 50459141594](https://github.com/Mohamedatef27120/sw-trainer/actions/runs/50459141594)).
+- النشر على GitHub Pages يدوي: صاحب الريبو بيشغّل workflow «Publish the app to GitHub Pages» على `main`.
 - الأرقام تحت حقيقية من التشغيل المحلي.
 
 ## النتيجة
 
 | Suite | Command | Local (v8.2) | GitHub Actions |
 |---|---|---|---|
-| Rebuild | `python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..` | No warnings. 708 questions (693 in the seed + 15 from the log), 32 lessons, 100 flashcards | Not run yet (not pushed) |
-| MCQ length check (in the rebuild) | `seed_bank.py` | Longest option right 24%, shortest 17% (chance 25%) | — |
-| Unit (Node) | `node --test tests/*.test.js` | 103 tests: 102 pass, 1 skipped, 0 fail (9 new: navigation 6, plan 3) | — |
-| Server + SQL + Java + C/C++ + problem solving + data structures | `python3 -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py tests/test_ps_answers.py tests/test_dsa_answers.py` | 30/30 pass (server 10, SQL 8, Java 1, C/C++ 2, problem solving 2, data structures 7) | — |
-| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 152/152 pass, no JS errors (11 new) | — |
+| Rebuild | `python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..` | No warnings. 708 questions (693 in the seed + 15 from the log), 32 lessons, 100 flashcards | Same, and `content.js` identical to a fresh build except `builtAt` |
+| MCQ length check (in the rebuild) | `seed_bank.py` | Longest option right 24%, shortest 17% (chance 25%) | Same numbers |
+| Unit (Node) | `node --test tests/*.test.js` | 103 tests: 102 pass, 1 skipped, 0 fail (9 new: navigation 6, plan 3) | 103: 102 pass, 1 skipped |
+| Server + SQL + Java + C/C++ + problem solving + data structures | `python3 -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py tests/test_ps_answers.py tests/test_dsa_answers.py` | 30/30 pass (server 10, SQL 8, Java 1, C/C++ 2, problem solving 2, data structures 7) | 30/30 pass |
+| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 152/152 pass, no JS errors (11 new) | 152/152 pass |
 | Page audit (extra, not in CI) | Playwright sweep: 33 routes × Arabic/English × light/dark/black × 360 px/1280 px = 396 page views, empty profile and again with the sample log imported | No sideways scroll, no console errors, no empty page, every text at WCAG AA contrast (after the fixes below) | — |
-| Privacy guard | tracked logs, backups, `.env`, keys, PDFs, extracted PDF text | Clean | — |
+| Privacy guard | tracked logs, backups, `.env`, keys, PDFs, extracted PDF text | Clean | Clean |
 
 - الاختبار اللي اتعمله skip هو `real interview log … imports completely`، لأنه محتاج سجلك الشخصي، والسجل مش موجود هنا عن قصد.
 
