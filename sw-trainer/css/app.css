@@ -261,3 +261,9 @@ mark { background: #fde68a; color: inherit; padding: 0 2px; border-radius: 2px; 
 [data-theme="black"] .modal { border-color: var(--border-strong); }
 [data-theme="black"] .nav { box-shadow: none; }
 @media print { .nav, .topbar, .toasts, button { display: none !important; } .app { display: block; } }
+
+/* back / forward in the top bar, and previous / next page under each page (v8.2) */
+.nav-hist { display: inline-flex; gap: 2px; }
+.nav-hist button { min-width: 34px; font-size: 1.05rem; line-height: 1; }
+.pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border); }
+.pager a { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

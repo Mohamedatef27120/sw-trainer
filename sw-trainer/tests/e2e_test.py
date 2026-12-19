@@ -288,6 +288,25 @@ def main():
         goto(pg, "plan")
         check("plan: the booking rule counts sets A and C (B's first attempt was 29/40)", pg.get_attribute("[data-testid=plan-booking]", "data-passed") == "yes"
               and pg.get_attribute("[data-testid=plan-booking]", "data-counted") == "2" and pg.get_attribute("tr[data-row=officialB]", "data-counts") == "no")
+        # v8.2: the plan can start on any day (a Tuesday stays a Tuesday), and pages have back/forward and previous/next
+        goto(pg, "plan"); pg.fill("#plan-start", "2026-12-22"); pg.click("form[data-form=plan-settings] button[type=submit]"); pg.wait_for_timeout(500)
+        check("plan: a start on Tuesday 22 December is kept as chosen (not moved back to Saturday)",
+              pg.evaluate("(BI.store.get('kv','plan:settings')||{}).start") == "2026-12-22" and pg.input_value("#plan-start") == "2026-12-22")
+        goto(pg, "plan/day/2026-12-22")
+        check("plan: with a Tuesday start, the diagnostic mock is on Tuesday 22 December",
+              pg.get_attribute("[data-testid=plan-today]", "data-kind") == "study" and pg.locator("[data-testid=plan-tasks] li[data-task=diag]").count() == 1)
+        goto(pg, "plan"); pg.fill("#plan-start", "2026-12-19"); pg.click("form[data-form=plan-settings] button[type=submit]"); pg.wait_for_timeout(500)
+        goto(pg, "plan")
+        check("pager: My plan shows 'next: Today' and no previous page (it is the first page in the menu)",
+              pg.locator("main nav.pager a.pager-next[href='#/today']").count() == 1 and pg.locator("main nav.pager a.pager-prev").count() == 0)
+        pg.click("main nav.pager a.pager-next"); pg.wait_for_timeout(400)
+        check("pager: 'next' opens Today, which offers 'previous: My plan'", pg.url.endswith("#/today")
+              and pg.locator("main nav.pager a.pager-prev[href='#/plan']").count() == 1)
+        pg.click("header [data-act=hist-back]"); pg.wait_for_timeout(400)
+        back_ok = pg.url.endswith("#/plan")
+        pg.click("header [data-act=hist-forward]"); pg.wait_for_timeout(400)
+        check("top bar: back returns to the previous page and forward goes to it again", back_ok and pg.url.endswith("#/today"))
+        goto(pg, "plan")
         pg.select_option("select[data-change=plan-ch-status][data-ch='1']", "done"); pg.wait_for_timeout(400)
         goto(pg, "plan/day/2026-12-20")
         check("plan: with chapter 1 done, the next day's CTFL block is chapter 2", pg.locator("[data-testid=plan-steps][data-ch='2']").count() == 1)

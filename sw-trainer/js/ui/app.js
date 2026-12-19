@@ -98,6 +98,7 @@
     return '<a class="skip" href="#main" data-act="skip">' + esc(T('skip')) + '</a>' +
       '<div class="app">' +
       '<header class="topbar"><button class="menu-btn btn-ghost" data-act="menu" aria-label="' + esc(T('menu')) + '" aria-expanded="false" aria-controls="nav">☰</button>' +
+      histButtons() +
       '<div class="brand"><span class="brand-mark" aria-hidden="true">SW</span><span class="hide-xs">SW Trainer <small>· Beyond ITI</small></span><span class="sr-only">SW Trainer</span></div>' +
       '<div class="top-actions"><a class="btn btn-primary btn-sm" href="#/training">' + esc(T('continueTraining')) + '</a>' +
       '<a class="btn btn-sm hide-sm" href="#/weaknesses/reviews">' + esc(T('reviewsDue')) + ' <span class="badge ' + (due ? 'warn' : '') + '">' + due + '</span></a>' +
@@ -108,6 +109,28 @@
       banner +
       '<nav id="nav" class="nav" aria-label="' + esc(T('mainNav')) + '">' + nav + '<div class="nav-tools show-xs"><button class="btn-sm" data-act="lang">' + esc(T('language')) + '</button><button class="btn-sm" data-act="theme">' + esc(T('theme')) + '</button></div></nav>' +
       '<main id="main" class="main" tabindex="-1"></main></div><div id="toasts" class="toasts" aria-live="polite"></div>';
+  }
+
+  /** Back and forward through the pages you opened (the installed app on a phone has no browser buttons). */
+  function histButtons() {
+    var rtl = St.settings().lang === 'ar';
+    return '<div class="nav-hist" role="group" aria-label="' + esc(T('pagerNav')) + '">' +
+      '<button class="btn-sm btn-ghost" data-act="hist-back" aria-label="' + esc(T('navBack')) + '" title="' + esc(T('navBack')) + '">' + (rtl ? '→' : '←') + '</button>' +
+      '<button class="btn-sm btn-ghost" data-act="hist-forward" aria-label="' + esc(T('navForward')) + '" title="' + esc(T('navForward')) + '">' + (rtl ? '←' : '→') + '</button></div>';
+  }
+  /** Previous / next page in the order of the side menu, under every page that is in the menu. */
+  function pager(name) {
+    var flat = []; NAV.forEach(function (g) { g[1].forEach(function (it) { flat.push(it); }); });
+    var i = -1; flat.forEach(function (it, k) { if (it[1].slice(2) === name) i = k; });
+    if (i < 0) return '';
+    var rtl = St.settings().lang === 'ar', prev = flat[i - 1], next = flat[i + 1];
+    var link = function (it, key, cls, arrowFirst, arrow) {
+      var txt = esc(T(key, { p: T(it[0]) }));
+      return '<a class="btn btn-sm ' + cls + '" href="' + it[1] + '">' + (arrowFirst ? arrow + ' ' + txt : txt + ' ' + arrow) + '</a>';
+    };
+    return '<nav class="pager" aria-label="' + esc(T('pagerNav')) + '">' +
+      (prev ? link(prev, 'pagerPrev', 'pager-prev', true, rtl ? '→' : '←') : '<span></span>') +
+      (next ? link(next, 'pagerNext', 'pager-next', false, rtl ? '←' : '→') : '<span></span>') + '</nav>';
   }
 
   function parseHash() {
@@ -126,6 +149,7 @@
     try {
       main.innerHTML = v ? v.render(r.params) : '<div class="empty">' + esc(T('notFound')) + '</div>';
       if (v && v.mount) v.mount(main, r.params);
+      if (v) main.insertAdjacentHTML('beforeend', pager(r.name));
     } catch (e) {
       console.error(e);
       main.innerHTML = '<div class="callout bad"><strong>' + esc(T('renderError')) + '</strong><br><code>' + esc(e.message) + '</code></div>';
@@ -165,6 +189,8 @@
       var cur = document.documentElement.getAttribute('data-theme'), next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
       return St.setSettings({ theme: next }).then(function () { applyPrefs(); BI.dom.toast(T('theme') + ': ' + T(next), ''); });
     },
+    'hist-back': function () { root.history.back(); },
+    'hist-forward': function () { root.history.forward(); },
     skip: function (el, e) { e.preventDefault(); document.getElementById('main').focus(); },
     'close-modal': function () { BI.dom.closeModal(); }
   };

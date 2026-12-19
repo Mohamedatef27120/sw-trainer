@@ -444,6 +444,8 @@
     planDay: ['Plan for', 'الخطة يوم'], planPrevDay: ['The day before', 'اليوم اللي قبله'], planNextDay: ['The next day', 'اليوم اللي بعده'],
     planToday: ['Today', 'النهارده'], todayPlan: ['Today in your plan', 'النهارده في خطتك'], todayPlanOpen: ['Open my plan', 'افتح خطتي'],
     todayCurriculum: ['From the Beyond ITI curriculum (after ITI)', 'من منهج Beyond ITI (بعد ITI)'],
+    navBack: ['Back', 'رجوع'], navForward: ['Forward', 'تقدّم'], pagerNav: ['Move between pages', 'التنقل بين الصفحات'],
+    pagerPrev: ['Previous: {p}', 'السابق: {p}'], pagerNext: ['Next: {p}', 'التالي: {p}'],
     planBefore: ['The plan starts on {day} {date}.', 'الخطة بتبدأ يوم {day} {date}.'],
     planRestDay: ['Friday: a day off. No studying at all.', 'النهارده الجمعة: أجازة. متذاكرش خالص.'],
     planMinutes: ['{n} min', '{n} دقيقة'], planTotal: ['Planned today: {p} min · studied so far: {s} min', 'المخطط النهارده: {p} دقيقة · ذاكرت لحد دلوقتي: {s} دقيقة'],
