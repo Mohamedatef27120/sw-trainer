@@ -1,8 +1,12 @@
 """CT-GenAI practice items mapped to the syllabus learning objectives (days 76-80). Data only.
 
 Facts come from the ISTQB CT-GenAI syllabus v1.0 text (checked 2026-12-17). v1.1 (effective
-2026-04-27) is a minor update that keeps the five chapters; the LO numbers below follow v1.0, so
-check the wording in v1.1 before booking the exam. The items are written for SW Trainer.
+2026-04-27) is a minor update; its release notes (checked 2026-12-19) renumber, add or remove no
+learning objective, so the LO numbers below hold for v1.1. What v1.1 changed: GenAI-2.2.4 is reworded
+and GenAI-3.1.2 changes from "Analyze" to "Identify" (no item here uses either); 2.3.1 rewords the
+"Execution Success Rate" description (GA-7802 only names the metric); 3.2.2 renames "Data exfiltration"
+to "Context Manipulation" (no item uses the term); 4.1.3 adds a paragraph on goal-driven, agent-based
+test automation (GA-8002 still holds). The items are written for SW Trainer.
 GA-7905 (prompt injection) uses the OWASP Top 10 for LLM Applications 2025 (LLM01), not the syllabus.
 
 MCQ item: G(id, day, lo, k, topic, prompt EN, prompt AR, options, position, why EN, why AR).

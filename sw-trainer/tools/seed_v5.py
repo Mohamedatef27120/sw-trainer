@@ -207,7 +207,8 @@ def admission_question(q, opts, it, subject):
 
 
 SRC_GENAI = ("Authored for SW Trainer — exam-style item written from the ISTQB CT-GenAI syllabus (v1.0 text, checked "
-             "2026-12-17; v1.1 of 2026-04-27 is a minor update with the same chapters), {lo} ({k}). Not an ISTQB sample question.")
+             "2026-12-17; the v1.1 release notes of 2026-04-27 renumber, add or remove no learning objective, checked 2026-12-19), "
+             "{lo} ({k}). Not an ISTQB sample question.")
 
 
 def genai_question(q, opts, it, chapters):

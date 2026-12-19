@@ -163,7 +163,7 @@ The learner pasted two of the LinkedIn posts that could not be read automaticall
 4. **Optional ideas, not requested yet:**
    - A CSV export of external-practice status.
    - An analytics tile for external practice.
-5. **CT-GenAI v1.1:** the learning-objective numbers in `tools/v5/genai.py` follow the v1.0 syllabus. v1.1 (effective 2026-04-27) is a minor update; check that the numbering did not change and update `LO_MAP` and the item `lo` fields if it did.
+5. **CT-GenAI v1.1 (checked 2026-12-19):** the official v1.1 release notes (2026-04-27) renumber, add or remove no learning objective, so `LO_MAP` and the item `lo` fields stay. v1.1 rewords GenAI-2.2.4 and changes GenAI-3.1.2 from "Analyze" to "Identify" (no item uses either); the content changes in 2.3.1, 3.2.2 and 4.1.3 are listed in the `tools/v5/genai.py` docstring. The v1.1 syllabus PDF itself could not be read from the session (binary download), so item wording still comes from the v1.0 text; the item source line says so.
 6. **v5 follow-ups:** see `reports/LIMITATIONS.md` items 6 and 10–15 (authored CTFL items are not ISTQB questions, self-reported official results, admission practice is not ITI's format, English is practice and not measurement).
 7. **v6 follow-ups:** see `reports/LIMITATIONS.md` items 5, 11–13, 17 and 18–21 (phone needs an https host, recordings stay on the device, gate rules for the seven non-CTFL gates are a reading of `ASSESSMENT.md`, Chrome/Linux only, offline needs one online visit and the same port, CI minutes if the repo turns private).
 

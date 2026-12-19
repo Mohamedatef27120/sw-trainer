@@ -167,7 +167,7 @@ LESSONS = [
      "interview": "Expect 'How do you use AI in testing?' Answer with one task, the prompt technique, how you verified the output, and what data you did not share.",
      "relatedQuestions": ["GA-7601", "GA-7602", "GA-7604", "GA-7703", "GA-7701", "GA-7805", "GA-7806", "GA-7905", "GA-8001", "GA-8005"],
      "relatedExercises": lab(76, 77, 78, 79, 80),
-     "references": ["ISTQB CT-GenAI syllabus v1.0 (2025); v1.1 effective 2026-04-27", "OWASP Top 10 for LLM Applications 2025 (LLM01 Prompt Injection)"]},
+     "references": ["ISTQB CT-GenAI syllabus v1.0 (2025); v1.1 effective 2026-04-27, same learning objectives (release notes checked 2026-12-19)", "OWASP Top 10 for LLM Applications 2025 (LLM01 Prompt Injection)"]},
 
     {"id": "L-PERF-MOBILE-A11Y", "subject": "nonfunctional", "module": "Week 17 — Performance, mobile and accessibility",
      "title": "Measuring performance safely, and checking mobile and accessibility",
