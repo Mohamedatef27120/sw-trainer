@@ -143,7 +143,7 @@
     if (f) f.disabled = !N.forwardTarget(state.nav);
   }
   function goNav(t) {
-    if (!t) return;
+    if (!t || t.route === BI.nav.routeOf(location.hash)) return;
     navMove = t;
     if (t.replace) location.replace('#/' + t.route); else location.hash = '#/' + t.route;
   }
