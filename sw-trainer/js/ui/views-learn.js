@@ -572,7 +572,7 @@
         h += '<section class="panel"><h2>' + esc(L.title) + '</h2>' + (authored ? '' : '<p class="small muted">' + esc(T('coreLessonLinked')) + '</p>') +
           '<h3>' + esc(T('objectives')) + '</h3><ul>' + L.objectives.map(function (o) { return '<li class="ltr">' + esc(o) + '</li>'; }).join('') + '</ul>' +
           '<h3>' + esc(T('concept')) + '</h3>' + UI.bi(L.conceptEn, L.conceptAr) +
-          '<h3>' + esc(T('terms')) + '</h3><p class="ltr">' + L.terms.map(function (t) { return '<span class="badge" style="margin:2px">' + esc(t) + '</span>'; }).join('') + '</p>' +
+          '<h3>' + esc(T('terms')) + '</h3><p class="ltr">' + L.terms.map(function (t) { return '<span class="badge" style="margin:2px">' + esc(t) + '</span>'; }).join(' ') + '</p>' +
           '<h3>' + esc(T('practicalExample')) + '</h3><div class="prose ltr">' + D.md(L.example) + '</div>' +
           '<h3>' + esc(T('commonMistakes')) + '</h3><ul>' + L.mistakes.map(function (m) { return '<li class="ltr">' + esc(m) + '</li>'; }).join('') + '</ul>' +
           '<h3>' + esc(T('interviewRelevance')) + '</h3><p class="ltr">' + esc(L.interview) + '</p>' +

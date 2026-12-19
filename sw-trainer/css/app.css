@@ -1,7 +1,7 @@
 /* SW Trainer. Logical properties throughout so RTL (ar) and LTR (en) share one stylesheet. */
 :root {
   --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f0f2f5; --border: #dde1e7; --border-strong: #c4cad3;
-  --text: #1c2430; --text-2: #4a5566; --text-3: #6b7686;
+  --text: #1c2430; --text-2: #4a5566; --text-3: #5f6a7a;
   --accent: #0f6e6e; --accent-2: #0b5757; --accent-soft: #e2f2f1; --on-accent: #ffffff;
   --ok: #1d7a3f; --ok-soft: #e3f3e8; --warn: #9a5b00; --warn-soft: #fdf1dc; --bad: #b42323; --bad-soft: #fbe6e6;
   --info: #2457a6; --info-soft: #e6eefb; --focus: #f0a500;
@@ -73,9 +73,11 @@ p { margin: 0 0 10px; }
 .small { font-size: 13px; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .page-head p { margin: 0; color: var(--text-3); }
+.page-head > * { min-width: 0; max-width: 100%; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .row.between { justify-content: space-between; }
 .row > select, .row > input[type=search] { width: auto; flex: 1 1 170px; min-width: 0; }
+select { max-width: 100%; text-overflow: ellipsis; }
 .stack > * + * { margin-top: 12px; }
 .grid { display: grid; gap: 14px; }
 .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
