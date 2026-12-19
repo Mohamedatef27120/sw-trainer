@@ -31,7 +31,7 @@ LESSONS = [
      "interview": "Expect 'How do you estimate testing?', 'What goes in a test plan?' and 'Severity vs priority?'. Answer with the technique, a small worked example and the assumption behind it.",
      "relatedQuestions": ["CT-1105", "CT-1109", "CT-1111", "CT-1113", "CT-1205", "CT-1210", "CT-1304", "CT-1403", "CT-1405", "CT-1607", "CT-1701", "CT-2001"],
      "relatedExercises": lab(16, 17, 18, 19, 20),
-     "references": ["ISTQB CTFL v4.0.1 syllabus, chapters 5–6", "ISTQB Exam Structure Tables v1.18 (CTFL)", "ASSESSMENT.md (gate rule)"]},
+     "references": ["ISTQB CTFL v4.0.1 syllabus, chapters 5–6", "ISTQB Exam Structure Tables v1.21 (CTFL; same numbers as v1.18)", "ASSESSMENT.md (gate rule)"]},
 
     {"id": "L-DB-TESTING", "subject": "sql", "module": "Week 05 — SQL Server and database testing",
      "title": "Database testing: constraints, joins, transactions",

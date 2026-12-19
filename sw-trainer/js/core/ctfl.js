@@ -6,14 +6,14 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  /** ISTQB CTFL v4.0 exam: Exam Structure Tables v1.18, checked 2026-12-17. */
+  /** ISTQB CTFL v4.0 exam: Exam Structure Tables v1.18 (checked 2026-12-17); the same numbers in v1.21 of 2026-11-09 (checked 2026-12-19). */
   var OFFICIAL = {
     questions: 40, minutes: 60, minutesNonNative: 75, passMark: 26, passPct: 65,
     chapters: { 1: 8, 2: 6, 3: 4, 4: 11, 5: 9, 6: 2 },
     kLevels: { K1: 8, K2: 24, K3: 8 },
     /** Questions per chapter and K-level (the same tables, checked 2026-12-18). */
     cells: { 1: { K1: 2, K2: 6 }, 2: { K1: 2, K2: 4 }, 3: { K1: 2, K2: 2 }, 4: { K2: 6, K3: 5 }, 5: { K1: 1, K2: 5, K3: 3 }, 6: { K1: 1, K2: 1 } },
-    source: 'ISTQB CTFL v4.0 Exam Structure Tables v1.18 (checked 2026-12-17)'
+    source: 'ISTQB CTFL v4.0 Exam Structure Tables v1.21 (2026-11-09; same CTFL numbers as v1.18), checked 2026-12-19'
   };
   /** The booking rule of the CTFL + ITI plan (2026-12-18, ASSESSMENT.md): two different official sample sets, first
       attempts, closed book and within the time limit, each at 30/40 or more. SW Trainer mocks are practice only. */

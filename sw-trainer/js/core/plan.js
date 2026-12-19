@@ -56,7 +56,7 @@
     { id: 'ctflCourse', topic: 'ctfl', url: 'https://maharatech.gov.eg/course/view.php?id=2372' },
     { id: 'syllabus', topic: 'ctfl', url: 'https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf' },
     { id: 'samples', topic: 'ctfl', url: 'https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0' },
-    { id: 'examRules', topic: 'ctfl', url: 'https://istqb.org/wp-content/uploads/2026/05/ISTQB_Exam-Structure-and-Rules-Tables_v1.18.pdf' },
+    { id: 'examRules', topic: 'ctfl', url: 'https://istqb.org/?sdm_process_download=1&download_id=3832' },
     { id: 'javaPlaylist', topic: 'java', url: 'https://youtube.com/playlist?list=PLfk2WzKnj2GQ6P4_4o4R2G-eSwXikXIT8' },
     { id: 'cCourse', topic: 'cpp', url: 'https://maharatech.gov.eg/course/view.php?id=2247' },
     { id: 'cppCourse', topic: 'cpp', url: 'https://maharatech.gov.eg/course/view.php?id=2206' },

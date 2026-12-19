@@ -522,7 +522,7 @@
     plan_topic_iti: ['Short courses before the interview', 'كورسات الإنترفيو القصيرة'], plan_topic_price: ['Exam price', 'سعر الامتحان'],
     plan_src_ctflCourse: ['ISTQB Foundation Level V4.0 course (MaharaTech)', 'كورس ISTQB Foundation Level V4.0 على MaharaTech'], plan_src_syllabus: ['CTFL syllabus v4.0.1', 'الـsyllabus v4.0.1'],
     plan_src_samples: ['CTFL v4.0 page on istqb.org (sample exams A–D)', 'صفحة CTFL v4.0 على موقع ISTQB (امتحانات A وB وC وD)'],
-    plan_src_examRules: ['ISTQB exam structure tables v1.18', 'جداول شكل الامتحان من ISTQB (v1.18)'],
+    plan_src_examRules: ['ISTQB exam structure tables v1.21', 'جداول شكل الامتحان من ISTQB (v1.21)'],
     plan_src_javaPlaylist: ['The Complete Java Course SE+EE in Arabic (playlist)', 'بلاي ليست The Complete Java Course SE+EE in Arabic'],
     plan_src_cCourse: ['C Programming From Basics to Mastery (MaharaTech)', 'كورس C Programming From Basics to Mastery'],
     plan_src_cppCourse: ['Mastering OOP using C++ (MaharaTech)', 'كورس Mastering OOP using C++\u200e'],

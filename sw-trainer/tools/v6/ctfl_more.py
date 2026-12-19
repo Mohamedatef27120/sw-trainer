@@ -3,7 +3,7 @@
 Same format as tools/v5/ctfl_ch1_3.py: M(id, day, lo, k, topic, en, ar, options, position, why EN, why AR);
 position "B" moves the first option (the correct one) to B.
 Why these 16: with them the pool can fill four unseen full mocks in the official mix per chapter AND per
-K-level (ISTQB Exam Structure and Rules Tables v1.18, CTFL v4.0, checked 2026-12-18):
+K-level (ISTQB Exam Structure and Rules Tables v1.18, CTFL v4.0, checked 2026-12-18; unchanged in v1.21, checked 2026-12-19):
 ch1 K1 2 / K2 6, ch2 K1 2 / K2 4, ch3 K1 2 / K2 2, ch4 K2 6 / K3 5, ch5 K1 1 / K2 5 / K3 3, ch6 K1 1 / K2 1.
 The items are written for SW Trainer; they are not ISTQB questions. K3 answers are re-computed in seed_v6.py.
 """
