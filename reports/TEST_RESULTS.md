@@ -1,22 +1,31 @@
-# نتايج الاختبارات (2026-12-18، تحديث v8)
+# نتايج الاختبارات (2026-12-19، تحديث v8.2)
 
-- الاختبارات اتشغلت على نسختي من الريبو (من غير أي بيانات شخصية)، وبعدين على **GitHub Actions** على commit `0c6df2e` ([run 50322807992](https://github.com/Mohamedatef27120/sw-trainer/actions/runs/50322807992))، وكل الخطوات عدّت.
-- الأرقام تحت حقيقية من التشغيلين دول.
-- التطبيق منشور على GitHub Pages: <https://mohamedatef27120.github.io/sw-trainer/>. آخر نشر كان من commit `bd69688` ([run 50324042603](https://github.com/Mohamedatef27120/sw-trainer/actions/runs/50324042603))، وعدّى. النشر لسه يدوي: شغّل الـworkflow تاني بعد أي تعديل في التطبيق أو المحتوى.
+- الاختبارات اتشغلت على نسختي من الريبو (من غير أي بيانات شخصية) يوم 2026-12-19، على آخر commit في v8.2.
+- **v8.2 لسه متعملهاش push**، فمتشغلتش على GitHub Actions ولا اتنشرت. الموقع <https://mohamedatef27120.github.io/sw-trainer/> لسه عليه v8.1 (آخر نشر من commit `bd69688`). النشر يدوي، وبيحصل بعد ما اختبارات GitHub تعدّي على `main`.
+- الأرقام تحت حقيقية من التشغيل المحلي.
 
 ## النتيجة
 
-| Suite | Command | Local | GitHub Actions |
+| Suite | Command | Local (v8.2) | GitHub Actions |
 |---|---|---|---|
-| Rebuild | `python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..` | No warnings. 708 questions (693 in the seed + 15 from the log), 32 lessons, 100 flashcards, 48 documents | Same, and `content.js` identical to a fresh build except `builtAt` |
-| MCQ length check (in the rebuild) | `seed_bank.py` | All MCQs: longest option right 24%, shortest 17% (chance 25%) | Same numbers |
-| Unit (Node) | `node --test tests/*.test.js` | 94 tests: 93 pass, 1 skipped, 0 fail (12 new for the plan) | 94: 93 pass, 1 skipped |
-| Server + SQL + Java + C/C++ + problem solving + data structures | `python3 -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py tests/test_ps_answers.py tests/test_dsa_answers.py` | 30/30 pass | 30/30 pass |
-| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 137/137 pass, no JS errors | 136/136 pass |
-| Privacy guard | tracked logs, backups, `.env`, keys, PDFs, extracted PDF text | Clean | Clean |
+| Rebuild | `python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..` | No warnings. 708 questions (693 in the seed + 15 from the log), 32 lessons, 100 flashcards | Not run yet (not pushed) |
+| MCQ length check (in the rebuild) | `seed_bank.py` | Longest option right 24%, shortest 17% (chance 25%) | — |
+| Unit (Node) | `node --test tests/*.test.js` | 103 tests: 102 pass, 1 skipped, 0 fail (9 new: navigation 6, plan 3) | — |
+| Server + SQL + Java + C/C++ + problem solving + data structures | `python3 -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py tests/test_ps_answers.py tests/test_dsa_answers.py` | 30/30 pass (server 10, SQL 8, Java 1, C/C++ 2, problem solving 2, data structures 7) | — |
+| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 152/152 pass, no JS errors (11 new) | — |
+| Page audit (extra, not in CI) | Playwright sweep: 33 routes × Arabic/English × light/dark/black × 360 px/1280 px = 396 page views, empty profile and again with the sample log imported | No sideways scroll, no console errors, no empty page, every text at WCAG AA contrast (after the fixes below) | — |
+| Privacy guard | tracked logs, backups, `.env`, keys, PDFs, extracted PDF text | Clean | — |
 
 - الاختبار اللي اتعمله skip هو `real interview log … imports completely`، لأنه محتاج سجلك الشخصي، والسجل مش موجود هنا عن قصد.
-- الـE2E عندي 137 والـCI 136، لأن فيه check زيادة بيفتح PDF من فولدر `sources` اللي على جهازي بس.
+
+## الحاجات الجديدة اللي اتغطت (v8.2)
+
+- **بداية الخطة في أي يوم:** بداية يوم تلات بتفضل تلات، وكل أسبوع خطة (7 أيام من البداية) فيه 5 أيام مذاكرة ويوم مراجعة ويوم أجازة و1560 دقيقة، وده اتجرب لكل أيام الأسبوع السبعة. والامتحان التجريبي بيبقى في أول يوم مذاكرة، حتى لو البداية خميس أو جمعة.
+- **التنقل:** «رجوع» بيرجع للصفحات اللي اتفتحت قبل كده بالترتيب، و«تقدّم» بيرجع للي رجعت منها، وأي زرار مفيش مكان يروحه بيتقفل. ولو فتحت صفحة سؤال على طول، «رجوع» بيطلعك للبنك، وبعدين للنهارده، وبعدين بيتقفل. و«التالي» في صفحة سؤال بيفتح السؤال اللي بعده، وفي أول درس «السابق» مقفول. وعلى الموبايل فيه شريط تحت فيه 5 عناصر، والصفحة الحالية متعلّم عليها، و«المزيد» بيفتح القايمة. وعلى الشاشة العريضة الشريط ده مش ظاهر.
+- **المايك:** تسجيل حقيقي من مايك Chrome الوهمي اتفك (webm/opus، حوالي 2.5 ثانية، فيه صوت). ولو خرجت من التمرين وهو بيسجّل، المايك بيقف والمقطع بيتحفظ (كان قبل كده بيفضل يسجّل). ولو الإذن اترفض، بتظهر رسالة والتمرين بيكمل من غير تسجيل.
+- **العدّ التنازلي:** «فاضل كام يوم» على فترة امتحان CTFL وعلى ITI، في «خطتي» وفي «النهارده». بيتظبط مع إعدادات الخطة، ولما تسجّل ميعاد الامتحان الحقيقي بيتكتب بداله «امتحنت CTFL يوم …».
+- **الفحص الشامل للصفحات:** لقى 3 مشاكل واتصلحوا: لون الكلام الرمادي في الثيم الفاتح كان أقل من حد القراءة (4.1 و4.3 بدل 4.5)، وصفحة المنهج كانت بتعمل scroll بالعرض على الموبايل بسبب قايمة المواد، وكلمات الـkey terms في الدروس كانت بتتقري كلمة واحدة لازقة في قارئ الشاشة.
+- **المراجع:** ترقيم أسئلة CT-GenAI اتراجع على الـrelease notes الرسمية بتاعة v1.1، ومفيش LO اتغير رقمه أو اتضاف أو اتشال. وأرقام امتحان CTFL (40 سؤال، والنجاح من 26، و60 دقيقة أو 75، وتوزيع الفصول والـK-levels) اتراجعت على جداول ISTQB v1.21 بتاريخ 2026-11-09، وطلعت نفس أرقام v1.18.
 
 ## الحاجات الجديدة اللي اتغطت (v8)
 
@@ -74,8 +83,8 @@
 | Leak detection for the C/C++ snippets | LeakSanitizer did not report in this sandbox; every snippet that allocates also frees (checked by reading) |
 | The official ISTQB sample exams themselves | You take them on paper; the app only records your score |
 | ITI's real admission exams (IQ, English, technical) | ITI does not publish them; the practice is general |
-| Recording with a real microphone, install on a real phone | Chrome's fake microphone was used; the app is on https now (GitHub Pages), but it was not installed or tested on a real phone yet |
-| CT-GenAI v1.1 numbering check | The mapping uses v1.0 numbers |
+| Recording with a real microphone, install on a real phone | Chrome's fake microphone was used (the recorded clip decodes and has sound); the app is on https (GitHub Pages) but was not installed or tested on a real phone yet |
+| Reading the CT-GenAI v1.1 syllabus PDF itself | It downloads as binary here; the check used the official v1.1 release notes (no LO renumbered, added or removed) |
 | E2E with your real log (`--log`) | The log is not in this environment |
 | AI coach against the real API | No key, and none should be added |
 | Firefox, Safari and Windows | Only Chrome on Linux, here and in CI |
@@ -83,5 +92,7 @@
 
 ## التشغيلات اللي قبله
 
+- **v8.1 (2026-12-18، commit `d7b9fec`):** Unit 94 (93 pass، 1 skipped)، وServer 10/10، وE2E 142/142، وعدّت على GitHub.
+- **v8 (2026-12-18، commit `0c6df2e`):** Unit 94 (93 pass، 1 skipped)، وPython 30/30، وE2E 137/137 محلي و136/136 على GitHub.
 - **v6 (2026-12-18، commit `6764274` قبل تنضيف الـPDFs):** Unit 80 (79 pass، 1 skipped)، وPython 18/18، وE2E 118/118 مرتين ومرة على GitHub.
 - **v5 (2026-12-18، commit `d72272c`):** Unit 58 (57 pass، 1 skipped)، وServer 8/8، وSQL 8/8، وJava 1/1، وE2E 97/97 مرتين.
