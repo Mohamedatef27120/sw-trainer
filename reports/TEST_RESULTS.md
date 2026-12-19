@@ -2,7 +2,7 @@
 
 - الاختبارات اتشغلت على نسختي من الريبو (من غير أي بيانات شخصية) يوم 2026-12-19، على آخر commit في v8.2.
 - v8.2 اترفعت على `main` يوم 2026-12-19 (commit `8de6dca`)، واختبارات GitHub عدّت عليها ([run 50459117973](https://github.com/Mohamedatef27120/sw-trainer/actions/runs/50459117973)): Unit 103 (102 pass و1 skipped)، وPython ‏30/30، وE2E ‏152/152. وعدّت كمان على `wip/questions-v2` ([run 50459141594](https://github.com/Mohamedatef27120/sw-trainer/actions/runs/50459141594)).
-- النشر على GitHub Pages يدوي: صاحب الريبو بيشغّل workflow «Publish the app to GitHub Pages» على `main`.
+- اتنشرت على GitHub Pages يوم 2026-12-19 ([run 50460476681](https://github.com/Mohamedatef27120/sw-trainer/actions/runs/50460476681))، من commit `e053b8a`. الموقع اتراجع بعد النشر: `sw.js` عليه `swt-cache-v8-2`، وفي متصفح بمقاس موبايل العد التنازلي وشريط الصفحات تحت و«بداية الخطة (أي يوم)» ظاهرين، والرجوع والتقدّم شغالين.
 - الأرقام تحت حقيقية من التشغيل المحلي.
 
 ## النتيجة
