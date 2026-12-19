@@ -46,6 +46,12 @@
       if (nx) { bankPractice(nx); location.hash = '#/bank/' + nx; } else { UI.qaStart('bank', null, {}); location.hash = '#/bank'; }
     } });
   }
+  /** Previous / next question: in the bank's filtered list, or in the whole bank when the filter hides this question. */
+  function bankSeq(id) {
+    var ids = bankList().list.map(function (q) { return q.id; });
+    if (ids.indexOf(id) < 0) ids = St().questions().slice().sort(function (a, b) { return (a.contentDay || 0) - (b.contentDay || 0) || (a.id < b.id ? -1 : 1); }).map(function (q) { return q.id; });
+    return UI.seqNav(ids, id, function (x) { return '#/bank/' + x; }, function (x) { return x; });
+  }
   views.bank = {
     title: 'bank', onCoach: true,
     render: function (params) {
@@ -72,11 +78,12 @@
       if (!q) return UI.empty(T('notFound'));
       var atts = st.attemptsFor(id).sort(function (a, b) { return a.round - b.round || a.attemptNo - b.attemptNo; });
       var custom = !!st.get('questions', id) && !C().questions.some(function (x) { return x.id === id; });
-      var h = '<div class="page-head"><div><a href="#/bank">← ' + esc(T('bank')) + '</a><h1>' + esc(q.id) + ' · <span dir="auto">' + esc(q.topic) + '</span></h1>' +
+      var h = '<div class="page-head"><div><a href="#/bank">' + UI.backArrow() + ' ' + esc(T('bank')) + '</a><h1>' + esc(q.id) + ' · <span dir="auto">' + esc(q.topic) + '</span></h1>' +
         '<p>' + esc(UI.subjectName(q.subject)) + ' · ' + esc(q.type) + ' · ' + esc(UI.diffLabel(q.difficulty)) + (q.chapter ? ' · ' + esc(q.chapter) : '') + '</p></div><div class="row">' +
         '<button class="btn-primary" data-act="practice" data-id="' + esc(id) + '">' + esc(T('practiceNow')) + '</button><button data-act="q-flash" data-id="' + esc(id) + '">' + esc(T('makeFlashcard')) + '</button>' +
         (custom ? '<a class="btn" href="#/bank/edit/' + esc(id) + '">' + esc(T('edit')) + '</a><button class="btn-danger" data-act="q-del" data-id="' + esc(id) + '">' + esc(T('delete')) + '</button>' : '') +
         UI.reportButton(id) + '</div></div>';
+      h += bankSeq(id);
       var inst = UI.qaState('bank');
       if (inst && inst.qid === id) h += '<div style="margin-bottom:14px">' + UI.qaRender('bank') + '</div>';
       else h += '<section class="panel">' + UI.bi(q.promptEn, q.promptAr) + (q.options && q.options.length ? '<ul class="ltr">' + q.options.map(function (o) { return '<li>' + esc(o.id + '. ' + o.text) + '</li>'; }).join('') + '</ul>' : '') + '</section>';
@@ -99,7 +106,7 @@
       var q = id ? St().question(id) : { subject: 'ctfl', type: 'written', difficulty: 'Beginner', contentDay: UI.currentSession().day };
       var kp = (q.keyPoints || []).map(function (k) { return k.en + ' | ' + (k.ar || '') + ' | ' + (k.kw || []).join(', '); }).join('\n');
       var opts = (q.options || []).map(function (o) { return o.text; }).join('\n');
-      return '<div class="page-head"><div><a href="#/bank">← ' + esc(T('bank')) + '</a><h1>' + esc(id ? T('edit') + ' ' + id : T('newQuestion')) + '</h1></div></div>' +
+      return '<div class="page-head"><div><a href="#/bank">' + UI.backArrow() + ' ' + esc(T('bank')) + '</a><h1>' + esc(id ? T('edit') + ' ' + id : T('newQuestion')) + '</h1></div></div>' +
         '<form class="panel" data-form="q-save" data-id="' + esc(id || '') + '"><div class="form-grid">' +
         '<div class="field"><label>' + esc(T('subject')) + '</label>' + sel('subject', subjOpts(), q.subject) + '</div>' +
         '<div class="field"><label>' + esc(T('topic')) + '</label><input type="text" name="topic" required dir="auto" value="' + esc(q.topic || '') + '"></div>' +
@@ -227,7 +234,9 @@
     },
     drill: function (d, ar) {
       if (SPK.id !== d.id) SPK = { id: d.id, phase: 'idle', endsAt: 0 };
-      var h = '<div class="page-head"><div><a href="#/speaking">← ' + esc(T('speaking')) + '</a><h1 dir="auto">' + esc(ar ? d.titleAr : d.titleEn) + '</h1><p>' + esc(T('drillTimes', { p: d.prepSec, s: d.speakSec })) + '</p></div></div>';
+      var h = '<div class="page-head"><div><a href="#/speaking">' + UI.backArrow() + ' ' + esc(T('speaking')) + '</a><h1 dir="auto">' + esc(ar ? d.titleAr : d.titleEn) + '</h1><p>' + esc(T('drillTimes', { p: d.prepSec, s: d.speakSec })) + '</p></div></div>';
+      var order = drills().slice().sort(function (a, b) { return (a.day - b.day) || (a.id < b.id ? -1 : 1); });
+      h += UI.seqNav(order.map(function (x) { return x.id; }), d.id, function (x) { return '#/speaking/' + x; }, function (x) { var y = drillById(x); return y ? (ar ? y.titleAr : y.titleEn) : x; });
       var canRec = BI.audio && BI.audio.supported();
       h += '<section class="panel">' + UI.bi(d.promptEn, d.promptAr) +
         (canRec ? '<label class="check"><input type="checkbox" data-act="spk-rec-toggle" id="spk-rec"' + ((St().get('kv', 'ui:spkRecord') || {}).on ? ' checked' : '') + '> ' + esc(T('recordOption')) + '</label>' +
@@ -405,7 +414,7 @@
         '<div class="tabs" role="tablist">' + [['list', T('labs')], ['ext', T('extPractice')], ['sql', T('sqlNotebook')], ['api', T('apiLog')], ['run', T('shoplabHow')]].map(function (t) {
           return '<a role="tab" href="#/labs/' + t[0] + '" aria-selected="' + (tab === t[0] || (t[0] === 'list' && /^LAB-/.test(tab))) + '">' + esc(t[1]) + '</a>';
         }).join('') + '</div>';
-      if (/^LAB-\d{3}$/.test(tab)) return head + this.lab(tab);
+      if (/^LAB-\d{3}$/.test(tab)) return head + UI.seqNav(C().labTasks.map(function (l) { return l.id; }), tab, function (x) { return '#/labs/' + x; }, function (x) { return x; }) + this.lab(tab);
       if (tab === 'ext') return head + this.ext(params[1]);
       if (tab === 'sql') return head + this.sql(params[1]);
       if (tab === 'api') return head + this.api();
@@ -579,7 +588,7 @@
       var t = St().get('testCases', id); if (!t) return UI.empty(T('notFound'));
       var fld = function (k, l) { return '<dt>' + esc(T(l)) + '</dt><dd dir="auto" style="white-space:pre-wrap">' + esc(t[k] || '—') + '</dd>'; };
       var cs = BI.coach.status();
-      var h = '<div class="page-head"><div><a href="#/testcases">← ' + esc(T('testcases')) + '</a><h1>' + esc(t.id) + ' · <span dir="auto">' + esc(t.title) + '</span></h1><p>' + esc(t.requirementId || '') + ' · ' + esc(t.labId || '') + ' · ' + esc(T('fieldsOrigin')) + ': ' + esc(t.fieldsOrigin || 'learner') + '</p></div>' +
+      var h = '<div class="page-head"><div><a href="#/testcases">' + UI.backArrow() + ' ' + esc(T('testcases')) + '</a><h1>' + esc(t.id) + ' · <span dir="auto">' + esc(t.title) + '</span></h1><p>' + esc(t.requirementId || '') + ' · ' + esc(t.labId || '') + ' · ' + esc(T('fieldsOrigin')) + ': ' + esc(t.fieldsOrigin || 'learner') + '</p></div>' +
         '<div class="row">' + UI.badge(t.status) + '<button data-act="tc-edit" data-id="' + esc(id) + '">' + esc(T('edit')) + '</button>' + (!t.learnerDraft ? '<button data-act="tc-freeze" data-id="' + esc(id) + '">' + esc(T('submitDraft')) + '</button>' : '') +
         (cs.available ? '<button data-act="tc-ai" data-id="' + esc(id) + '">' + esc(T('aiReview')) + '</button>' : '') + '</div></div>';
       h += '<div class="two-col"><div class="stack"><section class="panel"><dl class="kv">' + fld('module', 'module') + fld('priority', 'priority') + fld('technique', 'technique') + fld('preconditions', 'preconditions') + fld('testData', 'testData') + fld('steps', 'steps') + fld('expected', 'expected') + fld('actual', 'actual') + fld('executionDate', 'executionDate') + fld('defectId', 'defectId') + fld('reviewComments', 'reviewComments') + '</dl></section>';
@@ -693,7 +702,7 @@
       if (tc && !id) { var t = St().get('testCases', tc); if (t) Object.assign(b, { requirementId: t.requirementId, preconditions: t.preconditions, steps: t.steps, expected: t.expected, actual: t.actual }); }
       var area = function (k, l, cls) { return '<div class="field full"><label for="b-' + k + '">' + esc(T(l)) + '</label><textarea id="b-' + k + '" name="' + k + '" ' + (cls ? 'class="' + cls + '"' : 'dir="auto"') + '>' + esc(b[k] || '') + '</textarea></div>'; };
       var inp = function (k, l) { return '<div class="field"><label for="b-' + k + '">' + esc(T(l)) + '</label><input type="text" id="b-' + k + '" name="' + k + '" dir="auto" value="' + esc(b[k] || '') + '"></div>'; };
-      return '<div class="page-head"><div><a href="#/bugs">← ' + esc(T('bugs')) + '</a><h1>' + esc(b.id) + '</h1></div>' + (id && BI.coach.status().available ? '<button data-act="bug-ai" data-id="' + esc(id) + '">' + esc(T('aiReview')) + '</button>' : '') + '</div>' +
+      return '<div class="page-head"><div><a href="#/bugs">' + UI.backArrow() + ' ' + esc(T('bugs')) + '</a><h1>' + esc(b.id) + '</h1></div>' + (id && BI.coach.status().available ? '<button data-act="bug-ai" data-id="' + esc(id) + '">' + esc(T('aiReview')) + '</button>' : '') + '</div>' +
         '<form class="panel" data-form="bug-save" data-id="' + esc(id || '') + '"><input type="hidden" name="id" value="' + esc(b.id) + '"><fieldset style="border:0;padding:0;margin:0 0 12px"><legend><strong>' + esc(T('bugKind')) + '</strong></legend>' +
         '<label class="check"><input type="radio" name="kind" value="observed"' + (b.kind === 'observed' ? ' checked' : '') + '> ' + esc(T('observed')) + '</label><label class="check"><input type="radio" name="kind" value="hypothetical"' + (b.kind === 'hypothetical' ? ' checked' : '') + '> ' + esc(T('hypothetical')) + '</label></fieldset>' +
         '<div class="form-grid">' + inp('summary', 'summaryField') + inp('environment', 'environment') + area('description', 'description') + area('preconditions', 'preconditions') + area('steps', 'stepsToReproduce') + area('expected', 'expected') + area('actual', 'actual') +

@@ -260,10 +260,27 @@ mark { background: #fde68a; color: inherit; padding: 0 2px; border-radius: 2px; 
 [data-theme="black"] .modal-back { background: rgba(0, 0, 0, .72); }
 [data-theme="black"] .modal { border-color: var(--border-strong); }
 [data-theme="black"] .nav { box-shadow: none; }
-@media print { .nav, .topbar, .toasts, button { display: none !important; } .app { display: block; } }
+@media print { .nav, .topbar, .toasts, .tabbar, .seq-nav, button { display: none !important; } .app { display: block; } }
 
-/* back / forward in the top bar, and previous / next page under each page (v8.2) */
+/* ---------- navigation (v8.2): Back/Forward in the top bar, previous/next in ordered pages, a tab bar on phones */
 .nav-hist { display: inline-flex; gap: 2px; }
-.nav-hist button { min-width: 34px; font-size: 1.05rem; line-height: 1; }
-.pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border); }
-.pager a { max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-hist button { min-width: 36px; font-size: 1.1rem; line-height: 1; }
+.nav-hist button:disabled { opacity: .35; }
+.seq-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 14px; padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.seq-nav .btn { max-width: 42%; min-width: 0; }
+.seq-nav .btn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seq-nav .btn[aria-disabled="true"] { opacity: .4; pointer-events: none; }
+.seq-pos { white-space: nowrap; }
+.tabbar { display: none; }
+@media (max-width: 900px) {
+  .tabbar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; inset-inline: 0; bottom: 0; z-index: 25; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .tabbar a, .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 2px; border: 0; border-radius: 0; background: none; color: var(--text-2); font-size: 12px; font-weight: 600; text-decoration: none; }
+  .tabbar svg { width: 22px; height: 22px; }
+  .tabbar span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tabbar [aria-current="page"] { color: var(--accent-2); }
+  .tabbar [aria-current="page"] svg { stroke-width: 2.4; }
+  .main { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  .toasts { inset-block-end: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .nav { inset-block-end: calc(56px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 420px) { .seq-nav .seq-label { display: none; } }

@@ -296,16 +296,32 @@ def main():
         check("plan: with a Tuesday start, the diagnostic mock is on Tuesday 22 December",
               pg.get_attribute("[data-testid=plan-today]", "data-kind") == "study" and pg.locator("[data-testid=plan-tasks] li[data-task=diag]").count() == 1)
         goto(pg, "plan"); pg.fill("#plan-start", "2026-12-19"); pg.click("form[data-form=plan-settings] button[type=submit]"); pg.wait_for_timeout(500)
-        goto(pg, "plan")
-        check("pager: My plan shows 'next: Today' and no previous page (it is the first page in the menu)",
-              pg.locator("main nav.pager a.pager-next[href='#/today']").count() == 1 and pg.locator("main nav.pager a.pager-prev").count() == 0)
-        pg.click("main nav.pager a.pager-next"); pg.wait_for_timeout(400)
-        check("pager: 'next' opens Today, which offers 'previous: My plan'", pg.url.endswith("#/today")
-              and pg.locator("main nav.pager a.pager-prev[href='#/plan']").count() == 1)
-        pg.click("header [data-act=hist-back]"); pg.wait_for_timeout(400)
-        back_ok = pg.url.endswith("#/plan")
-        pg.click("header [data-act=hist-forward]"); pg.wait_for_timeout(400)
-        check("top bar: back returns to the previous page and forward goes to it again", back_ok and pg.url.endswith("#/today"))
+        # navigation: Back/Forward follow the pages opened in this tab and switch off when there is nowhere to go
+        goto(pg, "plan"); goto(pg, "today"); goto(pg, "bank")
+        fwd_off = pg.is_disabled("[data-testid=nav-forward]")
+        pg.click("[data-testid=nav-back]"); pg.wait_for_timeout(400); at_today = pg.url.endswith("#/today")
+        pg.click("[data-testid=nav-back]"); pg.wait_for_timeout(400); at_plan = pg.url.endswith("#/plan")
+        pg.click("[data-testid=nav-forward]"); pg.wait_for_timeout(400)
+        check("top bar: Back goes to the pages opened before (bank -> today -> plan), Forward returns, Forward is off on a new page",
+              fwd_off and at_today and at_plan and pg.url.endswith("#/today") and not pg.is_disabled("[data-testid=nav-forward]"))
+        p2 = ctx.new_page(); p2.goto(URL + "#/bank/CT-905"); p2.wait_for_selector("[data-testid=nav-back]"); p2.wait_for_timeout(500)
+        inner = not p2.is_disabled("[data-testid=nav-back]") and p2.is_disabled("[data-testid=nav-forward]")
+        p2.click("[data-testid=nav-back]"); p2.wait_for_timeout(400); up1 = p2.url.endswith("#/bank")
+        p2.click("[data-testid=nav-back]"); p2.wait_for_timeout(400); up2 = p2.url.endswith("#/today")
+        check("top bar: opened straight on a question, Back goes up to the bank, then home, then switches off",
+              inner and up1 and up2 and p2.is_disabled("[data-testid=nav-back]"))
+        p2.close()
+        # previous / next in ordered pages: questions and lessons
+        goto(pg, "bank/CT-905"); pg.wait_for_selector("[data-testid=seq-nav]")
+        nxt = pg.get_attribute("[data-testid=seq-nav] a.seq-next", "href")
+        pg.click("[data-testid=seq-nav] a.seq-next"); pg.wait_for_timeout(400)
+        check("question page: 'Next' opens the next question, which offers 'Previous' back to CT-905",
+              bool(nxt) and nxt != "#/bank/CT-905" and pg.url.endswith(nxt) and pg.get_attribute("[data-testid=seq-nav] a.seq-prev", "href") == "#/bank/CT-905")
+        goto(pg, "library/lesson/D001-B01"); pg.wait_for_selector("[data-testid=seq-nav]")
+        first = pg.get_attribute("[data-testid=seq-nav]", "data-pos") == "1" and pg.locator("[data-testid=seq-nav] .seq-prev[aria-disabled=true]").count() == 1
+        nxt = pg.get_attribute("[data-testid=seq-nav] a.seq-next", "href"); pg.click("[data-testid=seq-nav] a.seq-next"); pg.wait_for_timeout(400)
+        check("lesson page: the first lesson has 'Previous' switched off and 'Next' opens the next lesson",
+              first and bool(nxt) and pg.url.endswith(nxt) and pg.get_attribute("[data-testid=seq-nav]", "data-pos") == "2")
         goto(pg, "plan")
         pg.select_option("select[data-change=plan-ch-status][data-ch='1']", "done"); pg.wait_for_timeout(400)
         goto(pg, "plan/day/2026-12-20")
@@ -649,6 +665,14 @@ def main():
                 if r["overflow"] > 2 or r["unlabelled"] or r["nameless"]:
                     bad.append([label, route, r["overflow"], r["unlabelled"][:2], r["nameless"][:2]])
         check(f"a11y: {len(a11y_routes)} routes × 2 widths — labelled fields, named controls, no sideways scroll", not bad, json.dumps(bad, ensure_ascii=False)[:500])
+        m.goto(URL + "#/plan"); m.wait_for_timeout(400)
+        tabs_ok = m.is_visible("[data-testid=tabbar]") and m.locator("[data-testid=tabbar] > *").count() == 5 \
+            and m.locator("[data-testid=tabbar] a[aria-current=page][href='#/plan']").count() == 1
+        m.click("[data-testid=tabbar] a[href='#/bank']"); m.wait_for_timeout(400); tab_go = m.url.endswith("#/bank")
+        m.click("[data-testid=tabbar] [data-act=menu]"); m.wait_for_timeout(300); more_ok = m.evaluate("document.getElementById('nav').classList.contains('open')")
+        m.keyboard.press("Escape"); m.wait_for_timeout(200)
+        check("phone: a tab bar with the main pages (current one marked) opens pages, and 'More' opens the full menu; no tab bar on a wide screen",
+              tabs_ok and tab_go and more_ok and not pg.is_visible("[data-testid=tabbar]"))
         dialogs = []
         for route, opener in (("planner", "[data-act=manual-session]"), ("testcases", "[data-act=new-tc]"), ("bank/CT-905", "[data-act=q-report]")):
             pg.goto(URL + "#/" + route); pg.wait_for_timeout(250); pg.click(opener); pg.wait_for_selector("#modal")

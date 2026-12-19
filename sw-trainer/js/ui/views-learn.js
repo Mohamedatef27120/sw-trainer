@@ -546,7 +546,7 @@
       return h;
     },
     subject: function (sid) {
-      var weeks = {}, h = '<div class="page-head"><div><a href="#/library">← ' + esc(T('library')) + '</a><h1>' + esc(UI.subjectName(sid)) + '</h1></div></div>';
+      var weeks = {}, h = '<div class="page-head"><div><a href="#/library">' + UI.backArrow() + ' ' + esc(T('library')) + '</a><h1>' + esc(UI.subjectName(sid)) + '</h1></div></div>';
       var ls = C().lessons.filter(function (l) { return l.subject === sid; });
       if (ls.length) h += '<section class="panel"><h2>' + esc(T('coreLessons')) + '</h2><ul class="list">' + ls.map(function (l) { return '<li><a href="#/library/lesson/' + esc(l.id) + '">' + esc(l.title) + '</a> <span class="small muted">' + esc(l.module) + '</span></li>'; }).join('') + '</ul></section>';
       C().blocks.filter(function (b) { return b.subject === sid; }).forEach(function (b) { (weeks[b.week] = weeks[b.week] || []).push(b); });
@@ -561,9 +561,12 @@
       var authored = C().lessons.filter(function (l) { return l.id === id; })[0];
       var block = R.blockById(C(), id);
       var L = authored || (block && lessonFor(block));
-      var h = '<div class="page-head"><div><a href="#/library' + (block ? '/subject/' + block.subject : '') + '">← ' + esc(block ? UI.subjectName(block.subject) : T('library')) + '</a><h1>' + esc(block ? block.id + ' · ' + block.track : L.title) + '</h1>' +
+      var h = '<div class="page-head"><div><a href="#/library' + (block ? '/subject/' + block.subject : '') + '">' + UI.backArrow() + ' ' + esc(block ? UI.subjectName(block.subject) : T('library')) + '</a><h1>' + esc(block ? block.id + ' · ' + block.track : L.title) + '</h1>' +
         (block ? '<p>' + esc(T('contentWeek')) + ' ' + block.week + ' · ' + esc(T('day')) + ' ' + U.pad3(block.day) + ' · ' + block.minutes + ' min</p>' : '<p>' + esc(L.module) + '</p>') + '</div>' +
-        (BI.coach.status().available ? '<button data-act="explain" data-id="' + esc(id) + '">' + esc(T('explainWithCoach')) + '</button>' : '') + '</div><div class="two-col"><div class="stack">';
+        (BI.coach.status().available ? '<button data-act="explain" data-id="' + esc(id) + '">' + esc(T('explainWithCoach')) + '</button>' : '') + '</div>' +
+        (block ? UI.seqNav(C().blocks.map(function (x) { return x.id; }), id, function (x) { return '#/library/lesson/' + x; }, function (x) { return x; })
+          : UI.seqNav(C().lessons.map(function (x) { return x.id; }), id, function (x) { return '#/library/lesson/' + x; }, function (x) { var y = C().lessons.filter(function (l) { return l.id === x; })[0]; return y ? y.title : x; })) +
+        '<div class="two-col"><div class="stack">';
       if (block) h += '<section class="panel"><h2>' + esc(T('objectives')) + ' ' + esc(T('fromBlock')) + '</h2><div class="prose ltr">' + D.md(block.text) + '</div></section>';
       if (L) {
         h += '<section class="panel"><h2>' + esc(L.title) + '</h2>' + (authored ? '' : '<p class="small muted">' + esc(T('coreLessonLinked')) + '</p>') +
@@ -595,11 +598,11 @@
     doc: function (id) {
       var d = C().documents.filter(function (x) { return x.id === id; })[0];
       if (!d) return UI.empty(T('notFound'));
-      return '<div class="page-head"><div><a href="#/library">← ' + esc(T('library')) + '</a><h1>' + esc(d.title) + '</h1><p>' + esc(d.path) + ' · ' + esc(T('readOnlyOriginal')) + '</p></div></div><div class="two-col"><article class="panel prose">' + D.md(d.markdown) + '</article><aside>' + noteBox('doc:' + id) + '</aside></div>';
+      return '<div class="page-head"><div><a href="#/library">' + UI.backArrow() + ' ' + esc(T('library')) + '</a><h1>' + esc(d.title) + '</h1><p>' + esc(d.path) + ' · ' + esc(T('readOnlyOriginal')) + '</p></div></div><div class="two-col"><article class="panel prose">' + D.md(d.markdown) + '</article><aside>' + noteBox('doc:' + id) + '</aside></div>';
     },
     mydoc: function (id) {
       var d = St().get('docs', id); if (!d) return UI.empty(T('notFound'));
-      return '<div class="page-head"><div><a href="#/library">← ' + esc(T('library')) + '</a><h1 dir="auto">' + esc(d.title) + '</h1></div><div class="row"><button data-act="edit-doc" data-id="' + esc(id) + '">' + esc(T('edit')) + '</button><button class="btn-danger" data-act="del-doc" data-id="' + esc(id) + '">' + esc(T('delete')) + '</button></div></div><article class="panel prose">' + D.md(d.markdown) + '</article>';
+      return '<div class="page-head"><div><a href="#/library">' + UI.backArrow() + ' ' + esc(T('library')) + '</a><h1 dir="auto">' + esc(d.title) + '</h1></div><div class="row"><button data-act="edit-doc" data-id="' + esc(id) + '">' + esc(T('edit')) + '</button><button class="btn-danger" data-act="del-doc" data-id="' + esc(id) + '">' + esc(T('delete')) + '</button></div></div><article class="panel prose">' + D.md(d.markdown) + '</article>';
     },
     source: function (file) {
       if (localSources === null) { loadLocalSources(function () { BI.app.render(); }); return '<div class="loading"><div class="spinner"></div></div>'; }
@@ -607,13 +610,13 @@
       var txt = root.BI_SOURCES_TEXT[file];
       var s = allSources().filter(function (x) { return x.file === file; })[0] || (txt != null ? { file: file, kind: String(file).split('.').pop().toLowerCase() } : null);
       if (!s) return UI.empty(T('notFound'));
-      return '<div class="page-head"><div><a href="#/library">← ' + esc(T('library')) + '</a><h1>' + esc(file) + '</h1><p>' + esc(T('pdfNote')) + '</p></div>' +
+      return '<div class="page-head"><div><a href="#/library">' + UI.backArrow() + ' ' + esc(T('library')) + '</a><h1>' + esc(file) + '</h1><p>' + esc(T('pdfNote')) + '</p></div>' +
         (s.kind === 'pdf' && location.protocol !== 'file:' ? '<a class="btn" href="/sources/' + encodeURIComponent(file) + '" target="_blank" rel="noopener">' + esc(T('openPdf')) + ' ↗</a>' : '') + '</div>' +
         '<div class="two-col"><article class="panel"><pre style="white-space:pre-wrap;direction:auto;text-align:start">' + esc(txt || T('sourceTextMissing')) + '</pre></article><aside>' + noteBox('source:' + file) + '</aside></div>';
     },
     search: function (q) {
       q = (q || '').trim();
-      var h = '<div class="page-head"><div><a href="#/library">← ' + esc(T('library')) + '</a><h1>' + esc(T('searchResults')) + ': “' + esc(q) + '”</h1></div><form class="row" data-form="lib-search"><input type="search" name="q" value="' + esc(q) + '" aria-label="' + esc(T('search')) + '"><button>' + esc(T('search')) + '</button></form></div>';
+      var h = '<div class="page-head"><div><a href="#/library">' + UI.backArrow() + ' ' + esc(T('library')) + '</a><h1>' + esc(T('searchResults')) + ': “' + esc(q) + '”</h1></div><form class="row" data-form="lib-search"><input type="search" name="q" value="' + esc(q) + '" aria-label="' + esc(T('search')) + '"><button>' + esc(T('search')) + '</button></form></div>';
       if (q.length < 2) return h + UI.empty(T('noResults'));
       if (!root.BI_SOURCES_TEXT) ensureSources(function () { if (location.hash.indexOf('#/library/search') === 0) BI.app.render(); });
       var nq = R.normalizeForMatch(q), res = [];

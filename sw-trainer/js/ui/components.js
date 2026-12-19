@@ -485,6 +485,29 @@
     return lines.join('\n');
   }
 
+  /** The arrow of a link back to a parent page: it points to the start of the reading direction. */
+  function backArrow() { return BI.i18n.lang() === 'ar' ? '→' : '←'; }
+  /**
+   * Previous / next in an ordered list, shown under a page's title: ids in order, the current id, href(id) and label(id).
+   * Shows the position ("3 of 20"); at either end that side is shown switched off. Nothing when the list has one item
+   * or the id is not in it.
+   */
+  function seqNav(ids, id, href, label) {
+    var n = BI.nav.neighbours(ids, id);
+    if (!n || n.total < 2) return '';
+    var rtl = BI.i18n.lang() === 'ar';
+    var side = function (to, cls, key, arrow, first) {
+      var inner = first ? arrow + ' <span>' + esc(T(key)) + (to ? '<span class="seq-label"> · ' + esc(label(to)) + '</span>' : '') + '</span>'
+        : '<span>' + esc(T(key)) + (to ? '<span class="seq-label"> · ' + esc(label(to)) + '</span>' : '') + '</span> ' + arrow;
+      return to ? '<a class="btn btn-sm ' + cls + '" rel="' + (cls === 'seq-prev' ? 'prev' : 'next') + '" href="' + esc(href(to)) + '">' + inner + '</a>'
+        : '<span class="btn btn-sm ' + cls + '" aria-disabled="true">' + inner + '</span>';
+    };
+    return '<nav class="seq-nav" aria-label="' + esc(T('seqNav')) + '" data-testid="seq-nav" data-pos="' + n.pos + '" data-total="' + n.total + '">' +
+      side(n.prev, 'seq-prev', 'seqPrev', rtl ? '→' : '←', true) +
+      '<span class="seq-pos small muted">' + esc(T('seqPos', { i: n.pos, n: n.total })) + '</span>' +
+      side(n.next, 'seq-next', 'seqNext', rtl ? '←' : '→', false) + '</nav>';
+  }
+
   /** Today's flashcards: due reviews plus new cards the curriculum has reached (rules.cardQueue). */
   function cardQueue() {
     var st = St();
@@ -492,5 +515,5 @@
   }
 
   BI.ui = { subjectName: subjectName, domainLabel: domainLabel, splitRuleText: splitRuleText, diffLabel: diffLabel, prioLabel: prioLabel, cardQueue: cardQueue, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
-    qaStart: qaStart, qaRender: qaRender, qaKey: qaKey, chatBridge: chatBridge, backupReminder: backupReminder, backupState: backupState, hasLearnerData: hasLearnerData, openQuestionGen: openQuestionGen, copyText: copyText, attemptBridge: attemptBridge, qaState: function (i) { return QA[i]; }, evidenceList: evidenceList, openTcEditor: openTcEditor, nextTcId: nextTcId, resultTable: resultTable };
+    qaStart: qaStart, qaRender: qaRender, qaKey: qaKey, chatBridge: chatBridge, backupReminder: backupReminder, backupState: backupState, hasLearnerData: hasLearnerData, openQuestionGen: openQuestionGen, copyText: copyText, attemptBridge: attemptBridge, qaState: function (i) { return QA[i]; }, seqNav: seqNav, backArrow: backArrow, evidenceList: evidenceList, openTcEditor: openTcEditor, nextTcId: nextTcId, resultTable: resultTable };
 })(typeof self !== 'undefined' ? self : this);

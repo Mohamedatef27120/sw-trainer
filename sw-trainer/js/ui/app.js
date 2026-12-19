@@ -108,29 +108,44 @@
       '<button class="btn-sm btn-ghost hide-xs" data-act="theme" aria-label="' + esc(T('theme')) + '" title="' + esc(T('theme')) + '"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div></header>' +
       banner +
       '<nav id="nav" class="nav" aria-label="' + esc(T('mainNav')) + '">' + nav + '<div class="nav-tools show-xs"><button class="btn-sm" data-act="lang">' + esc(T('language')) + '</button><button class="btn-sm" data-act="theme">' + esc(T('theme')) + '</button></div></nav>' +
-      '<main id="main" class="main" tabindex="-1"></main></div><div id="toasts" class="toasts" aria-live="polite"></div>';
+      '<main id="main" class="main" tabindex="-1"></main>' + tabBar() + '</div><div id="toasts" class="toasts" aria-live="polite"></div>';
   }
 
-  /** Back and forward through the pages you opened (the installed app on a phone has no browser buttons). */
+  /** Back and Forward through the pages opened in this tab (js/core/nav.js). Each button is off when it has nowhere to go. */
   function histButtons() {
     var rtl = St.settings().lang === 'ar';
     return '<div class="nav-hist" role="group" aria-label="' + esc(T('pagerNav')) + '">' +
-      '<button class="btn-sm btn-ghost" data-act="hist-back" aria-label="' + esc(T('navBack')) + '" title="' + esc(T('navBack')) + '">' + (rtl ? '→' : '←') + '</button>' +
-      '<button class="btn-sm btn-ghost" data-act="hist-forward" aria-label="' + esc(T('navForward')) + '" title="' + esc(T('navForward')) + '">' + (rtl ? '←' : '→') + '</button></div>';
+      '<button class="btn-sm btn-ghost" data-act="hist-back" data-testid="nav-back" aria-label="' + esc(T('navBack')) + '" title="' + esc(T('navBack')) + '" disabled>' + (rtl ? '→' : '←') + '</button>' +
+      '<button class="btn-sm btn-ghost" data-act="hist-forward" data-testid="nav-forward" aria-label="' + esc(T('navForward')) + '" title="' + esc(T('navForward')) + '" disabled>' + (rtl ? '←' : '→') + '</button></div>';
   }
-  /** Previous / next page in the order of the side menu, under every page that is in the menu. */
-  function pager(name) {
-    var flat = []; NAV.forEach(function (g) { g[1].forEach(function (it) { flat.push(it); }); });
-    var i = -1; flat.forEach(function (it, k) { if (it[1].slice(2) === name) i = k; });
-    if (i < 0) return '';
-    var rtl = St.settings().lang === 'ar', prev = flat[i - 1], next = flat[i + 1];
-    var link = function (it, key, cls, arrowFirst, arrow) {
-      var txt = esc(T(key, { p: T(it[0]) }));
-      return '<a class="btn btn-sm ' + cls + '" href="' + it[1] + '">' + (arrowFirst ? arrow + ' ' + txt : txt + ' ' + arrow) + '</a>';
-    };
-    return '<nav class="pager" aria-label="' + esc(T('pagerNav')) + '">' +
-      (prev ? link(prev, 'pagerPrev', 'pager-prev', true, rtl ? '→' : '←') : '<span></span>') +
-      (next ? link(next, 'pagerNext', 'pager-next', false, rtl ? '←' : '→') : '<span></span>') + '</nav>';
+  /** The main pages as a bar at the bottom of a phone screen; «More» opens the full menu. */
+  var TABS = [
+    ['myPlan', 'plan', '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
+    ['today', 'today', '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>'],
+    ['tabBank', 'bank', '<path d="M5 4h11l3 3v13H5z"/><path d="M9.5 10a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5M12 17h.01"/>'],
+    ['tabCards', 'flashcards', '<rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/>']
+  ];
+  function tabBar() {
+    var icon = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
+    return '<nav class="tabbar" aria-label="' + esc(T('tabBar')) + '" data-testid="tabbar">' + TABS.map(function (t) {
+      return '<a href="#/' + t[1] + '" data-nav="' + t[1] + '">' + icon(t[2]) + '<span>' + esc(T(t[0])) + '</span></a>';
+    }).join('') + '<button type="button" data-act="menu" aria-controls="nav" aria-expanded="false">' + icon('<path d="M4 7h16M4 12h16M4 17h16"/>') + '<span>' + esc(T('tabMore')) + '</span></button></nav>';
+  }
+  var NKEY = 'bi.nav.v1', navMove = null;
+  function loadNav() { try { return JSON.parse(sessionStorage.getItem(NKEY)); } catch (e) { return null; } }
+  function saveNav(h) { try { sessionStorage.setItem(NKEY, JSON.stringify(h)); } catch (e) { /* private mode: kept in memory */ } }
+  /** Record the page just shown and switch Back/Forward on or off. */
+  function trackNav() {
+    var N = BI.nav, route = N.routeOf(location.hash);
+    state.nav = N.visit(state.nav || loadNav(), route, navMove); navMove = null; saveNav(state.nav);
+    var b = document.querySelector('[data-act=hist-back]'), f = document.querySelector('[data-act=hist-forward]');
+    if (b) b.disabled = !N.backTarget(state.nav, route);
+    if (f) f.disabled = !N.forwardTarget(state.nav);
+  }
+  function goNav(t) {
+    if (!t) return;
+    navMove = t;
+    if (t.replace) location.replace('#/' + t.route); else location.hash = '#/' + t.route;
   }
 
   function parseHash() {
@@ -149,7 +164,6 @@
     try {
       main.innerHTML = v ? v.render(r.params) : '<div class="empty">' + esc(T('notFound')) + '</div>';
       if (v && v.mount) v.mount(main, r.params);
-      if (v) main.insertAdjacentHTML('beforeend', pager(r.name));
     } catch (e) {
       console.error(e);
       main.innerHTML = '<div class="callout bad"><strong>' + esc(T('renderError')) + '</strong><br><code>' + esc(e.message) + '</code></div>';
@@ -160,6 +174,7 @@
     });
     var title = v && v.title ? T(v.title) : '';
     document.title = (title ? title + ' · ' : '') + 'SW Trainer';
+    trackNav();
     paintTimer();
   }
   function rerenderShell() { document.getElementById('root').innerHTML = shell(); render(); }
@@ -183,18 +198,22 @@
     };
   }
   var GLOBAL = {
-    menu: function (el) { var n = document.getElementById('nav'); var open = n.classList.toggle('open'); el.setAttribute('aria-expanded', open); },
+    menu: function () { var open = document.getElementById('nav').classList.toggle('open'); document.querySelectorAll('[data-act=menu]').forEach(function (m) { m.setAttribute('aria-expanded', open); }); },
     lang: function () { var s = St.settings(); return St.setSettings({ lang: s.lang === 'ar' ? 'en' : 'ar' }).then(function () { applyPrefs(); rerenderShell(); }); },
     theme: function () {
       var cur = document.documentElement.getAttribute('data-theme'), next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
       return St.setSettings({ theme: next }).then(function () { applyPrefs(); BI.dom.toast(T('theme') + ': ' + T(next), ''); });
     },
-    'hist-back': function () { root.history.back(); },
-    'hist-forward': function () { root.history.forward(); },
+    'hist-back': function () { goNav(BI.nav.backTarget(state.nav, BI.nav.routeOf(location.hash))); },
+    'hist-forward': function () { goNav(BI.nav.forwardTarget(state.nav)); },
     skip: function (el, e) { e.preventDefault(); document.getElementById('main').focus(); },
     'close-modal': function () { BI.dom.closeModal(); }
   };
 
+  function closeMenu() {
+    var n = document.getElementById('nav'); if (n) n.classList.remove('open');
+    document.querySelectorAll('[data-act=menu]').forEach(function (m) { m.setAttribute('aria-expanded', 'false'); });
+  }
   function start() {
     St = BI.store;
     var rootEl = document.getElementById('root');
@@ -209,13 +228,13 @@
       });
       document.addEventListener('click', function (e) {
         var b = e.target.closest('[data-timer]'); if (b) timerAction(b.getAttribute('data-timer'));
-        if (e.target.closest('.nav a')) document.getElementById('nav').classList.remove('open');
+        if (e.target.closest('.nav a')) closeMenu();
       });
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { BI.dom.closeModal(); document.getElementById('nav').classList.remove('open'); }
+        if (e.key === 'Escape') { BI.dom.closeModal(); closeMenu(); }
         else if (e.key === 'Enter' && BI.ui.qaKey) BI.ui.qaKey(e);
       });
-      root.addEventListener('hashchange', function () { BI.dom.closeModal(); render(); var m = document.getElementById('main'); if (m) m.focus({ preventScroll: true }); root.scrollTo(0, 0); });
+      root.addEventListener('hashchange', function () { BI.dom.closeModal(); closeMenu(); render(); var m = document.getElementById('main'); if (m) m.focus({ preventScroll: true }); root.scrollTo(0, 0); });
       St.onChange(function (what) { if (what === 'error') BI.dom.toast(T('errSaving'), 'bad'); });
       render();
       state.timerTick = setInterval(paintTimer, 1000);

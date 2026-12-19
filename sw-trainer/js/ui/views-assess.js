@@ -113,7 +113,7 @@
       if (e.mode === 'ctfl-official') return officialResult(e);
       var qs = e.questionIds.map(function (q) { return st.question(q); }).filter(Boolean);
       var written = qs.filter(function (q) { return !isMcq(q); });
-      var h = '<div class="page-head"><div><a href="#/exams">← ' + esc(T('exams')) + '</a><h1>' + esc(e.modeLabel) + ' · ' + esc(T('results')) + '</h1><p>' + esc((e.submittedAt || '').slice(0, 16).replace('T', ' ')) + ' · ' + esc(e.independent ? T('independent') : T('assisted')) +
+      var h = '<div class="page-head"><div><a href="#/exams">' + UI.backArrow() + ' ' + esc(T('exams')) + '</a><h1>' + esc(e.modeLabel) + ' · ' + esc(T('results')) + '</h1><p>' + esc((e.submittedAt || '').slice(0, 16).replace('T', ' ')) + ' · ' + esc(e.independent ? T('independent') : T('assisted')) +
         (e.autoSubmitted ? ' · auto-submitted (time up)' : '') + (e.fullLength ? ' · full length' : (e.mode === 'ctfl' ? ' · ' + esc(T('notFullLength', { n: qs.length })) : '')) + '</p></div>' +
         (e.finalized ? '<div class="metric"><span class="label">' + esc(T('score')) + '</span><span class="value">' + e.scorePct + '%</span></div>' : '') + '</div>';
       if (!e.finalized && written.length) {
@@ -300,7 +300,7 @@
   }
   function officialResult(e) {
     var O = BI.ctfl.OFFICIAL;
-    var h = '<div class="page-head"><div><a href="#/exams">← ' + esc(T('exams')) + '</a><h1>' + esc(T('offTitleOne', { set: e.officialSet })) + '</h1><p>' + esc(e.finishedAt.slice(0, 10)) + ' · ' + esc(T('selfReported')) + ' · ' + esc(e.independent ? T('independent') : T('assisted')) + '</p></div>' +
+    var h = '<div class="page-head"><div><a href="#/exams">' + UI.backArrow() + ' ' + esc(T('exams')) + '</a><h1>' + esc(T('offTitleOne', { set: e.officialSet })) + '</h1><p>' + esc(e.finishedAt.slice(0, 10)) + ' · ' + esc(T('selfReported')) + ' · ' + esc(e.independent ? T('independent') : T('assisted')) + '</p></div>' +
       '<div class="metric"><span class="label">' + esc(T('score')) + '</span><span class="value">' + e.score + '/' + e.max + '</span></div></div>';
     h += '<section class="panel" data-testid="official-result"><dl class="kv">' +
       '<dt>' + esc(T('score')) + '</dt><dd>' + e.score + '/' + e.max + ' (' + e.scorePct + '%)</dd>' +
@@ -496,7 +496,7 @@
       var st = St(), w = st.get('weaknesses', id); if (!w) return UI.empty(T('notFound'));
       var canMaster = R.canMarkMastered(w);
       var revs = st.list('reviews').filter(function (r) { return (r.weaknessIds || []).indexOf(id) >= 0; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
-      var h = '<div class="page-head"><div><a href="#/weaknesses">← ' + esc(T('weaknesses')) + '</a><h1>' + esc(w.id) + ' · <span dir="auto">' + esc(w.title) + '</span></h1><p>' + esc(w.source || '') + '</p></div><div class="row">' + UI.badge(w.priority) + UI.badge(w.status) +
+      var h = '<div class="page-head"><div><a href="#/weaknesses">' + UI.backArrow() + ' ' + esc(T('weaknesses')) + '</a><h1>' + esc(w.id) + ' · <span dir="auto">' + esc(w.title) + '</span></h1><p>' + esc(w.source || '') + '</p></div><div class="row">' + UI.badge(w.priority) + UI.badge(w.status) +
         '<button class="btn-primary" data-act="w-practice" data-id="' + esc(id) + '">' + esc(T('practiceNow')) + '</button><button data-act="w-flash" data-id="' + esc(id) + '">' + esc(T('makeFlashcard')) + '</button></div></div>';
       h += '<div class="two-col"><div class="stack"><section class="panel"><dl class="kv"><dt>' + esc(T('relatedQ')) + '</dt><dd>' + (w.questionIds || []).map(function (q) { return '<a href="#/bank/' + esc(q) + '">' + esc(q) + '</a>'; }).join(', ') +
         ((w.relatedQuestionIds || []).filter(function (q) { return w.questionIds.indexOf(q) < 0; }).length ? ' · related: ' + w.relatedQuestionIds.filter(function (q) { return w.questionIds.indexOf(q) < 0; }).join(', ') : '') + '</dd>' +
