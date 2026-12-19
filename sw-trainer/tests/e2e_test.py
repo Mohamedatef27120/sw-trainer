@@ -296,6 +296,10 @@ def main():
         check("plan: with a Tuesday start, the diagnostic mock is on Tuesday 22 December",
               pg.get_attribute("[data-testid=plan-today]", "data-kind") == "study" and pg.locator("[data-testid=plan-tasks] li[data-task=diag]").count() == 1)
         goto(pg, "plan"); pg.fill("#plan-start", "2026-12-19"); pg.click("form[data-form=plan-settings] button[type=submit]"); pg.wait_for_timeout(500)
+        goto(pg, "plan")
+        cd = pg.locator("[data-testid=plan-countdown]").first
+        check("plan: the countdowns to the CTFL exam window and to ITI show under the title",
+              cd.count() == 1 and cd.get_attribute("data-iti") is not None and "ITI" in cd.inner_text())
         # navigation: Back/Forward follow the pages opened in this tab and switch off when there is nowhere to go
         goto(pg, "plan"); goto(pg, "today"); goto(pg, "bank")
         fwd_off = pg.is_disabled("[data-testid=nav-forward]")

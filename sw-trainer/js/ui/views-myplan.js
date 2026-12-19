@@ -113,6 +113,14 @@
     if (t === 'officialCD') return rec('C') && rec('D');
     return false;
   }
+  /** «N days to the CTFL exam window · N days to ITI» (and to the start, before it), from the plan settings and the recorded exam. */
+  function countdownLine(today) {
+    var c = P().countdowns(today, pset(), examDone()), parts = [];
+    if (c.startDays > 0) parts.push(T('plan_cd_start', { n: c.startDays, date: fmtDate(c.start) }));
+    parts.push(c.examDone ? T('plan_cd_ctflDone', { date: fmtDate(c.examDone) }) : c.ctflDays > 0 ? T('plan_cd_ctfl', { n: c.ctflDays, date: fmtDate(c.ctflWindow) }) : T('plan_cd_ctflOpen'));
+    parts.push(c.itiDays > 0 ? T('plan_cd_iti', { n: c.itiDays, date: fmtDate(c.iti) }) : T('plan_cd_itiNow'));
+    return '<p class="plan-countdown" data-testid="plan-countdown" data-ctfl="' + (c.ctflDays == null ? '' : c.ctflDays) + '" data-iti="' + c.itiDays + '">' + parts.map(esc).join(' · ') + '</p>';
+  }
   function todayPanel(date, opts) {
     var plan = P().dayPlan(date, planOpts()), done = dayDone(date);
     var h = '<section class="panel" data-testid="plan-today" data-kind="' + plan.kind + '" data-phase="' + plan.phase + '"' + (opts && opts.compact ? ' data-compact="1"' : '') + '>';
@@ -133,6 +141,7 @@
     }).join('') + '</ol>';
     var studied = Math.round(BI.app && BI.app.todayNetMs ? BI.app.todayNetMs() / 60000 : 0);
     h += '<p class="small muted" data-testid="plan-total" data-planned="' + total + '">' + esc(T('planTotal', { p: total, s: studied })) + '</p>';
+    if (opts && opts.compact) h += countdownLine(St().today());
     return h + '</section>';
   }
 
@@ -217,7 +226,7 @@
       var st = St(), today = st.today(), s = pset(), day = params && params[0] === 'day' && P().isIso(params[1]) ? params[1] : today, w = P().weekIndex(s.start, today), phase = P().phaseOf(today, s, examDone()), cfg = st.settings();
       var r = w ? P().weekRange(s.start, w) : null;
       var h = '<div class="page-head"><div><h1>' + esc(T('planTitle')) + '</h1><p data-testid="plan-head" data-week="' + w + '" data-phase="' + phase + '">' +
-        (w ? esc(T('planSub', { w: w, from: fmtDate(r.from), to: fmtDate(r.to), phase: T('plan_ph_' + phase) })) : esc(T('plan_ph_before'))) + '</p></div></div>';
+        (w ? esc(T('planSub', { w: w, from: fmtDate(r.from), to: fmtDate(r.to), phase: T('plan_ph_' + phase) })) : esc(T('plan_ph_before'))) + '</p>' + countdownLine(today) + '</div></div>';
       if (!settingsMatch(cfg)) h += '<div class="callout warn" data-testid="plan-apply" style="margin-bottom:12px"><strong>' + esc(T('planApplyTitle')) + '</strong><br>' +
         esc(T('planApplyBody', { d: cfg.dailyMinutes, w: cfg.weeklyMinutes })) + ' <button class="btn-sm btn-primary" data-act="plan-apply-settings">' + esc(T('planApply')) + '</button></div>';
       h += todayPanel(day);

@@ -146,3 +146,13 @@ test('the diagnostic mock is on the first study day, even when the start is a Th
   assert.deepEqual(P.dayPlan('2026-12-26', thu).tasks, ['diag']);
   assert.deepEqual(P.weekRange('2026-12-24', 1), { from: '2026-12-24', to: '2026-12-30', studyTo: '2026-12-30' });
 });
+
+test('countdowns: days to the start, to the CTFL exam window (week 6) and to ITI; a recorded exam replaces the CTFL countdown', () => {
+  const c = P.countdowns('2026-12-18', {});
+  assert.deepEqual(c, { start: '2026-12-19', startDays: 1, ctflWindow: '2027-01-23', ctflDays: 36, examDone: '', iti: '2027-05-01', itiDays: 134 });
+  assert.equal(P.countdowns('2027-01-25', {}).ctflDays, 0, 'never below zero once the window is open');
+  const done = P.countdowns('2027-01-30', {}, '2027-01-28');
+  assert.equal(done.ctflDays, null); assert.equal(done.examDone, '2027-01-28'); assert.equal(done.itiDays, 91);
+  const tue = P.countdowns('2026-12-22', { start: '2026-12-22', itiDate: '2027-06-01' });
+  assert.equal(tue.ctflWindow, '2027-01-26', 'the window follows a start on any day'); assert.equal(tue.itiDays, 161);
+});

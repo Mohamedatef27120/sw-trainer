@@ -169,6 +169,18 @@
     return out;
   }
 
+  /**
+   * Countdowns for a date: days until the plan starts, until the real CTFL exam window opens (week 6, the plan's
+   * "end of January or early February") and until the ITI date. Once the real exam is recorded, its date replaces
+   * the CTFL countdown. Days never go below 0.
+   */
+  function countdowns(date, s, examDone) {
+    s = settings(s);
+    var win = weekRange(s.start, 6).from, left = function (to) { return Math.max(0, daysBetween(date, to)); };
+    return { start: s.start, startDays: left(s.start), ctflWindow: win, ctflDays: isIso(examDone) ? null : left(win),
+      examDone: isIso(examDone) ? examDone : '', iti: s.itiDate, itiDays: left(s.itiDate) };
+  }
+
   /** Planned net minutes for a date (0 on Friday and before the start). */
   function plannedMinutes(date, o) { return dayPlan(date, o).blocks.reduce(function (t, b) { return t + b.minutes; }, 0); }
 
@@ -230,6 +242,6 @@
     REVIEW_DAY: REVIEW_DAY, REST_DAY: REST_DAY, STEPS: STEPS, STATUSES: STATUSES, MILESTONES: MILESTONES, SOURCES: SOURCES,
     isIso: isIso, addDays: addDays, dow: dow, saturdayOf: saturdayOf, firstStudyDay: firstStudyDay, settings: settings, weekIndex: weekIndex, weekRange: weekRange,
     bridgeWeek: bridgeWeek, phaseOf: phaseOf, currentChapter: currentChapter, behindChapters: behindChapters, dayPlan: dayPlan,
-    plannedMinutes: plannedMinutes, bookingGate: bookingGate, appMocks: appMocks, chapterPractice: chapterPractice
+    plannedMinutes: plannedMinutes, countdowns: countdowns, bookingGate: bookingGate, appMocks: appMocks, chapterPractice: chapterPractice
   };
 });
