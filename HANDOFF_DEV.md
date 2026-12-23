@@ -43,10 +43,16 @@ The published app and this repository say nothing about one particular learner, 
 
 ## Docs only: a README for newcomers (2026-12-23)
 
-- `README.md` rewritten for people who are new to testing: Arabic first (inside `<div dir="rtl">`; every paragraph and list item starts with an Arabic word, because GitHub picks each block's direction from its first letter), the live link, three screenshots (`docs/images/`), first steps, limits, and a short English section. Since v8.3 the app asks for the start itself, and the README says so.
+- `README.md` is in two full halves: English first, then the same content in Arabic (`## بالعربي`, inside `<div dir="rtl">`), with a language link at the top of each. Change both halves together. In the Arabic half every paragraph and list item starts with an Arabic word, because GitHub picks each block's direction from its first letter.
+- Each half has its own three screenshots in `docs/images/` (`*-en.png` for English): question CT-1201 answered, task EXT-01, and the first day of the plan, at 390x844, scale 2.
 - `SECURITY.md`: GitHub's placeholder text replaced.
 - `sw-trainer/README.md`: the published link, 15 exam modes, optional speaking recordings.
 - No app file changed, so there is no new version and nothing to publish.
+
+## Publishing from this repository
+
+- v8.3 was published from here on 2026-12-23 with `pages.yml` and checked on the live site: `sw.js` is `swt-cache-v8-3` and a new visitor gets the start question.
+- Settings → Pages → Source stays **GitHub Actions**. Do not press *Configure* on the Jekyll or static-site suggestion there: it adds a workflow that puts this page over the app at every push.
 
 ## Earlier task: v8.2, any start day, navigation, overnight polish (2026-12-19)
 
