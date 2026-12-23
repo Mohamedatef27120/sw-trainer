@@ -1,0 +1,145 @@
+{
+ "app": "sw-trainer",
+ "schema": 1,
+ "exportedAt": "2026-12-23T00:00:00.000Z",
+ "data": {
+  "kv": [
+   {
+    "id": "own:sources",
+    "updatedAt": "2026-12-23T00:00:00.000Z",
+    "plan": [
+     {
+      "id": "ctfl-course",
+      "topic": "ctfl",
+      "url": "https://example.com/ctfl",
+      "name": [
+       "Sample CTFL course",
+       "كورس CTFL تجريبي"
+      ],
+      "slots": [
+       "ctfl"
+      ]
+     },
+     {
+      "id": "java-videos",
+      "topic": "java",
+      "url": "https://example.com/java",
+      "name": [
+       "Sample Java videos",
+       "فيديوهات Java تجريبية"
+      ],
+      "slots": [
+       "java"
+      ]
+     },
+     {
+      "id": "iq-book",
+      "topic": "iq",
+      "url": "",
+      "name": [
+       "A sample IQ book",
+       "كتاب IQ تجريبي"
+      ],
+      "slots": []
+     },
+     {
+      "id": "bad-link",
+      "topic": "iq",
+      "url": "javascript:alert(1)",
+      "name": [
+       "Bad link",
+       "لينك غلط"
+      ],
+      "slots": [
+       "java"
+      ]
+     }
+    ],
+    "topics": [
+     {
+      "id": "ctfl",
+      "name": [
+       "CTFL",
+       "CTFL"
+      ],
+      "note": [
+       "Sample note",
+       "ملاحظة تجريبية"
+      ]
+     },
+     {
+      "id": "java",
+      "name": [
+       "Java",
+       "الـJava"
+      ],
+      "note": [
+       "Basics only",
+       "الأساسيات بس"
+      ]
+     },
+     {
+      "id": "iq",
+      "name": [
+       "IQ",
+       "الـIQ"
+      ],
+      "note": [
+       "Series",
+       "الـseries"
+      ]
+     }
+    ],
+    "footer": [
+     "Sample footer",
+     "سطر أخير تجريبي"
+    ],
+    "text": {
+     "plan_st_quizA": [
+      "Do sample Quiz A",
+      "حل Quiz A التجريبي"
+     ],
+     "plan_prog_java": [
+      "Continue the sample videos",
+      "كمّل الفيديوهات التجريبية"
+     ],
+     "noSuchKey": [
+      "x",
+      "y"
+     ],
+     "plan_dsa_note": [
+      "<img src=x>",
+      "<b>"
+     ]
+    },
+    "questions": [
+     {
+      "ids": [
+       "CP-4202",
+       "NO-SUCH"
+      ],
+      "source": "Sample source note",
+      "chapter": "C · pointers (sample course, ch. 7)"
+     }
+    ],
+    "lessons": {
+     "L-C-POINTERS": [
+      "Sample course, chapter 7"
+     ],
+     "NO-SUCH": [
+      "x"
+     ]
+    },
+    "docs": [
+     {
+      "id": "DOC-SAMPLE-SOURCES-MD",
+      "path": "SAMPLE_SOURCES.md",
+      "title": "Sample sources",
+      "group": "review",
+      "markdown": "# Sample sources\n\nA list."
+     }
+    ]
+   }
+  ]
+ }
+}

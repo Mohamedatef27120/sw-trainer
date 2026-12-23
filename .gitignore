@@ -1,0 +1,43 @@
+# ---- Personal training data: never commit -------------------------------
+# Interview logs with your answers, scores and weaknesses
+state/Beyond_ITI_Interview_Log*.md
+state/INTERVIEW_LOG*.md
+*Interview_Log*.md
+!sw-trainer/tests/fixtures/sample_interview_log.md
+state/QUESTION_LOG.csv
+state/REVIEW_QUEUE.csv
+state/HANDOFF.md
+# Personal chat exports
+sources/Pasted text*.txt
+# App backups and exports
+sw-trainer-backup*.json
+*backup*.json
+progress_export*.csv
+attempts*.csv
+# A build that bakes in your log (tools/build_content.py --personal)
+sw-trainer/data/content.personal.js
+
+# ---- Third-party material: kept on your computer only ----------------------
+# Books, PDFs and brochures belong to their authors. Keep your copies in sources/;
+# the local server lists them at runtime. Never commit them, or text extracted from them.
+sources/*
+!sources/README.md
+
+# ---- A learner's own list of study sources: private, never in this repository ----
+# (js/data/own_sources.js is tracked empty; tests/public_content.test.js fails if it is filled)
+SOURCE*.md
+*[Ss]ources*.json
+!sw-trainer/tests/fixtures/own_sources_sample.json
+
+# ---- Secrets ---------------------------------------------------------------
+.env
+*.env
+!.env.example
+
+# ---- Runtime / tooling ----------------------------------------------------------
+lab/shoplab.sqlite
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+Thumbs.db

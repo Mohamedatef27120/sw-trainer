@@ -1,0 +1,7 @@
+# Assignment C — Library (Java OOP / independent assessment)
+- L01: A library has books with unique ID and available copies >=0. Borrowing requires a valid member, available copy and fewer than 3 current loans. A successful borrow reduces available copies by one and creates a unique active loan.
+- L02: Returning an active loan increases copies by one and closes loan. Repeated/unknown return fails without change. Invalid member/book fails without change.
+- L03: No fines, due dates or authentication in this model. Invalid input handling must be documented. Class design not dictated; explain choices.
+- Synthetic initial state: member M1 with 0 loans, M2 with 2 loans; book B1 2 copies, B2 0 copies. M2's existing loans are for other titles outside B1/B2.
+Coding tasks (Java only): model classes Book, Member, Loan, Library (or justified equivalent), implement borrow/return, write executable tests for allowed and rejected operations, explain encapsulation and relationships. For week 20 design assessment use fresh values/variant with coach; don't use memorized week 9 solution as independent proof.
+Synthetic observed examples for defect-report training only: after borrow B1 by M1, UI says success and active loan appears but copies remain 2; after returning same loan twice, copies increase twice. Treat these as provided hypothetical observations, not actual findings in ShopLab. Ask for missing environment/setup facts instead of inventing evidence.
