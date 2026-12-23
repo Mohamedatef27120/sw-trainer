@@ -41,6 +41,14 @@ The published app and this repository say nothing about one particular learner, 
 - `SEED_VERSION` stays `seed-2026-12-18-v7`: question text reaches everybody from `content.js`.
 - **Tests:** see `reports/TEST_RESULTS.md`.
 
+## v8.3.1: what a shared link shows (2026-12-23)
+
+- `sw-trainer/index.html` has Open Graph tags (`og:*`, `twitter:card`) and an Arabic description, so a chat or LinkedIn shows a title, a description and a picture with the app's link. The addresses in them are complete (`https://mohamedatef27120.github.io/sw-trainer/...`), as those sites ask for. A copy hosted somewhere else needs its own address there.
+- The picture is `sw-trainer/icons/share.jpg` (1200x630; `pages.yml` already copies `icons/`). Its source is `sw-trainer/tools/share_card.html`, which says how to draw it again. The question on it is CT-1201, word for word.
+- `tests/public_content.test.js` compares the numbers in the description, the picture's alt text and its source (708 questions, 44 tasks) with the content. If the counts change, this test fails: update the texts and draw the picture again.
+- Sites keep a copy of a link's preview. For LinkedIn, open the link once in Post Inspector after a release to refresh it.
+- `VERSION` is `swt-cache-v8-3-1`. Nothing else in the app changed.
+
 ## Docs only: a README for newcomers (2026-12-23)
 
 - `README.md` is in two full halves: English first, then the same content in Arabic (`## بالعربي`, inside `<div dir="rtl">`), with a language link at the top of each. Change both halves together. In the Arabic half every paragraph and list item starts with an Arabic word, because GitHub picks each block's direction from its first letter.

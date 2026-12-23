@@ -78,3 +78,34 @@ test('the app sends nothing to anybody: no trackers, no other hosts, and only th
   const html = read('index.html');
   assert.deepEqual([...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => /^(https?:)?\/\//.test(u)), [], 'every script, style and icon comes from the app itself');
 });
+
+/** Width and height of a JPEG, read from its frame header. */
+function jpegSize(b) {
+  for (let i = 2; i < b.length;) {
+    if (b[i] !== 0xff) return null;
+    if ([0xc0, 0xc1, 0xc2].includes(b[i + 1])) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+    i += 2 + b.readUInt16BE(i + 2);
+  }
+  return null;
+}
+
+test('a shared link shows a real picture of the right size, and its numbers are the app\'s own', () => {
+  const html = read('index.html'), site = 'https://mohamedatef27120.github.io/sw-trainer/';
+  const meta = k => { const m = [...html.matchAll(new RegExp('<meta (?:property|name)="' + k + '" content="([^"]*)">', 'g'))]; assert.equal(m.length, 1, k + ' appears once'); return m[0][1]; };
+  assert.equal(meta('og:url'), site);
+  assert.ok(meta('og:title').length <= 70 && meta('description').length <= 170, 'short enough to be shown whole');
+  assert.equal(meta('og:description'), meta('description'));
+  assert.equal(meta('twitter:card'), 'summary_large_image');
+  // the picture is one of the files that pages.yml publishes (icons/), and its address is complete, as the sites ask for
+  assert.ok(meta('og:image').startsWith(site + 'icons/'), meta('og:image'));
+  const picture = fs.readFileSync(path.join(APP, meta('og:image').slice(site.length)));
+  assert.deepEqual(jpegSize(picture), [+meta('og:image:width'), +meta('og:image:height')]);
+  assert.deepEqual(jpegSize(picture), [1200, 630]);
+  assert.ok(picture.length < 300000, 'light enough for every chat app');
+  const card = read('tools/share_card.html').replace(/<\/?nobr>/g, ''), q = C.questions.find(x => x.id === 'CT-1201');
+  [meta('description'), meta('og:image:alt'), card].forEach(s => {
+    assert.ok(s.includes(C.questions.length + ' سؤال'), 'the number of questions: ' + s.slice(0, 80));
+    assert.ok(s.includes(C.practice.tasks.length + ' مهمة عملية'), 'the number of tasks: ' + s.slice(0, 80));
+  });
+  [q.promptEn, q.promptAr].concat(q.options.map(o => o.text)).forEach(s => assert.ok(card.includes(s), 'the question on the picture is the one in the app: ' + s));
+});

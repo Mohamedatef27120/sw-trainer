@@ -1,17 +1,17 @@
-# نتايج الاختبارات (2026-12-23، تحديث v8.3)
+# نتايج الاختبارات (2026-12-23، تحديث v8.3.1)
 
 - الاختبارات اتشغلت على نسخة نضيفة من الريبو (من غير أي بيانات شخصية) يوم 2026-12-23.
 - الأرقام تحت حقيقية من التشغيل المحلي. ونفس الاختبارات بتشتغل على GitHub مع كل push، ونتيجتها في صفحة Actions.
 
 ## النتيجة
 
-| Suite | Command | Local (v8.3) |
+| Suite | Command | Local (v8.3.1) |
 |---|---|---|
 | Rebuild | `python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..` | No warnings. 708 questions (693 in the seed + 15 from the log), 32 lessons, 100 flashcards; two builds give the same `content.js` except `builtAt` |
 | MCQ length check (in the rebuild) | `seed_bank.py` | Longest option right 24%, shortest 17% (chance 25%) |
-| Unit (Node) | `node --test tests/*.test.js` | 133 tests: 132 pass, 1 skipped, 0 fail (30 new) |
+| Unit (Node) | `node --test tests/*.test.js` | 134 tests: 133 pass, 1 skipped, 0 fail (v8.3: 30 new; v8.3.1: 1 new, the picture and numbers of a shared link) |
 | Server + SQL + Java + C/C++ + problem solving + data structures | `python3 -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py tests/test_ps_answers.py tests/test_dsa_answers.py` | 30/30 pass |
-| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 172/172 pass, no JS errors (20 new) |
+| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 172/172 pass, no JS errors (v8.3: 20 new) |
 | Privacy guard | tracked logs, backups, `.env`, keys, PDFs, extracted text | Clean |
 
 فحوصات زيادة بـPlaywright (مش في الـCI):
