@@ -24,6 +24,8 @@ Once opened from the local server, Chrome/Edge can **Install** SW Trainer as an 
 
 The app asks **When will you start?** on Today and My plan: today, the coming Saturday, or any day within a year. That day is day 1 of the plan, whatever weekday it is (five study days, a review day, a day off, and again), and nothing with a date is shown before it is chosen. Change it later in *My plan → Plan settings*.
 
+Or **Arrange your own plan** on the same card (and later on My plan): the hours of a study day (half an hour to ten), the subjects and the hours each one needs, the study days (any number from one to seven), a review day or none, and the first day. The form says at once in how many weeks and on which date it ends if you keep to it, when each subject ends, and what your first week looks like. The hours beside a subject are estimates you can change.
+
 This repository contains **no personal answers**. If you used SW Trainer before, bring your progress back in **Settings & Backup**:
 
 * **Restore from backup** (JSON) from another device. Its plan start replaces a day you tapped on the new device, as long as nothing is ticked there yet.
@@ -31,7 +33,7 @@ This repository contains **no personal answers**. If you used SW Trainer before,
 
 ## Daily flow
 
-**My plan** (`#/plan`) is the CTFL v4 + ITI admission plan of 2026-12-18: today's blocks (CTFL 3 h, programming 1 h, English or IQ 1 h; from February: data structures, C + problem solving + SQL, and the interview) with links to public courses and to the right questions, and a tick for each block; the six CTFL chapters with their steps, quiz scores and your right/answered count in SW Trainer; the SW Trainer mocks and official sample exams A–D with the booking rule (two different official samples, first attempts, timed, 30/40 or more); the schedule; and the rules. *The day before / the next day* shows any other day. Your ticks stay on this device and in your backup.
+**My plan** (`#/plan`) is the CTFL v4 + ITI admission plan of 2026-12-18: today's blocks (CTFL 3 h, programming 1 h, English or IQ 1 h; from February: data structures, C + problem solving + SQL, and the interview) with links to public courses and to the right questions, and a tick for each block; the six CTFL chapters with their steps, quiz scores and your right/answered count in SW Trainer; the SW Trainer mocks and official sample exams A–D with the booking rule (two different official samples, first attempts, timed, 30/40 or more); the schedule; and the rules. *The day before / the next day* shows any other day. A plan you arranged yourself has the same page with your own days and subjects, how much of each one is ticked, and *Count the dates again from today* for when you missed some days. A small ladybug walks the road of the plan and says one line a day that fits where you are, with one more line between every two stages. Your ticks stay on this device and in your backup.
 
 **Today** is the first screen: today's part of the plan, then the next Beyond ITI training step, the reviews and flashcards that are due, and one practice item. Everything else is one click away.
 
@@ -79,11 +81,11 @@ sw-trainer/
   js/core/     pure logic: log parser, importer, rules (schedule, reviews, timer, validation, balanced picking, backup and grading rules, flashcard queue), exporters, grading bridge, readiness (evidence per market skill), ctfl (full mocks in the official chapter and K-level mix, official sample records), gates (rules and checklists for all 8 mastery gates), weekly (weekly review)
   js/data/     IndexedDB wrapper + store (seeding, domain operations, backup/restore); audio.js keeps optional drill recordings on this device only
   js/ai/       coach client (talks only to the local server)
-  js/ui/       i18n, components, views
+  js/ui/       i18n, components, views; art.js (the drawings: inline SVG in the colours of the theme)
   data/        content.js (generated), question_seed.json, log_questions.json, sources_text.js (generated; an empty stub in public builds — the source PDFs are not in the repository)
   docs/        PRACTICE_SITES.md (external practice guide), HOSTING_AND_PHONE.md (offline, install, the hosting decision)
   tools/       build_content.py, seed_bank.py (+ seed_extra.py, seed_v3.py, seed_v4.py, seed_v5.py and v5/, seed_v6.py and v6/, seed_v7.py and v7/ for C/C++)
-  tests/       core, ctfl, plan, start (the start question on a device), ownsources (a learner's private sources), public_content (nothing personal, no private sources and only the listed course links in the published files), nav, gates, weekly, readiness, i18n, mcq_quality, pwa (*.test.js, node), test_server.py, test_sql_answers.py, test_java_answers.py, test_cpp_answers.py, e2e_test.py (Playwright), fixtures/
+  tests/       core, ctfl, plan, ownplan (a plan of the learner's own), cheer (the encouraging lines and the drawings), start (the start question on a device), ownsources (a learner's private sources), public_content (nothing personal, no private sources and only the listed course links in the published files), nav, gates, weekly, readiness, i18n, mcq_quality, pwa (*.test.js, node), test_server.py, test_sql_answers.py, test_java_answers.py, test_cpp_answers.py, e2e_test.py (Playwright), fixtures/
   server.py    static server + /api/health + /api/coach proxy
 ```
 

@@ -115,7 +115,7 @@
       var written = qs.filter(function (q) { return !isMcq(q); });
       var h = '<div class="page-head"><div><a href="#/exams">' + UI.backArrow() + ' ' + esc(T('exams')) + '</a><h1>' + esc(e.modeLabel) + ' · ' + esc(T('results')) + '</h1><p>' + esc((e.submittedAt || '').slice(0, 16).replace('T', ' ')) + ' · ' + esc(e.independent ? T('independent') : T('assisted')) +
         (e.autoSubmitted ? ' · auto-submitted (time up)' : '') + (e.fullLength ? ' · full length' : (e.mode === 'ctfl' ? ' · ' + esc(T('notFullLength', { n: qs.length })) : '')) + '</p></div>' +
-        (e.finalized ? '<div class="metric"><span class="label">' + esc(T('score')) + '</span><span class="value">' + e.scorePct + '%</span></div>' : '') + '</div>';
+        (e.finalized ? '<div class="metric"><span class="label">' + esc(T('score')) + '</span><span class="value">' + e.scorePct + '%</span></div>' : '') + '</div>' + (e.finalized ? resultCheer(e) : '');
       if (!e.finalized && written.length) {
         var cs = BI.coach.status();
         h += '<section class="panel" style="margin-bottom:12px"><h2>' + esc(T('gradeWritten')) + '</h2><p class="small muted">' + esc(T('rubricLine')) + '</p>' +
@@ -298,10 +298,12 @@
     }
     return h;
   }
+  /** One line after an exam, by its score. */
+  function resultCheer(e) { var c = BI.cheer.result(e.scorePct); return c ? UI.cheer(c.art, c.key) : ''; }
   function officialResult(e) {
     var O = BI.ctfl.OFFICIAL;
     var h = '<div class="page-head"><div><a href="#/exams">' + UI.backArrow() + ' ' + esc(T('exams')) + '</a><h1>' + esc(T('offTitleOne', { set: e.officialSet })) + '</h1><p>' + esc(e.finishedAt.slice(0, 10)) + ' · ' + esc(T('selfReported')) + ' · ' + esc(e.independent ? T('independent') : T('assisted')) + '</p></div>' +
-      '<div class="metric"><span class="label">' + esc(T('score')) + '</span><span class="value">' + e.score + '/' + e.max + '</span></div></div>';
+      '<div class="metric"><span class="label">' + esc(T('score')) + '</span><span class="value">' + e.score + '/' + e.max + '</span></div></div>' + resultCheer(e);
     h += '<section class="panel" data-testid="official-result"><dl class="kv">' +
       '<dt>' + esc(T('score')) + '</dt><dd>' + e.score + '/' + e.max + ' (' + e.scorePct + '%)</dd>' +
       '<dt>' + esc(T('offPassMark')) + '</dt><dd>' + O.passMark + '/' + O.questions + ' (' + O.passPct + '%) — ' + esc(e.passedOfficial ? T('offPassed') : T('offNotPassed')) + '</dd>' +
@@ -530,7 +532,7 @@
             return '<tr><td>' + esc(r.due) + '</td><td dir="auto">' + esc(r.topic) + '</td><td>' + (r.weaknessIds || []).map(function (w) { return '<a href="#/weaknesses/' + esc(w) + '">' + esc(w) + '</a>'; }).join(', ') + '</td><td class="small">' + esc(r.legacyId ? r.legacyId + ' · ' : '') + esc(r.originRef) + '</td><td class="small">' + esc(r.interval) + '</td><td>' +
               (r.status === 'Pending' ? '<button class="btn-sm" data-act="review-now" data-id="' + esc(r.id) + '">' + esc(T('reviewNow')) + '</button>' : esc(r.status) + (r.evidence ? ' <span class="small muted" dir="auto">' + esc(r.evidence.slice(0, 60)) + '</span>' : '')) + '</td></tr>';
           }).join('') + '</tbody></table></div></section>';
-      }).join('') || UI.empty(T('noDue'));
+      }).join('') || UI.empty(T('noDue'), '', 'done');
     },
     actions: {
       goto: function (el, e) { if (e.target.tagName !== 'A') location.hash = el.dataset.href; },

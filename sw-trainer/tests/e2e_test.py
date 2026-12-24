@@ -218,6 +218,177 @@ def start_question(b, errors, a11y_js, shots):
         c.close()
 
 
+def own_plan(b, errors, a11y_js, shots):
+    """v8.4: a plan of the learner's own, the lines that encourage and the drawings. Every visitor is a separate browser with its own clock."""
+    open_ctx = []
+
+    def visitor(when, width=390, height=844, lang=None):
+        c = b.new_context(viewport={"width": width, "height": height}, locale="ar-EG", timezone_id="Africa/Cairo", accept_downloads=True)
+        v = c.new_page(); open_ctx.append(c)
+        v.on("pageerror", lambda e: errors.append("own plan: " + str(e)))
+        v.on("console", lambda m: errors.append("own plan: " + m.text) if m.type == "error" else None)
+        v.clock.install(time=datetime.datetime.fromisoformat(when + "T10:00:00+02:00"))
+        v.goto(URL); v.wait_for_selector("main h1"); v.wait_for_timeout(300)
+        if lang:
+            v.evaluate("l => BI.store.setSettings({ lang: l })", lang); reload(v)
+        return v
+
+    def reload(v):
+        v.reload(); v.wait_for_selector("main h1"); v.wait_for_timeout(300)
+
+    def at(v, when):
+        v.clock.set_fixed_time(datetime.datetime.fromisoformat(when + "T10:00:00+02:00")); reload(v)
+
+    T = lambda name: f"[data-testid={name}]"
+    kv = "BI.store.get('kv','plan:settings')"
+    end = lambda v: (v.get_attribute(T("plan-finish"), "data-end"), v.get_attribute(T("plan-finish"), "data-weeks"))
+    kind = lambda v: v.get_attribute(T("plan-today"), "data-kind")
+    blocks = lambda v: v.eval_on_selector_all("[data-testid=plan-today] li[data-block]", "l => l.map(e => e.dataset.block + ':' + e.querySelector('.badge').innerText.replace(/[^0-9]/g, ''))")
+    line = lambda v: v.get_attribute(T("plan-cheer"), "data-line")
+    clean = lambda r: r and r["overflow"] <= 2 and not r["unlabelled"] and not r["nameless"]
+
+    # 1) a new learner, on Today: two hours, five days, and the answer to «when will I finish?» before anything is saved
+    v = visitor("2026-12-24")
+    v.click("[data-testid=start-card] [data-act=plan-build]"); v.wait_for_selector(T("plan-builder"))
+    first = end(v); a1 = v.evaluate(a11y_js)
+    chosen = v.eval_on_selector_all("input[name=days]:checked", "l => l.map(e => +e.value).sort().join()")
+    check("own plan: the form opens from the start card with two hours and the five days from today, and says when it ends",
+          first == ("2027-02-22", "9") and chosen == "0,1,4,5,6" and "9 أسابيع" in v.inner_text(T("plan-finish")) and clean(a1)
+          and v.evaluate("document.activeElement.id") == "own-title" and v.evaluate(kv) is None, f"{first} days={chosen} {json.dumps(a1, ensure_ascii=False)[:200]}")
+    # every choice changes the answer at once, and nothing typed is lost
+    v.select_option("#own-minutes", "240"); more = end(v)
+    v.check("input[name=topics][value=sql]"); v.fill("input[name=h_java]", "40"); picked = v.is_checked("input[name=topics][value=java]"); longer = end(v)
+    v.uncheck("input[name=topics][value=ctfl]"); no_ctfl = v.locator("[data-testid=plan-sum] li[data-topic=exam]").count() == 0
+    v.check("input[name=topics][value=ctfl]")
+    for d in ("5", "6"):
+        v.locator(f".chip:has(input[value='{d}'])").click()
+    v.select_option("#own-review", "6"); three = v.inner_text(T("plan-sum"))
+    check("own plan: hours, subjects, study days, the review day and the days off are all free, and the end follows every choice",
+          more[0] < first[0] and longer[0] > more[0] and picked and no_ctfl and "3 أيام" in three and "السبت" in three and "13 ساعة" in three, f"more={more} longer={longer} {three[:200]}")
+    v.locator(".chip:has(input[value='6'])").click()
+    freed = v.input_value("#own-review") == "" and v.evaluate("document.querySelector('#own-review option[value=\"6\"]').disabled")
+    v.locator(".chip:has(input[value='6'])").click()
+    v.evaluate("document.querySelector('[data-act=lang]').click()")   # on a phone the button is inside the menu
+    v.wait_for_timeout(300)
+    kept = v.input_value("#own-minutes") == "240" and v.input_value("input[name=h_java]") == "40" and v.is_checked("input[name=topics][value=sql]") and "If you keep to it" in v.inner_text(T("plan-finish"))
+    english = not re.search("[\u0600-\u06FF]", v.inner_text(T("plan-builder")))
+    v.evaluate("document.querySelector('[data-act=lang]').click()"); v.wait_for_timeout(300)
+    check("own plan: a review day cannot be a study day, and changing the language keeps what was chosen", freed and kept and english, f"freed={freed} kept={kept} english={english}")
+    # what does not make a plan is refused and nothing is saved
+    save = "[data-testid=plan-builder] button[type=submit]"
+    def refused(why):
+        v.click(save); v.wait_for_timeout(150); t = v.inner_text("#toasts"); v.evaluate("document.getElementById('toasts').innerHTML = ''"); return why in t and v.evaluate(kv) is None
+    v.fill("input[name=h_sql]", ""); r1 = refused("عدد الساعات"); v.fill("input[name=h_sql]", "30")
+    days = v.eval_on_selector_all("input[name=days]:checked", "l => l.map(e => e.value)")
+    for d in days: v.locator(f".chip:has(input[value='{d}'])").click()
+    empty = "على الأقل" in v.inner_text(T("plan-sum")); r2 = refused("يوم مذاكرة")
+    for d in days: v.locator(f".chip:has(input[value='{d}'])").click()
+    v.fill("#own-start", "2062-01-01"); r3 = refused("سنة")
+    v.fill("#own-start", "2026-12-25"); moved = v.get_attribute(T("plan-first"), "data-testid") == "plan-first" and "الحد 27 ديسمبر" in v.inner_text(T("plan-first"))
+    check("own plan: a subject without hours, a week without study days and a mistyped year are refused; a first day on a day off moves to the next study day", all((r1, r2, r3, empty, moved)), f"{(r1, r2, r3, empty, moved)}")
+    v.fill("#own-start", "2026-12-24"); v.select_option("#own-minutes", "120"); v.select_option("#own-review", "6"); promised = end(v)
+    v.screenshot(path=str(shots / "own_plan_form_phone.png"), full_page=True)
+    v.click(save); v.wait_for_selector(T("plan-today")); v.wait_for_timeout(200)
+    rec = v.evaluate(kv); st = v.evaluate("(({ dailyMinutes, weeklyMinutes, restDays }) => [dailyMinutes, weeklyMinutes, restDays.join()])(BI.store.settings())")
+    check("own plan: saved, it is today's plan, and the study settings take its hours and days off", rec["start"] == "2026-12-24" and rec["own"]["days"] == [0, 1, 4] and st == [120, 420, "2,3,5"]
+          and kind(v) == "study" and v.get_attribute(T("plan-total"), "data-planned") == "120" and v.evaluate("!!document.activeElement.closest('[data-testid=plan-today]')"), f"{rec} {st}")
+    # 2) My plan: the same end, the road, the schedule in steps, and every day as chosen
+    goto(v, "plan"); mine = end(v)[0]; a2 = v.evaluate(a11y_js)
+    road = v.eval_on_selector_all("[data-testid=plan-road] li", "l => l.map(e => e.dataset.stage + ':' + e.dataset.state)")
+    seen = v.evaluate("(() => { const n = document.querySelector('.journey [data-state=now]').getBoundingClientRect(); return n.left >= 0 && n.right <= innerWidth; })()")
+    v.screenshot(path=str(shots / "own_plan_phone.png"), full_page=True)
+    check("own plan: My plan shows the day that was promised, the road with today's stop in view, and the five steps", mine == promised[0] and road[0] == "w1:now" and road[5].startswith("exam") and seen and clean(a2)
+          and v.locator("[data-testid=plan-timeline] li[data-ms]").count() == 7 and v.locator("[data-testid=plan-timeline] [data-testid=between]").count() == 6, f"{mine} {promised} {road} {json.dumps(a2, ensure_ascii=False)[:160]}")
+    week = []
+    for d in range(24, 32):
+        goto(v, f"plan/day/2026-12-{d}"); week.append(kind(v) + ":" + (v.get_attribute(T("plan-total"), "data-planned") if v.locator(T("plan-total")).count() else "0"))
+    check("own plan: three study days of two hours, an hour of review and three days off", week == ["study:120", "rest:0", "review:60", "study:120", "study:120", "rest:0", "rest:0", "study:120"], f"{week}")
+    # 3) the ladybug says a line that fits, and more when parts are ticked
+    goto(v, "plan"); lines = [line(v)]
+    for x in v.eval_on_selector_all("[data-testid=plan-today] li[data-block] > div input", "l => l.map(e => e.id)"):
+        v.check("#" + x); v.wait_for_timeout(200); lines.append(line(v))
+    check("the line of the day: day one, part of it done, all of it done", lines == ["cheer_first", "cheer_half", "cheer_done0"] and v.locator("[data-testid=plan-cheer] svg[data-art=done]").count() == 1, f"{lines}")
+    # 4) ten days later with one more day ticked: nothing is called finished, and the dates are counted again from that day
+    v.evaluate("BI.store.put('kv', { id: 'plan:day:2026-12-27', date: '2026-12-27', done: { ctfl: true } })"); v.wait_for_timeout(100)
+    at(v, "2027-01-10"); goto(v, "plan"); late = line(v); before = end(v)[0]
+    got = v.evaluate("BI.plan.ticked(BI.store.list('kv'), BI.store.get('kv','plan:settings'), '')")
+    v.click("[data-act=plan-again]"); v.wait_for_timeout(500); after = end(v)[0]; rec2 = v.evaluate(kv)
+    check("missed days: one tap counts the dates again from today, keeps the hours already ticked, and the end moves later", late in ("cheer_back", "cheer_late") and rec2["start"] == "2027-01-10" and rec2["own"]["done"] == got == {"ctfl": 150, "practice": 45}
+          and rec2["since"] == "2026-12-24" and after > before and v.locator("[data-act=plan-again]").count() == 0 and v.locator("[data-testid=plan-own] li[data-topic=ctfl] .bar").count() == 1, f"{late} {before}->{after} {got} {rec2}")
+    # 5) change it, then go back to the ready plan; the ticks stay
+    v.click("[data-testid=plan-build]"); v.wait_for_selector(T("plan-builder"))
+    same = v.input_value("#own-start") == "2027-01-10" and v.input_value("#own-minutes") == "120" and v.locator(T("plan-today")).count() == 0 and "3 ساعات" in v.inner_text(T("plan-counted"))
+    v.click("[data-act=plan-ready]"); v.wait_for_selector(T("plan-today")); v.wait_for_timeout(200)
+    ready = v.evaluate("BI.store.settings().dailyMinutes") == 300 and v.locator("form[data-form=plan-settings]").count() == 1 and v.locator(T("plan-own")).count() == 0 and v.evaluate("!!BI.store.get('kv','plan:day:2026-12-24').done.ctfl")
+    check("own plan: 'change' opens what was chosen, and the ready plan is one tap away with every tick kept", same and ready, f"same={same} ready={ready}")
+
+    # 6) somebody already on the ready plan arranges their own: the ready plan's ticks count
+    w = visitor("2026-12-19", 1280, 800, "en")
+    w.click("[data-act=start-pick] >> nth=0"); w.wait_for_selector(T("plan-today"))
+    w.evaluate("BI.store.put('kv', { id: 'plan:day:2026-12-19', date: '2026-12-19', done: { ctfl: true, prog: true } })"); w.wait_for_timeout(100)
+    at(w, "2026-12-21"); goto(w, "today"); goto(w, "plan"); w.click("[data-testid=plan-build]"); w.wait_for_selector(T("plan-builder"))
+    counted = w.input_value("#own-start") == "2026-12-21" and w.inner_text(T("plan-counted")).startswith("3 hours")
+    w.evaluate("document.querySelectorAll('input[name=topics]').forEach(e => { if (!e.checked) e.click(); })"); w.wait_for_timeout(200); a3 = w.evaluate(a11y_js)
+    w.screenshot(path=str(shots / "own_plan_form_desktop_en.png"), full_page=True)
+    w.click(save); w.wait_for_selector(T("plan-today")); w.wait_for_timeout(200)
+    stops = w.locator("[data-testid=plan-road] li").count(); done = w.evaluate(kv + ".own.done")
+    check("own plan: every subject at once still makes a plan with an end, and the ticks of the ready plan count in it", counted and clean(a3) and stops >= 10 and done == {"ctfl": 180, "java": 60} and end(w)[0] > "2027-06-01"
+          and w.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), f"counted={counted} stops={stops} {done} {end(w)}")
+    links_ok = []
+    for d in range(21, 32):
+        goto(w, f"plan/day/2026-12-{d}")
+        for h in w.eval_on_selector_all("[data-testid=plan-today] a[href^='#/']", "l => l.map(e => e.getAttribute('href'))"): links_ok.append(h)
+    dead = []
+    for h in sorted(set(links_ok)):
+        if h.startswith("#/plan"): continue
+        w.goto(URL + h); w.wait_for_timeout(200)
+        if w.locator("main h1").count() != 1 or "Not found" in w.inner_text("main"): dead.append(h)
+    check("own plan: every link inside its days opens a page", len(set(links_ok)) >= 8 and not dead, f"{len(set(links_ok))} links, dead: {dead}")
+
+    # 7) one hour on one day, without CTFL; a light plan, its lines between the subjects, and its end
+    u = visitor("2026-12-24"); goto(u, "plan"); u.click("[data-act=plan-build]"); u.wait_for_selector(T("plan-builder"))
+    for t_, h in (("sql", "3"), ("english", "2")): u.fill(f"input[name=h_{t_}]", h)
+    u.uncheck("input[name=topics][value=ctfl]"); u.uncheck("input[name=topics][value=practice]"); u.select_option("#own-minutes", "60")
+    for d in ("0", "1", "5", "6"): u.locator(f".chip:has(input[value='{d}'])").click()
+    said = end(u); u.click(save); u.wait_for_selector(T("plan-today")); goto(u, "plan")
+    light = said == ("2027-01-21", "5") and u.locator(T("plan-chapters")).count() == 0 and u.locator(T("plan-exams")).count() == 0 and u.locator("[data-testid=plan-own] [data-testid=between]").count() == 1 and blocks(u) == ["sql:60"]
+    at(u, "2027-02-01"); goto(u, "plan"); open_end = kind(u) == "done" and line(u) == "cheer_endOpen" and u.locator("[data-testid=plan-today] [data-act=plan-again]").count() == 1
+    u.evaluate("Promise.all(['2026-12-24','2026-12-31','2027-01-07','2027-01-14','2027-01-21'].map(d => BI.store.put('kv', { id: 'plan:day:' + d, date: d, done: { sql: true, english: true } })))"); u.wait_for_timeout(150); reload(u)
+    closed = line(u) == "cheer_end" and u.locator("[data-testid=plan-today] svg[data-art=done]").count() == 1
+    check("own plan: one hour on one day without CTFL works to its end; it says 'finished' only when the hours were ticked", light and open_end and closed, f"{said} light={light} open={open_end} closed={closed} {line(u)}")
+    # 8) it travels in a backup like the rest of the progress
+    goto(u, "settings")
+    with u.expect_download() as d:
+        u.click("[data-act=backup]")
+    bk = Path(tempfile.gettempdir()) / "e2e_own_plan.json"; d.value.save_as(str(bk))
+    x = visitor("2027-02-01"); goto(x, "settings"); x.set_input_files("input[data-change=imp-backup][data-mode=merge]", str(bk)); x.wait_for_timeout(1000); goto(x, "plan")
+    check("own plan: a backup brings it to another device", x.evaluate(kv + ".own.hours") == {"sql": 3, "english": 2} and kind(x) == "done")
+
+    # a mock exam taken in the first week still counts after the ready plan is moved a week later
+    y = visitor("2026-12-24"); y.click("[data-act=start-pick] >> nth=0"); y.wait_for_selector(T("plan-today"))
+    y.evaluate("BI.store.put('exams', { id: 'EX-MOVED', mode: 'ctfl', modeLabel: 'CTFL', questionIds: ['CT-1201'], answers: { 'CT-1201': { option: 'C' } }, finalized: true, finishedAt: '2026-12-24T09:00:00Z', scorePct: 100 })")
+    goto(y, "plan"); was = y.inner_text("tr[data-row=mock1]")
+    at(y, "2027-01-02"); goto(y, "plan"); y.click("[data-testid=plan-behind] [data-act=plan-shift]"); y.wait_for_timeout(400)
+    check("ready plan: moved one week later, the mock exam of the first week still counts", "1/1" in was and "1/1" in y.inner_text("tr[data-row=mock1]") and y.evaluate(kv + ".start") == "2026-12-31", was)
+
+    # 9) the drawings: on every main page, in the three themes, never announced to a screen reader, and still when the system asks for less motion
+    pages = ["dashboard", "training", "curriculum", "library", "bank", "flashcards", "labs", "testcases", "bugs", "speaking", "exams", "grade", "weaknesses", "gates", "readiness", "planner", "weekly", "analytics"]
+    missing, wide = [], []
+    for r in pages:
+        goto(v, r)
+        if v.locator(".page-head > svg.page-art[aria-hidden=true]").count() != 1: missing.append(r)
+        if v.evaluate("document.documentElement.scrollWidth > innerWidth + 2"): wide.append(r)
+    look = []
+    for th in ("light", "dark", "black"):
+        v.evaluate("t => { document.documentElement.setAttribute('data-theme', t); }", th)
+        look.append(v.evaluate("(() => { const s = getComputedStyle(document.querySelector('.page-art .a-shell')); return s.fill; })()"))
+    v.emulate_media(reduced_motion="reduce"); goto(v, "plan")
+    still = v.evaluate("[...document.querySelectorAll('.art *')].every(e => getComputedStyle(e).animationName === 'none')")
+    v.emulate_media(reduced_motion="no-preference"); moves = v.evaluate("[...document.querySelectorAll('.art .a-eyes')].some(e => getComputedStyle(e).animationName === 'a-blink')")
+    check("the drawings: one beside the title of every main page, coloured by the theme, still when less motion is asked for", not missing and not wide and len(set(look)) == 3 and still and moves, f"missing={missing} wide={wide} {look} still={still} moves={moves}")
+    for c in open_ctx: c.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--log", default=str(HERE / "fixtures" / "sample_interview_log.md"))
@@ -893,6 +1064,7 @@ def main():
         pg.goto(URL + "#/dashboard"); pg.wait_for_timeout(300); pg.screenshot(path=str(shots / "dashboard_light.png"), full_page=True)
 
         start_question(b, errors, a11y_js, shots)
+        own_plan(b, errors, a11y_js, shots)
 
         # offline: once loaded, the app opens with no network (service worker, network first); the AI coach is never cached
         pg.goto(URL + "#/today"); pg.wait_for_selector("main h1")

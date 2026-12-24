@@ -9,9 +9,10 @@ A free study app for people starting out in software testing: questions with exp
 No sign-up. It works on phones and computers, and offline after the first visit. The app opens in Arabic. Switch to English from the top bar, or from the menu on a phone.
 
 <p align="center">
-  <img src="docs/images/question-en.png" width="250" alt="A question from the bank with the correct answer marked and the explanation in Arabic">
-  <img src="docs/images/practice-en.png" width="250" alt="A hands-on task: explore a login page that has no written requirements">
-  <img src="docs/images/plan-en.png" width="250" alt="My plan: what to study today, with the minutes for each part">
+  <img src="docs/images/question-en.png" width="205" alt="A question from the bank with the correct answer marked and the explanation in Arabic">
+  <img src="docs/images/practice-en.png" width="205" alt="A hands-on task: explore a login page that has no written requirements">
+  <img src="docs/images/plan-en.png" width="205" alt="My plan: what to study today, with the minutes for each part, and the stages of the road">
+  <img src="docs/images/own-plan-en.png" width="205" alt="Arranging your own plan: the study days, the review day and how many weeks it takes">
 </p>
 
 ## Why I built it
@@ -29,7 +30,7 @@ Here the questions, the practice and the plan sit together, in order. Your time 
 | **Practical Labs** | 44 hands-on tasks, 40 of them on 8 public practice sites. Each one says what to do and what to hand in |
 | **Lessons and Flashcards** | 32 lessons and 100 review cards |
 | **Test Cases and Bug Reports** | Write your own in the app and export them as CSV |
-| **My plan** | What to study each day and for how many minutes, counted from the start day you choose |
+| **My plan** | What to study each day and for how many minutes, counted from the start day you choose. Follow the ready plan, or arrange your own: the hours, the subjects, the study days and the days off. It tells you when you will finish |
 | **ShopLab** | A practice shop with planted bugs for you to find. It runs on a computer only |
 
 Topics: CTFL v4, manual testing, API, SQL, Java, Selenium and using GenAI in testing. There is also practice for the ITI entrance exams: C and C++, data structures, IQ and English.
@@ -38,12 +39,13 @@ Topics: CTFL v4, manual testing, API, SQL, Java, Selenium and using GenAI in tes
 
 1. Open [the app](https://mohamedatef27120.github.io/sw-trainer/). On a phone, add it to your home screen: *Share → Add to Home Screen* in Safari, or *Install app* in the Chrome menu.
 2. The app asks **When will you start?** Pick today, the coming Saturday or any other day. That day is day 1, and the whole plan is counted from it: five study days, a review day, then a day off, every week. To change it later, open **My plan**, then **Plan settings**.
+   - Are 5 hours a day too many? Tap **Arrange your own plan** and choose the hours, the subjects, the study days and the days off.
 3. Study chapter 1 from a course or from the official syllabus. Both links are inside your day in **My plan**. Then open **Question Bank**, choose ISTQB CTFL v4 and chapter 1. Answer first, and read the explanation even when you were right.
 4. Open **Practical Labs**, then **External practice**, and start with the first task: a login page with no requirements.
 5. Write what you find in **Test Cases** and **Bug Reports**.
 6. Download a backup from **Settings** every week. If you clear your browser data without one, your progress is gone.
 
-Not applying to ITI? Skip the C, C++ and IQ parts and carry on with the rest.
+Not applying to ITI? Arrange your own plan and leave ITI, C, C++ and IQ out of it.
 
 ## Good to know
 
@@ -57,7 +59,7 @@ Not applying to ITI? Skip the C, C++ and IQ parts and carry on with the rest.
 ## How it is built and tested
 
 - Plain HTML, CSS and JavaScript, with no framework. Your data is saved in the browser (IndexedDB), and a service worker opens the app offline.
-- Every push to `main` runs more than 130 unit tests, 30 Python tests and 172 end-to-end checks in a real browser, on GitHub Actions.
+- Every push to `main` runs more than 150 unit tests, 30 Python tests and over 190 end-to-end checks in a real browser, on GitHub Actions.
 - The same run stops if a personal file, an API key or someone else's PDF gets into the repository.
 
 Technical details and how to run the tests: [`sw-trainer/README.md`](sw-trainer/README.md).
@@ -102,9 +104,10 @@ This is a personal study project. It is not an accredited course, and it is not 
 من غير تسجيل. بيشتغل على الموبايل والكمبيوتر، وبعد أول مرة بيفتح من غير نت.
 
 <p align="center">
-  <img src="docs/images/question.png" width="250" alt="سؤال من بنك الأسئلة ومعاه الإجابة الصح والشرح بالعربي">
-  <img src="docs/images/practice.png" width="250" alt="مهمة تدريب عملي: استكشاف صفحة login من غير مواصفات">
-  <img src="docs/images/plan.png" width="250" alt="صفحة خطتي وفيها مذاكرة النهارده بالدقايق">
+  <img src="docs/images/question.png" width="205" alt="سؤال من بنك الأسئلة ومعاه الإجابة الصح والشرح بالعربي">
+  <img src="docs/images/practice.png" width="205" alt="مهمة تدريب عملي: استكشاف صفحة login من غير مواصفات">
+  <img src="docs/images/plan.png" width="205" alt="صفحة خطتي وفيها مذاكرة النهارده بالدقايق ومراحل الطريق">
+  <img src="docs/images/own-plan.png" width="205" alt="ترتيب خطتك بنفسك: أيام المذاكرة ويوم المراجعة وهتخلص في كام أسبوع">
 </p>
 
 ### الفكرة
@@ -122,7 +125,7 @@ This is a personal study project. It is not an accredited course, and it is not 
 | **التدريب العملي** | 44 مهمة، منهم 40 على 8 مواقع تدريب عامة، ومكتوب في كل مهمة تعمل إيه وتسلّم إيه |
 | **الدروس والبطاقات** | 32 درس، و100 بطاقة مراجعة |
 | **حالات الاختبار وتقارير العيوب** | تكتب test cases و bug reports وتنزّلهم CSV |
-| **خطتي** | تذاكر إيه كل يوم وكام دقيقة، من تاريخ البداية اللي تختاره |
+| **خطتي** | تذاكر إيه كل يوم وكام دقيقة، من تاريخ البداية اللي تختاره. امشي على الخطة الجاهزة، أو رتّب خطتك بنفسك: الساعات والمواد وأيام المذاكرة والأجازة، وهتعرف هتخلص إمتى |
 | **متجر ShopLab** | متجر تدريب فيه أخطاء مقصودة تدوّر عليها. بيشتغل على الكمبيوتر بس |
 
 المواضيع: CTFL v4، و manual testing، و API، و SQL، و Java، و Selenium، واستخدام GenAI في الاختبار. ومعاهم تدريب على امتحانات القبول في ITI: لغة C ولغة C++‎، و data structures، و IQ، وإنجليزي.
@@ -131,12 +134,13 @@ This is a personal study project. It is not an accredited course, and it is not 
 
 1. افتح [التطبيق](https://mohamedatef27120.github.io/sw-trainer/). على الموبايل تقدر [تسطّبه على الشاشة الرئيسية](sw-trainer/docs/HOSTING_AND_PHONE.md).
 2. التطبيق هيسألك **هتبدأ إمتى؟** اختار النهارده، أو السبت الجاي، أو أي يوم تاني. ده بيبقى اليوم الأول، والخطة كلها بتتحسب منه: كل أسبوع 5 أيام مذاكرة، وبعدهم يوم مراجعة، وبعده يوم أجازة. ولو حبيت تغيّره بعدين، افتح **خطتي** ثم **إعدادات الخطة**.
+   - لو 5 ساعات في اليوم كتير عليك، دوس **رتّب خطتك بنفسك** واختار الساعات والمواد وأيام المذاكرة والأجازة.
 3. ذاكر الفصل 1 من الكورس أو من ال syllabus الرسمي، ولينكاتهم جوه يومك في **خطتي**. وبعدها افتح **بنك الأسئلة**، واختار مادة ISTQB CTFL v4 والفصل 1. جاوب الأول، وبعدها اقرا الشرح حتى لو إجابتك صح.
 4. افتح **المعامل العملية** ثم **تدريب خارجي**، وابدأ بأول مهمة: صفحة login ملهاش مواصفات.
 5. اكتب اللي لقيته في **حالات الاختبار** و**تقارير العيوب**.
 6. نزّل نسخة احتياطية من **الإعدادات** كل أسبوع. لو مسحت بيانات المتصفح من غيرها، تقدمك هيروح.
 
-لو مش هتقدّم على ITI، سيب أجزاء C و C++‎ و IQ وكمّل الباقي عادي.
+لو مش هتقدّم على ITI، رتّب خطتك بنفسك وسيب منها ITI و C و C++‎ و IQ.
 
 ### حاجات لازم تعرفها
 

@@ -34,7 +34,10 @@
   function bi(en, ar) {
     return (en ? '<div class="ltr prose" lang="en">' + D.md(en) + '</div>' : '') + (ar ? '<div class="rtl prose" lang="ar" style="margin-top:8px">' + D.md(ar) + '</div>' : '');
   }
-  function empty(title, body) { return '<div class="empty"><strong>' + esc(title) + '</strong>' + (body ? esc(body) : '') + '</div>'; }
+  /** art: another drawing than the usual one, where having nothing left is good news. */
+  function empty(title, body, art) { return '<div class="empty">' + BI.art.scene(art || 'empty') + '<strong>' + esc(title) + '</strong>' + (body ? esc(body) : '') + '</div>'; }
+  /** The ladybug and one line it says: a scene of js/ui/art.js and a cheer_* text. Which line: js/core/cheer.js. */
+  function cheer(art, key, vars, testid) { return '<div class="cheer" data-testid="' + (testid || 'cheer') + '" data-line="' + key + '">' + BI.art.scene(art) + '<p class="bubble">' + esc(T(key, vars)) + '</p></div>'; }
   function currentSession() { var p = St().position(); return R.sessionById(C(), p ? p.sessionId : 'S001') || C().sessions[0]; }
 
   // ---------------------------------------------------------------- question practice card
@@ -72,7 +75,7 @@
     // «More details», so studying stays quiet; the button saves with the weakness choice as it stands there.
     var a = s.attempt, done = s.phase === 'done';
     if (isMcq) {
-      h += '<p class="qa-verdict ' + (a.assessment.correct ? 'ok' : 'bad') + '" data-testid="qa-verdict">' + esc(a.assessment.correct ? T('correct') : T('incorrect')) + '</p>';
+      h += '<p class="qa-verdict ' + (a.assessment.correct ? 'ok' : 'bad') + '" data-testid="qa-verdict">' + BI.art.scene(a.assessment.correct ? 'right' : 'wrong') + '<span>' + esc(a.assessment.correct ? T('correct') : T('incorrect')) + '</span></p>';
       h += '<div>' + q.options.map(function (o) {
         var cls = o.id === q.correct ? 'correct' : (o.id === a.selectedOption ? 'wrong' : '');
         return '<div class="option ltr ' + cls + '"><strong>' + esc(o.id) + '.</strong> ' + esc(o.text) + '</div>';
@@ -514,6 +517,6 @@
     return R.cardQueue(st.list('flashcards'), { today: st.today(), currentDay: currentSession().day, limit: st.settings().newCardsPerDay });
   }
 
-  BI.ui = { subjectName: subjectName, domainLabel: domainLabel, splitRuleText: splitRuleText, diffLabel: diffLabel, prioLabel: prioLabel, cardQueue: cardQueue, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
+  BI.ui = { cheer: cheer, subjectName: subjectName, domainLabel: domainLabel, splitRuleText: splitRuleText, diffLabel: diffLabel, prioLabel: prioLabel, cardQueue: cardQueue, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
     qaStart: qaStart, qaRender: qaRender, qaKey: qaKey, chatBridge: chatBridge, backupReminder: backupReminder, backupState: backupState, hasLearnerData: hasLearnerData, openQuestionGen: openQuestionGen, copyText: copyText, attemptBridge: attemptBridge, qaState: function (i) { return QA[i]; }, seqNav: seqNav, backArrow: backArrow, evidenceList: evidenceList, openTcEditor: openTcEditor, nextTcId: nextTcId, resultTable: resultTable };
 })(typeof self !== 'undefined' ? self : this);

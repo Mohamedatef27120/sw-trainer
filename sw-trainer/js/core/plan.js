@@ -5,11 +5,12 @@
    except the official exam facts taken from js/core/ctfl.js. The start may be any day, and it is day 1 of the plan's
    week whatever weekday it is: days 1-5 study, day 6 review, day 7 off. (A Saturday start gives a Friday off.)
    A new learner is asked for the start day (startState below); START is only the plan's own start, kept for a device
-   that already followed it before the app asked. */
+   that already followed it before the app asked. This is the ready plan; a learner who chooses their own hours, days and
+   subjects (settings.own) gets the plan that js/core/ownplan.js works out from them, in the same shape as here. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./ctfl.js'));
-  else { root.BI = root.BI || {}; root.BI.plan = factory(root.BI.ctfl); }
-})(typeof self !== 'undefined' ? self : this, function (CTFL) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./ctfl.js'), require('./ownplan.js'));
+  else { root.BI = root.BI || {}; root.BI.plan = factory(root.BI.ctfl, root.BI.ownplan); }
+})(typeof self !== 'undefined' ? self : this, function (CTFL, OWN) {
   'use strict';
 
   var START = '2026-12-19';          // the plan document's start (a Saturday); any day can be chosen in the plan settings
@@ -93,12 +94,44 @@
    * be reached and the next one is not known, so there is no date ('') rather than a made-up one.
    */
   function defaultIti(start) { return ITI_DATE > addDays(start, CTFL_PART_DAYS) ? ITI_DATE : ''; }
-  /** Plan settings with defaults; the start can be any day of the week. itiDate '' = no ITI date (cleared by the learner, or not known). */
+  /**
+   * Plan settings with defaults; the start can be any day of the week. itiDate '' = no ITI date (cleared by the learner, not
+   * known, or ITI is not in their own plan). own = the learner's own plan (js/core/ownplan.js), or null for the ready one.
+   */
   function settings(s) {
     s = s || {};
-    var start = isIso(s.start) ? s.start : START;
-    return { start: start, itiDate: s.itiDate === '' ? '' : isIso(s.itiDate) && s.itiDate > start ? s.itiDate : defaultIti(start), fallback: !!s.fallback };
+    var start = isIso(s.start) ? s.start : START, own = OWN.clean(s.own);
+    if (own) start = OWN.firstDay(start, own);
+    var iti = own ? (own.hours.iti && ITI_DATE > start ? ITI_DATE : '') : defaultIti(start);
+    if (s.itiDate === '' || (own && !own.hours.iti)) iti = ''; else if (isIso(s.itiDate) && s.itiDate > start) iti = s.itiDate;
+    return { start: start, itiDate: iti, fallback: !own && !!s.fallback, own: own };
   }
+  /** The learner's own plan, worked out day by day (null for the ready plan). */
+  function ownPlan(s, examDone) { s = settings(s); return s.own ? OWN.plan(s.own, s.start, isIso(examDone) ? examDone : '') : null; }
+  /** The subject a part of a day belongs to: the programming and language hours by what they are that day, the three ITI parts together; '' for the review. */
+  function topicOf(b) {
+    var id = { prog: b.lang, lang: b.topic, courses: 'practice', dsa: 'iti', cps: 'iti', interview: 'iti' }[b.id] || b.id;
+    return OWN.TOPICS.indexOf(id) >= 0 ? id : '';
+  }
+  /**
+   * Minutes studied so far for each subject, by the ticks of the plan's days: those before `until` (all of them without it), and what
+   * the learner's own plan brought with it from an earlier one (own.done). The exam weeks add nothing to CTFL: its hours are for studying it.
+   */
+  function ticked(kv, s, examDone, until) {
+    s = settings(s);
+    var got = Object.assign({}, s.own && s.own.done), o = { settings: s, examDone: examDone };
+    rows(kv).forEach(function (r) {
+      if (!/^plan:day:/.test(r.id) || !isIso(r.date) || r.date < s.start || (until && r.date >= until)) return;
+      var day = dayPlan(r.date, o);
+      day.blocks.forEach(function (b) {
+        var t = (r.done || {})[b.id] ? topicOf(b) : '';
+        if (t && !(t === 'ctfl' && day.phase !== 'ctfl')) got[t] = (got[t] || 0) + b.minutes;
+      });
+    });
+    return got;
+  }
+  /** The study targets that go with a plan: minutes a day and a week, and the weekdays off (the spaced reviews skip them). */
+  function targets(s) { s = settings(s); return s.own ? OWN.targets(s.own) : { dailyMinutes: 300, weeklyMinutes: 1560, restDays: [restWeekday(s.start)] }; }
 
   // ---------------------------------------------------------------- the start day: who is asked, and what is offered
   var PLAN_WORK = /^plan:(ch$|milestones$|day:)/;
@@ -148,10 +181,12 @@
   /**
    * Phase of a date: before | ctfl (weeks 1-5) | exam (until the real CTFL exam) | bridge (the week after it) |
    * iti (preparation until the ITI date, or with no end when there is no date) | itiMonth (from the ITI date).
+   * In a plan of the learner's own: before | ctfl | exam | iti | own (only the other subjects are left) | done.
    */
   function phaseOf(date, s, examDone) {
     s = settings(s);
     if (date < s.start) return 'before';
+    if (s.own) return (ownPlan(s, examDone).days[date] || { phase: 'done' }).phase;
     if (s.itiDate && date >= s.itiDate) return 'itiMonth';
     var w = weekIndex(s.start, date), b = bridgeWeek(s.start, examDone);
     if (w < Math.min(6, b)) return 'ctfl';
@@ -176,13 +211,16 @@
 
   /**
    * Today's plan. o: { settings, chapters: {n: {status}}, examDone: 'YYYY-MM-DD' | '' }.
-   * Returns { date, dow, week, day: 1-7 in the plan week, phase, kind: before|study|review|rest, blocks: [{id, minutes, ...}], tasks, chapter, behind }.
+   * Returns { date, dow, week, day: 1-7 in the plan week, phase, step: the step (1-5) of the CTFL part, kind: before|study|review|rest|done,
+   *           blocks: [{id, minutes, ...}], tasks, chapter, behind }.
    */
   function dayPlan(date, o) {
     o = o || {};
     var s = settings(o.settings), d = planDay(s.start, date), w = weekIndex(s.start, date), phase = phaseOf(date, s, o.examDone);
-    var out = { date: date, dow: dow(date), week: w, day: d, phase: phase, kind: 'study', blocks: [], tasks: [], chapter: 0, behind: [], start: s.start };
+    var out = { date: date, dow: dow(date), week: w, day: d, phase: phase, kind: 'study', step: 0, blocks: [], tasks: [], chapter: 0, behind: [], start: s.start };
     if (phase === 'before') { out.kind = 'before'; return out; }
+    if (s.own) return ownDay(out, s, o);
+    if (phase === 'ctfl') out.step = w;
     if (d === REST_DAY) { out.kind = 'rest'; return out; }
     if (d === REVIEW_DAY) { out.kind = 'review'; out.blocks.push({ id: 'review', minutes: 60 }); return out; }
     var day = WEEK[d], short = s.fallback && (phase === 'ctfl' || phase === 'exam');
@@ -204,16 +242,45 @@
     return out;
   }
 
+  /** A day of the learner's own plan, in the shape dayPlan returns. */
+  function ownDay(out, s, o) {
+    var x = ownPlan(s, o.examDone).days[out.date];
+    if (!x) { out.kind = 'done'; return out; }
+    out.kind = x.kind; out.step = x.step;
+    out.blocks = x.blocks.map(function (b) { return b.id === 'cps' ? { id: 'cps', minutes: b.minutes, sql: !s.own.hours.sql && x.n % 2 === 0 } : { id: b.id, minutes: b.minutes }; });
+    var ctfl = out.blocks.filter(function (b) { return b.id === 'ctfl'; })[0], cw = CTFL_WEEKS[x.step] || null;
+    if (!ctfl) return out;
+    ctfl.chapters = cw ? cw.chapters : []; ctfl.chapter = out.chapter = currentChapter(o.chapters);
+    out.behind = cw ? behindChapters(o.chapters, x.step) : [];
+    out.tasks = cw ? cw.tasks.filter(function (t) { return t !== 'diag' || x.n === 1; }) : ['examWindow'];
+    return out;
+  }
+
+  /** The stage that begins on a study day ('ctfl1' … 'ctfl5', 'exam', 'bridge', 'iti', 'own'), or '' on a day that begins none. */
+  function stageStart(date, o) {
+    var key = function (d) { return d.phase === 'ctfl' ? 'ctfl' + d.step : d.phase; }, now = dayPlan(date, o);
+    if (now.kind !== 'study') return '';
+    for (var k = 1; k <= 14; k++) {
+      var was = dayPlan(addDays(date, -k), o);
+      if (was.kind === 'before') break;
+      if (was.kind === 'study') return key(was) === key(now) ? '' : key(now);
+    }
+    return key(now);
+  }
+
   /**
    * Countdowns for a date: days until the plan starts, until the real CTFL exam window opens (week 6, the plan's
    * "end of January or early February") and until the ITI date (null when there is no date). Once the real exam is
-   * recorded, its date replaces the CTFL countdown. Days never go below 0.
+   * recorded, its date replaces the CTFL countdown. Days never go below 0. In a plan of the learner's own the window opens when the
+   * CTFL hours are done ('' without CTFL), and end = the last study day of the whole plan ('' in the ready plan).
    */
   function countdowns(date, s, examDone) {
     s = settings(s);
-    var win = weekRange(s.start, 6).from, left = function (to) { return Math.max(0, daysBetween(date, to)); };
-    return { start: s.start, startDays: left(s.start), ctflWindow: win, ctflDays: isIso(examDone) ? null : left(win),
+    var mine = ownPlan(s, examDone), win = mine ? mine.examFrom : weekRange(s.start, 6).from, left = function (to) { return Math.max(0, daysBetween(date, to)); };
+    var c = { start: s.start, startDays: left(s.start), ctflWindow: win, ctflDays: isIso(examDone) || !win ? null : left(win),
       examDone: isIso(examDone) ? examDone : '', iti: s.itiDate, itiDays: s.itiDate ? left(s.itiDate) : null };
+    if (mine) { c.end = mine.end; c.endDays = mine.end ? left(mine.end) : null; }
+    return c;
   }
 
   /** Planned net minutes for a date (0 on the day off and before the start). */
@@ -275,10 +342,10 @@
   return {
     START: START, ITI_DATE: ITI_DATE, BOOK: BOOK, CHAPTERS: CHAPTERS, CTFL_WEEKS: CTFL_WEEKS, WEEK: WEEK, SQL_DAYS: SQL_DAYS,
     STUDY_DAYS: STUDY_DAYS, REVIEW_DAY: REVIEW_DAY, REST_DAY: REST_DAY, LINKS: LINKS, STEPS: STEPS, STATUSES: STATUSES, MILESTONES: MILESTONES,
-    defaultIti: defaultIti, planWork: planWork, startState: startState, originOf: originOf,
+    defaultIti: defaultIti, ownPlan: ownPlan, targets: targets, topicOf: topicOf, ticked: ticked, planWork: planWork, startState: startState, originOf: originOf,
     startOptions: startOptions, startRange: startRange, startOk: startOk, curriculumStart: curriculumStart,
     isIso: isIso, addDays: addDays, dow: dow, planDay: planDay, restWeekday: restWeekday, weekStart: weekStart, settings: settings, weekIndex: weekIndex, weekRange: weekRange,
-    bridgeWeek: bridgeWeek, phaseOf: phaseOf, currentChapter: currentChapter, behindChapters: behindChapters, dayPlan: dayPlan,
+    bridgeWeek: bridgeWeek, phaseOf: phaseOf, currentChapter: currentChapter, behindChapters: behindChapters, dayPlan: dayPlan, stageStart: stageStart, daysBetween: daysBetween,
     plannedMinutes: plannedMinutes, countdowns: countdowns, bookingGate: bookingGate, appMocks: appMocks, chapterPractice: chapterPractice
   };
 });

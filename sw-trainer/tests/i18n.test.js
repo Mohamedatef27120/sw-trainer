@@ -73,3 +73,14 @@ test('the dictionary has no duplicate keys (a later copy would silently replace 
   keys.forEach(k => { if (seen.has(k)) dup.push(k); seen.add(k); });
   assert.deepStrictEqual(dup, []);
 });
+
+test('dynamic plan keys exist: subjects, parts of a day, phases, steps, and a word for every count', () => {
+  const O = require('../js/core/ownplan.js'), P = require('../js/core/plan.js');
+  const kinds = ['hour', 'day', 'week', 'month'], one = (p, l) => l.map(x => p + x);
+  const need = one('topic_', O.TOPICS).concat(one('plan_ph_', ['before', 'ctfl', 'exam', 'bridge', 'iti', 'itiMonth', 'own', 'done']), one('plan_b_', ['ctfl', 'ctflNoCh', 'prog_java', 'prog_cpp', 'lang_english', 'lang_iq', 'cps', 'cpsSql', 'dsa', 'interview', 'courses', 'review', 'reviewShort']),
+    one('own_', ['sql', 'api', 'auto', 'practice', 'lessons']), one('plan_week', [1, 2, 3, 4, 5]), one('plan_step', [1, 2, 3, 4, 5]), one('plan_d', [0, 1, 2, 3, 4, 5, 6]), one('plan_st_', P.STEPS), one('plan_status_', P.STATUSES),
+    kinds.flatMap(k => one('cnt_' + k, ['1', '2', 'Few', 'Many'])), ['cnt_half', 'cnt_andHalf', 'cnt_hourWord']);
+  assert.deepEqual(need.filter(k => !D[k]), []);
+  O.TOPICS.forEach(t => D['topic_' + t].forEach(v => assert.ok(v.split(':')[0].trim().length <= 16, t + ': the part before the colon fits under a stop of the road')));
+  kinds.forEach(k => ['Few', 'Many'].forEach(n => D['cnt_' + k + n].forEach(v => assert.match(v, /\{n\}/))));
+});

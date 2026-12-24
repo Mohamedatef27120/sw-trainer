@@ -2,7 +2,7 @@
 
 > This file holds no learner answers or personal training data. Personal files stay out of this repo; see `.gitignore`.
 
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-24
 **Source of truth:** `main`. This repository starts at v8.3; never push from a clone made before 2026-12-23.
 **Commit identity:** commit as the repo owner, `Mohamedatef27120 <187138426+Mohamedatef27120@users.noreply.github.com>` (GitHub's private noreply address). No `Co-Authored-By` trailers.
 
@@ -40,6 +40,33 @@ The published app and this repository say nothing about one particular learner, 
 - **The plan page** (the owner's private page that mirrors `js/core/plan.js`) needs no change: it stores its own start and ITI dates.
 - `SEED_VERSION` stays `seed-2026-12-18-v7`: question text reaches everybody from `content.js`.
 - **Tests:** see `reports/TEST_RESULTS.md`.
+
+## v8.4: a plan of the learner's own, encouraging lines and drawings (2026-12-24)
+
+The owner asked for three things: everybody can arrange their own plan (hours a day, what to study and what not, any number of study days and days off) and see when they finish if they keep to it; short lines between all the stages that encourage people to go on, in the language of the app; and drawings, so that the app does not look boring.
+
+**1. A plan of one's own** (`js/core/ownplan.js`, pure, `tests/ownplan.test.js`)
+
+- `plan:settings.own = { minutes, days, review, hours, done }`: minutes of a study day (30–600, by half hours); weekdays studied (0 = Sunday, at least one); the weekday of a review of one hour at most, or `null`; hours by subject (`TOPICS`: ctfl, practice, api, sql, java, cpp, auto, english, iq, iti); `done` = minutes by subject from before this plan's start. `clean()` returns a valid record or `null`. No `own` = the ready plan, unchanged.
+- `build(own, start, examDone)` works out every day from the start: the main work (CTFL until its hours are done and through the two exam weeks, then ITI preparation) gets about 60% of a day, the other subjects take turns, and a subject that reached its hours drops out. It returns the days, the day each subject ends, `end`, `weeks`, the five steps of the CTFL part and the exam window. Every study day adds up to exactly the chosen hours. `plan()` keeps the last few results, because a page asks for the same plan many times.
+- `HOURS` are suggestions the learner can change: what the ready plan gives each subject up to the ITI month, and for sql, api and auto their hours in the app's own curriculum.
+- `js/core/plan.js` answers for both kinds of plan: `settings()`, `phaseOf()` (adds `own` and `done`), `dayPlan()` (adds `step` and the kind `done`), `countdowns()` (adds `end`), `targets()`, `stageStart()`. A start on a day off moves to the first study day.
+- **Arranging a running plan again:** `ticked(kv, settings, examDone, until)` counts the minutes that were ticked for each subject, in the ready plan too. The form opens from today and puts them in `own.done`, so the steps and the end stay right. «احسب المواعيد من النهارده» (`plan-again`) does the same in one tap for somebody who missed days. `plan:settings.since` = the learner's first day by any plan here, so the mock exams taken since then still count (`mocksFrom()`); it also fixes the same loss after "one week later" in the ready plan.
+- The form (`builder()` in `views-myplan.js`) is on the start card of Today and My plan, and behind a button on My plan. While it is open it stands alone on the page. `draft` keeps what was changed when the page is drawn again. The study settings (minutes a day and a week, days off) follow the saved plan.
+
+**2. Lines that encourage** (`js/core/cheer.js`, pure, `tests/cheer.test.js`; wording: `cheer_*` in `i18n.js`)
+
+- `line(day, o)` picks one line for today: day one, back after more than three days, a new stage, the last day of a subject, part of the day done, all of it done, review, day off, exam weeks, the end; on other days twelve lines take turns. `BETWEEN` stands between every two stages of the schedule, `cheer_t_own*` between the subjects of a plan without CTFL, and `result(pct)` after an exam.
+- **Rule:** a line never says that something is finished when the learner's own ticks say it is not (`behind`, `open`). Keep it when you add lines. Every line needs both languages, at most 110 characters, and an Arabic text that begins with an Arabic word; the tests check this.
+
+**3. Drawings** (`js/ui/art.js`)
+
+- Original inline SVG, no image files: a ladybug (the friendly kind of bug) in 16 scenes, and 12 line icons for the subjects. Colours come from the theme (`--art-*` in `app.css`). They are `aria-hidden`; nothing is said by a picture only. The small movements stop with `prefers-reduced-motion`.
+- `PAGE_ART` in `app.js` puts one beside the title of each main page; `UI.empty(title, body, art)`, the answer verdict and the exam results use them too. The road (`journey()`) shows the stages with the ladybug on today's.
+- In Arabic text, a Latin name before a number goes in `<bdi>`, or the number jumps to its other side.
+
+- `VERSION` is `swt-cache-v8-4`. New files need a `<script>` line in `index.html`; the service worker takes its list from there.
+- The top bar also fits a 320 px phone in English now.
 
 ## v8.3.2: the chosen start day is day 1 of the week (2026-12-24)
 

@@ -8,7 +8,7 @@ const vm = require('vm');
 
 const APP = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(APP, f), 'utf8');
-const FILES = ['js/core/util.js', 'js/core/logparser.js', 'js/core/importer.js', 'js/core/rules.js', 'js/core/exporters.js', 'js/core/ctfl.js', 'js/core/plan.js', 'js/core/ownsources.js', 'js/data/own_sources.js', 'js/data/db.js', 'js/data/store.js'];
+const FILES = ['js/core/util.js', 'js/core/logparser.js', 'js/core/importer.js', 'js/core/rules.js', 'js/core/exporters.js', 'js/core/ctfl.js', 'js/core/ownplan.js', 'js/core/plan.js', 'js/core/ownsources.js', 'js/data/own_sources.js', 'js/data/db.js', 'js/data/store.js'];
 const SRC = FILES.map(f => new vm.Script(read(f), { filename: f }));
 const loadContent = () => { const w = {}; vm.runInNewContext(read('data/content.js'), { window: w }); return w.BI_CONTENT; };
 

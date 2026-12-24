@@ -155,6 +155,14 @@
     return { name: name, params: parts.slice(1) };
   }
 
+  /** One small drawing beside the title of a main page (js/ui/art.js). My plan and Today have theirs inside the page. */
+  var PAGE_ART = { dashboard: 'chart', training: 'study', curriculum: 'start', library: 'read', bank: 'exam', flashcards: 'review', labs: 'study', testcases: 'list', bugs: 'report', speaking: 'speak',
+    exams: 'exam', grade: 'list', weaknesses: 'review', gates: 'start', readiness: 'chart', planner: 'build', weekly: 'list', analytics: 'chart' };
+  function decorate(main, r) {
+    var head = main.querySelector('.page-head');
+    if (head && PAGE_ART[r.name] && !r.params.length) head.insertAdjacentHTML('beforeend', BI.art.scene(PAGE_ART[r.name], 'page-art'));
+  }
+
   function render() {
     var r = parseHash();
     var v = views[r.name];
@@ -163,6 +171,7 @@
     if (!main) return;
     try {
       main.innerHTML = v ? v.render(r.params) : '<div class="empty">' + esc(T('notFound')) + '</div>';
+      decorate(main, r);
       if (v && v.mount) v.mount(main, r.params);
     } catch (e) {
       console.error(e);

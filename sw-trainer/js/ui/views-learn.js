@@ -87,7 +87,7 @@
       h += '<section class="panel" data-testid="today-reviews" data-reviews="' + due.length + '" data-cards="' + cards + '"><h2>2 · ' + esc(T('todayReviews')) + '</h2>' +
         (due.length || cards ? '<ul class="list">' +
           (due.length ? '<li><a href="#/weaknesses/reviews">' + esc(T('todayReviewsDue', { n: due.length })) + '</a>' + '<div class="small muted" dir="auto">' + due.slice(0, 3).map(function (r) { return esc(r.topic || r.id); }).join(' · ') + '</div></li>' : '') +
-          (cards ? '<li><a href="#/flashcards">' + esc(T('todayCardsDue', { n: cards })) + '</a></li>' : '') + '</ul>' : UI.empty(T('noDue'))) + '</section>';
+          (cards ? '<li><a href="#/flashcards">' + esc(T('todayCardsDue', { n: cards })) + '</a></li>' : '') + '</ul>' : UI.empty(T('noDue'), '', 'done')) + '</section>';
       h += '<section class="panel" data-testid="today-practice" data-kind="' + (item ? item.kind : 'none') + '"><h2>3 · ' + esc(T('todayPractice')) + '</h2>' +
         (item ? '<p><strong>' + esc(item.id) + '</strong></p><p class="small" dir="auto">' + esc(String(item.text || '').slice(0, 220)) + '</p><a class="btn" href="' + esc(item.href) + '">' + esc(T('open')) + '</a>' : UI.empty(T('none'))) + '</section>';
       h += '</div>';
@@ -137,7 +137,7 @@
       h += '<section class="panel"><div class="panel-head"><h2>' + esc(T('dueToday')) + '</h2><span class="badge ' + (due.length ? 'warn' : 'ok') + '">' + due.length + '</span></div>' +
         (due.length ? '<ul class="list">' + due.slice(0, 5).map(function (r) {
           return '<li><div class="row between"><span dir="auto">' + esc(r.topic) + '</span>' + UI.badge(R.reviewState(r, st.today())) + '</div><div class="small muted">' + esc((r.weaknessIds || []).join(', ') + ' · ' + r.due + ' · ' + (r.legacyId || r.originRef)) + '</div></li>';
-        }).join('') + '</ul><a class="btn btn-sm" href="#/weaknesses/reviews">' + esc(T('open')) + ' (' + due.length + ')</a>' : UI.empty(T('noDue'))) + '</section>';
+        }).join('') + '</ul><a class="btn btn-sm" href="#/weaknesses/reviews">' + esc(T('open')) + ' (' + due.length + ')</a>' : UI.empty(T('noDue'), '', 'done')) + '</section>';
       h += '<section class="panel"><div class="panel-head"><h2>' + esc(T('openWeaknesses')) + '</h2><span class="badge">' + weak.length + '</span></div><ul class="list">' + weak.slice(0, 6).map(function (w) {
         return '<li class="row between"><a href="#/weaknesses/' + esc(w.id) + '"><strong>' + esc(w.id) + '</strong> <span dir="auto">' + esc(w.title) + '</span></a><span class="row">' + UI.badge(w.priority) + UI.badge(w.status) + '</span></li>';
       }).join('') + '</ul></section></div>';

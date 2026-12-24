@@ -1,17 +1,17 @@
-# نتايج الاختبارات (2026-12-24، تحديث v8.3.2)
+# نتايج الاختبارات (2026-12-24، تحديث v8.4)
 
-- الاختبارات اتشغلت على نسخة نضيفة من الريبو (من غير أي بيانات شخصية) يوم 2026-12-23.
+- الاختبارات اتشغلت على نسخة نضيفة من الريبو (من غير أي بيانات شخصية) يوم 2026-12-24.
 - الأرقام تحت حقيقية من التشغيل المحلي. ونفس الاختبارات بتشتغل على GitHub مع كل push، ونتيجتها في صفحة Actions.
 
 ## النتيجة
 
-| Suite | Command | Local (v8.3.2) |
+| Suite | Command | Local (v8.4) |
 |---|---|---|
 | Rebuild | `python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..` | No warnings. 708 questions (693 in the seed + 15 from the log), 32 lessons, 100 flashcards; two builds give the same `content.js` except `builtAt` |
 | MCQ length check (in the rebuild) | `seed_bank.py` | Longest option right 24%, shortest 17% (chance 25%) |
-| Unit (Node) | `node --test tests/*.test.js` | 136 tests: 135 pass, 1 skipped, 0 fail (v8.3.2: the chosen day is day 1, and every start day gives the same plan as a Saturday start, day by day for 16 weeks) |
+| Unit (Node) | `node --test tests/*.test.js` | 156 tests: 155 pass, 1 skipped, 0 fail (v8.4: 20 new, for a plan of one's own, the encouraging lines, the drawings and the texts) |
 | Server + SQL + Java + C/C++ + problem solving + data structures | `python3 -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py tests/test_ps_answers.py tests/test_dsa_answers.py` | 30/30 pass |
-| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 175/175 pass, no JS errors (v8.3.2: 3 new, a Thursday start and the day off that moves with it) |
+| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 191/191 pass, no JS errors (v8.4: 16 new, in five separate browsers with their own clocks) |
 | Privacy guard | tracked logs, backups, `.env`, keys, PDFs, extracted text | Clean |
 
 فحوصات زيادة بـPlaywright (مش في الـCI):
@@ -24,8 +24,21 @@
 | All 708 questions opened and answered at 360 px | No answer or explanation runs off the screen |
 | Start card: 108 views (Arabic/English × light/dark/black × 360/390/1280 px × 3 states) | No overflow, contrast or label problem |
 | 15 deliberate breaks in the new code (start question, restore, private sources, updates) | All 15 caught by the unit tests |
+| v8.4: 300 views of the new screens (Arabic/English × light/dark/black × 320/360/390/768/1280 px × 10 states) | No sideways scroll, no cut text, every text has enough contrast |
+| v8.4: a phone that already has v8.3.1, with a start day, a tick and an answer saved | Gets v8.4 on the next opening, keeps all three, and opens offline |
+| v8.4: 24 deliberate breaks in the new code (hours of a day, days off, counted hours, exam weeks, which line is shown, missing texts and drawings) | 23 caught at once; a test was added for the other one, and it is caught now |
 
 - الاختبار اللي اتعمله skip هو `real interview log … imports completely`، لأنه محتاج سجل شخصي، والسجل مش موجود هنا عن قصد.
+
+## الحاجات الجديدة اللي اتغطت (v8.4)
+
+- **رتّب خطتك بنفسك:** أي عدد أيام من واحد لسبعة، وأي أجازة، وأي مواد، ومن نص ساعة لـ10 ساعات في اليوم. كل يوم مذاكرة مجموعه بيطلع نفس الساعات المختارة بالظبط، ومفيش مادة بتتكرر في نفس اليوم، وكل مادة بتاخد ساعاتها كلها قبل يوم نهايتها.
+- **هتخلص إمتى:** بتتغير مع كل اختيار قبل الحفظ، وهي نفسها اللي بتظهر في «خطتي» بعد الحفظ. وزيادة الساعات أو الأيام عمرها ما بتطوّل الخطة.
+- **الحاجات اللي بتترفض:** مادة من غير ساعات، وأسبوع من غير أيام مذاكرة، وسنة مكتوبة غلط. ولو أول يوم طلع أجازة، الخطة بتبدأ من أول يوم مذاكرة بعده وبتقول كده.
+- **تغيير الخطة في النص:** الساعات اللي اتعلّم عليها بتفضل محسوبة، حتى لو كانت على الخطة الجاهزة. ولو مفيش يوم فات، يوم النهاية بيفضل زي ما هو.
+- **الجمل:** جملة لكل حالة، بالعربي والإنجليزي، ومفيش جملة مكررة ولا جملة مبتظهرش. واختبار بيتأكد إن مفيش جملة بتقول «خلصت» والعلامات بتقول غير كده.
+- **الرسومات:** موجودة جنب عنوان الـ18 صفحة، وألوانها من ألوان التطبيق، ومخفية عن قارئ الشاشة، وحركتها بتقف لو الجهاز طالب حركة أقل.
+- **النسخة الاحتياطية:** خطتك اللي رتّبتها بتتنقل معاك لجهاز تاني.
 
 ## الحاجات الجديدة اللي اتغطت (v8.3)
 

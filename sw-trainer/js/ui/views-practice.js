@@ -353,7 +353,7 @@
         h += '</div><div class="row" style="justify-content:center;margin-top:12px">' + (flashState.showing ?
           ['again', 'hard', 'good', 'easy'].map(function (g) { return '<button data-act="fc-grade" data-g="' + g + '"' + (g === 'good' ? ' class="btn-primary"' : '') + '>' + esc(T(g)) + '</button>'; }).join('') :
           '<button class="btn-primary btn-lg" data-act="fc-show">' + esc(T('showAnswer')) + '</button>') + '</div><p class="small muted" style="text-align:center">' + esc(T('selfRatingNote')) + '</p></section>';
-      } else h += UI.empty(T('noDue'));
+      } else h += UI.empty(T('noDue'), '', 'done');
       h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('allCards')) + '</h2><div class="table-wrap"><table class="data"><thead><tr><th>' + esc(T('front')) + '</th><th>' + esc(T('topic')) + '</th><th>' + esc(T('day')) + '</th><th>' + esc(T('nextReview')) + '</th><th>' + esc(T('reps')) + '</th><th></th></tr></thead><tbody>' +
         cards.sort(function (a, b) { return (a.due || '') < (b.due || '') ? -1 : 1; }).map(function (c) {
           return '<tr><td dir="auto">' + esc(c.front.split('\n')[0].slice(0, 90)) + '</td><td>' + esc(c.topic || '') + '</td><td>' + esc(c.day ? String(c.day) : '—') + '</td><td>' + esc((c.reps || (c.history || []).length) ? (c.due || '') : T('notStudied')) + '</td><td>' + (c.reps || 0) + '</td><td><button class="btn-sm btn-ghost" data-act="fc-archive" data-id="' + esc(c.id) + '">' + esc(T('delete')) + '</button></td></tr>';
