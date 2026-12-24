@@ -66,6 +66,7 @@ The owner asked for three things: everybody can arrange their own plan (hours a 
 - In Arabic text, a Latin name before a number goes in `<bdi>`, or the number jumps to its other side.
 
 - `VERSION` is `swt-cache-v8-4`. New files need a `<script>` line in `index.html`; the service worker takes its list from there.
+- **Before every push:** 45 documents of this repository are also in the app's library (`data/content.js`). After changing any of them run `python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..` in `sw-trainer/` and commit the result; the GitHub workflow compares it with a fresh build. v8.3.2 and the first push of v8.4 missed this.
 - The top bar also fits a 320 px phone in English now.
 
 ## v8.3.2: the chosen start day is day 1 of the week (2026-12-24)
