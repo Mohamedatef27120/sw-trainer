@@ -31,7 +31,7 @@ Here the questions, the practice and the plan sit together, in order. Your time 
 | **Lessons and Flashcards** | 32 lessons and 100 review cards |
 | **Test Cases and Bug Reports** | Write your own in the app and export them as CSV |
 | **My plan** | What to study each day and for how many minutes, counted from the start day you choose. Follow the ready plan, or arrange your own: the hours, the subjects, the study days and the days off. It tells you when you will finish |
-| **ShopLab** | A practice shop with planted bugs for you to find. It runs on a computer only |
+| **ShopLab** | A practice shop with planted bugs for you to find. [Open it in your browser](https://mohamedatef27120.github.io/sw-trainer/js/shoplab/), on a phone too |
 
 Topics: CTFL v4, manual testing, API, SQL, Java, Selenium and using GenAI in testing. There is also practice for the ITI entrance exams: C and C++, data structures, IQ and English.
 
@@ -70,10 +70,10 @@ Treat it as your first real bug report. [Open an issue](https://github.com/Moham
 
 ## Run it on your own computer
 
-1. Install Python 3. On Windows, tick *Add python.exe to PATH* during the setup.
+1. [Download the project](https://github.com/Mohamedatef27120/sw-trainer/archive/refs/heads/main.zip) and unzip it, then install Python 3. On Windows, tick *Add python.exe to PATH* during the setup.
 2. Run `sw-trainer/START_SW_TRAINER.bat`. It opens the app at <http://127.0.0.1:8770>; keep its black window open while you use the app. On macOS or Linux, run `sh start_sw_trainer.sh` inside the `sw-trainer` folder.
    - Updating? If an older copy is still running, the window says so. Press Enter to close it and open the new one. The version number is at the end of the app's menu.
-3. For the ShopLab practice, run `lab/START_LAB.bat` and open <http://127.0.0.1:8765>. The requirements are in [lab/REQUIREMENTS.md](lab/REQUIREMENTS.md). Do not open its code before you test it.
+3. ShopLab [opens in your browser](https://mohamedatef27120.github.io/sw-trainer/js/shoplab/) with nothing to install. To practise Postman, DevTools and SQL on it, run `lab/START_LAB.bat` and open <http://127.0.0.1:8765>. Log in with `tester@example.test` and the password `Test1234!` (the T is a capital letter). The requirements are in [lab/REQUIREMENTS.md](lab/REQUIREMENTS.md). Do not open its code before you test it.
 
 ## Folders
 
@@ -127,7 +127,7 @@ This is a personal study project. It is not an accredited course, and it is not 
 | **الدروس والبطاقات** | 32 درس، و100 بطاقة مراجعة |
 | **حالات الاختبار وتقارير العيوب** | تكتب test cases و bug reports وتنزّلهم CSV |
 | **خطتي** | تذاكر إيه كل يوم وكام دقيقة، من تاريخ البداية اللي تختاره. امشي على الخطة الجاهزة، أو رتّب خطتك بنفسك: الساعات والمواد وأيام المذاكرة والأجازة، وهتعرف هتخلص إمتى |
-| **متجر ShopLab** | متجر تدريب فيه أخطاء مقصودة تدوّر عليها. بيشتغل على الكمبيوتر بس |
+| **متجر ShopLab** | متجر تدريب فيه أخطاء مقصودة تدوّر عليها. [بيفتح من المتصفح](https://mohamedatef27120.github.io/sw-trainer/js/shoplab/)، ومن الموبايل كمان |
 
 المواضيع: CTFL v4، و manual testing، و API، و SQL، و Java، و Selenium، واستخدام GenAI في الاختبار. ومعاهم تدريب على امتحانات القبول في ITI: لغة C ولغة C++‎، و data structures، و IQ، وإنجليزي.
 
@@ -158,10 +158,10 @@ This is a personal study project. It is not an accredited course, and it is not 
 
 ### لو عايز تشغّله على جهازك
 
-1. نزّل Python 3، وعلى Windows علّم على *Add python.exe to PATH* وإنت بتسطّبه.
+1. [نزّل ملفات المشروع](https://github.com/Mohamedatef27120/sw-trainer/archive/refs/heads/main.zip) وفك الضغط، وبعدها نزّل Python 3. وعلى Windows علّم على *Add python.exe to PATH* وإنت بتسطّبه.
 2. شغّل `sw-trainer/START_SW_TRAINER.bat`، وهيفتح التطبيق لوحده على <http://127.0.0.1:8770>. سيب الشباك الأسود مفتوح طول ما إنت شغال.
    - لو بتحدّث، والنسخة القديمة لسه شغالة، الشباك هيقولك. دوس Enter يقفلها ويفتح الجديدة. ورقم النسخة مكتوب في آخر قايمة التطبيق.
-3. لتدريب ShopLab شغّل `lab/START_LAB.bat` وافتح <http://127.0.0.1:8765>. المواصفات في [lab/REQUIREMENTS.md](lab/REQUIREMENTS.md)، ومتفتحش الكود بتاعه قبل ما تختبره.
+3. متجر ShopLab [بيفتح من المتصفح](https://mohamedatef27120.github.io/sw-trainer/js/shoplab/) من غير تسطيب. ولو عايز تتدرب عليه بـPostman وDevTools وSQL، شغّل `lab/START_LAB.bat` وافتح <http://127.0.0.1:8765>. المواصفات في [lab/REQUIREMENTS.md](lab/REQUIREMENTS.md)، والحساب اللي هتدخل بيه مكتوب في أول بند فيها. ومتفتحش الكود بتاعه قبل ما تختبره.
 
 التفاصيل التقنية وطريقة تشغيل الاختبارات في [sw-trainer/README.md](sw-trainer/README.md).
 

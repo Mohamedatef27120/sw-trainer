@@ -853,6 +853,25 @@ def main():
         check("ext: ShopLab task follows the ShopLab URL in Settings", href == "http://127.0.0.1:9999/", href)
         pg.evaluate("BI.store.setSettings({shoplabUrl:'http://127.0.0.1:8765'})")
 
+        # ShopLab in the browser: opens from the app, logs in, keeps the cart on refresh, starts again on request
+        goto(pg, "labs/run")
+        check("shop: the page says where to open it and how to log in", pg.locator("[data-testid=shop-web]").get_attribute("href") == "js/shoplab/index.html"
+              and all(t in pg.inner_text("main") for t in ["tester@example.test", "Test1234!", "sw-trainer-main.zip"])
+              and pg.locator(".page-head a.btn").get_attribute("href") == "js/shoplab/index.html")
+        sp = pg.context.new_page(); shop_errors = []; sp.on("pageerror", lambda e: shop_errors.append(str(e)))
+        sp.set_viewport_size({"width": 360, "height": 740}); sp.goto(URL + "js/shoplab/index.html")
+        def shop_login():
+            sp.fill("#email", "tester@example.test"); sp.fill("#password", "Test1234!"); sp.click("#loginForm button"); sp.wait_for_selector("#products tr")
+        shop_login(); sp.locator("#products tr", has_text="Pen").locator("button").click(); sp.wait_for_selector("#items tr")
+        sp.reload(); sp.wait_for_selector("#items tr")
+        check("shop: opens in the browser, logs in and keeps the cart on refresh", "Total: 15.00" in sp.inner_text("#totals"), sp.inner_text("#totals"))
+        wide = sp.evaluate("document.documentElement.scrollWidth")
+        sp.fill("#name", "Mona"); sp.fill("#address", "Cairo"); sp.click("#checkoutForm button"); sp.locator("#orders", has_text="#1").wait_for()
+        sp.click("#again"); sp.wait_for_selector("#login:not([hidden])"); shop_login()
+        check("shop: an order is placed, «start again» gives a new shop, and nothing runs off a phone screen", "20" in sp.locator("#products tr", has_text="Pen").inner_text()
+              and sp.inner_text("#orders") == "No orders" and wide <= 360 and not shop_errors, str((wide, shop_errors)))
+        sp.close()
+
         # job readiness: evidence only, nothing created
         before = {s_: len(idb(pg, s_)) for s_ in ["attempts", "bugs", "testCases", "exams", "kv"]}
         goto(pg, "readiness")

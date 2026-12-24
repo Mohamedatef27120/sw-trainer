@@ -90,7 +90,9 @@ test('the app sends nothing to anybody: no trackers, no other hosts, and only th
   const js = CODE.filter(f => /\.js$/.test(f)).map(f => [f, read(f)]);
   js.forEach(([f, s]) => assert.doesNotMatch(s, /sendBeacon|XMLHttpRequest|WebSocket|EventSource|importScripts|document\.cookie|gtag\(|googletagmanager|google-analytics/, f));
   const calls = js.flatMap(([f, s]) => [...s.matchAll(/fetch\(([^,)]*)/g)].map(m => f + ' ' + m[1].trim()));
-  assert.deepEqual(calls.filter(c => !/^(sw\.js (req\.mode === 'navigate' \? req\.url : req|'index\.html')|js\/ui\/components\.js f\.dataUrl|\S+ '\/?api\/(health|coach|sources)')$/.test(c)), [], 'a new network call: check what it sends, then list it here');
+  assert.deepEqual(calls.filter(c => !/^(sw\.js (req\.mode === 'navigate' \? req\.url : req|'index\.html')|js\/ui\/components\.js f\.dataUrl|\S+ '\/?api\/(health|coach|sources)'|js\/shoplab\/shop\.js '\/api'\+path)$/.test(c)), [], 'a new network call: check what it sends, then list it here');
+  // the practice shop asks for /api/..., and js/shoplab/server.js, loaded before it, answers inside the page
+  assert.deepEqual([...read('js/shoplab/index.html').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]), ['server.js', 'shop.js']);
   const html = read('index.html');
   assert.deepEqual([...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => /^(https?:)?\/\//.test(u)), [], 'every script, style and icon comes from the app itself');
 });

@@ -241,7 +241,7 @@
       h += '<section class="panel"><div class="panel-head"><h2>' + esc(T('practicalTask')) + ' · ' + esc(lab.id) + '</h2>' + UI.badge(labStatus(lab.id)) + '</div>' +
         '<div class="prose" dir="auto">' + D.md(lab.task) + '</div>' +
         '<details style="margin-top:8px"><summary class="small">' + esc(T('details')) + ' — ' + esc(T('day')) + ' ' + U.pad3(s.day) + '</summary><div class="prose small" dir="auto">' + D.md(day.intro) + '</div></details>' +
-        '<div class="row" style="margin-top:12px"><a class="btn" href="' + esc(cfg.shoplabUrl) + '" target="_blank" rel="noopener">' + esc(T('openShopLab')) + ' ↗</a>' +
+        '<div class="row" style="margin-top:12px"><a class="btn" href="' + esc(UI.shopUrl()) + '" target="_blank" rel="noopener">' + esc(T('openShopLab')) + ' ↗</a>' +
         '<a class="btn" href="#/library/doc/DOC-LAB-REQUIREMENTS-MD">' + esc(T('requirements')) + '</a><a class="btn" href="#/library/doc/DOC-LAB-API-MD">' + esc(T('apiContract')) + '</a>' +
         '<a class="btn" href="#/labs/' + esc(lab.id) + '">' + esc(T('labs')) + '</a></div></section>';
       h += '<section class="panel" style="margin-top:12px"><div class="panel-head"><h2>' + esc(T('testcases')) + ' (' + tcs.length + ')</h2><button class="btn-primary btn-sm" data-act="new-tc" data-lab="' + esc(lab.id) + '">' + esc(T('newTestCase')) + '</button></div>' +

@@ -523,6 +523,12 @@
     return many ? T('round') + ' ' + n + ' · ' : '';
   }
 
-  BI.ui = { cheer: cheer, roundLabel: roundLabel, subjectName: subjectName, domainLabel: domainLabel, splitRuleText: splitRuleText, diffLabel: diffLabel, prioLabel: prioLabel, cardQueue: cardQueue, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
+  /** Where «Open ShopLab» goes: the shop that opens in the browser, unless Settings names another address (a copy that runs on the computer). */
+  function shopUrl() {
+    var u = St().settings().shoplabUrl;
+    return u && !/^http:\/\/127\.0\.0\.1:8765\/?$/.test(u) ? u : 'js/shoplab/index.html';
+  }
+
+  BI.ui = { shopUrl: shopUrl, cheer: cheer, roundLabel: roundLabel, subjectName: subjectName, domainLabel: domainLabel, splitRuleText: splitRuleText, diffLabel: diffLabel, prioLabel: prioLabel, cardQueue: cardQueue, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
     qaStart: qaStart, qaRender: qaRender, qaKey: qaKey, chatBridge: chatBridge, backupReminder: backupReminder, backupState: backupState, hasLearnerData: hasLearnerData, openQuestionGen: openQuestionGen, copyText: copyText, attemptBridge: attemptBridge, qaState: function (i) { return QA[i]; }, seqNav: seqNav, backArrow: backArrow, evidenceList: evidenceList, openTcEditor: openTcEditor, nextTcId: nextTcId, resultTable: resultTable };
 })(typeof self !== 'undefined' ? self : this);

@@ -40,6 +40,14 @@ The published app and this repository say nothing about one particular learner, 
 - `SEED_VERSION` stays `seed-2026-12-18-v7`: question text reaches everybody from `content.js`.
 - **Tests:** see `reports/TEST_RESULTS.md`.
 
+## v8.4.3: ShopLab opens from the link (2026-12-24)
+
+- `js/shoplab/` is the shop of `lab/` without Python: `index.html` (the page of `lab/index.html` under a training note), `shop.js` (its script, word for word) and `server.js` (answers `/api/...` inside the page, like `lab/server.py`; the shop is kept in `sessionStorage`). It is under `js/` because `pages.yml` publishes that folder.
+- No script inside the page: the local server's Content-Security-Policy refuses it.
+- `tests/shoplab.test.js` sends the same 1,560 requests to `server.js` and to `lab/server.py` and compares the answers, compares the pages, and compares the practice account with REQ-A01. **Change both shops together.**
+- `UI.shopUrl()` is where «Open ShopLab» goes: the browser shop, unless Settings names another address. Tasks that need a real HTTP server still use the address in Settings.
+- Requests of the browser shop do not show in DevTools and cannot come from Postman; the page `labs/run` says to use the full copy for that.
+
 ## v8.4.2: today or tomorrow, the ladybug as the emblem, and nobody else's rounds (2026-12-24)
 
 **1. The day that is chosen is day one**

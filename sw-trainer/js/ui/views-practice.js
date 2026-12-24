@@ -412,7 +412,7 @@
     title: 'labs',
     render: function (params) {
       var tab = params[0] || 'list';
-      var head = '<div class="page-head"><div><h1>' + esc(T('labs')) + '</h1><p>' + esc(T('labsPageSub')) + '</p></div><a class="btn" href="' + esc(St().settings().shoplabUrl) + '" target="_blank" rel="noopener">' + esc(T('openShopLab')) + ' ↗</a></div>' +
+      var head = '<div class="page-head"><div><h1>' + esc(T('labs')) + '</h1><p>' + esc(T('labsPageSub')) + '</p></div><a class="btn" href="' + esc(UI.shopUrl()) + '" target="_blank" rel="noopener">' + esc(T('openShopLab')) + ' ↗</a></div>' +
         '<div class="tabs" role="tablist">' + [['list', T('labs')], ['ext', T('extPractice')], ['sql', T('sqlNotebook')], ['api', T('apiLog')], ['run', T('shoplabHow')]].map(function (t) {
           return '<a role="tab" href="#/labs/' + t[0] + '" aria-selected="' + (tab === t[0] || (t[0] === 'list' && /^LAB-/.test(tab))) + '">' + esc(t[1]) + '</a>';
         }).join('') + '</div>';
@@ -518,7 +518,12 @@
         }).join('') : UI.empty(T('empty'))) + '</section>';
     },
     run: function () {
-      return '<section class="panel prose"><h2>' + esc(T('shoplabHow')) + '</h2><ol><li>' + esc(T('slStep1')) + ' <code>lab/START_LAB.bat</code> ' + esc(T('slNeedsPy')) + '</li><li>' + esc(T('slStep2')) + ' <code>py -3 server.py</code> / <code>python3 server.py</code>.</li>' +
+      var zip = 'https://github.com/Mohamedatef27120/sw-trainer/archive/refs/heads/main.zip';
+      return '<section class="panel prose"><h2>' + esc(T('slWeb')) + '</h2><p>' + esc(T('slWebNote')) + '</p>' +
+        '<p><a class="btn btn-primary" data-testid="shop-web" href="js/shoplab/index.html" target="_blank" rel="noopener">' + esc(T('openShopLab')) + ' ↗</a></p>' +
+        '<p>' + esc(T('slLogin')) + ' <code dir="ltr">tester@example.test</code> ' + esc(T('slPass')) + ' <code dir="ltr">Test1234!</code> · ' + esc(T('slSpec')) + ' <a href="#/library/doc/DOC-LAB-REQUIREMENTS-MD">' + esc(T('requirements')) + '</a></p></section>' +
+        '<section class="panel prose" style="margin-top:12px"><h2>' + esc(T('slFull')) + '</h2><ol><li>' + esc(T('slGet')) + ' <a href="' + esc(zip) + '" target="_blank" rel="noopener" dir="ltr">sw-trainer-main.zip</a>. ' + esc(T('slGetNote')) + '</li>' +
+        '<li>' + esc(T('slStep1')) + ' <code>lab/START_LAB.bat</code> ' + esc(T('slNeedsPy')) + '</li><li>' + esc(T('slStep2')) + ' <code>py -3 server.py</code> / <code>python3 server.py</code>.</li>' +
         '<li>' + esc(T('slOpen')) + ' <a href="http://127.0.0.1:8765" target="_blank" rel="noopener" dir="ltr">http://127.0.0.1:8765</a>. ' + esc(T('slStop')) + '</li>' +
         '<li>' + esc(T('slSql')) + ' <code>lab/START_SQL.bat</code> ' + esc(T('slSqlLine')) + '</li></ol><p>' + esc(T('slSeparate')) + '</p></section>';
     },
