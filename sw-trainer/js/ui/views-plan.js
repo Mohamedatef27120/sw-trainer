@@ -9,7 +9,7 @@
   var C = function () { return St().content(); };
   var DAYS = [['0', 'Sun / الأحد'], ['1', 'Mon / الاثنين'], ['2', 'Tue / الثلاثاء'], ['3', 'Wed / الأربعاء'], ['4', 'Thu / الخميس'], ['5', 'Fri / الجمعة'], ['6', 'Sat / السبت']];
 
-  function weekStart(iso) { var d = U.parseISO(iso); var off = (d.getDay() + 1) % 7; d.setDate(d.getDate() - off); return U.isoDate(d); } // weeks start Saturday
+  function weekStart(iso) { return BI.plan.weekStart(iso, BI.planUI ? BI.planUI.startDay() : ''); } // the plan's own week, once a start day is chosen
   function studyDaysFrom(startIso, count, rest) {
     var out = [], d = R.nextStudyDay(startIso, rest), guard = 0;
     while (out.length < count && guard++ < 2000) { out.push(d); d = R.nextStudyDay(U.addDays(d, 1), rest); }
@@ -36,7 +36,7 @@
           (t.mode === 'focus' ? '<button data-timer="break">' + esc(T('break')) + '</button>' : '<button data-timer="focus">' + esc(T('focus')) + '</button>') + '<button class="btn-danger" data-timer="end">' + esc(T('endSession')) + '</button>') +
         '</div><p class="small muted" style="margin-top:8px">' + esc(T('breaksNote')) + '</p></section>' +
         '<section class="panel"><div class="metric"><span class="label">' + esc(T('timerToday')) + '</span><span class="value">' + Math.round(todayNet) + ' / ' + cfg.dailyMinutes + '</span></div>' + D.bar(100 * todayNet / cfg.dailyMinutes, todayNet >= cfg.dailyMinutes ? 'ok' : '') +
-        '<div class="metric" style="margin-top:14px"><span class="label">' + esc(T('thisWeekFromSat')) + '</span><span class="value">' + Math.round(weekNet) + ' / ' + cfg.weeklyMinutes + '</span></div>' + D.bar(100 * weekNet / cfg.weeklyMinutes) + '</section>' +
+        '<div class="metric" style="margin-top:14px"><span class="label">' + esc(T('thisWeekFrom', { day: T('plan_d' + BI.plan.dow(ws)) })) + '</span><span class="value">' + Math.round(weekNet) + ' / ' + cfg.weeklyMinutes + '</span></div>' + D.bar(100 * weekNet / cfg.weeklyMinutes) + '</section>' +
         '<form class="panel" data-form="pomo"><h3>' + esc(T('pomodoro')) + '</h3><label class="check"><input type="checkbox" name="pomodoroEnabled"' + (cfg.pomodoroEnabled ? ' checked' : '') + '> ' + esc(T('on')) + '</label>' +
         '<div class="form-grid"><div class="field"><label>' + esc(T('focus')) + ' ' + esc(T('minParen')) + '</label><input type="number" name="pomodoroFocus" min="5" max="180" value="' + cfg.pomodoroFocus + '"></div><div class="field"><label>' + esc(T('break')) + ' ' + esc(T('minParen')) + '</label><input type="number" name="pomodoroBreak" min="1" max="60" value="' + cfg.pomodoroBreak + '"></div>' +
         '<div class="field"><label>' + esc(T('dailyTarget')) + '</label><input type="number" name="dailyMinutes" min="30" max="600" value="' + cfg.dailyMinutes + '"></div><div class="field"><label>' + esc(T('weeklyTarget')) + '</label><input type="number" name="weeklyMinutes" min="60" max="4000" value="' + cfg.weeklyMinutes + '"></div></div>' +

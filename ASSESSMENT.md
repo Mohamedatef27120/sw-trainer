@@ -1,6 +1,6 @@
 # Assessment and promotion protocol
 
-> **الخطة الحالية (من 2026-12-18):** خطة CTFL v4 وقبول ITI: 5 ساعات صافية من السبت للأربع، وساعة مراجعة يوم الخميس، والجمعة أجازة. تفاصيلها يوم بيوم في صفحة «خطتي» في SW Trainer. جدول الـ٣ ساعات ([STUDY_3H.md](STUDY_3H.md)) فاضل لمنهج Beyond ITI بعد ITI، والمواعيد القديمة أدناه تخص تقسيم المحتوى.
+> **الخطة الحالية (من 2026-12-18):** خطة CTFL v4 وقبول ITI: 5 ساعات صافية في اليوم لمدة 5 أيام، وبعدهم ساعة مراجعة، وبعدها يوم أجازة، محسوبين من يوم البداية. تفاصيلها يوم بيوم في صفحة «خطتي» في SW Trainer. جدول الـ٣ ساعات ([STUDY_3H.md](STUDY_3H.md)) فاضل لمنهج Beyond ITI بعد ITI، والمواعيد القديمة أدناه تخص تقسيم المحتوى.
 
 **Daily coaching vs. assessment:** Use feedback without mandatory scoring in daily written practice. Use the rubric below only during independent assessments or formal mocks. Log unscored attempts as coaching practice. No daily score blocks hands-on work.
 

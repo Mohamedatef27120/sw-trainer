@@ -22,7 +22,7 @@ Once opened from the local server, Chrome/Edge can **Install** SW Trainer as an 
 
 ## First start
 
-The app asks **When will you start?** on Today and My plan: today (or the next study day), the coming Saturday, or any day within a year. The whole plan is counted from that day, and nothing with a date is shown before it is chosen. Change it later in *My plan → Plan settings*.
+The app asks **When will you start?** on Today and My plan: today, the coming Saturday, or any day within a year. That day is day 1 of the plan, whatever weekday it is (five study days, a review day, a day off, and again), and nothing with a date is shown before it is chosen. Change it later in *My plan → Plan settings*.
 
 This repository contains **no personal answers**. If you used SW Trainer before, bring your progress back in **Settings & Backup**:
 

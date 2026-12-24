@@ -37,7 +37,7 @@ Topics: CTFL v4, manual testing, API, SQL, Java, Selenium and using GenAI in tes
 ## New to testing? Start here
 
 1. Open [the app](https://mohamedatef27120.github.io/sw-trainer/). On a phone, add it to your home screen: *Share → Add to Home Screen* in Safari, or *Install app* in the Chrome menu.
-2. The app asks **When will you start?** Pick today, the coming Saturday or any other day, and the whole plan is counted from it. To change it later, open **My plan**, then **Plan settings**.
+2. The app asks **When will you start?** Pick today, the coming Saturday or any other day. That day is day 1, and the whole plan is counted from it: five study days, a review day, then a day off, every week. To change it later, open **My plan**, then **Plan settings**.
 3. Study chapter 1 from a course or from the official syllabus. Both links are inside your day in **My plan**. Then open **Question Bank**, choose ISTQB CTFL v4 and chapter 1. Answer first, and read the explanation even when you were right.
 4. Open **Practical Labs**, then **External practice**, and start with the first task: a login page with no requirements.
 5. Write what you find in **Test Cases** and **Bug Reports**.
@@ -130,7 +130,7 @@ This is a personal study project. It is not an accredited course, and it is not 
 ### لو لسه بتبدأ، امشي كده
 
 1. افتح [التطبيق](https://mohamedatef27120.github.io/sw-trainer/). على الموبايل تقدر [تسطّبه على الشاشة الرئيسية](sw-trainer/docs/HOSTING_AND_PHONE.md).
-2. التطبيق هيسألك **هتبدأ إمتى؟** اختار النهارده، أو السبت الجاي، أو أي يوم تاني، والخطة كلها بتتحسب منه. ولو حبيت تغيّره بعدين، افتح **خطتي** ثم **إعدادات الخطة**.
+2. التطبيق هيسألك **هتبدأ إمتى؟** اختار النهارده، أو السبت الجاي، أو أي يوم تاني. ده بيبقى اليوم الأول، والخطة كلها بتتحسب منه: كل أسبوع 5 أيام مذاكرة، وبعدهم يوم مراجعة، وبعده يوم أجازة. ولو حبيت تغيّره بعدين، افتح **خطتي** ثم **إعدادات الخطة**.
 3. ذاكر الفصل 1 من الكورس أو من ال syllabus الرسمي، ولينكاتهم جوه يومك في **خطتي**. وبعدها افتح **بنك الأسئلة**، واختار مادة ISTQB CTFL v4 والفصل 1. جاوب الأول، وبعدها اقرا الشرح حتى لو إجابتك صح.
 4. افتح **المعامل العملية** ثم **تدريب خارجي**، وابدأ بأول مهمة: صفحة login ملهاش مواصفات.
 5. اكتب اللي لقيته في **حالات الاختبار** و**تقارير العيوب**.

@@ -14,7 +14,7 @@ The published app and this repository say nothing about one particular learner, 
 
 - `BI.plan.startState(saved, origin)` → `set` (a start is saved), `confirm` (someone who had already ticked the plan before v8.3: one line above the plan asks "is this your start?") or `ask` (everybody else). In the `ask` state Today and My plan show the question (`startCard`) and nothing with a date.
 - `kv plan:origin` `{kind: 'old' | 'new'}` is written once, on the first load of v8.3, from `originOf(data)`: `old` only if the device already holds plan ticks (`planWork`: `plan:ch`, `plan:milestones`, `plan:day:*`). If that write fails, the start of the app does not.
-- Choices: `startOptions(today)` = today (not on a Thursday or Friday, which are review and rest) and the coming Saturday; any other day within a year either way (`startRange`, `startOk`; impossible dates such as 31 February are refused).
+- Choices: `startOptions(today)` = today (any weekday since v8.3.2) and the coming Saturday; any other day within a year either way (`startRange`, `startOk`; impossible dates such as 31 February are refused).
 - `defaultIti(start)`: the default ITI date is an estimate and is empty for a start from 2027-03-06 on; every screen works without an ITI date.
 - `curriculumStart()`: the 40-week planner starts at the learner's first study session, else at the plan's start. The fixed date it used is gone.
 - **Restore:** a start chosen on a new device (`firstRun: true`) with nothing ticked gives way to the backup's plan. A backup with ticks but no saved start leads to the `confirm` line.
@@ -41,13 +41,24 @@ The published app and this repository say nothing about one particular learner, 
 - `SEED_VERSION` stays `seed-2026-12-18-v7`: question text reaches everybody from `content.js`.
 - **Tests:** see `reports/TEST_RESULTS.md`.
 
+## v8.3.2: the chosen start day is day 1 of the week (2026-12-24)
+
+The owner started on a Thursday and got the one-hour review instead of the first study day. Until v8.3.1 the kind of a day came from its weekday (Saturday to Wednesday study, Thursday review, Friday off). Now it is counted from the start day, whatever weekday it is.
+
+- `js/core/plan.js`: `planDay(start, date)` = 1–7. Days 1–5 study (`WEEK`, keyed by day number), day 6 review, day 7 off (`REVIEW_DAY`, `REST_DAY`); SQL in ITI preparation is on days 2 and 4 (`SQL_DAYS`). `weekRange().studyTo` = day 5. The diagnostic mock is on the start date. `restWeekday(start)` = the weekday that is off. `firstStudyDay()` and `saturdayOf()` are gone.
+- `startOptions(today)` offers today, always, and the coming Saturday. The card says that a Saturday start keeps Friday off.
+- **Day off in the study settings** (`restDays`, which the spaced reviews skip): `moveRestDay()` in `views-myplan.js` moves it with the start day, unless the learner has set other days off. A device that chose another weekday with v8.3 or v8.3.1 still has Friday there; the "use the plan's targets" line on My plan now names both days off, and its button fixes it.
+- `weekStart(date, start)`: the weekly minutes in the Study Planner and the hours-per-week chart in Analytics count the plan's own week (from Saturday only while no start is chosen).
+- Nothing in the plan is tied to a weekday now. What still uses weekdays is what the learner sets there: the days off in Settings.
+- A Saturday start (the default) gives exactly the plan it gave before. A unit test compares every other start day with it, day by day, for 16 weeks.
+
 ## v8.3.1: what a shared link shows (2026-12-23)
 
 - `sw-trainer/index.html` has Open Graph tags (`og:*`, `twitter:card`) and an Arabic description, so a chat or LinkedIn shows a title, a description and a picture with the app's link. The addresses in them are complete (`https://mohamedatef27120.github.io/sw-trainer/...`), as those sites ask for. A copy hosted somewhere else needs its own address there.
 - The picture is `sw-trainer/icons/share.jpg` (1200x630; `pages.yml` already copies `icons/`). Its source is `sw-trainer/tools/share_card.html`, which says how to draw it again. The question on it is CT-1201, word for word.
 - `tests/public_content.test.js` compares the numbers in the description, the picture's alt text and its source (708 questions, 44 tasks) with the content. If the counts change, this test fails: update the texts and draw the picture again.
 - Sites keep a copy of a link's preview. For LinkedIn, open the link once in Post Inspector after a release to refresh it.
-- `VERSION` is `swt-cache-v8-3-1`. Nothing else in the app changed.
+- `VERSION` was `swt-cache-v8-3-1`. Nothing else in the app changed.
 
 ## Docs only: a README for newcomers (2026-12-23)
 
@@ -68,7 +79,7 @@ Released and published on 2026-12-19: unit 103 = 102 pass + 1 skipped, Python 30
 
 **The plan doc is now a page:** the owner's private plan page (Arabic, right-to-left, with its own database) has a script that mirrors `js/core/plan.js` (week = 7 days from the start, phases, blocks, countdowns): change both together. Its link is in the owner's notes, not here.
 
-- **Any start day** (`plan.js`): `settings()` keeps the chosen start (no snap to Saturday); a plan week = the 7 days from the start, so each week still has 5 study days, the Thursday review and the Friday rest (unit test over all 7 weekdays); `weekRange().studyTo` = the last study day of that week; `firstStudyDay()` = where the diagnostic mock goes. UI strings name the real weekday (`planBefore`, `plan_ms_diag` take `{day}`).
+- **Any start day** (`plan.js`): `settings()` keeps the chosen start (no snap to Saturday); a plan week = the 7 days from the start (since v8.3.2 its days are counted from the start too, see above); `weekRange().studyTo` = the last study day of that week. UI strings name the real weekday (`planBefore`, `plan_ms_diag` take `{day}`).
 - **Navigation** (`js/core/nav.js`, pure, `tests/nav.test.js`; wired in `app.js`): the first version (browser `history.back()` + a menu-order pager at the bottom) confused the owner — a fresh tab had nothing to go back to and Forward did nothing — so it was replaced the same night:
   - Top bar Back/Forward follow the pages opened in this tab (sessionStorage `bi.nav.v1`, max 60). Back with no earlier page goes one level up and replaces the page (`bank/CT-905` → `bank` → `today`); a button with nowhere to go is `disabled`. The phone's own back button or a link to the previous page counts as a move, not a new page.
   - `UI.seqNav(ids, id, href, label)` = previous/next + "i of n" under the title of ordered pages: question (bank filter order, else the whole bank), lesson (curriculum blocks; authored lessons in their order), speaking drill, lab.
@@ -91,9 +102,9 @@ Released and published on 2026-12-19: unit 103 = 102 pass + 1 skipped, Python 30
 
 ## Earlier task: v8, the CTFL + ITI plan inside the app (2026-12-18)
 
-- **Plan engine:** `js/core/plan.js` (pure, `tests/plan.test.js`). Default start 2026-12-19 (a Saturday); the start can be any day (v8.2), and a plan week is the 7 days from the start, so it always holds 5 study days, the Thursday review and the Friday rest. The diagnostic mock is on the first study day on or after the start (`firstStudyDay`). Study days Sat–Wed = 300 min: CTFL 180 (150 with the 4-hour fallback), programming 60 (Java Sat–Tue, C/C++ Wed), English (Sat/Mon/Wed) or IQ (Sun/Tue) 60 (30 with the fallback). Thursday = 60-min review; Friday = rest. Phases: `ctfl` weeks 1–5, `exam` until the real CTFL exam, `bridge` = the week after the recorded exam (default week 8), `iti` until the ITI date (default 2027-05-01), then `itiMonth`. ITI phase: DS&A 60, C + problem solving 60 (+ SQL on Sunday and Tuesday — the plan says "two days a week"; the days are a choice), interview 60, programming 60, English/IQ 60.
+- **Plan engine:** `js/core/plan.js` (pure, `tests/plan.test.js`). Default start 2026-12-19 (a Saturday); the start can be any day (v8.2), and a plan week is the 7 days from the start, and its days are counted from it (v8.3.2). The diagnostic mock is on day 1. Study days 1–5 = 300 min: CTFL 180 (150 with the 4-hour fallback), programming 60 (Java on days 1–4, C/C++ on day 5), English (days 1, 3, 5) or IQ (days 2, 4) 60 (30 with the fallback). Day 6 = 60-min review; day 7 = rest. Phases: `ctfl` weeks 1–5, `exam` until the real CTFL exam, `bridge` = the week after the recorded exam (default week 8), `iti` until the ITI date (default 2027-05-01), then `itiMonth`. ITI phase: DS&A 60, C + problem solving 60 (+ SQL on Sunday and Tuesday — the plan says "two days a week"; the days are a choice), interview 60, programming 60, English/IQ 60.
 - **Page:** `js/ui/views-myplan.js`, route `#/plan` and `#/plan/day/YYYY-MM-DD`; Today embeds `BI.planUI.todayPanel(today, {compact:true})`. State in IndexedDB `kv`: `plan:settings`, `plan:ch`, `plan:milestones`, `plan:day:<date>` (in backups, never in the repository). Shared action `plan-bank` sets `ui:bankFilter` (subject, optional CTFL `chapter`); the bank got a chapter filter.
-- **CTFL gate = the plan's booking rule** (`ctfl.js` `BOOK`, `gateReason`, `gate`): two different official sample sets, first attempts, independent, within time, score ≥ 30/40; app mocks → `gateWhyMock`. `gates.js` has one CTFL check `ctflOfficialSets`; `missesCorrected` stays as advice on result pages. Defaults in `store.js`: 300 min/day, 1560/week, rest day Friday.
+- **CTFL gate = the plan's booking rule** (`ctfl.js` `BOOK`, `gateReason`, `gate`): two different official sample sets, first attempts, independent, within time, score ≥ 30/40; app mocks → `gateWhyMock`. `gates.js` has one CTFL check `ctflOfficialSets`; `missesCorrected` stays as advice on result pages. Defaults in `store.js`: 300 min/day, 1560/week, rest day Friday (it follows the start day, see v8.3.2).
 - **Content v8:** `tools/seed_v8.py` + `tools/v8/{dsa,ps,more}.py`; subjects `dsa` and `ps` added in `build_content.py`; exam mode `dsa`; `iti` mode includes `dsa` and `ps`. New answer tests: `tests/test_ps_answers.py` (gcc + javac, runs every input, checks the shown code is the tested code) and `tests/test_dsa_answers.py` (recomputes traces and IQ answers). Both are in CI.
 - **Docs:** ASSESSMENT.md (CTFL row), ROADMAP.md, state/GATE_TRACKER.csv, READMEs, reports/CHANGES.md.
 

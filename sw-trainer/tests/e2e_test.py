@@ -101,12 +101,27 @@ def start_question(b, errors, a11y_js, shots):
     v1.click("main .option >> nth=3"); v1.click("main [data-act=qa-submit]"); v1.wait_for_selector("[data-testid=qa-verdict]"); wraps.append(v1.evaluate(fits))
     check("phone: long code in the answers wraps inside the page, before and after answering", wraps == [True, True], f"{wraps}")
 
-    # 2) on a Thursday the first study day is Saturday, so one button is offered
+    # 2) the chosen day is day 1, on a Thursday too: a full study day, then four more, the review day and the day off
     v2 = visitor("2026-12-24")
-    one = v2.locator("[data-act=start-pick]").count() == 1 and v2.get_attribute(first_pick, "data-date") == "2026-12-26" and shown(v2, start_weekend=1)
+    offered = [b.get_attribute("data-date") for b in v2.locator("[data-act=start-pick]").all()]
     v2.click(first_pick); v2.wait_for_selector("[data-testid=plan-today]")
-    check("on a Thursday the offer is Saturday; until then the plan says when it starts", one and v2.get_attribute("[data-testid=plan-today]", "data-kind") == "before"
-          and "26 ديسمبر" in v2.inner_text("[data-testid=plan-today]") and v2.evaluate(start) == "2026-12-26" and v1_planner == "2027-02-20")
+    kind = lambda v: v.get_attribute("[data-testid=plan-today]", "data-kind")
+    total = lambda v: v.get_attribute("[data-testid=plan-total]", "data-planned") if v.locator("[data-testid=plan-total]").count() else "0"
+    first = kind(v2) == "study" and total(v2) == "300"
+    goto(v2, "plan"); first = first and v2.locator("[data-testid=plan-tasks] li[data-task=diag]").count() == 1 and v2.get_attribute("[data-testid=plan-head]", "data-week") == "1"
+    v2.screenshot(path=str(shots / "start_thursday_phone.png"))
+    check("a start on a Thursday begins with the full first day: 5 hours and the diagnostic mock, not a review", offered == ["2026-12-24", "2026-12-26"] and first
+          and v2.evaluate(start) == "2026-12-24" and v1_planner == "2027-02-20", f"offered={offered} first={first}")
+    week = []
+    for d in range(24, 32):
+        goto(v2, f"plan/day/2026-12-{d}"); week.append(f"{kind(v2)}:{total(v2)}")
+        if d == 30: off_text = v2.inner_text("[data-testid=plan-today]")
+    check("its week is five study days, then the review, then the day off, and the next Thursday is a study day again",
+          week == ["study:300"] * 5 + ["review:60", "rest:0", "study:300"] and "الأربع" in off_text and "الجمعة" not in off_text, f"{week}")
+    goto(v2, "plan")
+    quiet = v2.evaluate("JSON.stringify(BI.store.settings().restDays)") == "[3]" and shown(v2, plan_apply=0)
+    goto(v2, "planner"); counted = "الأسبوع ده (من الخميس)" in v2.inner_text("main")
+    check("the day off in the study settings and this week's minutes follow the start day, so nothing asks to be fixed", quiet and counted, f"quiet={quiet} counted={counted}")
 
     # 3) English, a wide screen and the keyboard only; a start too late for the expected ITI month
     v3 = visitor("2027-03-17", 1280, 800)
@@ -449,9 +464,9 @@ def main():
         check("plan: a ticked block is saved on this device", pg.evaluate("((BI.store.get('kv','plan:day:2026-12-19')||{}).done||{}).prog === true")
               and pg.get_attribute("li[data-block=prog]", "data-done") == "yes")
         goto(pg, "plan/day/2026-12-24")
-        check("plan: Thursday is a one-hour review", pg.get_attribute("[data-testid=plan-today]", "data-kind") == "review" and pg.get_attribute("[data-testid=plan-total]", "data-planned") == "60")
+        check("plan: with a Saturday start, Thursday is a one-hour review", pg.get_attribute("[data-testid=plan-today]", "data-kind") == "review" and pg.get_attribute("[data-testid=plan-total]", "data-planned") == "60")
         goto(pg, "plan/day/2026-12-25")
-        check("plan: Friday is a day off", pg.get_attribute("[data-testid=plan-today]", "data-kind") == "rest")
+        check("plan: with a Saturday start, Friday is a day off", pg.get_attribute("[data-testid=plan-today]", "data-kind") == "rest")
         goto(pg, "plan/day/2027-02-14")
         check("plan: an ITI-preparation Sunday has DS&A, C + problem solving + SQL, interview, Java and IQ",
               pg.get_attribute("[data-testid=plan-today]", "data-phase") == "iti" and pg.locator("[data-testid=plan-today] li[data-block]").count() == 5
@@ -466,7 +481,15 @@ def main():
         goto(pg, "plan/day/2026-12-22")
         check("plan: with a Tuesday start, the diagnostic mock is on Tuesday 22 December",
               pg.get_attribute("[data-testid=plan-today]", "data-kind") == "study" and pg.locator("[data-testid=plan-tasks] li[data-task=diag]").count() == 1)
+        rest = "JSON.stringify(BI.store.settings().restDays)"; moved = pg.evaluate(rest)
         goto(pg, "plan"); pg.fill("#plan-start", "2026-12-19"); pg.click("form[data-form=plan-settings] button[type=submit]"); pg.wait_for_timeout(500)
+        back = pg.evaluate(rest)
+        pg.evaluate("BI.store.setSettings({ restDays: [4, 5] })"); goto(pg, "today"); goto(pg, "plan")
+        named = "الخميس، الجمعة" in pg.inner_text("[data-testid=plan-apply]")
+        pg.fill("#plan-start", "2026-12-22"); pg.click("form[data-form=plan-settings] button[type=submit]"); pg.wait_for_timeout(500); own_days = pg.evaluate(rest)
+        pg.fill("#plan-start", "2026-12-19"); pg.click("form[data-form=plan-settings] button[type=submit]"); pg.wait_for_timeout(500); pg.evaluate("BI.store.setSettings({ restDays: [5] })")
+        check("plan: the day off follows a new start day (Tuesday start: Monday off) and comes back with it; days off the learner chose are left alone",
+              [moved, back, own_days] == ["[1]", "[5]", "[4,5]"] and named, f"{moved} {back} {own_days} named={named}")
         goto(pg, "plan")
         cd = pg.locator("[data-testid=plan-countdown]").first
         check("plan: the countdowns to the CTFL exam window and to ITI show under the title",
@@ -520,7 +543,7 @@ def main():
         goto(pg, "plan")
         if pg.locator("[data-testid=plan-apply]").count():
             pg.click("[data-act=plan-apply-settings]"); pg.wait_for_timeout(400)
-        check("plan: the study targets follow the plan (300 min a day, Friday off)", pg.evaluate("BI.store.settings().dailyMinutes === 300 && JSON.stringify(BI.store.settings().restDays) === '[5]'")
+        check("plan: the study targets follow the plan (300 min a day, one day off: Friday with a Saturday start)", pg.evaluate("BI.store.settings().dailyMinutes === 300 && JSON.stringify(BI.store.settings().restDays) === '[5]'")
               and pg.locator("[data-testid=plan-apply]").count() == 0)
         goto(pg, "exams"); pg.select_option("#off-set", "D"); pg.fill("#off-date", "2099-01-01"); pg.fill("#off-score", "30")
         pg.click("form[data-form=ctfl-official] button[type=submit]"); pg.wait_for_timeout(500)

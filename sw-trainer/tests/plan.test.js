@@ -30,7 +30,7 @@ test('a study day is 5 net hours: 3 h CTFL, 1 h programming, 1 h English or IQ',
   assert.deepEqual(plan, { 6: 'java/english', 0: 'java/iq', 1: 'java/english', 2: 'java/iq', 3: 'cpp/english' }, 'Sat-Tue Java, Wed C/C++; English Sat/Mon/Wed, IQ Sun/Tue');
 });
 
-test('Thursday is a one-hour review and Friday is off; nothing before the start', () => {
+test('with the default Saturday start, Thursday is the one-hour review and Friday is off; nothing before the start', () => {
   const thu = P.dayPlan('2026-12-24'), fri = P.dayPlan('2026-12-25');
   assert.equal(thu.kind, 'review'); assert.deepEqual(ids(thu), ['review']); assert.equal(mins(thu), 60);
   assert.equal(fri.kind, 'rest'); assert.equal(mins(fri), 0);
@@ -62,7 +62,7 @@ test('phases: CTFL weeks 1-5, the exam window, the short-course week, ITI prepar
   assert.deepEqual(ids(P.dayPlan('2027-02-06')), ['courses', 'prog', 'lang']);
 });
 
-test('ITI preparation: DS&A, C + problem solving (+ SQL on Sunday and Tuesday), interview, then programming and English/IQ', () => {
+test('ITI preparation: DS&A, C + problem solving (+ SQL on days 2 and 4 of the week), interview, then programming and English/IQ', () => {
   const sat = P.dayPlan('2027-02-13'), sun = P.dayPlan('2027-02-14'), tue = P.dayPlan('2027-02-16'), wed = P.dayPlan('2027-02-17');
   assert.deepEqual(ids(sat), ['dsa', 'cps', 'interview', 'prog', 'lang']); assert.equal(mins(sat), 300);
   assert.equal(sat.blocks[1].sql, false); assert.equal(sun.blocks[1].sql, true); assert.equal(tue.blocks[1].sql, true);
@@ -119,34 +119,44 @@ test('the plan checklist has its ten items; the days link to public courses, eac
   assert.equal(P.SOURCES, undefined, 'a table of sources is private to a learner: js/core/ownsources.js');
 });
 
-test('a start on any weekday: every 7-day plan week keeps 5 study days, the Thursday review and the Friday rest', () => {
+test('the start day is day 1, whatever weekday it is: five study days, then the review day, then the day off, every week', () => {
+  const week = ['study', 'study', 'study', 'study', 'study', 'review', 'rest'];
   for (let i = 0; i < 7; i++) {
     const start = P.addDays('2026-12-19', i), o = { settings: { start } };
     assert.equal(P.settings(o.settings).start, start);
-    assert.equal(P.dayPlan(P.addDays(start, -1), o).kind, 'before');
-    for (const w of [1, 2, 4]) {
-      const r = P.weekRange(start, w), kinds = [];
-      for (let k = 0; k < 7; k++) kinds.push(P.dayPlan(P.addDays(r.from, k), o).kind);
-      assert.equal(kinds.filter(k => k === 'study').length, 5, 'week ' + w + ' from ' + start);
-      assert.equal(kinds.filter(k => k === 'review').length, 1);
-      assert.equal(kinds.filter(k => k === 'rest').length, 1);
-      let mins = 0; for (let k = 0; k < 7; k++) mins += P.plannedMinutes(P.addDays(r.from, k), o);
-      assert.equal(mins, 1560, 'a full plan week is 26 hours');
-      assert.ok([4, 5].indexOf(P.dow(r.studyTo)) < 0 && r.studyTo >= r.from && r.studyTo <= r.to, 'studyTo is a study day in the week');
+    assert.equal(P.dayPlan(P.addDays(start, -1), o).kind, 'before'); assert.equal(P.planDay(start, P.addDays(start, -1)), 0);
+    for (const w of [1, 2, 4, 9]) {
+      const r = P.weekRange(start, w), days = [0, 1, 2, 3, 4, 5, 6].map(k => P.dayPlan(P.addDays(r.from, k), o));
+      assert.deepEqual(days.map(d => d.kind), week, 'week ' + w + ' from ' + start);
+      assert.deepEqual(days.map(d => d.day), [1, 2, 3, 4, 5, 6, 7]);
+      assert.equal(days.reduce((t, d) => t + mins(d), 0), 1560, 'a full plan week is 26 hours');
+      assert.equal(r.studyTo, days[4].date, 'studyTo is the fifth day');
+      assert.equal(P.restWeekday(start), days[6].dow, 'the weekday that is off');
     }
   }
 });
 
-test('the diagnostic mock is on the first study day, even when the start is a Thursday or a Friday', () => {
-  const tue = { settings: { start: '2026-12-22' } };
-  assert.equal(P.firstStudyDay('2026-12-22'), '2026-12-22');
-  assert.deepEqual(P.dayPlan('2026-12-22', tue).tasks, ['diag']);
+test('a start on another weekday is the same plan, moved: each day has the same parts, minutes and tasks as with a Saturday start', () => {
+  const same = d => { const x = Object.assign({}, d); delete x.date; delete x.dow; delete x.start; return x; };
+  for (let i = 1; i < 7; i++) {
+    const start = P.addDays(P.START, i), examDone = k => k ? P.addDays(k, 39) : '';
+    for (let k = 0; k < 7 * 16; k++) for (const exam of [false, true]) {
+      const a = P.dayPlan(P.addDays(P.START, k), { settings: { start: P.START, itiDate: '' }, examDone: exam ? examDone(P.START) : '' });
+      const b = P.dayPlan(P.addDays(start, k), { settings: { start, itiDate: '' }, examDone: exam ? examDone(start) : '' });
+      assert.deepEqual(same(b), same(a), 'day ' + (k + 1) + ' from ' + start);
+    }
+  }
+});
+
+test('a start on a Thursday or a Friday begins with a full study day and the diagnostic mock, not with a review or a day off', () => {
+  ['2026-12-24', '2026-12-25', '2026-12-22'].forEach(start => {
+    const p = P.dayPlan(start, { settings: { start } });
+    assert.equal(p.kind, 'study'); assert.equal(mins(p), 300); assert.deepEqual(p.tasks, ['diag'], start);
+    for (let k = 1; k < 7; k++) assert.equal(P.dayPlan(P.addDays(start, k), { settings: { start } }).tasks.includes('diag'), false, 'the diagnostic mock is on the first day only');
+  });
   assert.equal(P.weekIndex('2026-12-22', '2026-12-28'), 1); assert.equal(P.weekIndex('2026-12-22', '2026-12-29'), 2);
-  const thu = { settings: { start: '2026-12-24' } };
-  assert.equal(P.firstStudyDay('2026-12-24'), '2026-12-26', 'Thursday start -> the first study day is Saturday');
-  assert.equal(P.dayPlan('2026-12-24', thu).kind, 'review');
-  assert.deepEqual(P.dayPlan('2026-12-26', thu).tasks, ['diag']);
-  assert.deepEqual(P.weekRange('2026-12-24', 1), { from: '2026-12-24', to: '2026-12-30', studyTo: '2026-12-30' });
+  assert.deepEqual(P.weekRange('2026-12-24', 1), { from: '2026-12-24', to: '2026-12-30', studyTo: '2026-12-28' });
+  assert.equal(P.restWeekday('2026-12-24'), 3, 'a Thursday start has Wednesday off'); assert.equal(P.restWeekday('2026-12-26'), 5, 'a Saturday start has Friday off');
 });
 
 test('countdowns: days to the start, to the CTFL exam window (week 6) and to ITI; a recorded exam replaces the CTFL countdown', () => {
@@ -160,20 +170,26 @@ test('countdowns: days to the start, to the CTFL exam window (week 6) and to ITI
 });
 
 // ---- v8.3: a new learner chooses the start day
-test('the days offered: the first study day from today and the coming Saturday; one Saturday on a Thursday or a Friday', () => {
+test('weekly totals follow the plan week: it begins on the weekday of the start day, and on a Saturday while no start is chosen', () => {
+  assert.equal(P.weekStart('2026-12-24', ''), '2026-12-19'); assert.equal(P.weekStart('2026-12-26', undefined), '2026-12-26');
+  for (let i = 0; i < 7; i++) {
+    const start = P.addDays('2026-12-19', i);
+    for (let k = 0; k < 30; k++) { const d = P.addDays(start, k); assert.equal(P.weekStart(d, start), P.weekRange(start, P.weekIndex(start, d)).from, d + ' from ' + start); }
+    assert.equal(P.weekStart(P.addDays(start, -1), start), P.addDays(start, -7), 'the days before the start are grouped the same way');
+  }
+});
+
+test('the days offered: today, whatever weekday it is, and the coming Saturday', () => {
   const show = d => P.startOptions(d).map(o => o.when + ':' + o.date);
   assert.deepEqual(show('2026-12-23'), ['today:2026-12-23', 'saturday:2026-12-26'], 'Wednesday');
-  assert.deepEqual(show('2026-12-24'), ['saturday:2026-12-26'], 'Thursday is for review');
-  assert.deepEqual(show('2026-12-25'), ['tomorrow:2026-12-26'], 'Friday is off');
+  assert.deepEqual(show('2026-12-24'), ['today:2026-12-24', 'saturday:2026-12-26'], 'Thursday');
+  assert.deepEqual(show('2026-12-25'), ['today:2026-12-25', 'tomorrow:2026-12-26'], 'Friday: the coming Saturday is tomorrow');
   assert.deepEqual(show('2026-12-26'), ['today:2026-12-26', 'saturday:2027-01-02'], 'Saturday offers itself and the next one');
   assert.deepEqual(show('2026-12-27'), ['today:2026-12-27', 'saturday:2027-01-02'], 'Sunday, across the new year');
   for (let i = 0; i < 400; i++) {
     const today = P.addDays('2026-12-19', i), o = P.startOptions(today);
-    assert.ok(o.length >= 1 && o.length <= 2, today);
-    o.forEach(x => {
-      assert.ok(x.date >= today && x.date <= P.addDays(today, 7), today + ' -> ' + x.date);
-      assert.deepEqual(P.dayPlan(x.date, { settings: { start: x.date } }).tasks, ['diag'], 'every offered day is a study day: the plan starts on it');
-    });
+    assert.equal(o.length, 2, today); assert.equal(o[0].date, today); assert.equal(P.dow(o[1].date), 6); assert.ok(o[1].date > today && o[1].date <= P.addDays(today, 7));
+    o.forEach(x => assert.deepEqual(P.dayPlan(x.date, { settings: { start: x.date } }).tasks, ['diag'], 'every offered day is day 1 of its plan'));
   }
 });
 

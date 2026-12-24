@@ -16,7 +16,8 @@
     ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
     en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
   };
-  var TARGETS = { dailyMinutes: 300, weeklyMinutes: 1560, restDays: [5] };   // 5 days x 300 + Thursday 60; Friday off
+  /** The study targets of the plan: 5 days x 300 minutes + the 60-minute review; the day off is the last day of the plan's week. */
+  function targets() { return { dailyMinutes: 300, weeklyMinutes: 1560, restDays: [P().restWeekday(pset().start)] }; }
 
   // ---------------------------------------------------------------- saved state
   function kv(id) { return St().get('kv', id) || {}; }
@@ -54,14 +55,24 @@
     return '<button class="btn-sm" data-act="plan-bank" data-subject="' + esc(subject) + '"' + (chapter ? ' data-ch="' + chapter + '"' : '') + '>' + esc(label) + '</button>';
   }
   function settingsMatch(cfg) {
-    return cfg.dailyMinutes === TARGETS.dailyMinutes && cfg.weeklyMinutes === TARGETS.weeklyMinutes &&
-      (cfg.restDays || []).length === 1 && cfg.restDays[0] === 5;
+    var t = targets();
+    return cfg.dailyMinutes === t.dailyMinutes && cfg.weeklyMinutes === t.weeklyMinutes && String(cfg.restDays || []) === String(t.restDays);
+  }
+  /** Names of weekdays (0 = Sunday … 6 = Saturday) for a sentence. */
+  function dayNames(list) { return (list || []).map(function (d) { return T('plan_d' + d); }).join(lang() === 'ar' ? '، ' : ', ') || T('planNoRest'); }
+  /**
+   * The day off in the study settings (the spaced reviews skip it) moves with the plan's day off when the start day changes.
+   * A learner who set other days off keeps them.
+   */
+  function moveRestDay(was, start) {
+    var off = St().settings().restDays || [], a = P().restWeekday(was), b = P().restWeekday(start);
+    return a !== b && off.length === 1 && off[0] === a ? St().setSettings({ restDays: [b] }) : Promise.resolve();
   }
 
   // ---------------------------------------------------------------- the start day
   var changing = false;   // «Change it» was pressed on the confirm line: the card is open until a day is chosen
   function dayName(date) { return T('plan_d' + P().dow(date)); }
-  /** «When will you start?»: one tap for the first study day or the coming Saturday, or any other day. kept = the start this device already follows. */
+  /** «When will you start?»: one tap for today or the coming Saturday, or any other day; the chosen day is day 1 of the plan. kept = the start this device already follows. */
   function startCard(kept) {
     var today = St().today(), opts = P().startOptions(today), range = P().startRange(today);
     return '<section class="panel start-card" data-testid="start-card" aria-labelledby="start-title"><h2 id="start-title">' + esc(T('startTitle')) + '</h2>' +
@@ -70,7 +81,7 @@
         return '<button type="button" class="btn-lg' + (i ? '' : ' btn-primary') + '" data-act="start-pick" data-date="' + o.date + '" data-when="' + o.when + '"><strong>' + esc(T('start_' + o.when)) + '</strong>' +
           '<span>' + esc((o.when === 'saturday' ? '' : dayName(o.date) + ' ') + fmtDate(o.date)) + '</span></button>';
       }).join('') + '</div>' +
-      (opts.length === 1 ? '<p class="small muted" data-testid="start-weekend">' + esc(T('startWeekend')) + '</p>' : '') +
+      '<p class="small muted" data-testid="start-week">' + esc(T('startWeek')) + '</p>' +
       '<form class="start-other" data-form="start-date"><label for="start-day">' + esc(T('startOther')) + '</label><div class="row">' +
       '<input id="start-day" type="date" name="start" min="' + range.min + '" max="' + range.max + '" value="' + (kept || opts[0].date) + '" required aria-describedby="start-hint">' +
       '<button type="submit">' + esc(T('startGo')) + '</button></div></form>' +
@@ -93,7 +104,8 @@
    */
   function chooseStart(date, keep) {
     if (!keep && !P().startOk(date, St().today())) return D.toast(T('startErr'), 'bad');
-    return saveKv('plan:settings', { start: date, firstRun: startState() === 'ask' }).then(function () {
+    var was = pset().start;
+    return saveKv('plan:settings', { start: date, firstRun: startState() === 'ask' }).then(function () { return moveRestDay(was, date); }).then(function () {
       changing = false;
       St().log('plan', keep ? 'Plan start confirmed: ' + date : 'Plan start chosen: ' + date);
       D.toast(T(date < St().today() ? 'startSavedPast' : 'startSaved', { day: dayName(date), date: fmtDate(date) }), 'ok');
@@ -189,7 +201,7 @@
           (isToday ? '' : '<a class="btn btn-sm" href="#/plan">' + esc(T('planToday')) + '</a>') +
           '<a class="btn btn-sm" href="#/plan/day/' + P().addDays(date, 1) + '">' + esc(T('planNextDay')) + '</a></div>') + '</div>';
     if (plan.kind === 'before') return h + '<p>' + esc(T('planBefore', { day: T('plan_d' + P().dow(plan.start)), date: fmtDate(plan.start) })) + '</p></section>';
-    if (plan.kind === 'rest') return h + '<p>' + esc(T('planRestDay')) + '</p></section>';
+    if (plan.kind === 'rest') return h + '<p>' + esc(T('planRestDay', { day: T('plan_d' + plan.dow) })) + '</p></section>';
     if (plan.phase === 'itiMonth') h += '<p class="callout info small">' + esc(T('plan_itiMonthNote')) + '</p>';
     var total = plan.blocks.reduce(function (t, b) { return t + b.minutes; }, 0);
     h += '<ol class="plan-blocks">' + plan.blocks.map(function (b) {
@@ -243,7 +255,7 @@
     var itiFrom = P().weekRange(s.start, b + 1).from, itiTo = s.itiDate ? P().addDays(s.itiDate, -1) : '';
     var noItiWeeks = itiTo && itiTo < itiFrom;   // the ITI date comes before the weeks that prepare for it
     var label = {
-      diag: T('plan_ms_diag', { day: T('plan_d' + P().dow(P().firstStudyDay(s.start))), date: fmtDate(P().firstStudyDay(s.start)) }), w1: T('plan_ms_w1', { r: wr(1) }), w2: T('plan_ms_w2', { r: wr(2) }), w3: T('plan_ms_w3', { r: wr(3) }),
+      diag: T('plan_ms_diag', { day: dayName(s.start), date: fmtDate(s.start) }), w1: T('plan_ms_w1', { r: wr(1) }), w2: T('plan_ms_w2', { r: wr(2) }), w3: T('plan_ms_w3', { r: wr(3) }),
       w4: T('plan_ms_w4', { r: wr(4) }), w5: T('plan_ms_w5', { r: wr(5) }), exam: T('plan_ms_exam', { r: fmtRange(P().weekRange(s.start, 6).from, P().weekRange(s.start, 7).studyTo) }),
       bridge: T('plan_ms_bridge', { r: wr(b) }), iti: T('plan_ms_iti', { r: itiTo ? fmtRange(itiFrom, itiTo) : fmtDate(itiFrom) }),
       itiMay: s.itiDate ? T('plan_ms_itiMay', { m: dm(s.itiDate).m }) : T('plan_ms_itiOpen')
@@ -288,7 +300,7 @@
       var h = '<div class="page-head"><div><h1>' + esc(T('planTitle')) + '</h1><p data-testid="plan-head" data-week="' + w + '" data-phase="' + phase + '">' +
         (w ? esc(T('planSub', { w: w, from: fmtDate(r.from), to: fmtDate(r.to), phase: T('plan_ph_' + phase) })) : esc(T('plan_ph_before'))) + '</p>' + countdownLine(today) + '</div></div>';
       if (!settingsMatch(cfg)) h += '<div class="callout warn" data-testid="plan-apply" style="margin-bottom:12px"><strong>' + esc(T('planApplyTitle')) + '</strong><br>' +
-        esc(T('planApplyBody', { d: cfg.dailyMinutes, w: cfg.weeklyMinutes })) + ' <button class="btn-sm btn-primary" data-act="plan-apply-settings">' + esc(T('planApply')) + '</button></div>';
+        esc(T('planApplyBody', { off: dayNames(targets().restDays), d: cfg.dailyMinutes, w: cfg.weeklyMinutes, r: dayNames(cfg.restDays) })) + ' <button class="btn-sm btn-primary" data-act="plan-apply-settings">' + esc(T('planApply')) + '</button></div>';
       h += todayPanel(day);
       h += '<div style="margin-top:14px">' + chaptersPanel() + '</div>';
       h += '<div class="grid cols-2" style="margin-top:14px">' + examsPanel() + timelinePanel(today) + '</div>';
@@ -302,7 +314,7 @@
         '<div style="margin-top:14px">' + chaptersPanel() + '</div><div class="grid cols-2" style="margin-top:14px">' + examsPanel() + rulesPanel() + '</div>' + sourcesPanel();
     },
     actions: {
-      'plan-apply-settings': function () { return St().setSettings(TARGETS).then(function () { St().log('plan', 'Study targets set to the CTFL + ITI plan (300 min a day, Friday off)'); D.toast(T('saved'), 'ok'); BI.app.render(); }); },
+      'plan-apply-settings': function () { return St().setSettings(targets()).then(function () { St().log('plan', 'Study targets set to the CTFL + ITI plan (300 min a day, one day off)'); D.toast(T('saved'), 'ok'); BI.app.render(); }); },
       'plan-shift': function () {
         var s = pset();
         return saveKv('plan:settings', { start: P().addDays(s.start, 7), firstRun: false }).then(function () { St().log('plan', 'Plan moved one week later'); BI.app.render(); });
@@ -351,7 +363,7 @@
         if (f.itiDate && (!P().isIso(f.itiDate) || f.itiDate <= f.start)) return D.toast(T('plan_itiErr'), 'bad');
         // an ITI date left as the plan suggested it stays a suggestion, so it follows a new start day; an emptied one means «no ITI date»
         var iti = f.itiDate === P().defaultIti(was) ? undefined : f.itiDate, s = P().settings({ start: f.start, itiDate: iti, fallback: f.fallback === true });
-        return saveKv('plan:settings', { start: s.start, itiDate: iti, fallback: s.fallback, firstRun: false }).then(function () { St().log('plan', 'Plan settings: start ' + s.start + ', ITI ' + (s.itiDate || '—') + (s.fallback ? ', 4-hour days' : '')); D.toast(T('saved'), 'ok'); BI.app.render(); });
+        return saveKv('plan:settings', { start: s.start, itiDate: iti, fallback: s.fallback, firstRun: false }).then(function () { return moveRestDay(was, s.start); }).then(function () { St().log('plan', 'Plan settings: start ' + s.start + ', ITI ' + (s.itiDate || '—') + (s.fallback ? ', 4-hour days' : '')); D.toast(T('saved'), 'ok'); BI.app.render(); });
       }
     }
   };
@@ -369,5 +381,5 @@
     var b = document.querySelector('[data-testid=start-card] [data-act=start-pick]'); if (b) b.focus();
   };
   BI.comp.forms['start-date'] = function (form) { return chooseStart(D.formData(form).start, false); };
-  BI.planUI = { todayPanel: todayPanel, startDay: startDay, fmtDate: fmtDate, TARGETS: TARGETS };
+  BI.planUI = { todayPanel: todayPanel, startDay: startDay, fmtDate: fmtDate };
 })(typeof self !== 'undefined' ? self : this);
