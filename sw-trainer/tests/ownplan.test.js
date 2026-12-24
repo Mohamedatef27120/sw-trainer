@@ -28,9 +28,9 @@ test('any number of study days from one to seven, any day off, any subjects: eve
   const topicSets = [{ ctfl: 75 }, { sql: 30 }, { ctfl: 75, practice: 15 }, { sql: 30, java: 75, english: 55 }, { ctfl: 40, iti: 60 }, { iti: 165, iq: 40, cpp: 20 }, O.HOURS];
   for (const minutes of [30, 60, 90, 120, 210, 300, 600]) for (const days of daySets) for (const hours of topicSets) {
     const review = [2, 5, null].find(r => !days.includes(r)), o = O.clean({ minutes, days, review, hours }), p = O.build(o, START, ''), at = JSON.stringify([minutes, days, hours]);
-    assert.ok(days.includes(P.dow(p.start)) && p.start >= START && p.start < P.addDays(START, 7), 'the first day is a study day: ' + at);
+    assert.equal(p.start, START, 'the day that was chosen is the first day: ' + at);
     Object.entries(p.days).forEach(([date, d]) => {
-      const w = P.dow(date), want = days.includes(w) ? 'study' : w === review ? 'review' : 'rest';
+      const w = P.dow(date), want = date === START || days.includes(w) ? 'study' : w === review ? 'review' : 'rest';
       assert.equal(d.kind, want, date + ' ' + at);
       assert.equal(d.blocks.reduce((n, b) => n + b.minutes, 0), want === 'study' ? minutes : want === 'review' ? Math.min(60, minutes) : 0, date + ' ' + at);
       assert.equal(new Set(d.blocks.map(b => b.id)).size, d.blocks.length, 'a part appears once a day: ' + date + ' ' + at);
@@ -38,7 +38,7 @@ test('any number of study days from one to seven, any day off, any subjects: eve
     });
     if (!p.end) { assert.ok(minutes * days.length < 180, 'only a very light week does not end within six years: ' + at); continue; }
     Object.keys(o.hours).forEach(t => {
-      assert.ok(days.includes(P.dow(p.finish[t])) && p.finish[t] <= p.end, t + ' ' + at);
+      assert.ok((days.includes(P.dow(p.finish[t])) || p.finish[t] === START) && p.finish[t] <= p.end, t + ' ' + at);
       const got = sum(p, t); assert.ok(got >= o.hours[t] * 60 && got < o.hours[t] * 60 + 600, t + ' got ' + got + ' ' + at);
     });
     assert.equal(p.end, Object.values(p.finish).sort().pop()); assert.equal(p.weeks, Math.ceil((P.daysBetween(p.start, p.end) + 1) / 7));
@@ -52,6 +52,17 @@ test('«when will I finish?» for the plan the form suggests: two hours, five da
   assert.equal(p.end, '2027-02-22'); assert.equal(p.weeks, 9); assert.equal(p.examFrom, '2027-02-23'); assert.equal(p.examTo, '2027-03-08');
   assert.equal(P.daysBetween(p.examFrom, p.examTo) + 1, O.EXAM_DAYS);
   assert.deepEqual(p.days[START], { kind: 'study', phase: 'ctfl', n: 1, step: 1, blocks: [{ id: 'ctfl', minutes: 75 }, { id: 'practice', minutes: 45 }] });
+});
+
+test('today or tomorrow: the plan begins on the day that was chosen, and a weekly day off is studied that once', () => {
+  const o = own({ days: [0, 1, 2, 3], review: 5 });                       // Thursday is off, Friday is the review day
+  [START, '2026-12-25', '2026-12-26'].forEach(d => {
+    const p = O.build(o, d, ''), day = P.dayPlan(d, { settings: { start: d, own: o } });
+    assert.equal(p.start, d); assert.deepEqual([day.kind, day.blocks.reduce((n, b) => n + b.minutes, 0)], ['study', 120], d); assert.deepEqual(day.tasks, ['diag'], 'it is day one: ' + d);
+    assert.equal(P.dayPlan(P.addDays(d, 7), { settings: { start: d, own: o } }).kind, P.dow(d) === 5 ? 'review' : 'rest', 'a week later the same weekday goes by the plan');
+  });
+  assert.ok(O.build(o, START, '').end <= O.build(o, '2026-12-25', '').end, 'beginning today never ends later than beginning tomorrow');
+  assert.equal(O.nextStudyDay(START, o), '2026-12-27'); assert.equal(O.nextStudyDay('2026-12-28', o), '2026-12-28');
 });
 
 test('more hours or more days never make the plan longer', () => {
@@ -117,7 +128,7 @@ test('the study targets and the days off follow the choice', () => {
 test('js/core/plan.js follows the learner\'s own plan day by day', () => {
   const s = { start: START, own: Object.assign({}, TWO_HOURS, { review: 5, hours: { ctfl: 10, sql: 6, iti: 20 } }) }, o = { settings: s, chapters: {}, examDone: '' };
   assert.equal(P.settings(s).own.minutes, 120); assert.equal(P.settings({ start: START }).own, null);
-  assert.equal(P.settings({ start: '2026-12-25', own: TWO_HOURS }).start, '2026-12-27', 'a start on a day off moves to the first study day');
+  assert.equal(P.settings({ start: '2026-12-25', own: TWO_HOURS }).start, '2026-12-25', 'the chosen day stays, a day off too');
   const d1 = P.dayPlan(START, o);
   assert.deepEqual([d1.kind, d1.phase, d1.step, d1.chapter], ['study', 'ctfl', 1, 1]); assert.deepEqual(d1.tasks, ['diag']); assert.deepEqual(d1.blocks[0].chapters, [1, 2]);
   assert.equal(P.dayPlan('2026-12-25', o).kind, 'review'); assert.equal(P.dayPlan('2026-12-26', o).kind, 'rest'); assert.equal(P.dayPlan('2026-12-23', o).kind, 'before');

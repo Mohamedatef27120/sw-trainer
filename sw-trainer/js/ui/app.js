@@ -6,7 +6,7 @@
   var esc = BI.util.esc, St, R = BI.rules, U = BI.util;
   var views = BI.views = BI.views || {};
   /** The version people see; the same number as VERSION in sw.js (tests/pwa.test.js compares them). */
-  var APP_VERSION = '8.4.1';
+  var APP_VERSION = '8.4.2';
   var state = { view: null, params: [], storage: null, timerTick: null, targetNotifiedFor: null };
 
   var NAV = [
@@ -101,7 +101,7 @@
       '<div class="app">' +
       '<header class="topbar"><button class="menu-btn btn-ghost" data-act="menu" aria-label="' + esc(T('menu')) + '" aria-expanded="false" aria-controls="nav">☰</button>' +
       histButtons() +
-      '<div class="brand"><span class="brand-mark" aria-hidden="true">SW</span><span class="hide-xs">SW Trainer <small>· Beyond ITI · <span dir="ltr">v' + APP_VERSION + '</span></small></span><span class="sr-only">SW Trainer</span></div>' +
+      '<div class="brand"><img class="brand-mark" src="icons/icon.svg" width="30" height="30" alt=""><span class="hide-xs">SW Trainer <small>· Beyond ITI · <span dir="ltr">v' + APP_VERSION + '</span></small></span><span class="sr-only">SW Trainer</span></div>' +
       '<div class="top-actions"><a class="btn btn-primary btn-sm" href="#/training">' + esc(T('continueTraining')) + '</a>' +
       '<a class="btn btn-sm hide-sm" href="#/weaknesses/reviews">' + esc(T('reviewsDue')) + ' <span class="badge ' + (due ? 'warn' : '') + '">' + due + '</span></a>' +
       '<a class="btn btn-sm hide-sm" href="#/labs">' + esc(T('lab')) + '</a>' +

@@ -124,6 +124,13 @@ class ServerTest(unittest.TestCase):
         s, body, h = self.get(self.off, "/")
         self.assertIn(b'rel="manifest" href="manifest.webmanifest"', body)
 
+    def test_a_browser_that_knows_the_old_copy_gets_the_new_files(self):
+        # it asks "changed since ...?" with the date of the old copy's file, which can be the same as the new one's or later
+        first = self.get(self.off, "/js/ui/app.js")
+        for since in (first[2]["Last-Modified"], "Fri, 01 Jan 2100 00:00:00 GMT"):
+            r = urllib.request.urlopen(urllib.request.Request(self.off + "/js/ui/app.js", headers={"If-Modified-Since": since}), timeout=5)
+            self.assertEqual((r.status, r.read()), (200, first[1]))
+
     def test_windows_style_paths_are_refused(self):
         for path in ["/SERVER.PY", "/Server.Py", "/server.py::$DATA", "/js%5C..%5Cserver.py", "/%2e%2e/lab/server.py", "/.git/config"]:
             self.assertEqual(self.get(self.off, path)[0], 404, path)

@@ -24,7 +24,7 @@ Once opened from the local server, Chrome/Edge can **Install** SW Trainer as an 
 
 ## First start
 
-The app asks **When will you start?** on Today and My plan: today, the coming Saturday, or any day within a year. That day is day 1 of the plan, whatever weekday it is (five study days, a review day, a day off, and again), and nothing with a date is shown before it is chosen. Change it later in *My plan → Plan settings*.
+The app asks **When will you start?** on Today and My plan: today, tomorrow, the coming Saturday, or any day within a year. That day is day 1 of the plan, whatever weekday it is (five study days, a review day, a day off, and again), and nothing with a date is shown before it is chosen. Change it later in *My plan → Plan settings*.
 
 Or **Arrange your own plan** on the same card (and later on My plan): the hours of a study day (half an hour to ten), the subjects and the hours each one needs, the study days (any number from one to seven), a review day or none, and the first day. The form says at once in how many weeks and on which date it ends if you keep to it, when each subject ends, and what your first week looks like. The hours beside a subject are estimates you can change.
 
@@ -35,7 +35,7 @@ This repository contains **no personal answers**. If you used SW Trainer before,
 
 ## Daily flow
 
-**My plan** (`#/plan`) is the CTFL v4 + ITI admission plan of 2026-12-18: today's blocks (CTFL 3 h, programming 1 h, English or IQ 1 h; from February: data structures, C + problem solving + SQL, and the interview) with links to public courses and to the right questions, and a tick for each block; the six CTFL chapters with their steps, quiz scores and your right/answered count in SW Trainer; the SW Trainer mocks and official sample exams A–D with the booking rule (two different official samples, first attempts, timed, 30/40 or more); the schedule; and the rules. *The day before / the next day* shows any other day. A plan you arranged yourself has the same page with your own days and subjects, how much of each one is ticked, and *Count the dates again from today* for when you missed some days. A small ladybug walks the road of the plan and says one line a day that fits where you are, with one more line between every two stages. Your ticks stay on this device and in your backup.
+**My plan** (`#/plan`) is the ready plan for CTFL v4 and ITI admission: today's blocks (CTFL 3 h, programming 1 h, English or IQ 1 h; after the CTFL exam: data structures, C + problem solving + SQL, and the interview) with links to public courses and to the right questions, and a tick for each block; the six CTFL chapters with their steps, quiz scores and your right/answered count in SW Trainer; the SW Trainer mocks and official sample exams A–D with the booking rule (two different official samples, first attempts, timed, 30/40 or more); the schedule; and the rules. *The day before / the next day* shows any other day. A plan you arranged yourself has the same page with your own days and subjects, how much of each one is ticked, and *Count the dates again from today* for when you missed some days. A small ladybug walks the road of the plan and says one line a day that fits where you are, with one more line between every two stages. Your ticks stay on this device and in your backup.
 
 **Today** is the first screen: today's part of the plan, then the next Beyond ITI training step, the reviews and flashcards that are due, and one practice item. Everything else is one click away.
 

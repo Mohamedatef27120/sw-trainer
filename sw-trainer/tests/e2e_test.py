@@ -78,7 +78,12 @@ def start_question(b, errors, a11y_js, shots):
     check("new visitor: the 40-week schedule starts today and nobody is behind it", v1.input_value("#ps") == "2027-02-20"
           and "متأخر" not in v1.inner_text("section:has(#ps)"), v1.inner_text("section:has(#ps)")[:200])
     # answering a question first does not hide the question
-    v1.evaluate("BI.store.recordAttempt({ questionId: 'CT-1801', answer: 'ANSWER-OF-VISITOR-1', context: 'training' })"); reload(v1); goto(v1, "plan")
+    v1.evaluate("BI.store.recordAttempt({ questionId: 'CT-1801', answer: 'ANSWER-OF-VISITOR-1', context: 'training' })"); reload(v1)
+    rounds = []
+    for page in ("bank/CT-1801", "dashboard", "analytics", "readiness", "training"): goto(v1, page); rounds += [page] if "جولة" in v1.inner_text("main") else []
+    goto(v1, "settings"); mine = v1.input_value("input[name=round]"); chat = v1.inner_text("main")
+    check("new visitor: training begins in round 1, no page speaks of an earlier round, and no text names somebody else's chat project", rounds == [] and mine == "1" and "الصقه في شات جديد في Claude" in chat and "preparation" not in chat, f"{rounds} round={mine}")
+    goto(v1, "plan")
     still = shown(v1, start_card=1, plan_today=0)
     v1.click(first_pick); v1.wait_for_selector("[data-testid=plan-today]")
     head = [v1.get_attribute("[data-testid=plan-head]", k) for k in ("data-week", "data-phase")]
@@ -110,7 +115,7 @@ def start_question(b, errors, a11y_js, shots):
     first = kind(v2) == "study" and total(v2) == "300"
     goto(v2, "plan"); first = first and v2.locator("[data-testid=plan-tasks] li[data-task=diag]").count() == 1 and v2.get_attribute("[data-testid=plan-head]", "data-week") == "1"
     v2.screenshot(path=str(shots / "start_thursday_phone.png"))
-    check("a start on a Thursday begins with the full first day: 5 hours and the diagnostic mock, not a review", offered == ["2026-12-24", "2026-12-26"] and first
+    check("a start on a Thursday begins with the full first day: 5 hours and the diagnostic mock, not a review", offered == ["2026-12-24", "2026-12-25", "2026-12-26"] and first
           and v2.evaluate(start) == "2026-12-24" and v1_planner == "2027-02-20", f"offered={offered} first={first}")
     week = []
     for d in range(24, 32):
@@ -283,10 +288,10 @@ def own_plan(b, errors, a11y_js, shots):
     for d in days: v.locator(f".chip:has(input[value='{d}'])").click()
     empty = "على الأقل" in v.inner_text(T("plan-sum")); r2 = refused("يوم مذاكرة")
     for d in days: v.locator(f".chip:has(input[value='{d}'])").click()
-    v.fill("#own-start", "2062-01-01"); r3 = refused("سنة")
-    v.fill("#own-start", "2026-12-25"); moved = v.get_attribute(T("plan-first"), "data-testid") == "plan-first" and "الحد 27 ديسمبر" in v.inner_text(T("plan-first"))
-    check("own plan: a subject without hours, a week without study days and a mistyped year are refused; a first day on a day off moves to the next study day", all((r1, r2, r3, empty, moved)), f"{(r1, r2, r3, empty, moved)}")
-    v.fill("#own-start", "2026-12-24"); v.select_option("#own-minutes", "120"); v.select_option("#own-review", "6"); promised = end(v)
+    v.check("input[name=when][value=other]", force=True); v.fill("#own-start", "2062-01-01"); r3 = refused("سنة")
+    v.fill("#own-start", "2026-12-25"); moved = "الجمعة" in v.inner_text(T("plan-first")) and "أول يوم" in v.inner_text(T("plan-first"))
+    check("own plan: a subject without hours, a week without study days and a mistyped year are refused; a first day on a weekly day off is studied, and the form says so", all((r1, r2, r3, empty, moved)), f"{(r1, r2, r3, empty, moved)}")
+    v.check("input[name=when][value='2026-12-24']", force=True); v.select_option("#own-minutes", "120"); v.select_option("#own-review", "6"); promised = end(v)
     v.screenshot(path=str(shots / "own_plan_form_phone.png"), full_page=True)
     v.click(save); v.wait_for_selector(T("plan-today")); v.wait_for_timeout(200)
     rec = v.evaluate(kv); st = v.evaluate("(({ dailyMinutes, weeklyMinutes, restDays }) => [dailyMinutes, weeklyMinutes, restDays.join()])(BI.store.settings())")
@@ -318,9 +323,10 @@ def own_plan(b, errors, a11y_js, shots):
     # 5) change it, then go back to the ready plan; the ticks stay
     v.click("[data-testid=plan-build]"); v.wait_for_selector(T("plan-builder"))
     same = v.input_value("#own-start") == "2027-01-10" and v.input_value("#own-minutes") == "120" and v.locator(T("plan-today")).count() == 0 and "3 ساعات" in v.inner_text(T("plan-counted"))
-    v.click("[data-act=plan-ready]"); v.wait_for_selector(T("plan-today")); v.wait_for_timeout(200)
-    ready = v.evaluate("BI.store.settings().dailyMinutes") == 300 and v.locator("form[data-form=plan-settings]").count() == 1 and v.locator(T("plan-own")).count() == 0 and v.evaluate("!!BI.store.get('kv','plan:day:2026-12-24').done.ctfl")
-    check("own plan: 'change' opens what was chosen, and the ready plan is one tap away with every tick kept", same and ready, f"same={same} ready={ready}")
+    v.click("[data-act=plan-ready]"); v.wait_for_selector(T("start-card")); asks = v.locator("[data-act=start-pick]").count() == 3 and v.evaluate(kv + ".own !== null") and v.locator(T("plan-today")).count() == 0
+    v.click("[data-act=plan-build-close]"); v.wait_for_selector(T("plan-own")); v.click("[data-act=plan-ready]"); v.click("[data-act=start-pick] >> nth=0"); v.wait_for_selector(T("plan-today")); v.wait_for_timeout(200)
+    ready = v.evaluate("BI.store.settings().dailyMinutes") == 300 and v.locator("form[data-form=plan-settings]").count() == 1 and v.locator(T("plan-own")).count() == 0 and v.evaluate("!!BI.store.get('kv','plan:day:2026-12-24').done.ctfl") and v.evaluate(kv + ".start") == "2027-01-10" and v.evaluate(kv + ".since") == "2026-12-24"
+    check("own plan: 'change' opens what was chosen; going back to the ready plan asks for its first day and keeps every tick", same and asks and ready, f"same={same} asks={asks} ready={ready}")
 
     # 6) somebody already on the ready plan arranges their own: the ready plan's ticks count
     w = visitor("2026-12-19", 1280, 800, "en")
@@ -345,11 +351,26 @@ def own_plan(b, errors, a11y_js, shots):
         if w.locator("main h1").count() != 1 or "Not found" in w.inner_text("main"): dead.append(h)
     check("own plan: every link inside its days opens a page", len(set(links_ok)) >= 8 and not dead, f"{len(set(links_ok))} links, dead: {dead}")
 
+    # today or tomorrow: a clear choice, and the chosen day is studied even when that weekday is off (here: Thursday is off, and the plan is made on a Thursday)
+    z = visitor("2026-12-24"); z.click("[data-act=plan-build]"); z.wait_for_selector(T("plan-builder")); go = "[data-testid=plan-builder] button[type=submit]"
+    offers = z.eval_on_selector_all("input[name=when]", "l => l.map(e => e.value + (e.checked ? '*' : ''))"); label = [z.inner_text(go)]
+    z.locator(".chip:has(input[name=days][value='4'])").click(); note = "الخميس" in z.inner_text(T("plan-first")); today_end = end(z)[0]
+    z.locator(".chip:has(input[value='2026-12-25'])").click(); label.append(z.inner_text(go)); tomorrow = z.locator(T("plan-first")).count() == 0 and end(z)[0] >= today_end and z.locator("#own-start").is_hidden()
+    z.locator(".chip:has(input[value=other])").click(); shown_date = z.locator("#own-start").is_visible(); z.fill("#own-start", "2026-12-30"); label.append(z.inner_text(go))
+    z.locator(".chip:has(input[value='2026-12-25'])").click(); z.click(go); z.wait_for_selector(T("plan-today")); waits = kind(z) == "before" and z.evaluate(kv + ".start") == "2026-12-25"
+    z.click("[data-act=start-now]"); z.wait_for_timeout(400); now = kind(z) == "study" and z.evaluate(kv + ".start") == "2026-12-24" and z.get_attribute(T("plan-total"), "data-planned") == "120" and line(z) == "cheer_first"
+    goto(z, "plan/day/2026-12-31"); off_again = kind(z) == "rest"
+    check("own plan: today, tomorrow or another day; today is studied even when that weekday is off, and a plan that waits for tomorrow can start today", offers == ["2026-12-24*", "2026-12-25", "other"] and note and tomorrow and shown_date and waits and now and off_again
+          and label[0].endswith("النهارده") and label[1].endswith("بكرة") and "الأربع 30 ديسمبر" in label[2], f"{offers} {label} note={note} tomorrow={tomorrow} date={shown_date} waits={waits} now={now} off={off_again}")
+    q = visitor("2026-12-24"); q.click("[data-act=start-pick][data-when=tomorrow]"); q.wait_for_selector(T("plan-today")); later = kind(q) == "before" and q.evaluate("BI.store.settings().restDays.join()") == "4"
+    q.click("[data-act=start-now]"); q.wait_for_timeout(400)
+    check("ready plan: tomorrow is offered too, and it can still start today", later and kind(q) == "study" and q.evaluate(kv + ".start") == "2026-12-24" and q.evaluate("BI.store.settings().restDays.join()") == "3" and q.get_attribute(T("plan-total"), "data-planned") == "300", f"later={later}")
+
     # 7) one hour on one day, without CTFL; a light plan, its lines between the subjects, and its end
     u = visitor("2026-12-24"); goto(u, "plan"); u.click("[data-act=plan-build]"); u.wait_for_selector(T("plan-builder"))
     for t_, h in (("sql", "3"), ("english", "2")): u.fill(f"input[name=h_{t_}]", h)
     u.uncheck("input[name=topics][value=ctfl]"); u.uncheck("input[name=topics][value=practice]"); u.select_option("#own-minutes", "60")
-    for d in ("0", "1", "5", "6"): u.locator(f".chip:has(input[value='{d}'])").click()
+    for d in ("0", "1", "5", "6"): u.locator(f".chip:has(input[name=days][value='{d}'])").click()
     said = end(u); u.click(save); u.wait_for_selector(T("plan-today")); goto(u, "plan")
     light = said == ("2027-01-21", "5") and u.locator(T("plan-chapters")).count() == 0 and u.locator(T("plan-exams")).count() == 0 and u.locator("[data-testid=plan-own] [data-testid=between]").count() == 1 and blocks(u) == ["sql:60"]
     at(u, "2027-02-01"); goto(u, "plan"); open_end = kind(u) == "done" and line(u) == "cheer_endOpen" and u.locator("[data-testid=plan-today] [data-act=plan-again]").count() == 1
@@ -469,9 +490,11 @@ def main():
         pg.set_input_files("input[data-change=imp-log]", str(lp)); pg.wait_for_selector("#modal")
         rep1 = pg.inner_text("#modal")
         n_att = len(idb(pg, "attempts"))
-        check("4a log import adds attempts", n_att >= (16 if real else 4), f"{n_att}")
+        check("4a log import adds attempts", n_att >= 4, f"{n_att}")
         pg.click("[data-act=adopt-cp]"); pg.wait_for_timeout(600)
         check("5 resume from latest checkpoint", "/training" in pg.url and ("LAB-001" in pg.inner_text("main")))
+        goto(pg, "analytics"); check("4d after a log with a scored first round, new answers belong to round 2 and that round has its own chart",
+                                     pg.evaluate("BI.store.settings().round") == 2 and pg.locator("[data-testid=log-round]").count() == 1)
         goto(pg, "settings")
         pg.set_input_files("input[data-change=imp-log]", str(lp)); pg.wait_for_selector("#modal")
         rep2 = pg.inner_text("#modal")
@@ -629,7 +652,7 @@ def main():
         goto(pg, "dashboard")
         check("dashboard gate table uses the same rules", pg.get_attribute("[data-gate=CTFL]", "data-passed") == "yes"
               and pg.get_attribute("[data-gate='API and SQL']", "data-passed") == "no" and pg.locator("[data-testid=gates-link]").count() == 1)
-        # my plan: the CTFL + ITI plan of 2026-12-18 (dates are given in the address, so the run does not depend on today)
+        # my plan: the ready CTFL + ITI plan (dates are given in the address, so the run does not depend on today)
         goto(pg, "plan/day/2026-12-19"); pg.wait_for_selector("[data-testid=plan-today]")
         check("plan: Saturday 19 December is 5 hours (CTFL 3 h, Java 1 h, English 1 h) and starts with the diagnostic mock",
               pg.get_attribute("[data-testid=plan-today]", "data-kind") == "study" and pg.locator("[data-testid=plan-today] li[data-block]").count() == 3

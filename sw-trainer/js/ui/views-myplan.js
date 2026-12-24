@@ -91,8 +91,9 @@
 
   // ---------------------------------------------------------------- the start day
   var changing = false;   // «Change it» was pressed on the confirm line: the card is open until a day is chosen
+  var returning = false;  // from a plan of one's own back to the ready one: the card asks for its first day
   function dayName(date) { return T('plan_d' + P().dow(date)); }
-  /** «When will you start?»: one tap for today or the coming Saturday, or any other day; the chosen day is day 1 of the plan. kept = the start this device already follows. */
+  /** «When will you start?»: one tap for today, tomorrow or the coming Saturday, or any other day; the chosen day is day 1 of the plan. kept = the start this device already follows. */
   function startCard(kept) {
     if (building) return builder();
     var today = St().today(), opts = P().startOptions(today), range = P().startRange(today);
@@ -107,9 +108,9 @@
       '<input id="start-day" type="date" name="start" min="' + range.min + '" max="' + range.max + '" value="' + (kept || opts[0].date) + '" required aria-describedby="start-hint">' +
       '<button type="submit">' + esc(T('startGo')) + '</button></div></form>' +
       '<p class="small muted" id="start-hint">' + esc(T('startHint')) + '</p>' +
-      '<div class="start-own">' + BI.art.scene('build') + '<div><p>' + esc(T('pbTeaser')) + '</p><button type="button" class="btn-lg" data-act="plan-build">' + esc(T('pbTitle')) + '</button></div></div>' +
+      (returning ? '<p><button type="button" data-act="plan-build-close">' + esc(T('pbBack')) + '</button></p></section>' : '<div class="start-own">' + BI.art.scene('build') + '<div><p>' + esc(T('pbTeaser')) + '</p><button type="button" class="btn-lg" data-act="plan-build">' + esc(T('pbTitle')) + '</button></div></div>' +
       '<p class="small">' + (kept ? '<button type="button" class="btn-sm" data-act="start-pick" data-date="' + kept + '" data-keep="1">' + esc(T('startKeep', { day: dayName(kept), date: fmtDate(kept) })) + '</button>'
-        : '<a href="#/settings" data-testid="start-backup">' + esc(T('startBackup')) + '</a>') + '</p></section>';
+        : '<a href="#/settings" data-testid="start-backup">' + esc(T('startBackup')) + '</a>') + '</p></section>');
   }
   /** Above a plan that was followed here before the app asked: one line that confirms the start day it already has. */
   function startConfirm() {
@@ -121,14 +122,15 @@
       '<button class="btn-sm" data-act="start-change">' + esc(T('startChange')) + '</button></span></div>';
   }
   /**
-   * Save the start day and show the plan it gives. keep = confirming the plan this device already follows.
+   * Save the start day of the ready plan and show it. keep = confirming the plan this device already follows.
    * firstRun marks the first answer of a new learner: until something is ticked, a restored backup may replace it.
    */
   function chooseStart(date, keep) {
     if (!keep && !P().startOk(date, St().today())) return D.toast(T('startErr'), 'bad');
-    var was = pset().start;
-    return saveKv('plan:settings', { start: date, since: '', firstRun: startState() === 'ask' }).then(function () { return moveRestDay(was, date); }).then(function () {
-      changing = false; building = false; draft = null;
+    var was = pset(), back = !!was.own && !keep, next = { start: date, since: back ? firstEver(date) : '', firstRun: startState() === 'ask' };
+    if (back) next.own = null;
+    return saveKv('plan:settings', next).then(function () { return back ? St().setSettings(targets()) : moveRestDay(was.start, date); }).then(function () {
+      changing = false; returning = false; building = false; draft = null;
       St().log('plan', keep ? 'Plan start confirmed: ' + date : 'Plan start chosen: ' + date);
       D.toast(T(date < St().today() ? 'startSavedPast' : 'startSaved', { day: dayName(date), date: fmtDate(date) }), 'ok');
       BI.app.render();
@@ -139,6 +141,19 @@
   // ---------------------------------------------------------------- a plan of one's own
   var building = false;   // its form is open
   var draft = null;       // what was changed in it and not saved yet: the page may be drawn again (another language, another theme, a tick)
+  /** What the save button says: the day it all begins. */
+  function saveLabel(start) {
+    var today = St().today();
+    return start === today ? T('pbSaveToday') : start === P().addDays(today, 1) ? T('pbSaveTomorrow') : P().isIso(start) && start > today ? T('pbSaveOn', { day: dayName(start), date: fmtDate(start) }) : T('pbSave');
+  }
+  /** «When will you start?» in the form: today, tomorrow, or another day with a date. */
+  function whenField(start, range) {
+    var today = St().today(), days = [['today', today], ['tomorrow', P().addDays(today, 1)]], other = days.every(function (d) { return d[1] !== start; });
+    return '<fieldset class="field"><legend>' + esc(T('startTitle')) + '</legend><div class="chips when">' + days.map(function (d) {
+      return '<label class="chip"><input type="radio" name="when" value="' + d[1] + '" data-change="own"' + (d[1] === start ? ' checked' : '') + '><span><strong>' + esc(T('start_' + d[0])) + '</strong> <small>' + esc(dayName(d[1]) + ' ' + fmtDate(d[1])) + '</small></span></label>';
+    }).join('') + '<label class="chip"><input type="radio" name="when" value="other" data-change="own"' + (other ? ' checked' : '') + '><span><strong>' + esc(T('pbOther')) + '</strong></span></label></div>' +
+      '<div class="own-date"' + (other ? '' : ' hidden') + '><label for="own-start">' + esc(T('pbStart')) + '</label><input id="own-start" type="date" name="start" value="' + esc(start) + '" min="' + range.min + '" max="' + range.max + '" data-change="own"></div></fieldset>';
+  }
   /** The form as a record: { start, minutes, days, review, topics, hours: every subject's hours, auto }. auto = the days still follow the first day. */
   function formOf(own, start, auto) {
     var hours = {}; OWN().TOPICS.forEach(function (t) { hours[t] = own.hours[t] || OWN().HOURS[t]; });
@@ -147,7 +162,7 @@
   function readForm(form) {
     var f = D.formData(form), hours = {};
     OWN().TOPICS.forEach(function (t) { hours[t] = f['h_' + t]; });
-    return { start: f.start, minutes: +f.minutes, days: f.days.map(Number), review: f.review === '' ? null : +f.review, topics: f.topics, hours: hours, auto: form.dataset.auto === '1' };
+    return { start: f.when === 'other' ? f.start : f.when, minutes: +f.minutes, days: f.days.map(Number), review: f.review === '' ? null : +f.review, topics: f.topics, hours: hours, auto: form.dataset.auto === '1' };
   }
   /** The plan a filled form makes, or null while it does not make one. What was ticked before its first day is counted. */
   function ownOf(f) {
@@ -163,8 +178,8 @@
     var week = [6, 0, 1, 2, 3, 4, 5], option = function (v, label, on, off) { return '<option value="' + v + '"' + (on ? ' selected' : '') + (off ? ' disabled' : '') + '>' + esc(label) + '</option>'; };
     return '<section class="panel plan-builder" data-testid="plan-builder" aria-labelledby="own-title">' + BI.art.scene('build', 'art-side') + '<h2 id="own-title" tabindex="-1">' + esc(T(s.own ? 'pbEdit' : 'pbTitle')) + '</h2>' +
       '<p>' + esc(T('pbIntro')) + '</p><form data-form="plan-own" data-auto="' + (f.auto ? '1' : '') + '" novalidate>' +
-      '<div class="form-grid"><div class="field"><label for="own-start">' + esc(T('pbStart')) + '</label><input id="own-start" type="date" name="start" value="' + esc(f.start) + '" min="' + range.min + '" max="' + range.max + '" data-change="own" required></div>' +
-      '<div class="field"><label for="own-minutes">' + esc(T('pbHours')) + '</label><select id="own-minutes" name="minutes" data-change="own">' + mins.map(function (m) { return option(m, hoursOf(m), m === f.minutes); }).join('') + '</select></div></div>' +
+      whenField(f.start, range) +
+      '<div class="field"><label for="own-minutes">' + esc(T('pbHours')) + '</label><select id="own-minutes" name="minutes" data-change="own">' + mins.map(function (m) { return option(m, hoursOf(m), m === f.minutes); }).join('') + '</select></div>' +
       '<fieldset class="field"><legend>' + esc(T('pbTopics')) + '</legend><p class="hint">' + esc(T('pbTopicsHint')) + '</p><div class="topic-grid">' + OWN().TOPICS.map(function (t) {
         return '<div class="topic-row"><label class="topic"><input type="checkbox" name="topics" data-multi="1" value="' + t + '" data-change="own"' + (f.topics.indexOf(t) >= 0 ? ' checked' : '') + '>' + BI.art.icon(t) + '<span>' + esc(topicName(t)) + '</span></label>' +
           '<span class="topic-hours"><input type="number" inputmode="numeric" name="h_' + t + '" min="1" max="' + OWN().MAX_HOURS + '" value="' + esc(f.hours[t]) + '" aria-label="' + esc(T('pbHoursOf', { t: topicShort(t) })) + '" data-input="own"><span class="small muted">' + esc(T('cnt_hourWord')) + '</span></span></div>';
@@ -174,7 +189,7 @@
       }).join('') + '</div><p class="hint">' + esc(T('pbDaysHint')) + '</p></fieldset>' +
       '<div class="field"><label for="own-review">' + esc(T('pbReview')) + '</label><select id="own-review" name="review" data-change="own">' + option('', T('pbNoReview'), f.review === null) + week.map(function (d) { return option(d, T('plan_d' + d), f.review === d, f.days.indexOf(d) >= 0); }).join('') + '</select></div>' +
       '<div class="plan-sum" data-testid="plan-sum" aria-live="polite">' + ownSummary(f) + '</div>' +
-      '<div class="row"><button type="submit" class="btn-primary btn-lg">' + esc(T('pbSave')) + '</button><button type="button" data-act="plan-build-close">' + esc(T('pbBack')) + '</button>' +
+      '<div class="row"><button type="submit" class="btn-primary btn-lg">' + esc(saveLabel(f.start)) + '</button><button type="button" data-act="plan-build-close">' + esc(T('pbBack')) + '</button>' +
       (s.own ? '<button type="button" data-act="plan-ready">' + esc(T('pbReady')) + '</button>' : '') + '</div></form></section>';
   }
   /** «If you keep to it you finish in …», the subjects with the day each one ends, and the first week. */
@@ -186,7 +201,7 @@
     var before = topics.reduce(function (n, x) { return n + Math.min(done[x] || 0, own.hours[x] * 60); }, 0), iti = own.hours.iti ? P().settings({ start: first, own: own, itiDate: kv('plan:settings').itiDate }).itiDate : '';
     var h = finishBox(p, true) + '<p>' + weekLine(own, t) + '</p>';
     if (before) h += '<p class="small" data-testid="plan-counted">' + esc(T('pbCounted', { h: hoursOf(before) })) + '</p>';
-    if (first !== f.start) h += '<p class="callout info small" data-testid="plan-first">' + esc(T('pbFirst', { day: dayName(f.start), date: fmtLong(first) })) + '</p>';
+    if (own.days.indexOf(P().dow(first)) < 0) h += '<p class="callout info small" data-testid="plan-first">' + esc(T('pbFirst', { day: dayName(first) })) + '</p>';
     if (iti && p.finish.iti > iti) h += '<p class="callout warn small" data-testid="plan-iti-late">' + esc(T('pbItiLate', { date: fmtDate(iti) })) + '</p>';
     if (p.end && p.weeks > 40) h += '<p class="callout warn small">' + esc(T('pbLong')) + '</p>';
     h += '<ul class="finish-list">' + finishRows(own, p) + '</ul><details open><summary>' + esc(T('pbFirstWeek')) + '</summary><ul class="week-list">';
@@ -233,7 +248,7 @@
   function againBtn() { return '<button class="btn-sm" data-act="plan-again">' + esc(T('planAgain')) + '</button>'; }
   /** Save the learner's own plan and give the study settings its hours and days off. first = a new learner's first answer (see chooseStart). */
   function saveOwn(start, own, first) {
-    return saveKv('plan:settings', { start: OWN().firstDay(start, own), own: own, fallback: false, since: first ? '' : firstEver(start), firstRun: first }).then(function () { return St().setSettings(targets()); }).then(function () {
+    return saveKv('plan:settings', { start: start, own: own, fallback: false, since: first ? '' : firstEver(start), firstRun: first }).then(function () { return St().setSettings(targets()); }).then(function () {
       building = false; changing = false; draft = null;
       St().log('plan', 'Own plan saved: from ' + pset().start + ', ' + own.minutes + ' min a day, days ' + own.days.join(',') + ', ' + Object.keys(own.hours).join(', '));
       var p = P().ownPlan(pset(), examDone());
@@ -404,7 +419,8 @@
           (isToday ? '' : '<a class="btn btn-sm" href="#/plan">' + esc(T('planToday')) + '</a>') +
           '<a class="btn btn-sm" href="#/plan/day/' + P().addDays(date, 1) + '">' + esc(T('planNextDay')) + '</a></div>') + '</div>';
     if (isToday) h += cheerRow(plan, date, done);
-    if (plan.kind === 'before') return h + '<p>' + esc(T('planBefore', { day: T('plan_d' + P().dow(plan.start)), date: fmtDate(plan.start) })) + '</p></section>';
+    if (plan.kind === 'before') return h + '<p>' + esc(T('planBefore', { day: T('plan_d' + P().dow(plan.start)), date: fmtDate(plan.start) })) + '</p>' +
+      (isToday && !Object.keys(done).length ? '<button class="btn-primary" data-act="start-now">' + esc(T('startNow')) + '</button>' : '') + '</section>';
     if (plan.kind === 'rest') return h + '<p>' + esc(T('planRestDay', { day: T('plan_d' + plan.dow) })) + '</p></section>';
     if (plan.kind === 'done' && !nearlyDone()) return h + '<p>' + esc(T('planDoneLeft', { h: hoursOf(untickedMinutes()) })) + '</p><div class="row">' + againBtn() + '<button class="btn-sm" data-act="plan-build">' + esc(T('pbEdit')) + '</button></div></section>';
     if (plan.kind === 'done') return h + '<p>' + esc(T('planDone')) + '</p><button class="btn-primary" data-act="plan-build">' + esc(T('pbTitle')) + '</button></section>';
@@ -525,7 +541,8 @@
       var own = s.own, ctfl = !own || own.hours.ctfl, day1 = own && s.start <= today ? mocksFrom() : s.start, w = P().weekIndex(day1, today), r = w ? P().weekRange(day1, w) : null;
       var h = '<div class="page-head"><div><h1>' + esc(T(own ? 'planTitleOwn' : 'planTitle')) + '</h1><p data-testid="plan-head" data-week="' + w + '" data-phase="' + phase + '">' +
         (w ? esc(T('planSub', { w: w, from: fmtDate(r.from), to: fmtDate(r.to), phase: T('plan_ph_' + phase) })) : esc(T('plan_ph_before'))) + '</p>' + countdownLine(today) + '</div>' +
-        (building ? '' : '<button data-act="plan-build" data-testid="plan-build">' + esc(T(own ? 'pbEdit' : 'pbTitle')) + '</button>') + '</div>';
+        (building || returning ? '' : '<button data-act="plan-build" data-testid="plan-build">' + esc(T(own ? 'pbEdit' : 'pbTitle')) + '</button>') + '</div>';
+      if (returning) return h + startCard();
       if (building) return h + builder();
       h += journey(today);
       if (!settingsMatch(cfg)) h += '<div class="callout warn" data-testid="plan-apply" style="margin-bottom:12px"><strong>' + esc(T('planApplyTitle')) + '</strong><br>' +
@@ -620,29 +637,38 @@
     var b = document.querySelector('[data-testid=start-card] [data-act=start-pick]'); if (b) b.focus();
   };
   BI.comp.forms['start-date'] = function (form) { return chooseStart(D.formData(form).start, false); };
+  /** The plan begins on a later day, and the learner would rather begin today. Offered only while nothing is ticked today. */
+  BI.comp.actions['start-now'] = function () {
+    var was = pset().start, today = St().today();
+    return saveKv('plan:settings', { start: today }).then(function () { return pset().own ? null : moveRestDay(was, today); }).then(function () {
+      St().log('plan', 'Plan start moved to today: ' + today);
+      D.toast(T('startSaved', { day: dayName(today), date: fmtDate(today) }), 'ok'); BI.app.render(); toToday();
+    });
+  };
 
   // Shared: the form of a plan of one's own (from the start card on Today and My plan, and from My plan later)
   function openBuilder(open) {
-    building = open; draft = null; BI.app.render();
+    building = open; returning = false; draft = null; BI.app.render();
     var t = document.querySelector(open ? '#own-title' : '[data-act=plan-build]'); if (t) { t.focus({ preventScroll: true }); t.scrollIntoView({ block: open ? 'start' : 'nearest' }); }
     if (open) root.scrollTo(0, 0);
   }
   BI.comp.actions['plan-build'] = function () {
     if (startState() === 'ask' || /^#\/plan$/.test(location.hash)) return openBuilder(true);
-    building = true; draft = null; location.hash = '#/plan';      // from any other page: the form is at the top of My plan
+    building = true; returning = false; draft = null; location.hash = '#/plan';      // from any other page: the form is at the top of My plan
   };
   BI.comp.actions['plan-build-close'] = function () { openBuilder(false); };
   /** Something in the form changed: keep the choices that belong together in step, and say what the plan comes to. The form is not drawn again, so nothing typed is lost. */
   function formChanged(el) {
     var form = el.form, days = Array.prototype.slice.call(form.querySelectorAll('input[name=days]')), review = form.elements.review;
     if (el.name === 'days' || el.name === 'review') form.dataset.auto = '';
-    if (el.name === 'start' && form.dataset.auto && P().isIso(el.value)) {      // the suggested days follow the first day until the learner chooses their own
-      var five = OWN().suggestion(el.value).days; days.forEach(function (d) { d.checked = five.indexOf(+d.value) >= 0; });
+    if (el.name === 'when') { form.querySelector('.own-date').hidden = el.value !== 'other'; if (el.value !== 'other') form.elements.start.value = el.value; else form.elements.start.focus(); }
+    if ((el.name === 'start' || el.name === 'when') && form.dataset.auto && P().isIso(form.elements.start.value)) {      // the suggested days follow the first day until the learner chooses their own
+      var five = OWN().suggestion(form.elements.start.value).days; days.forEach(function (d) { d.checked = five.indexOf(+d.value) >= 0; });
     }
     if (/^h_/.test(el.name) && +el.value > 0) form.querySelector('input[name=topics][value=' + el.name.slice(2) + ']').checked = true;      // hours for a subject: it is wanted
     days.forEach(function (d) { review.querySelector('option[value="' + d.value + '"]').disabled = d.checked; if (d.checked && review.value === d.value) review.value = ''; });
     draft = readForm(form);
-    form.querySelector('.plan-sum').innerHTML = ownSummary(draft);
+    form.querySelector('.plan-sum').innerHTML = ownSummary(draft); form.querySelector('[type=submit]').textContent = saveLabel(draft.start);
   }
   BI.comp.changes.own = formChanged; BI.comp.inputs.own = formChanged;
   BI.comp.forms['plan-own'] = function (form) {
@@ -653,13 +679,15 @@
     if (!own || !f.topics.every(function (t) { return own.hours[t]; })) return D.toast(T('pbErrHours'), 'bad');
     return saveOwn(f.start, own, startState() === 'ask');
   };
-  /** Days were missed: the same plan from today, with what was ticked so far taken off it. */
-  BI.comp.actions['plan-again'] = function () { var today = St().today(); return saveOwn(today, OWN().clean(Object.assign({}, pset().own, { done: studiedBefore(today) })), false); };
-  /** Back to the ready plan, from the same start day. The ticks stay. */
+  /** Days were missed: the same plan from today (or from the next study day, when today is off), with what was ticked so far taken off it. */
+  BI.comp.actions['plan-again'] = function () {
+    var own = pset().own, from = OWN().nextStudyDay(St().today(), own);
+    return saveOwn(from, OWN().clean(Object.assign({}, own, { done: studiedBefore(from) })), false);
+  };
+  /** Back to the ready plan: its card asks for the first day (chooseStart saves it). The ticks stay. */
   BI.comp.actions['plan-ready'] = function () {
-    return saveKv('plan:settings', { own: null, firstRun: false }).then(function () { return St().setSettings(targets()); }).then(function () {
-      building = false; draft = null; St().log('plan', 'Back to the ready plan'); D.toast(T('pbReadyDone'), 'ok'); BI.app.render(); toToday();
-    });
+    building = false; draft = null; returning = true; BI.app.render(); root.scrollTo(0, 0);
+    var t = document.querySelector('[data-testid=start-card] [data-act=start-pick]'); if (t) t.focus({ preventScroll: true });
   };
   BI.planUI = { todayPanel: todayPanel, startDay: startDay, fmtDate: fmtDate };
 })(typeof self !== 'undefined' ? self : this);

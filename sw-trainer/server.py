@@ -186,6 +186,12 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_error(HTTPStatus.NOT_FOUND)
         return super().do_GET()
 
+    def send_head(self):
+        # Always the file itself, never "not modified". That answer goes by the dates of the files, and a new copy can hold files that
+        # are dated like the old copy's or before them: the browser would keep showing the old app.
+        del self.headers["If-Modified-Since"]
+        return super().send_head()
+
     def do_HEAD(self):
         if self.refuse_host():
             return None

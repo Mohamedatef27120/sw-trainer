@@ -152,3 +152,22 @@ test('a sources file given to «Replace» by mistake is only added, and a full r
   assert.equal(d.start(), '2026-12-19'); assert.equal((await open(d.disk)).st.ownSources().plan.length, 3, 'the sources are still there after a reload');
   assert.equal(d.st.list('attempts').length, 1);
 });
+
+test('everybody begins in training round 1: the old default of 2 is put right, and answers and logs keep the round they carry', async () => {
+  let d = await open();
+  assert.equal(d.st.settings().round, 1); assert.equal(d.kv('settings'), null, 'nothing is written for a new learner');
+  const a = await d.st.recordAttempt({ questionId: 'CT-1201', answer: 'C', context: 'bank' });
+  assert.equal((a.attempt || a).round, 1); assert.equal((await open(d.disk)).st.settings().round, 1);
+  // a start day chosen with v8.3-v8.4.1 saved the settings, and the old default with them; nothing was answered yet
+  d = await open(await usedBefore([['kv', { id: 'settings', round: 2, restDays: [3] }]]));
+  assert.equal(d.st.settings().round, 1); assert.deepEqual(plain(d.st.settings().restDays), [3], 'the rest of the settings stays');
+  // answered in the round the app gave then: it goes on there
+  d = await open(await usedBefore([['kv', { id: 'settings', round: 2 }], ['attempts', { id: 'A1', questionId: 'CT-1201', round: 2 }]])); assert.equal(d.st.settings().round, 2);
+  d = await open(await usedBefore([['attempts', { id: 'A1', questionId: 'CT-1201', round: 2 }]])); assert.equal(d.st.settings().round, 2, 'also when the settings were never saved');
+  d = await open(await usedBefore([['attempts', { id: 'A1', questionId: 'Q001', round: 1, historical: true }]])); assert.equal(d.st.settings().round, 2, 'a scored first round from a log is behind this learner');
+  // a round the learner raised is never touched
+  d = await open(await usedBefore([['kv', { id: 'settings', round: 3 }]])); assert.equal(d.st.settings().round, 3);
+  // a log with a scored first round goes on in the second one
+  d = await open(); await d.st.importInterviewLog(read('tests/fixtures/sample_interview_log.md'), 'sample.md');
+  assert.equal(d.st.settings().round, 2); assert.equal((await open(d.disk)).st.settings().round, 2);
+});

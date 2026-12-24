@@ -1,17 +1,17 @@
-# نتايج الاختبارات (2026-12-24، تحديث v8.4.1)
+# نتايج الاختبارات (2026-12-24، تحديث v8.4.2)
 
 - الاختبارات اتشغلت على نسخة نضيفة من الريبو (من غير أي بيانات شخصية) يوم 2026-12-24.
 - الأرقام تحت حقيقية من التشغيل المحلي. ونفس الاختبارات بتشتغل على GitHub مع كل push، ونتيجتها في صفحة Actions.
 
 ## النتيجة
 
-| Suite | Command | Local (v8.4.1) |
+| Suite | Command | Local (v8.4.2) |
 |---|---|---|
 | Rebuild | `python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..` | No warnings. 708 questions (693 in the seed + 15 from the log), 32 lessons, 100 flashcards; two builds give the same `content.js` except `builtAt` |
 | MCQ length check (in the rebuild) | `seed_bank.py` | Longest option right 24%, shortest 17% (chance 25%) |
-| Unit (Node) | `node --test tests/*.test.js` | 157 tests: 156 pass, 1 skipped, 0 fail (v8.4: 20 new, for a plan of one's own, the encouraging lines, the drawings and the texts) |
-| Server + SQL + Java + C/C++ + problem solving + data structures | `python3 -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py tests/test_ps_answers.py tests/test_dsa_answers.py` | 37/37 pass (v8.4.1: 7 new, for starting while an old copy or another program has the port) |
-| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 192/192 pass, no JS errors (v8.4: 16 new, in five separate browsers with their own clocks) |
+| Unit (Node) | `node --test tests/*.test.js` | 161 tests: 160 pass, 1 skipped, 0 fail (v8.4.2: 4 new, for the chosen day, the training round, and texts and documents that speak to anybody) |
+| Server + SQL + Java + C/C++ + problem solving + data structures | `python3 -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py tests/test_ps_answers.py tests/test_dsa_answers.py` | 38/38 pass (v8.4.1: 7 new, for starting while an old copy or another program has the port; v8.4.2: 1 new, for a browser that knows the old copy's files) |
+| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 196/196 pass, no JS errors (v8.4.2: 4 new) |
 | Privacy guard | tracked logs, backups, `.env`, keys, PDFs, extracted text | Clean |
 
 فحوصات زيادة بـPlaywright (مش في الـCI):
@@ -24,11 +24,23 @@
 | All 708 questions opened and answered at 360 px | No answer or explanation runs off the screen |
 | Start card: 108 views (Arabic/English × light/dark/black × 360/390/1280 px × 3 states) | No overflow, contrast or label problem |
 | 15 deliberate breaks in the new code (start question, restore, private sources, updates) | All 15 caught by the unit tests |
-| v8.4: 300 views of the new screens (Arabic/English × light/dark/black × 320/360/390/768/1280 px × 10 states) | No sideways scroll, no cut text, every text has enough contrast |
+| v8.4 and again v8.4.2: 300 views of the plan screens (Arabic/English × light/dark/black × 320/360/390/768/1280 px × 10 states) | No sideways scroll, no cut text, every text has enough contrast |
+| v8.4.2: every main page opened by somebody new, in Arabic and English (31 pages each) | All counts are zero; no date, round or name of another learner |
+| v8.4.2: a computer on v8.4 whose own plan was put off to the next day | Keeps the plan and the answers, gets the new files on the next opening, and one tap starts the plan today; opens offline |
+| v8.4.2: 15 deliberate breaks in the new code (the first day, tomorrow, the round, dates from a log, texts, version) | 14 caught at once; a test was added for the other one, and it is caught now |
 | v8.4: a phone that already has v8.3.1, with a start day, a tick and an answer saved | Gets v8.4 on the next opening, keeps all three, and opens offline |
 | v8.4: 24 deliberate breaks in the new code (hours of a day, days off, counted hours, exam weeks, which line is shown, missing texts and drawings) | 23 caught at once; a test was added for the other one, and it is caught now |
 
 - الاختبار اللي اتعمله skip هو `real interview log … imports completely`، لأنه محتاج سجل شخصي، والسجل مش موجود هنا عن قصد.
+
+## الحاجات الجديدة اللي اتغطت (v8.4.2)
+
+- **النهارده ولا بكرة:** في الخطة الجاهزة وفي خطتك. اليوم اللي بتختاره هو يوم مذاكرة كامل حتى لو مش من أيامك الثابتة، وبعد أسبوع نفس اليوم بيرجع أجازة عادي.
+- **«ابدأ من النهارده»:** بيظهر بس لو الخطة لسه مبدأتش. والرجوع للخطة الجاهزة بيسأل على أول يوم، والعلامات بتفضل.
+- **جولة التدريب:** أي حد جديد في جولة 1. واللي عنده إجابات من قبل التحديث جولته زي ما هي، واللي بيستورد سجل فيه جولة أولى بيكمل في التانية.
+- **مفيش كلام عن حد بعينه:** الاختبار بيقرا كل المستندات والكود، ويقع لو لقى جملة بتحكي حد طلب إيه أو بدأ إمتى.
+- **الملفات الجديدة بتوصل على طول:** المتصفح اللي فاكر ملفات النسخة القديمة بياخد الجديدة، حتى لو تاريخ الملفات واحد أو أقدم.
+- **الشعار:** نفس الدعسوقة في الأيقونة وفوق وفي صورة اللينك، والصور بتترسم من ملف واحد.
 
 ## الحاجات الجديدة اللي اتغطت (v8.4.1)
 
@@ -41,7 +53,7 @@
 
 - **رتّب خطتك بنفسك:** أي عدد أيام من واحد لسبعة، وأي أجازة، وأي مواد، ومن نص ساعة لـ10 ساعات في اليوم. كل يوم مذاكرة مجموعه بيطلع نفس الساعات المختارة بالظبط، ومفيش مادة بتتكرر في نفس اليوم، وكل مادة بتاخد ساعاتها كلها قبل يوم نهايتها.
 - **هتخلص إمتى:** بتتغير مع كل اختيار قبل الحفظ، وهي نفسها اللي بتظهر في «خطتي» بعد الحفظ. وزيادة الساعات أو الأيام عمرها ما بتطوّل الخطة.
-- **الحاجات اللي بتترفض:** مادة من غير ساعات، وأسبوع من غير أيام مذاكرة، وسنة مكتوبة غلط. ولو أول يوم طلع أجازة، الخطة بتبدأ من أول يوم مذاكرة بعده وبتقول كده.
+- **الحاجات اللي بتترفض:** مادة من غير ساعات، وأسبوع من غير أيام مذاكرة، وسنة مكتوبة غلط. (أول يوم لو طلع أجازة: من v8.4.2 بيبقى يوم مذاكرة المرة دي.)
 - **تغيير الخطة في النص:** الساعات اللي اتعلّم عليها بتفضل محسوبة، حتى لو كانت على الخطة الجاهزة. ولو مفيش يوم فات، يوم النهاية بيفضل زي ما هو.
 - **الجمل:** جملة لكل حالة، بالعربي والإنجليزي، ومفيش جملة مكررة ولا جملة مبتظهرش. واختبار بيتأكد إن مفيش جملة بتقول «خلصت» والعلامات بتقول غير كده.
 - **الرسومات:** موجودة جنب عنوان الـ18 صفحة، وألوانها من ألوان التطبيق، ومخفية عن قارئ الشاشة، وحركتها بتقف لو الجهاز طالب حركة أقل.
@@ -67,7 +79,7 @@
 
 ## الحاجات الجديدة اللي اتغطت (v8)
 
-- **صفحة «خطتي»:** يوم السبت 19 ديسمبر 5 ساعات (CTFL وJava وإنجليزي) ومعاه الامتحان التجريبي، وعلامة «خلصت» بتتحفظ على الجهاز، والخميس ساعة مراجعة، والجمعة أجازة (لأن البداية يوم سبت)، ويوم حد في تحضير ITI فيه 5 بلوكات ومعاهم SQL. ولما الفصل 1 يخلص، اليوم اللي بعده بيبدأ الفصل 2، وزرار «اتمرن على الفصل 2» بيفتح البنك على الفصل ده بس. وزرار «طبّق مواعيد الخطة» بيخلي الهدف 300 دقيقة والجمعة أجازة.
+- **صفحة «خطتي»:** أول يوم في الخطة 5 ساعات (CTFL وJava وإنجليزي) ومعاه الامتحان التجريبي، وعلامة «خلصت» بتتحفظ على الجهاز، والخميس ساعة مراجعة، والجمعة أجازة (لأن البداية يوم سبت)، ويوم حد في تحضير ITI فيه 5 بلوكات ومعاهم SQL. ولما الفصل 1 يخلص، اليوم اللي بعده بيبدأ الفصل 2، وزرار «اتمرن على الفصل 2» بيفتح البنك على الفصل ده بس. وزرار «طبّق مواعيد الخطة» بيخلي الهدف 300 دقيقة والجمعة أجازة.
 - **شرط الحجز:** 29 من 40 مش بيتحسب، والتكرار مش بيتحسب، وset واحد مش كفاية، وA وC بـ34 و30 بيعدّوا الشرط. صفحة البوابات ولوحة المتابعة وصفحة «خطتي» بيقولوا نفس النتيجة.
 - **الـaccessibility:** صفحة «خطتي» ويومين منها اتضافوا للفحص: 31 صفحة × عرضين (موبايل وديسكتوب)، كل خانة ليها label ومفيش scroll بالعرض.
 - **الأكواد:** الـ12 مسألة بإجابات C وJava اتعملها compile (بـ`-Wall -Wextra -Werror` والـsanitizers في C) واتشغلت على 57 input، وكلها طبعت المتوقع بالظبط. والـtest بيتأكد إن الكود اللي بيظهر في التطبيق هو نفسه اللي اتجرب.

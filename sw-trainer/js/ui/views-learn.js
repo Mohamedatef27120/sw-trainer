@@ -112,9 +112,9 @@
       var lastCp = st.list('checkpoints').filter(function (c) { return c.type === 'session-end'; }).sort(function (a, b) { return a.updatedAt < b.updatedAt ? 1 : -1; })[0];
       var exams = BI.metrics.examsDone(function (e) { return e.independent && !BI.metrics.isAdmission(e); });
       var interview = exams.filter(BI.metrics.isInterview).slice(-1)[0];
-      var r2 = st.list('attempts').filter(function (a) { return a.round === 2; });
+      var mine = st.list('attempts').filter(function (a) { return !a.historical; });
       var subj = R.progressBySubject(C(), st.blockStatus());
-      var h = '<div class="page-head"><div><h1>' + esc(T('dashboard')) + '</h1><p>' + esc(C().meta.app) + ' · ' + esc(C().meta.sourcePack) + '</p></div></div>';
+      var h = '<div class="page-head"><div><h1>' + esc(T('dashboard')) + '</h1><p>' + esc(C().meta.app) + ' · Beyond ITI</p></div></div>';
       h += UI.backupReminder();
       if (!st.get('kv', 'log:original') && !C().originalLogMarkdown && !st.list('attempts').some(function (a) { return a.source !== 'SW Trainer'; })) {
         h += '<div class="callout info" style="margin-bottom:14px"><strong>' + esc(T('restoreTitle')) + '</strong><br>' + esc(T('restoreBody')) + ' <a class="btn btn-sm" href="#/settings">' + esc(T('restoreGo')) + '</a></div>';
@@ -146,8 +146,8 @@
         return '<div style="margin-bottom:9px"><div class="row between small"><span>' + esc(UI.subjectName(sj.id)) + '</span><span class="muted">' + o.completedBlocks + '/' + o.blocks + ' ' + esc(T('blocksDone')) + ' · ' + Math.round(o.planned / 60) + 'h</span></div>' + D.bar(pct(o.completed, o.planned)) + '</div>';
       }).join('') + '</section>';
       h += '<section class="panel"><h2>' + esc(T('pastResults')) + '</h2><div class="grid cols-2"><div><h3>' + esc(T('theory')) + '</h3><dl class="kv">' +
-        '<dt>' + esc(T('historicalRound1')) + '</dt><dd>' + r1.score + '/' + r1.max + ' (' + r1.pct + '%) · ' + esc(T('nAnswers', { n: r1.n })) + '</dd>' +
-        '<dt>' + esc(T('round2Coaching')) + '</dt><dd>' + r2.length + ' · ' + r2.filter(function (a) { return a.assistance === 'independent'; }).length + ' ' + esc(T('independent')) + '</dd>' +
+        (r1.n ? '<dt>' + esc(T('historicalRound1')) + '</dt><dd>' + r1.score + '/' + r1.max + ' (' + r1.pct + '%) · ' + esc(T('nAnswers', { n: r1.n })) + '</dd>' : '') +
+        '<dt>' + esc(T('myAnswers')) + '</dt><dd>' + mine.length + ' · ' + mine.filter(function (a) { return a.assistance === 'independent'; }).length + ' ' + esc(T('independent')) + '</dd>' +
         '<dt>' + esc(T('demonstrated')) + '</dt><dd data-testid="demonstrated">' + (exams.length ? exams.slice(-3).map(function (e) { return esc(e.modeLabel) + ' ' + e.scorePct + '%'; }).join('<br>') : esc(T('demonstratedNone'))) + '</dd></dl></div>' +
         '<div><h3>' + esc(T('practical')) + '</h3><dl class="kv"><dt>' + esc(T('testcases')) + '</dt><dd>' + pr.tcs + ' · ' + esc(T('stPass')) + ' ' + pr.pass + ' · ' + esc(T('stFail')) + ' ' + pr.fail + ' · ' + esc(T('blocked')) + ' ' + pr.blockedTc + '</dd>' +
         '<dt>' + esc(T('bugs')) + '</dt><dd>' + pr.bugsObserved + ' ' + esc(T('observed')) + ' · ' + pr.bugsHypo + ' ' + esc(T('hypothetical')) + '</dd>' +
@@ -205,7 +205,7 @@
           var q = st.question(qid) || { topic: '' }, done = questionDone(qid, plan);
           var atts = st.attemptsFor(qid, st.settings().round);
           return '<li class="row between"><span><strong>' + esc(qid) + '</strong> <span dir="auto">' + esc(q.topic) + '</span></span><span class="row">' +
-            (plan.skipped.indexOf(qid) >= 0 ? '<span class="badge">skipped</span>' : done ? '<span class="badge ok">✓ ' + esc(T('round')) + ' ' + st.settings().round + ' · #' + atts.length + '</span>' : (atts.length ? '<span class="badge warn">' + esc(T('inProgress')) + '</span>' : UI.badge('Not Started'))) +
+            (plan.skipped.indexOf(qid) >= 0 ? '<span class="badge">skipped</span>' : done ? '<span class="badge ok">✓ ' + esc(UI.roundLabel(st.settings().round)) + '#' + atts.length + '</span>' : (atts.length ? '<span class="badge warn">' + esc(T('inProgress')) + '</span>' : UI.badge('Not Started'))) +
             '<a class="btn btn-sm" href="#/bank/' + esc(qid) + '">' + esc(T('details')) + '</a></span></li>';
         }).join('') + '</ul></section>';
       if (plan.questionIds.length < 2) h += '<div class="callout info" style="margin-top:12px">' + esc(T('noBankQuestion')) + ' <button class="btn-sm" data-act="gen-for-session">' + esc(T('genChat')) + '</button> <a class="btn btn-sm" href="#/bank/new">' + esc(T('newQuestion')) + '</a></div>';
@@ -259,7 +259,7 @@
       if (ext.length) {
         h += '<section class="panel tight" style="margin-top:12px" data-testid="ext-week"><h3>' + esc(T('extThisWeek')) + '</h3><ul class="list">' + ext.map(function (t) {
           var rec = st.get('kv', 'ext:' + t.id) || { status: 'Not Started' };
-          return '<li class="row between"><a href="#/labs/ext/' + esc(t.id) + '"><strong>' + esc(t.id) + '</strong> <span dir="auto">' + esc(ar ? t.titleAr : t.titleEn) + '</span></a>' + UI.badge(rec.status) + '</li>';
+          return '<li class="row between"><a href="#/labs/ext/' + esc(t.id) + '"><strong>' + esc(t.id) + '</strong> <span dir="' + D.blockDir(ar ? t.titleAr : t.titleEn) + '">' + esc(ar ? t.titleAr : t.titleEn) + '</span></a>' + UI.badge(rec.status) + '</li>';
         }).join('') + '</ul><p class="small muted">' + esc(T('extIntroTitle')) + '</p></section>';
       }
       return h;

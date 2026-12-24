@@ -1,4 +1,4 @@
-/* node --test tests/ — the CTFL v4 + ITI plan (js/core/plan.js) follows the plan document of 2026-12-18. */
+/* node --test tests/ — the CTFL v4 + ITI plan (js/core/plan.js) keeps to the plan's rules. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const P = require('../js/core/plan.js');
@@ -179,16 +179,17 @@ test('weekly totals follow the plan week: it begins on the weekday of the start 
   }
 });
 
-test('the days offered: today, whatever weekday it is, and the coming Saturday', () => {
+test('the days offered: today and tomorrow, whatever weekdays they are, and the coming Saturday', () => {
   const show = d => P.startOptions(d).map(o => o.when + ':' + o.date);
-  assert.deepEqual(show('2026-12-23'), ['today:2026-12-23', 'saturday:2026-12-26'], 'Wednesday');
-  assert.deepEqual(show('2026-12-24'), ['today:2026-12-24', 'saturday:2026-12-26'], 'Thursday');
+  assert.deepEqual(show('2026-12-23'), ['today:2026-12-23', 'tomorrow:2026-12-24', 'saturday:2026-12-26'], 'Wednesday');
+  assert.deepEqual(show('2026-12-24'), ['today:2026-12-24', 'tomorrow:2026-12-25', 'saturday:2026-12-26'], 'Thursday');
   assert.deepEqual(show('2026-12-25'), ['today:2026-12-25', 'tomorrow:2026-12-26'], 'Friday: the coming Saturday is tomorrow');
-  assert.deepEqual(show('2026-12-26'), ['today:2026-12-26', 'saturday:2027-01-02'], 'Saturday offers itself and the next one');
-  assert.deepEqual(show('2026-12-27'), ['today:2026-12-27', 'saturday:2027-01-02'], 'Sunday, across the new year');
+  assert.deepEqual(show('2026-12-26'), ['today:2026-12-26', 'tomorrow:2026-12-27', 'saturday:2027-01-02'], 'Saturday offers itself and the next one');
+  assert.deepEqual(show('2026-12-27'), ['today:2026-12-27', 'tomorrow:2026-12-28', 'saturday:2027-01-02'], 'Sunday, across the new year');
   for (let i = 0; i < 400; i++) {
     const today = P.addDays('2026-12-19', i), o = P.startOptions(today);
-    assert.equal(o.length, 2, today); assert.equal(o[0].date, today); assert.equal(P.dow(o[1].date), 6); assert.ok(o[1].date > today && o[1].date <= P.addDays(today, 7));
+    assert.equal(o[0].date, today); assert.equal(o[1].date, P.addDays(today, 1)); assert.equal(o.length, P.dow(today) === 5 ? 2 : 3, today);
+    const sat = o[o.length - 1].date; assert.equal(P.dow(sat), 6); assert.ok(sat > today && sat <= P.addDays(today, 7));
     o.forEach(x => assert.deepEqual(P.dayPlan(x.date, { settings: { start: x.date } }).tasks, ['diag'], 'every offered day is day 1 of its plan'));
   }
 });

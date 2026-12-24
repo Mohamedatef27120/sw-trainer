@@ -31158,7 +31158,7 @@
    "promptAr": "السؤال جديد عليك ومحتاج لحظة تفكر. تقدر تقول إيه؟",
    "hint": "",
    "keyPoints": [],
-   "modelEn": "C — Asking for a moment is normal and polite; the ITI posts suggest exactly this instead of rushing or giving up.",
+   "modelEn": "C — Asking for a moment is normal and polite, and it is better than rushing or giving up.",
    "explainAr": "الإجابة C. إنك تطلب لحظة حاجة عادية ومؤدبة، وأحسن بكتير من إنك تتسرّع أو تستسلم.",
    "example": "",
    "options": [
@@ -31196,7 +31196,7 @@
    "promptAr": "مش عارف إجابة سؤال تقني. أنهي رد صادق ومحترف؟",
    "hint": "",
    "keyPoints": [],
-   "modelEn": "A — Saying you are not sure and how you would find out is honest and shows a method. Guessing with confidence ('definitely') is the 'making up an answer' the posts warn against.",
+   "modelEn": "A — Saying you are not sure and how you would find out is honest and shows a method. Guessing with confidence ('definitely') is making up an answer, and an interviewer notices it.",
    "explainAr": "الإجابة A. إنك تقول مش متأكد وهتعرف إزاي ده صدق وبيبيّن إن عندك طريقة. أما التخمين بثقة («definitely») فده تأليف، وبيتكشف من أول سؤال بعده.",
    "example": "",
    "options": [

@@ -1,11 +1,11 @@
-/* The learner's CTFL v4 + ITI admission plan (agreed 2026-12-18), as data and pure rules. Pure & testable; it never
-   edits records. The plan document is the source: 5 study days a week (5 net hours each), then a 1-hour review day, then
-   a day off; CTFL first (5 weeks), the real CTFL exam at the end of January or early February, then ITI preparation
-   until the ITI admission (most likely May 2027). Dates move with the start date; nothing here is an ITI or ISTQB rule
+/* The app's ready plan, CTFL v4 and then ITI admission, as data and pure rules. Pure & testable; it never edits
+   records. 5 study days a week (5 net hours each), then a 1-hour review day, then a day off; CTFL first (5 weeks), the
+   real CTFL exam in the two weeks after them, then ITI preparation until the ITI admission (most likely May 2027).
+   Every date is counted from the start date; nothing here is an ITI or ISTQB rule
    except the official exam facts taken from js/core/ctfl.js. The start may be any day, and it is day 1 of the plan's
    week whatever weekday it is: days 1-5 study, day 6 review, day 7 off. (A Saturday start gives a Friday off.)
-   A new learner is asked for the start day (startState below); START is only the plan's own start, kept for a device
-   that already followed it before the app asked. This is the ready plan; a learner who chooses their own hours, days and
+   A new learner is asked for the start day (startState below); START is only for a device that already
+   followed the plan before the app asked (v8.3), and it is confirmed there. This is the ready plan; a learner who chooses their own hours, days and
    subjects (settings.own) gets the plan that js/core/ownplan.js works out from them, in the same shape as here. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./ctfl.js'), require('./ownplan.js'));
@@ -13,7 +13,7 @@
 })(typeof self !== 'undefined' ? self : this, function (CTFL, OWN) {
   'use strict';
 
-  var START = '2026-12-19';          // the plan document's start (a Saturday); any day can be chosen in the plan settings
+  var START = '2026-12-19';          // the start the plan had before v8.3 asked for one (a Saturday)
   var ITI_DATE = '2027-05-01';       // "May, most likely": the month the ITI admission is expected
   var CTFL_PART_DAYS = 56;           // weeks 1-8: five CTFL weeks, the two exam-window weeks and the short-course week
   /** Booking rule (the same object as js/core/ctfl.js): two different official sample sets, first attempts, closed book,
@@ -68,7 +68,7 @@
   /** Steps for every CTFL chapter, in order. */
   var STEPS = ['watch', 'quizA', 'finish', 'quizB', 'read', 'practice', 'explain'];
   var STATUSES = ['todo', 'doing', 'done'];
-  /** The checklist in the plan document, in order. */
+  /** The checklist of the plan, in order. */
   var MILESTONES = [
     { id: 'diag', week: 1 }, { id: 'w1', week: 1 }, { id: 'w2', week: 2 }, { id: 'w3', week: 3 }, { id: 'w4', week: 4 },
     { id: 'w5', week: 5 }, { id: 'exam', week: 6 }, { id: 'bridge', week: 8 }, { id: 'iti', week: 9 }, { id: 'itiMay', week: null }
@@ -101,7 +101,6 @@
   function settings(s) {
     s = s || {};
     var start = isIso(s.start) ? s.start : START, own = OWN.clean(s.own);
-    if (own) start = OWN.firstDay(start, own);
     var iti = own ? (own.hours.iti && ITI_DATE > start ? ITI_DATE : '') : defaultIti(start);
     if (s.itiDate === '' || (own && !own.hours.iti)) iti = ''; else if (isIso(s.itiDate) && s.itiDate > start) iti = s.itiDate;
     return { start: start, itiDate: iti, fallback: !own && !!s.fallback, own: own };
@@ -153,11 +152,10 @@
     if (own && own.kind) return own.kind;
     return planWork(data) && !kv.some(function (r) { return r.id === 'plan:settings' && isIso(r.start); }) ? 'old' : 'new';
   }
-  /** The days offered as one-tap answers: today, whatever weekday it is, and the coming Saturday (the start that keeps Friday off). */
+  /** The days offered as one-tap answers: today and tomorrow, whatever weekdays they are, and the coming Saturday (the start that keeps Friday off). */
   function startOptions(today) {
-    return [today, addDays(today, (6 - dow(today) + 7) % 7 || 7)].map(function (d) {
-      return { date: d, when: d === today ? 'today' : d === addDays(today, 1) ? 'tomorrow' : 'saturday' };
-    });
+    var list = [{ date: today, when: 'today' }, { date: addDays(today, 1), when: 'tomorrow' }], sat = addDays(today, (6 - dow(today) + 7) % 7 || 7);
+    return sat === list[1].date ? list : list.concat({ date: sat, when: 'saturday' });
   }
   /** The range for a typed start day: a year each way, which is wide enough for "I already started" and catches a mistyped year. */
   function startRange(today) { return { min: addDays(today, -366), max: addDays(today, 366) }; }

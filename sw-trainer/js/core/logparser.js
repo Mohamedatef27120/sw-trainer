@@ -15,7 +15,7 @@
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  /** Extract dates such as "29 نوفمبر، 1 و5 و12 ديسمبر 2026" -> ISO strings (chained numbers only). */
+  /** Extract dates such as "28 فبراير، 2 و6 و13 مارس 2025" -> ISO strings (chained numbers only). */
   function extractDates(text, defaultYear) {
     var year = defaultYear || 2026;
     var ym = /(20\d\d)/.exec(text || '');
@@ -188,6 +188,7 @@
       modelEn: by(function (l) { return l.toLowerCase().indexOf('english model answer') === 0; }),
       assistance: classifyAssistance(assess), weaknessNotes: weaknessNotes, raw: raw,
       appAttemptId: by(function (l) { return l === 'App-Attempt-ID'; }) || null,
+      session: by(function (l) { return l === 'Session'; }).split(' | ')[0].replace(/^—$/, ''),
       roundLabel: (/\(Round (\d+)\)/.exec(dateText) || [])[1] || null
     };
   }

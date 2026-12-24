@@ -133,12 +133,12 @@
       // attempts
       var atts = st.list('attempts');
       var byRound = {};
-      atts.forEach(function (a) { var k = 'Round ' + a.round + (a.historical ? ' (historical)' : ''); byRound[k] = byRound[k] || { independent: 0, hint: 0, 'after-correction': 0, assisted: 0, other: 0 }; var key = byRound[k][a.assistance] != null ? a.assistance : 'other'; byRound[k][key]++; });
-      h += '<div class="grid cols-2" style="margin-top:14px"><section class="panel"><h2>' + esc(T('indepVsAssisted')) + '</h2><div class="table-wrap"><table class="data"><thead><tr><th></th><th>' + esc(T('independent')) + '</th><th>' + esc(T('hint')) + '</th><th>' + esc(T('afterCorrection')) + '</th><th>' + esc(T('assisted')) + '</th><th>?</th></tr></thead><tbody>' +
+      atts.forEach(function (a) { var k = (UI.roundLabel(a.round) || T('attempts') + ' · ').slice(0, -3) + (a.historical ? ' (' + T('fromLog') + ')' : ''); byRound[k] = byRound[k] || { independent: 0, hint: 0, 'after-correction': 0, assisted: 0, other: 0 }; var key = byRound[k][a.assistance] != null ? a.assistance : 'other'; byRound[k][key]++; });
+      var r1 = atts.filter(function (a) { return a.round === 1 && a.historical && a.assessment && a.assessment.score != null; }).sort(function (a, b) { return a.questionId < b.questionId ? -1 : 1; });
+      h += '<div class="grid' + (r1.length ? ' cols-2' : '') + '" style="margin-top:14px"><section class="panel"><h2>' + esc(T('indepVsAssisted')) + '</h2><div class="table-wrap"><table class="data"><thead><tr><th></th><th>' + esc(T('independent')) + '</th><th>' + esc(T('hint')) + '</th><th>' + esc(T('afterCorrection')) + '</th><th>' + esc(T('assisted')) + '</th><th>?</th></tr></thead><tbody>' +
         Object.keys(byRound).sort().map(function (k) { var o = byRound[k]; return '<tr><td>' + esc(k) + '</td><td>' + o.independent + '</td><td>' + o.hint + '</td><td>' + o['after-correction'] + '</td><td>' + o.assisted + '</td><td>' + o.other + '</td></tr>'; }).join('') + '</tbody></table></div>' +
         '<p class="small muted">' + esc(T('repeatNote')) + '</p></section>';
-      var r1 = atts.filter(function (a) { return a.round === 1 && a.historical && a.assessment && a.assessment.score != null; }).sort(function (a, b) { return a.questionId < b.questionId ? -1 : 1; });
-      h += '<section class="panel"><h2>' + esc(T('historicalRound1')) + '</h2>' + (r1.length ? D.barChart(r1.map(function (a) { return { label: a.questionId.slice(1), value: a.assessment.score, display: String(a.assessment.score), color: a.assessment.score >= 8 ? 'var(--ok)' : a.assessment.score >= 6 ? 'var(--warn)' : 'var(--bad)' }; }), { max: 10, label: T('historicalRound1') }) : UI.empty(T('noData'))) + '</section></div>';
+      h += (r1.length ? '<section class="panel" data-testid="log-round"><h2>' + esc(T('historicalRound1')) + '</h2>' + D.barChart(r1.map(function (a) { return { label: a.questionId.slice(1), value: a.assessment.score, display: String(a.assessment.score), color: a.assessment.score >= 8 ? 'var(--ok)' : a.assessment.score >= 6 ? 'var(--warn)' : 'var(--bad)' }; }), { max: 10, label: T('historicalRound1') }) + '</section>' : '') + '</div>';
       // weaknesses & reviews
       var wst = {}; st.list('weaknesses').forEach(function (w) { wst[w.status] = (wst[w.status] || 0) + 1; });
       var revs = st.list('reviews'), done = revs.filter(function (r) { return r.status !== 'Pending'; }).length, overdue = revs.filter(function (r) { return r.status === 'Pending' && r.due < today; }).length, upcoming = revs.filter(function (r) { return r.status === 'Pending' && r.due >= today; }).length;
@@ -226,7 +226,7 @@
       h += '<form class="panel" data-form="prefs"><h2>' + esc(T('preferences')) + '</h2><div class="form-grid">' +
         '<div class="field"><label>Language / اللغة</label><select name="lang"><option value="ar"' + (s.lang === 'ar' ? ' selected' : '') + '>العربية</option><option value="en"' + (s.lang === 'en' ? ' selected' : '') + '>English</option></select></div>' +
         '<div class="field"><label>' + esc(T('theme')) + '</label><select name="theme">' + ['auto', 'light', 'dark', 'black'].map(function (x) { return '<option value="' + x + '"' + (s.theme === x ? ' selected' : '') + '>' + esc(T(x)) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field"><label>' + esc(T('round')) + '</label><input type="number" name="round" min="1" max="9" value="' + s.round + '"></div>' +
+        '<div class="field"><label>' + esc(T('round')) + '</label><input type="number" name="round" min="1" max="9" value="' + s.round + '"><p class="hint">' + esc(T('roundHint')) + '</p></div>' +
         '<div class="field"><label for="pref-newcards">' + esc(T('newCardsPerDay')) + '</label><input id="pref-newcards" type="number" name="newCardsPerDay" min="1" max="50" value="' + (s.newCardsPerDay || 10) + '"></div>' +
         '<div class="field"><label>' + esc(T('shoplabUrl')) + '</label><input type="text" name="shoplabUrl" class="ltr" value="' + esc(s.shoplabUrl) + '"></div>' +
         '<fieldset class="field full" style="border:0;padding:0"><legend><label>' + esc(T('restDays')) + '</label></legend><div class="row">' + DAYS.map(function (d) { return '<label class="check"><input type="checkbox" name="restDays" data-multi="1" value="' + d[0] + '"' + (s.restDays.indexOf(+d[0]) >= 0 ? ' checked' : '') + '> ' + esc(d[1]) + '</label>'; }).join('') + '</div><div class="hint">' + esc(T('restDayHint')) + '</div></fieldset>' +
@@ -296,7 +296,7 @@
         var f = D.formData(form);
         var rest = (f.restDays || []).map(Number);
         if (rest.length > 3) return D.toast(T('maxRestDays'), 'bad');
-        return St().setSettings({ lang: f.lang, theme: f.theme, round: clamp(f.round, 1, 9, 2), newCardsPerDay: clamp(f.newCardsPerDay, 1, 50, 10), shoplabUrl: /^https?:\/\//.test(f.shoplabUrl) ? f.shoplabUrl : 'http://127.0.0.1:8765', restDays: rest })
+        return St().setSettings({ lang: f.lang, theme: f.theme, round: clamp(f.round, 1, 9, 1), newCardsPerDay: clamp(f.newCardsPerDay, 1, 50, 10), shoplabUrl: /^https?:\/\//.test(f.shoplabUrl) ? f.shoplabUrl : 'http://127.0.0.1:8765', restDays: rest })
           .then(function () { BI.app.applyPrefs(); BI.app.rerenderShell(); D.toast(T('saved'), 'ok'); });
       },
       reset: function (form) {

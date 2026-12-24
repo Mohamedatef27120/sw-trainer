@@ -34,11 +34,15 @@
 
   /**
    * @param {object} parsed  logparser.parseLog result
-   * @param {object} opts    {sourceName, reviewQueueRows (optional csv rows)}
+   * @param {object} opts    {sourceName, reviewQueueRows (optional csv rows), today (ISO date, for an answer the log gives no date)}
    */
   function canonicalize(parsed, opts) {
     opts = opts || {};
     var src = opts.sourceName || 'Beyond_ITI_Interview_Log.md';
+    var known = parsed.round1.concat(parsed.round2).map(function (a) { return a.date; }).filter(Boolean).sort();
+    var undated = known[0] || opts.today || util.isoDate(new Date());
+    /** An answer the log gives no date: the day before its first review (reviews begin a day later), else the log's first date. */
+    function dateOf(a, reviews) { return a.date || (reviews && reviews.length ? util.addDays(reviews[0], -1) : undated); }
     var out = { attempts: [], weaknesses: [], reviews: [], questions: [], testCases: [], checkpoint: null, warnings: (parsed.warnings || []).slice() };
     var wById = {};
 
@@ -80,7 +84,7 @@
         hintUsed: q.assistance === 'hint', feedback: [f.strengths, f.improve, f.notes].filter(Boolean).join('\n\n'),
         example: f.example || '', modelEn: f.modelEn || '', explainAr: f.modelAr || '', phrases: f.phrases || '',
         assessment: { mode: 'scored-historical', score: q.score, max: 10, text: f.score || '' },
-        weaknessIds: wids, reviewNotes: f.review || '', timestamp: (q.date || '2026-11-28') + 'T12:00:00',
+        weaknessIds: wids, reviewNotes: f.review || '', timestamp: dateOf(q, rn && rn.dates) + 'T12:00:00',
         checkpoint: q.meta, raw: q.raw
       });
       out.questions.push({
@@ -109,7 +113,7 @@
         feedback: [a.assessment, a.comment].filter(Boolean).join('\n\n'), modelEn: a.modelEn, explainAr: a.modelAr,
         assessment: { mode: 'coaching', score: null, max: null, text: a.assessment },
         weaknessIds: wids, reviewNotes: a.weaknessNotes.map(function (n) { return n.label + ': ' + n.text; }).join('\n\n'),
-        timestamp: (a.date || '2026-12-09') + 'T12:00:00', checkpoint: 'Round 2 · Session 001 A · D001-B01', raw: a.raw
+        timestamp: dateOf(a) + 'T12:00:00', checkpoint: a.session || 'Round 2', raw: a.raw
       });
       a.weaknessNotes.forEach(function (n) {
         var w = wById[n.weaknessId];

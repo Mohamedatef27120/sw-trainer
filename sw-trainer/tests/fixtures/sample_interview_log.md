@@ -13,10 +13,10 @@ What is Software Testing, and what are its main objectives?
 ### إجابتك الأصلية (دون تعديل)
 SAMPLE ANSWER ONE: testing finds bugs and checks requirements.
 
-### التقييم: 7/10
+### التقييم: 6/10
 | المعيار | الدرجة |
 |---|---:|
-| Technical Accuracy | 7/10 |
+| Technical Accuracy | 6/10 |
 
 ### نقاط القوة
 - Finding defects.
@@ -31,7 +31,7 @@ Testing evaluates quality, finds defects, reduces risk and builds confidence.
 الاختبار بيقيّم الجودة ويكتشف العيوب ويقلل المخاطر.
 
 ### Review Note — RN-001
-مراجعة الأهداف بعد يوم و3 و7 و14 يومًا (29 نوفمبر، 1 و5 و12 ديسمبر 2026).
+مراجعة الأهداف بعد يوم و3 و7 و14 يومًا (28 فبراير، 2 و6 و13 مارس 2025).
 
 ---
 ## Q002 — Testing vs Debugging
@@ -47,7 +47,7 @@ What is the difference between Testing and Debugging?
 SAMPLE ANSWER TWO: tester tests, developer debugs.
 
 ### التقييم
-6.5/10 — تم استخدام تلميح.
+7.5/10 — تم استخدام تلميح.
 
 ### نقاط التحسين والشرح
 Debugging includes reproducing and diagnosing.
@@ -59,12 +59,12 @@ Testing reveals failures; debugging reproduces, diagnoses and fixes defects.
 الاختبار يكشف الفشل، والـdebugging يشخص ويصلح.
 
 ### RN-002 — ملاحظة المراجعة
-المراجعات المستهدفة: 4 و6 و10 و17 ديسمبر 2026.
+المراجعات المستهدفة: 5 و7 و11 و18 مارس 2025.
 
 ---
 ## Q003 — Tests Wear Out
 
-Week 01 — Day 001 — D001-B01 | 3 December 2026
+Week 01 — Day 001 — D001-B01 | 4 March 2025
 
 ### English Question
 The same tests stopped finding new defects. Which principle applies?
@@ -81,7 +81,7 @@ D. Absence-of-defects fallacy
 C — SAMPLE ANSWER THREE
 
 ### التقييم
-9/10 — إجابة مستقلة بدون تلميح.
+8/10 — إجابة مستقلة بدون تلميح.
 
 ### English Model Answer
 The correct answer is Tests wear out.
@@ -90,14 +90,14 @@ The correct answer is Tests wear out.
 الإجابة الصحيحة هي مبدأ فقدان الاختبارات فعاليتها.
 
 ### RN-003 — ملاحظة المراجعة
-مرتبط بـ W-002. المراجعات المستهدفة: 4 و6 و10 و17 ديسمبر 2026.
+مرتبط بـ W-002. المراجعات المستهدفة: 5 و7 و11 و18 مارس 2025.
 
 ---
 ## سجل نقاط الضعف والمراجعة التراكمي
 
 ### W-001 — Testing Objectives
 
-**المصدر:** Q001 — RN-001. الدرجة: 7/10.
+**المصدر:** Q001 — RN-001. الدرجة: 6/10.
 
 **الأولوية:** مرتفعة.
 
@@ -117,7 +117,7 @@ The correct answer is Tests wear out.
 
 **التصحيح:** المبدأ الأول عن العيوب غير المكتشفة.
 
-**محاولة إعادة التقييم:** 3 ديسمبر 2026 — Q003 — 9/10، دون تلميح.
+**محاولة إعادة التقييم:** 4 مارس 2025 — Q003 — 8/10، دون تلميح.
 
 **الحالة:** قيد التحسن.
 
@@ -131,7 +131,7 @@ The correct answer is Tests wear out.
 
 ---
 ## الجولة الثانية — الخطة Java 3h
-### Q001 — Attempt 02 — 9 ديسمبر 2026
+### Q001 — Attempt 02 — 10 مارس 2025
 **السؤال:** What is Software Testing, and what are its main objectives?
 
 **الإجابة الأصلية:**
@@ -142,13 +142,13 @@ SAMPLE ROUND TWO ANSWER
 
 **English model answer:** Testing evaluates quality and reduces risk.
 
-**المراجعة W-001:** ما زال مفتوحًا. مراجعات مستهدفة 10 و12 و16 و23 ديسمبر 2026.
+**المراجعة W-001:** ما زال مفتوحًا. مراجعات مستهدفة 11 و13 و17 و24 مارس 2025.
 
-## أحدث نقطة استكمال — 9 ديسمبر 2026
+## أحدث نقطة استكمال — 10 مارس 2025
 - الأسبوع الفعلي 01، الجلسة 001 A، D001-B01.
 
 ---
-### LAB-001 — TC-001 — Attempt 01 — 10 ديسمبر 2026
+### LAB-001 — TC-001 — Attempt 01 — 11 مارس 2025
 **Week 01 | Session 001 A | D001-B01 | REQ-A01**
 
 **المهمة:** تصميم حالة دخول صحيح.
@@ -169,9 +169,9 @@ Title: SAMPLE DRAFT LOGIN
 
 **العربية — التصحيح:** عنوان محدد ونتيجة متوقعة واضحة.
 
-**W-001 — تحديث تراكمي:** مراجعات مؤجلة مقترحة 11 و13 و17 و24 ديسمبر 2026.
+**W-001 — تحديث تراكمي:** مراجعات مؤجلة مقترحة 12 و14 و18 و25 مارس 2025.
 
-## أحدث نقطة استكمال — 10 ديسمبر 2026 — بعد مراجعة TC-001
+## أحدث نقطة استكمال — 11 مارس 2025 — بعد مراجعة TC-001
 - LAB-001: In Progress (design). TC-001 Not Run.
 - التالي فقط: يصمم المتدرب TC-002 لحقل البريد الفارغ.
 - الأسبوع الفعلي 01، الجلسة 001 A، D001-B01.

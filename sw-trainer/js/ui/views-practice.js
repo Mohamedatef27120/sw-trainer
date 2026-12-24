@@ -91,7 +91,7 @@
         '<dt>' + esc(T('keyPoints')) + '</dt><dd>' + ((q.keyPoints || []).length || '—') + '</dd></dl></section>';
       h += '<section class="panel" style="margin-top:14px"><h2>' + esc(T('attempts')) + ' (' + atts.length + ')</h2>' + (atts.length ? atts.map(function (a) {
         var sc = a.assessment && a.assessment.score != null ? a.assessment.score + '/' + a.assessment.max : (a.assessment && a.assessment.mode === 'auto-mcq' ? (a.assessment.correct ? T('correct') : T('incorrect')) : (a.assessment ? a.assessment.mode : ''));
-        return '<details class="seg-block"><summary><strong>' + esc(T('round')) + ' ' + a.round + ' · #' + a.attemptNo + '</strong> · ' + esc((a.timestamp || '').slice(0, 10)) + ' · ' + esc(a.assistance || '') + ' · ' + esc(sc) + (a.historical ? ' <span class="badge">historical</span>' : '') + '</summary>' +
+        return '<details class="seg-block"><summary><strong>' + esc(UI.roundLabel(a.round)) + '#' + a.attemptNo + '</strong> · ' + esc((a.timestamp || '').slice(0, 10)) + ' · ' + esc(a.assistance || '') + ' · ' + esc(sc) + (a.historical ? ' <span class="badge">historical</span>' : '') + '</summary>' +
           '<h3>' + esc(T('originalAnswer')) + '</h3><div class="answer-frozen" dir="auto">' + esc(a.originalAnswer || '—') + '</div>' +
           (a.feedback ? '<h3>' + esc(T('coachSays')) + '</h3><div class="prose" dir="auto">' + D.md(a.feedback) + '</div>' : '') +
           (a.assessment && a.assessment.missingPoints && a.assessment.missingPoints.length ? '<p class="small"><strong>' + esc(T('missing')) + ':</strong> ' + esc(a.assessment.missingPoints.join('; ')) + '</p>' : '') +
@@ -228,7 +228,7 @@
       var h = '<div class="page-head"><div><h1>' + esc(T('speaking')) + '</h1><p>' + esc(T('speakingIntro')) + '</p></div></div>';
       h += '<div class="grid cols-3">' + drills().slice().sort(function (a, b) { return (a.day - b.day) || (a.id < b.id ? -1 : 1); }).map(function (d) {
         var log = drillLog(d.id), last = log[0];
-        return '<a class="panel" style="text-decoration:none;color:inherit" href="#/speaking/' + esc(d.id) + '" data-testid="drill-card" data-id="' + esc(d.id) + '"><h3 dir="auto">' + esc(ar ? d.titleAr : d.titleEn) + '</h3>' +
+        return '<a class="panel" style="text-decoration:none;color:inherit" href="#/speaking/' + esc(d.id) + '" data-testid="drill-card" data-id="' + esc(d.id) + '"><h3 dir="' + D.blockDir(ar ? d.titleAr : d.titleEn) + '">' + esc(ar ? d.titleAr : d.titleEn) + '</h3>' +
           '<p class="small muted">' + esc(T('drillTimes', { p: d.prepSec, s: d.speakSec })) + ' · ' + esc(T('day')) + ' ' + U.pad3(d.day) + '</p>' +
           '<p class="small">' + (last ? esc(T('drillLast', { n: last.checked.length, m: last.total, date: last.date })) : esc(T('drillNever'))) + '</p></a>';
       }).join('') + '</div>';
@@ -236,7 +236,7 @@
     },
     drill: function (d, ar) {
       if (SPK.id !== d.id) SPK = { id: d.id, phase: 'idle', endsAt: 0 };
-      var h = '<div class="page-head"><div><a href="#/speaking">' + UI.backArrow() + ' ' + esc(T('speaking')) + '</a><h1 dir="auto">' + esc(ar ? d.titleAr : d.titleEn) + '</h1><p>' + esc(T('drillTimes', { p: d.prepSec, s: d.speakSec })) + '</p></div></div>';
+      var h = '<div class="page-head"><div><a href="#/speaking">' + UI.backArrow() + ' ' + esc(T('speaking')) + '</a><h1 dir="' + D.blockDir(ar ? d.titleAr : d.titleEn) + '">' + esc(ar ? d.titleAr : d.titleEn) + '</h1><p>' + esc(T('drillTimes', { p: d.prepSec, s: d.speakSec })) + '</p></div></div>';
       var order = drills().slice().sort(function (a, b) { return (a.day - b.day) || (a.id < b.id ? -1 : 1); });
       h += UI.seqNav(order.map(function (x) { return x.id; }), d.id, function (x) { return '#/speaking/' + x; }, function (x) { var y = drillById(x); return y ? (ar ? y.titleAr : y.titleEn) : x; });
       var canRec = BI.audio && BI.audio.supported();
@@ -250,7 +250,7 @@
         '<div id="spk-rec-line" data-testid="spk-rec-line" data-recording="no" style="margin-top:8px"></div></section>' +
         (canRec ? '<section class="panel" style="margin-top:12px"><h2>' + esc(T('myRecordings')) + '</h2><p class="small muted">' + esc(T('recordKeep', { n: BI.audio.KEEP })) + '</p><div id="spk-clips" data-testid="spk-clips" data-n="0"></div></section>' : '');
       h += '<form class="panel" style="margin-top:12px" data-form="spk-check" data-id="' + esc(d.id) + '"><h2>' + esc(T('selfCheck')) + '</h2><p class="small muted">' + esc(T('selfCheckNote')) + '</p>' +
-        d.checklist.map(function (c, i) { return '<label class="check"><input type="checkbox" name="c' + i + '"> <span dir="auto">' + esc(ar ? c.ar : c.en) + '</span></label>'; }).join('') +
+        d.checklist.map(function (c, i) { return '<label class="check"><input type="checkbox" name="c' + i + '"> <span dir="' + D.blockDir(ar ? c.ar : c.en) + '">' + esc(ar ? c.ar : c.en) + '</span></label>'; }).join('') +
         '<div class="field full"><label for="spk-note">' + esc(T('notes')) + '</label><textarea id="spk-note" name="note" dir="auto" style="min-height:60px"></textarea></div>' +
         '<button class="btn-primary" type="submit">' + esc(T('saveSelfCheck')) + '</button></form>';
       var log = drillLog(d.id);
@@ -396,10 +396,10 @@
   function extItem(t, sites, open) {
     var ar = BI.i18n.lang() === 'ar', rec = extRec(t.id), site = sites[t.site] || { name: t.site };
     var qs = St().questions().reduce(function (o, q) { o[q.id] = 1; return o; }, {});
-    return '<details' + (open ? ' open' : '') + ' id="' + esc(t.id) + '" data-testid="ext-item"><summary class="row between" style="gap:8px"><span><strong>' + esc(t.id) + '</strong> · <span dir="auto">' + esc(ar ? t.titleAr : t.titleEn) + '</span> ' +
-      '<span class="small muted">' + esc(site.name) + ' · ' + esc(T('day')) + ' ' + U.pad3(t.day) + ' · ' + esc(t.kind) + ' · ' + t.minutes + ' ' + esc(T('minutesShort')) + '</span>' + (t.supplementary ? ' <span class="badge info" data-testid="ext-supplementary">' + esc(T('supplementary')) + '</span>' : '') + '</span>' + UI.badge(rec.status) + '</summary>' +
+    return '<details' + (open ? ' open' : '') + ' id="' + esc(t.id) + '" data-testid="ext-item"><summary class="row between" style="gap:8px"><span><strong>' + esc(t.id) + '</strong> · <span dir="' + D.blockDir(ar ? t.titleAr : t.titleEn) + '">' + esc(ar ? t.titleAr : t.titleEn) + '</span> ' +
+      '<span class="small muted">' + '<bdi>' + esc(site.name) + '</bdi> · ' + esc(T('day')) + ' ' + U.pad3(t.day) + ' · <bdi>' + esc(t.kind) + '</bdi> · ' + t.minutes + ' ' + esc(T('minutesShort')) + '</span>' + (t.supplementary ? ' <span class="badge info" data-testid="ext-supplementary">' + esc(T('supplementary')) + '</span>' : '') + '</span>' + UI.badge(rec.status) + '</summary>' +
       '<div class="stack" style="margin-top:8px">' + UI.bi(t.taskEn, t.taskAr) +
-      '<p class="small"><strong>' + esc(T('deliverable')) + ':</strong> <span dir="auto">' + esc(ar ? t.deliverableAr : t.deliverableEn) + '</span></p>' +
+      '<p class="small"><strong>' + esc(T('deliverable')) + ':</strong> <span dir="' + D.blockDir(ar ? t.deliverableAr : t.deliverableEn) + '">' + esc(ar ? t.deliverableAr : t.deliverableEn) + '</span></p>' +
       '<p class="row wrap" style="gap:6px"><a class="btn btn-sm" href="' + esc(extUrl(t, sites)) + '" target="_blank" rel="noopener noreferrer">' + esc(T('openSite')) + ' ↗</a>' +
       t.relatedQuestions.filter(function (id) { return qs[id]; }).map(function (id) { return '<a class="badge" href="#/bank/' + esc(id) + '">' + esc(id) + '</a>'; }).join('') + '</p>' +
       '<form class="panel tight" data-form="ext-status" data-id="' + esc(t.id) + '"><div class="form-grid"><div class="field"><label>' + esc(T('status')) + '</label><select name="status">' +

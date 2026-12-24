@@ -1,11 +1,11 @@
-"""SW Trainer content v8: the rest of the gaps the ITI posts of 2026-12-18 point to.
+"""SW Trainer content v8: the rest of the gaps that published advice about ITI admission points to.
 
-- SQL: relationship types, how a many-to-many relationship is stored, index and view (the posts: "names, not real
-  problems").
-- The personal (interpersonal) interview: the questions the posts list as asked in almost every ITI interview. The
+- SQL: relationship types, how a many-to-many relationship is stored, index and view (asked for by name, not as
+  problems).
+- The personal (interpersonal) interview: questions that are asked in almost every such interview. The
   model answers are structures with [placeholders], never a story to memorise: say only what is true.
-- OOP vs procedural programming: one post's sample answer calls OOP "procedural programming", which is wrong.
-- IQ: number and letter series and simple patterns (the advice in the posts: focus on patterns and series). Each
+- OOP vs procedural programming: a sample answer that goes around calls OOP "procedural programming", which is wrong.
+- IQ: number and letter series and simple patterns (the usual advice: focus on patterns and series). Each
   answer is recomputed by tests/test_dsa_answers.py.
 - English: everyday interview and work situations.
 All items are written for SW Trainer; none is an ITI question. MCQ: options[0] is the correct answer.
@@ -202,7 +202,7 @@ ENGLISH_MCQ = [
      "ar": "السؤال جديد عليك ومحتاج لحظة تفكر. تقدر تقول إيه؟",
      "options": ["Could you give me a moment to gather my thoughts?", "I don't know this, so let's skip to the next one.",
                  "Wait, wait, I need a long time to think about it.", "This question is not fair because I never studied it."],
-     "why_en": "Asking for a moment is normal and polite; the ITI posts suggest exactly this instead of rushing or giving up.",
+     "why_en": "Asking for a moment is normal and polite, and it is better than rushing or giving up.",
      "why_ar": "إنك تطلب لحظة حاجة عادية ومؤدبة، وأحسن بكتير من إنك تتسرّع أو تستسلم."},
     {"id": "EL-9747", "topic": "Situations: not knowing an answer", "en": "You do not know the answer to a technical question. Which reply is honest and professional?",
      "ar": "مش عارف إجابة سؤال تقني. أنهي رد صادق ومحترف؟",
@@ -210,7 +210,7 @@ ENGLISH_MCQ = [
                  "It is definitely the second option; I studied this topic many times before.",
                  "Nobody knows that, it is not important for a junior tester at all.",
                  "I know it, but I prefer not to answer this question right now."],
-     "why_en": "Saying you are not sure and how you would find out is honest and shows a method. Guessing with confidence ('definitely') is the 'making up an answer' the posts warn against.",
+     "why_en": "Saying you are not sure and how you would find out is honest and shows a method. Guessing with confidence ('definitely') is making up an answer, and an interviewer notices it.",
      "why_ar": "إنك تقول مش متأكد وهتعرف إزاي ده صدق وبيبيّن إن عندك طريقة. أما التخمين بثقة («definitely») فده تأليف، وبيتكشف من أول سؤال بعده."},
     {"id": "EL-9748", "topic": "Situations: a late deadline", "en": "You will miss a deadline by one day. What is the most professional message to your manager?",
      "ar": "هتتأخر يوم عن الـdeadline. إيه أكتر رسالة محترفة لمديرك؟",

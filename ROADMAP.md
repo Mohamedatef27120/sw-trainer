@@ -1,6 +1,6 @@
 # Beyond ITI — Roadmap V4 (Java-only programming)
 
-> **الخطة الحالية (من 2026-12-18):** خطة CTFL v4 وقبول ITI (صفحة «خطتي» في SW Trainer، ومواعيدها محسوبة من اليوم اللي تختاره): 5 ساعات في اليوم لمدة 5 أيام، وبعدهم ساعة مراجعة، وبعدها يوم أجازة. دي الخطة الجاهزة، وأي حد يقدر يرتّب خطته بنفسه من نفس الصفحة. جدول الـ٣ ساعات ([STUDY_3H.md](STUDY_3H.md)) والأسابيع تحت بيرجعوا بعد ITI، وهما تقسيم للمحتوى مش مواعيد.
+> **الخطة الجاهزة في التطبيق:** CTFL v4 وبعده قبول ITI (صفحة «خطتي» في SW Trainer، ومواعيدها محسوبة من اليوم اللي تختاره): 5 ساعات في اليوم لمدة 5 أيام، وبعدهم ساعة مراجعة، وبعدها يوم أجازة. دي الخطة الجاهزة، وأي حد يقدر يرتّب خطته بنفسه من نفس الصفحة. جدول الـ٣ ساعات ([STUDY_3H.md](STUDY_3H.md)) والأسابيع تحت بيرجعوا بعد ITI، وهما تقسيم للمحتوى مش مواعيد.
 
 هدف: تغطية الموضوعات المعلنة في بروشور ITI Next-Gen Software Testing (Jul 2026) مع تعلم OOP باستخدام Java والقدرة على استخدامها دون مساعدة (ومن 2026-12-18 فيه مسار C وC++ في SW Trainer لامتحان القبول والمقابلة، في أيام المحتوى 36–55 من غير ساعات زيادة)، مع إضافات سوق العمل. البروشور يحدد 564 ساعة (284 Core, 100 Fundamentals, 60 Soft Skills, 120 Graduation Project)، وليس تفاصيل الاختبارات أو جميع الدروس. الـ600 ساعة إطار تقديري، وليس ضمانًا للتفوق أو للقبول.
 
@@ -16,7 +16,7 @@
 Throughout: English answers, communication, ITI IQ/English, CV/LinkedIn, work ethics, presentation and freelancing basics. Practice within scheduled hours; take time from the corresponding learning blocks, not extra mandatory hours. Apply to suitable jobs/ITI when open; not conditional on graduation from this plan.
 
 ## Gates (internal targets, not ITI conditions)
-- CTFL (since 2026-12-18, the CTFL + ITI plan): book the real exam only after two different official sample exams — first attempts, timed, closed book — each at 30/40 or more; SW Trainer mocks are practice; review every mistake; exam readiness is not a certification.
+- CTFL (the CTFL + ITI plan): book the real exam only after two different official sample exams — first attempts, timed, closed book — each at 30/40 or more; SW Trainer mocks are practice; review every mistake; exam readiness is not a certification.
 - Manual: >= 90% on a new scenario rubric and no critical missed explicit requirement; reproducible bug evidence; distinguish expected vs actual.
 - API/SQL: >= 85% on unseen exercises; correct status/payload/state checks and safe queries; execute rather than merely assert success.
 - Programming: >= 85% on unseen exercises, read/debug code and explain OOP.

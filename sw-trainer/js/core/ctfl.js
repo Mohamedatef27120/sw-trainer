@@ -15,7 +15,7 @@
     cells: { 1: { K1: 2, K2: 6 }, 2: { K1: 2, K2: 4 }, 3: { K1: 2, K2: 2 }, 4: { K2: 6, K3: 5 }, 5: { K1: 1, K2: 5, K3: 3 }, 6: { K1: 1, K2: 1 } },
     source: 'ISTQB CTFL v4.0 Exam Structure Tables v1.21 (2026-11-09; same CTFL numbers as v1.18), checked 2026-12-19'
   };
-  /** The booking rule of the CTFL + ITI plan (2026-12-18, ASSESSMENT.md): two different official sample sets, first
+  /** The booking rule of the CTFL + ITI plan (ASSESSMENT.md): two different official sample sets, first
       attempts, closed book and within the time limit, each at 30/40 or more. SW Trainer mocks are practice only. */
   var BOOK = { score: 30, sets: 2 };
   var GATE_PCT = 75;

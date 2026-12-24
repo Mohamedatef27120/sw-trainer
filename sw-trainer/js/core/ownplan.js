@@ -64,10 +64,10 @@
     return { main: main ? minutes - each * n : 0, parts: parts };
   }
 
-  /** study | review | off, by the weekdays the learner chose. */
-  function kindOf(own, date) { var d = dow(date); return own.days.indexOf(d) >= 0 ? 'study' : d === own.review ? 'review' : 'rest'; }
-  /** The first study day on or after a date: the day the plan really starts. */
-  function firstDay(date, own) { while (own && own.days.indexOf(dow(date)) < 0) date = addDays(date, 1); return date; }
+  /** study | review | rest: the day the learner chose to begin is always studied, and every other day goes by the weekdays they chose. */
+  function kindOf(own, date, start) { var d = dow(date); return date === start || own.days.indexOf(d) >= 0 ? 'study' : d === own.review ? 'review' : 'rest'; }
+  /** The first of the learner's weekly study days on or after a date. */
+  function nextStudyDay(date, own) { while (own.days.indexOf(dow(date)) < 0) date = addDays(date, 1); return date; }
 
   /**
    * The whole plan from its start, assuming every study day is kept. Returns
@@ -78,7 +78,6 @@
    * phase: ctfl | exam | iti | own (only the other subjects are left). examDone = the day the real exam was taken, or ''.
    */
   function build(own, start, examDone) {
-    start = firstDay(start, own);
     var left = {}, finish = {}, days = {}, steps = {}, queue = [], before = addDays(start, -1), out = { start: start, days: days, finish: finish, steps: steps, examFrom: '', examTo: '', end: '', weeks: 0, last: start };
     var taken = examDone && examDone >= start ? examDone : '', n = 0, itiTurn = 0, goal = (own.hours.ctfl || 0) * 60;
     var open = function (t) { return left[t] > 0; };
@@ -93,7 +92,7 @@
       if (goal && !open('ctfl') && !out.examFrom) { out.examFrom = addDays(finish.ctfl, 1); out.examTo = taken || addDays(finish.ctfl, EXAM_DAYS); }
       var phase = open('ctfl') ? 'ctfl' : out.examTo && date <= out.examTo ? 'exam' : open('iti') ? 'iti' : 'own';
       if (phase === 'own' && !queue.length) break;
-      var kind = kindOf(own, date), day = days[date] = { kind: kind, phase: phase, n: 0, step: 0, blocks: [] };
+      var kind = kindOf(own, date, start), day = days[date] = { kind: kind, phase: phase, n: 0, step: 0, blocks: [] };
       out.last = date;
       if (kind === 'review') day.blocks.push({ id: 'review', minutes: Math.min(REVIEW, own.minutes) });
       if (kind !== 'study') continue;
@@ -138,5 +137,5 @@
   }
 
   return { TOPICS: TOPICS, HOURS: HOURS, MIN_DAY: MIN_DAY, MAX_DAY: MAX_DAY, STEP: STEP, MAX_HOURS: MAX_HOURS, EXAM_DAYS: EXAM_DAYS,
-    clean: clean, share: share, kindOf: kindOf, firstDay: firstDay, build: build, plan: plan, targets: targets, suggestion: suggestion };
+    clean: clean, share: share, kindOf: kindOf, nextStudyDay: nextStudyDay, build: build, plan: plan, targets: targets, suggestion: suggestion };
 });

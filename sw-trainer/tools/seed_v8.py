@@ -1,7 +1,7 @@
 """SW Trainer content v8 (2026-12-18): the gaps of the CTFL + ITI plan.
 
-The learner's plan (CTFL v4 first, then ITI preparation from February to April) and the ITI posts they shared name
-topics the bank lacked or barely covered. Data lives in tools/v8/:
+The plan (CTFL v4 first, then ITI preparation) and published advice about ITI admission name topics that the bank
+lacked or barely covered. Data lives in tools/v8/:
 
 - dsa.py  — data structures and algorithms (new subject "dsa"): 28 MCQs and 6 written questions. Traces are recomputed
             by tests/test_dsa_answers.py; the binary-search model code is compiled by tests/test_ps_answers.py.

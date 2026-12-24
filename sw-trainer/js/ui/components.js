@@ -93,7 +93,7 @@
     h += '<h3>' + esc(T('originalAnswer')) + '</h3>';
     if (isMcq) h += '<p class="ltr"><strong>' + esc(a.selectedOption || '—') + '</strong></p>';
     h += '<div class="answer-frozen" dir="auto">' + esc(a.originalAnswer || '—') + '</div>';
-    h += '<p class="small muted">' + esc(a.hintUsed ? T('hintUsed') : T('independent')) + ' · ' + esc(a.assistance) + ' · ' + esc(T('round')) + ' ' + a.round + ' · #' + a.attemptNo + '</p>';
+    h += '<p class="small muted">' + esc(a.hintUsed ? T('hintUsed') : T('independent')) + ' · ' + esc(a.assistance) + ' · ' + esc(roundLabel(a.round)) + '#' + a.attemptNo + '</p>';
     var checks = R.keyPointCheck(a.originalAnswer, q.keyPoints || []);
     if (checks.length) {
       h += '<div class="panel tight" style="margin-top:10px"><h3>' + esc(T('keyPoints')) + '</h3><p class="small muted">' + esc(T('heuristicNote')) + '</p>' +
@@ -517,6 +517,12 @@
     return R.cardQueue(st.list('flashcards'), { today: st.today(), currentDay: currentSession().day, limit: st.settings().newCardsPerDay });
   }
 
-  BI.ui = { cheer: cheer, subjectName: subjectName, domainLabel: domainLabel, splitRuleText: splitRuleText, diffLabel: diffLabel, prioLabel: prioLabel, cardQueue: cardQueue, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
+  /** «Training round n · », only for somebody who has answers from more than one round. */
+  function roundLabel(n) {
+    var all = St().list('attempts'), many = all.some(function (a) { return a.round !== all[0].round; });
+    return many ? T('round') + ' ' + n + ' · ' : '';
+  }
+
+  BI.ui = { cheer: cheer, roundLabel: roundLabel, subjectName: subjectName, domainLabel: domainLabel, splitRuleText: splitRuleText, diffLabel: diffLabel, prioLabel: prioLabel, cardQueue: cardQueue, reportButton: reportButton, questionIssues: questionIssues, issuesMarkdown: issuesMarkdown, issueKinds: ISSUE_KINDS, sessionLabel: sessionLabel, badge: badge, statusLabel: statusLabel, bi: bi, empty: empty, currentSession: currentSession,
     qaStart: qaStart, qaRender: qaRender, qaKey: qaKey, chatBridge: chatBridge, backupReminder: backupReminder, backupState: backupState, hasLearnerData: hasLearnerData, openQuestionGen: openQuestionGen, copyText: copyText, attemptBridge: attemptBridge, qaState: function (i) { return QA[i]; }, seqNav: seqNav, backArrow: backArrow, evidenceList: evidenceList, openTcEditor: openTcEditor, nextTcId: nextTcId, resultTable: resultTable };
 })(typeof self !== 'undefined' ? self : this);

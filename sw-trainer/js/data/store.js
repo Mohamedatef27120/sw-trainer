@@ -4,7 +4,7 @@
   var BI = root.BI = root.BI || {};
   var U = BI.util, R = BI.rules, IM = BI.importer, LP = BI.logparser, EX = BI.exporters;
   var SEED_VERSION = 'seed-2026-12-18-v7';
-  var DEFAULT_SETTINGS = { id: 'settings', lang: 'ar', theme: 'auto', restDays: [5], round: 2, dailyMinutes: 300, weeklyMinutes: 1560,
+  var DEFAULT_SETTINGS = { id: 'settings', lang: 'ar', theme: 'auto', restDays: [5], round: 1, dailyMinutes: 300, weeklyMinutes: 1560,
     pomodoroFocus: 50, pomodoroBreak: 10, pomodoroEnabled: false, shoplabUrl: 'http://127.0.0.1:8765', newCardsPerDay: 10 };
 
   var C = null;          // content
@@ -102,6 +102,18 @@
     return put('kv', { id: 'plan:origin', kind: BI.plan.originOf(S), at: new Date().toISOString() }).catch(function () {});
   }
 
+  /**
+   * Everybody trains in round 1 until they raise it in the settings. Up to v8.4.1 the app began in round 2, so on a device
+   * from before: with nothing answered yet the round goes back to 1, and with answers it stays the one they carry.
+   */
+  function ensureRound() {
+    var saved = (get('kv', 'settings') || {}).round, atts = list('attempts');
+    if (!atts.length ? saved !== 2 : saved != null) return Promise.resolve();
+    return setSettings({ round: atts.length ? lastRound(atts) : 1 }).catch(function () {});
+  }
+  /** The round that new answers belong to: the highest one, and at least the second after a scored first round from a log. */
+  function lastRound(atts) { return atts.reduce(function (m, a) { return Math.max(m, a.historical ? 2 : a.round || 1); }, 1); }
+
   var mySources = null;
   /** The learner's own study sources (js/core/ownsources.js): the record in this browser, else the file of a private copy, else none. */
   function loadOwnSources() {
@@ -120,7 +132,7 @@
       return Promise.all(BI.db.STORES.map(function (s) {
         return b.all(s).then(function (rows) { S[s] = {}; rows.forEach(function (r) { S[s][r.id] = r; }); });
       }));
-    }).then(seed).then(ensurePlanOrigin).then(loadOwnSources).then(function () { return { persistent: backend.persistent, reason: backend.reason || null }; });
+    }).then(seed).then(ensurePlanOrigin).then(ensureRound).then(loadOwnSources).then(function () { return { persistent: backend.persistent, reason: backend.reason || null }; });
   }
 
   // ---------------------------------------------------------------- questions
@@ -291,6 +303,8 @@
     var tasks = ['attempts', 'weaknesses', 'reviews', 'questions', 'testCases'].map(function (k) { return putMany(k, state[k]); });
     var prevLog = get('kv', 'log:original');
     if (!prevLog || text.length >= (prevLog.text || '').length) tasks.push(put('kv', { id: 'log:original', name: name || 'Beyond_ITI_Interview_Log.md', text: text, at: new Date().toISOString() }));
+    var round = Math.max(settings().round || 1, lastRound(state.attempts));
+    if (round !== settings().round) tasks.push(setSettings({ round: round }));
     return Promise.all(tasks).then(function () {
       log('import', 'Interview log imported: ' + JSON.stringify(res.report.added));
       return { report: res.report, checkpoint: imp.checkpoint, warnings: imp.warnings };

@@ -617,7 +617,7 @@
       var h = '<div class="page-head"><div><h1>' + esc(T('readiness')) + '</h1><p>' + esc(T('readinessSub')) + '</p></div></div>';
       h += '<section class="callout info" style="margin-bottom:12px" data-testid="readiness-rules"><strong>' + esc(T('readinessRulesTitle')) + '</strong><ul class="small">' +
         '<li>' + esc(T('readinessRule1', { pct: Math.round(res.passRatio * 100) })) + '</li><li>' + esc(T('readinessRule2')) + '</li><li>' + esc(T('readinessRule3')) + '</li>' +
-        '<li>' + esc(T('readinessRule4', { h: res.historicalAttempts, a: res.assistedAttempts })) + '</li></ul></section>';
+        '<li>' + esc(T(res.historicalAttempts ? 'readinessRule4' : 'readinessRule4own', { h: res.historicalAttempts, a: res.assistedAttempts })) + '</li></ul></section>';
       ['essential', 'frequent', 'competitive', 'applying'].forEach(function (tier) {
         var rows = res.rows.filter(function (r) { return r.tier === tier; });
         if (!rows.length) return;

@@ -52,7 +52,7 @@ test('200 sessions × 180 minutes follow STUDY_3H.md', () => {
 test('log parser imports every attempt, weakness and checkpoint without loss (fixture)', () => {
   const p = lp.parseLog(LOG);
   assert.equal(p.round1.length, 3);
-  assert.deepEqual(p.round1.map(q => q.score), [7, 6.5, 9]);
+  assert.deepEqual(p.round1.map(q => q.score), [6, 7.5, 8]);
   assert.deepEqual(p.round1.map(q => q.assistance), ['unknown', 'hint', 'independent']);
   assert.equal(p.round1[2].correct, 'C');
   assert.deepEqual(p.weaknesses.map(w => [w.id, w.priority, w.status]), [['W-001', 'High', 'Open'], ['W-002', 'Very High', 'Improving']]);
@@ -71,8 +71,8 @@ test('log parser imports every attempt, weakness and checkpoint without loss (fi
 });
 
 test('arabic date extraction ignores interval numbers', () => {
-  assert.deepEqual(lp.extractDates('بعد يوم و3 و7 و14 يومًا (29 نوفمبر، 1 و5 و12 ديسمبر 2026)'), ['2026-11-29', '2026-12-01', '2026-12-05', '2026-12-12']);
-  assert.deepEqual(lp.extractDates('مراجعات مستهدفة 10 و12 و16 و23 ديسمبر 2026'), ['2026-12-10', '2026-12-12', '2026-12-16', '2026-12-23']);
+  assert.deepEqual(lp.extractDates('بعد يوم و3 و7 و14 يومًا (28 فبراير، 2 و6 و13 مارس 2025)'), ['2025-02-28', '2025-03-02', '2025-03-06', '2025-03-13']);
+  assert.deepEqual(lp.extractDates('مراجعات مستهدفة 11 و13 و17 و24 مارس 2025'), ['2025-03-11', '2025-03-13', '2025-03-17', '2025-03-24']);
 });
 
 test('canonical import is idempotent and keeps learner draft separate from coach review', () => {
@@ -97,17 +97,20 @@ test('canonical import is idempotent and keeps learner draft separate from coach
   assert.equal(w2.reassessments.length, 1); assert.equal(w2.reassessments[0].questionId, 'Q003');
   assert.equal(rules.canMarkMastered(w2), false, 'imported notes are not app mastery evidence');
   assert.equal(imp.checkpoint.lab.taskId, 'LAB-001');
+  // an answer the log gives no date is put on the day before its first review, not on a fixed day; the label comes from the log too
+  assert.deepEqual(imp.attempts.filter(a => a.round === 1).map(a => a.timestamp.slice(0, 10)), ['2025-02-27', '2025-03-04', '2025-03-04']);
+  assert.equal(imp.attempts.find(a => a.round === 2).checkpoint, 'Round 2');
   assert.ok(imp.checkpoint.nextActionAr.startsWith('التالي'));
 });
 
 test('reviews from csv and log merge without duplicates', () => {
-  const csvRows = ex.parseCSV('Review_ID,Origin_ID,Topic,Due_Date,Interval,Status,Evidence\nR001,Q001,Objectives,2026-11-29,1 day,Pending,\nR099,Q009,Other,2026-12-30,1 day,Pending,\n');
+  const csvRows = ex.parseCSV('Review_ID,Origin_ID,Topic,Due_Date,Interval,Status,Evidence\nR001,Q001,Objectives,2025-02-28,1 day,Pending,\nR099,Q009,Other,2025-03-30,1 day,Pending,\n');
   const imp = im.canonicalize(lp.parseLog(LOG), { reviewQueueRows: csvRows });
   const ids = imp.reviews.map(r => r.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.equal(imp.reviews.find(r => r.originRef === 'Q001' && r.due === '2026-11-29').legacyId, 'R001');
+  assert.equal(imp.reviews.find(r => r.originRef === 'Q001' && r.due === '2025-02-28').legacyId, 'R001');
   assert.ok(imp.reviews.some(r => r.legacyId === 'R099'), 'csv-only rows kept');
-  assert.ok(imp.reviews.some(r => r.originRef === 'LAB-001/TC-001-A1' && r.due === '2026-12-24'));
+  assert.ok(imp.reviews.some(r => r.originRef === 'LAB-001/TC-001-A1' && r.due === '2025-03-25'));
   assert.deepEqual(imp.reviews.find(r => r.originRef === 'Q003').weaknessIds, ['W-002'], 'explicit W reference wins');
 });
 
