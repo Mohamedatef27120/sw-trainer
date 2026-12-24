@@ -11,7 +11,7 @@
  * - Change VERSION when the list of cached files changes; old caches are deleted on activation.
  */
 'use strict';
-var VERSION = 'swt-cache-v8-4';
+var VERSION = 'swt-cache-v8-4-1';
 var BASE = new URL('./', self.location).pathname;   // works at / (local server) and under a sub-folder (static hosting)
 var CORE = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'js/main.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/icon.svg', 'icons/apple-touch-icon.png'];

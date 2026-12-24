@@ -8,9 +8,11 @@ Arabic (RTL) is the default interface; English (LTR) is one click away. Light, d
 
 | | |
 |---|---|
-| Windows | double-click `START_SW_TRAINER.bat` (needs Python 3, same as ShopLab) |
+| Windows | double-click `START_SW_TRAINER.bat` (needs Python 3, same as ShopLab); it opens the app when it is ready |
 | macOS / Linux | `sh start_sw_trainer.sh` |
 | Manual | `python server.py` then open <http://127.0.0.1:8770> |
+
+**Updating:** a port has room for one server. If an older copy still runs, the browser goes on showing that one, so the new copy says which version is running and offers to close it (Enter). It never closes another program. The version you are looking at is at the end of the app's menu.
 
 ShopLab is separate and unchanged: `../lab/START_LAB.bat` → <http://127.0.0.1:8765>. SW Trainer never shows ShopLab's source or seeded defects.
 

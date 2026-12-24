@@ -249,6 +249,7 @@ table.data tr.clickable:hover td { background: var(--surface-2); }
 .sess.done { background: var(--ok-soft); }
 .sess .t { font-weight: 700; font-size: 13px; }
 .show-xs { display: none !important; }
+.nav-version { margin: 14px 10px 0; font-size: 12px; color: var(--text-3); }
 .nav-tools { gap: 8px; padding: 14px 10px 0; border-top: 1px solid var(--border); margin-top: 14px; }
 @media (max-width: 600px) {
   .hide-xs { display: none !important; }
@@ -353,7 +354,7 @@ mark { background: #fde68a; color: inherit; padding: 0 2px; border-radius: 2px; 
 .between .art { width: 32px; }
 .road { margin: 0 0 14px; }
 .road > p { margin: 2px 0 0; text-align: center; }
-.journey { isolation: isolate; list-style: none; display: flex; margin: 0; padding: 4px 0 6px; overflow-x: auto; }
+.journey { isolation: isolate; scrollbar-width: thin; list-style: none; display: flex; margin: 0; padding: 4px 0 6px; overflow-x: auto; }
 .journey li { position: relative; flex: 1 0 86px; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 12.5px; }
 .journey li::before { content: ""; position: absolute; top: 25px; inset-inline-start: -50%; width: 100%; border-top: 3px dashed var(--border-strong); }
 .journey li:first-child::before { display: none; }

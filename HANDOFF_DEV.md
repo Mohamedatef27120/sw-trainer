@@ -41,6 +41,15 @@ The published app and this repository say nothing about one particular learner, 
 - `SEED_VERSION` stays `seed-2026-12-18-v7`: question text reaches everybody from `content.js`.
 - **Tests:** see `reports/TEST_RESULTS.md`.
 
+## v8.4.1: an old copy no longer hides behind a new one (2026-12-24)
+
+The owner downloaded v8.4, started it and saw the old app: the server of an older copy still ran on port 8770. On Windows, Python's `HTTPServer` lets two programs listen on one port (`allow_reuse_address`), the first one keeps getting the requests, and `START_SW_TRAINER.bat` opened the browser before anything was checked.
+
+- `server.py`: `who_answers(port)` asks the port first (an SW Trainer is known by its `Server` header, its version by `sw.js`). `make_way()` says which version runs and, at a keyboard, closes it after Enter (`listeners()`: `netstat -ano` on Windows, `lsof` elsewhere). It never closes another program. `Server.allow_reuse_address` is off on Windows. `--open` opens the browser once this copy is the one that answers; the `.bat` and `.sh` files use it, and the `.bat` stays open after an error.
+- Do not move the app to another port when 8770 is taken: the learner's records belong to that address.
+- **Not tried on a Windows computer.** The Windows branch is only covered by tests on sample `netstat` output.
+- `APP_VERSION` in `js/ui/app.js` is shown beside the name (wide screens) and at the end of the menu. A test compares it with `VERSION` in `sw.js` (`swt-cache-v8-4-1`): change both.
+
 ## v8.4: a plan of the learner's own, encouraging lines and drawings (2026-12-24)
 
 The owner asked for three things: everybody can arrange their own plan (hours a day, what to study and what not, any number of study days and days off) and see when they finish if they keep to it; short lines between all the stages that encourage people to go on, in the language of the app; and drawings, so that the app does not look boring.

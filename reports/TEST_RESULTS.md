@@ -1,17 +1,17 @@
-# نتايج الاختبارات (2026-12-24، تحديث v8.4)
+# نتايج الاختبارات (2026-12-24، تحديث v8.4.1)
 
 - الاختبارات اتشغلت على نسخة نضيفة من الريبو (من غير أي بيانات شخصية) يوم 2026-12-24.
 - الأرقام تحت حقيقية من التشغيل المحلي. ونفس الاختبارات بتشتغل على GitHub مع كل push، ونتيجتها في صفحة Actions.
 
 ## النتيجة
 
-| Suite | Command | Local (v8.4) |
+| Suite | Command | Local (v8.4.1) |
 |---|---|---|
 | Rebuild | `python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..` | No warnings. 708 questions (693 in the seed + 15 from the log), 32 lessons, 100 flashcards; two builds give the same `content.js` except `builtAt` |
 | MCQ length check (in the rebuild) | `seed_bank.py` | Longest option right 24%, shortest 17% (chance 25%) |
-| Unit (Node) | `node --test tests/*.test.js` | 156 tests: 155 pass, 1 skipped, 0 fail (v8.4: 20 new, for a plan of one's own, the encouraging lines, the drawings and the texts) |
-| Server + SQL + Java + C/C++ + problem solving + data structures | `python3 -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py tests/test_ps_answers.py tests/test_dsa_answers.py` | 30/30 pass |
-| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 191/191 pass, no JS errors (v8.4: 16 new, in five separate browsers with their own clocks) |
+| Unit (Node) | `node --test tests/*.test.js` | 157 tests: 156 pass, 1 skipped, 0 fail (v8.4: 20 new, for a plan of one's own, the encouraging lines, the drawings and the texts) |
+| Server + SQL + Java + C/C++ + problem solving + data structures | `python3 -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py tests/test_ps_answers.py tests/test_dsa_answers.py` | 37/37 pass (v8.4.1: 7 new, for starting while an old copy or another program has the port) |
+| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 192/192 pass, no JS errors (v8.4: 16 new, in five separate browsers with their own clocks) |
 | Privacy guard | tracked logs, backups, `.env`, keys, PDFs, extracted text | Clean |
 
 فحوصات زيادة بـPlaywright (مش في الـCI):
@@ -29,6 +29,13 @@
 | v8.4: 24 deliberate breaks in the new code (hours of a day, days off, counted hours, exam weeks, which line is shown, missing texts and drawings) | 23 caught at once; a test was added for the other one, and it is caught now |
 
 - الاختبار اللي اتعمله skip هو `real interview log … imports completely`، لأنه محتاج سجل شخصي، والسجل مش موجود هنا عن قصد.
+
+## الحاجات الجديدة اللي اتغطت (v8.4.1)
+
+- **نسخة قديمة شغالة على نفس البورت:** النسخة الجديدة بتقول رقم القديمة ومبتشتغلش وراها في صمت. Enter بيقفل القديمة ويفتح الجديدة، وN بيسيبها.
+- **برنامج تاني على البورت:** بيتقال عنه ومبيتقفلش.
+- **رقم النسخة:** اللي ظاهر في القايمة هو نفسه رقم الملفات اللي شغالة فعلًا.
+- الجزء الخاص بـWindows متجربش على جهاز Windows. المتجرب منه قراية نتيجة `netstat` بأكتر من لغة.
 
 ## الحاجات الجديدة اللي اتغطت (v8.4)
 

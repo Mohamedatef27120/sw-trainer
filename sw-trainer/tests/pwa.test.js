@@ -50,6 +50,12 @@ function fetchEvent(url, method, mode) {
   return ev;
 }
 
+test('the version number people see is the version of the files', () => {
+  const app = fs.readFileSync(path.join(APP, 'js/ui/app.js'), 'utf8');
+  const shown = /var APP_VERSION = '(\d+(?:\.\d+)+)';/.exec(app)[1], cache = /var VERSION = 'swt-cache-v([\d-]+)';/.exec(SW_SRC)[1];
+  assert.equal(shown, cache.replace(/-/g, '.'));
+});
+
 test('the manifest describes an installable app with real icon files of the stated sizes', () => {
   for (const k of ['name', 'short_name', 'start_url', 'scope', 'display', 'theme_color', 'background_color']) assert.ok(manifest[k], k);
   assert.equal(manifest.display, 'standalone');

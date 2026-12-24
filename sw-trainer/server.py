@@ -6,6 +6,9 @@ server-side AI coach proxy. The API key is read from the environment or from
 sw-trainer/.env (never sent to the browser, never written to disk by this server).
 
     python server.py            -> http://127.0.0.1:8770
+    python server.py --open     the same, and opens the app in the browser when it is ready
+If another copy of SW Trainer still runs on the port, the browser would go on showing that copy. The server says so and
+offers to close it, so an update is never hidden behind an old window.
 Environment:
     ANTHROPIC_API_KEY   enables the AI coach (optional)
     BI_AI_MODEL         model id (default claude-sonnet-5-5)
@@ -15,10 +18,18 @@ Environment:
 import json
 import mimetypes
 import os
+import re
+import signal
+import socket
+import subprocess
 import sys
+import threading
+import time
 import urllib.error
 import urllib.request
+import webbrowser
 from http import HTTPStatus
+from http.client import HTTPException
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -234,18 +245,125 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(502, {"ok": False, "error": f"model API unreachable: {e.__class__.__name__}"})
 
 
-def main():
+# ---------------------------------------------------------------- starting: one copy at a time
+class Server(ThreadingHTTPServer):
+    # On Windows this option lets two programs listen on one port. The first one keeps getting the requests, so a new copy
+    # looked as if it had started while the browser still showed the old one. Elsewhere it only allows a quick restart.
+    allow_reuse_address = os.name != "nt"
+
+
+def version_in(sw_js):
+    """The app's version, from the name of its cache in sw.js: swt-cache-v8-4-1 is 8.4.1 ('' when there is none)."""
+    m = re.search(r"swt-cache-v(\d+(?:-\d+)*)", sw_js)
+    return m.group(1).replace("-", ".") if m else ""
+
+
+def app_version():
+    try:
+        return version_in((HERE / "sw.js").read_text(encoding="utf-8"))
+    except OSError:
+        return ""
+
+
+def who_answers(port):
+    """None when nothing listens on the port, "" for another program, else the version of the SW Trainer that does ("?" when it does not say)."""
+    with socket.socket() as s:
+        s.settimeout(0.7)      # Windows takes two seconds to say that nobody listens
+        if s.connect_ex(("127.0.0.1", port)) != 0:
+            return None
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"http://127.0.0.1:{port}/sw.js", timeout=3) as r:
+            if not str(r.headers.get("Server", "")).startswith("SWTrainer/"):
+                return ""
+            return version_in(r.read(50_000).decode("utf-8", "replace")) or "?"
+    except urllib.error.HTTPError as e:
+        e.close()
+        return ""
+    except (OSError, HTTPException, ValueError):      # it listens, but it is no web server
+        return ""
+
+
+def netstat_pids(text, port):
+    """Processes that listen on the port, from Windows' "netstat -ano". Its words follow the language of Windows, so a listening line is known by its addresses."""
+    pids = set()
+    for line in text.splitlines():
+        p = line.split()
+        if len(p) >= 4 and p[0].upper() == "TCP" and p[1] in (f"127.0.0.1:{port}", f"0.0.0.0:{port}") and p[2] == "0.0.0.0:0" and p[-1].isdigit():
+            pids.add(int(p[-1]))
+    return sorted(pids)
+
+
+def listeners(port):
+    """Processes that listen on the port of this computer; [] when that cannot be told."""
+    cmd = ["netstat", "-ano", "-p", "tcp"] if os.name == "nt" else ["lsof", "-nP", "-t", f"-iTCP:{port}", "-sTCP:LISTEN"]
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=15).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return netstat_pids(out, port) if os.name == "nt" else sorted({int(x) for x in out.split() if x.isdigit()})
+
+
+def make_way(other, mine, ask=None):
+    """Another program has the port. True when it is gone and this copy can start. An SW Trainer is closed only after the person at the keyboard says so."""
+    if not other:
+        print(f"Another program uses port {PORT}, so SW Trainer cannot start. Close that program, then start SW Trainer again.", flush=True)
+        return False
+    print(f"\nSW Trainer v{other} is already running, so the browser shows that copy and not this one (v{mine}).", flush=True)
+    pids = [p for p in listeners(PORT) if p != os.getpid()]
+    if ask is None:
+        ask = input if sys.stdin and sys.stdin.isatty() else None
+    if not pids or not ask:
+        print("Close its black window (or restart the computer), then start this one again.", flush=True)
+        return False
+    try:
+        if ask(f"Press Enter to close v{other} and open v{mine}, or type N and Enter to keep v{other}: ").strip().lower().startswith("n"):
+            return False
+    except (EOFError, KeyboardInterrupt):
+        return False
+    for pid in pids:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError:
+            pass
+    for _ in range(40):
+        if who_answers(PORT) is None:
+            print(f"v{other} is closed.", flush=True)
+            return True
+        time.sleep(0.25)
+    print("It did not close. Close its black window yourself (or restart the computer), then start this one again.", flush=True)
+    return False
+
+
+def open_browser(url):
+    """Open the app in the default browser. On Linux only with a desktop: without one this would start a text browser in the terminal."""
+    if os.name == "nt" or sys.platform == "darwin" or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"):
+        threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
+
+
+def main(args=()):
     mimetypes.add_type("text/javascript", ".js")
     mimetypes.add_type("application/manifest+json", ".webmanifest")
-    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print(f"SW Trainer: http://127.0.0.1:{PORT}  (AI coach: {'on, ' + MODEL if API_KEY else 'off'}) — Ctrl+C to stop")
+    url, mine = f"http://127.0.0.1:{PORT}", app_version()
+    other = who_answers(PORT)
+    if other is not None and not make_way(other, mine):
+        return 1
+    try:
+        srv = Server(("127.0.0.1", PORT), Handler)
+    except OSError as e:
+        print(f"SW Trainer could not use port {PORT}: {e}", flush=True)
+        return 1
+    print(f"SW Trainer v{mine}: {url}  (AI coach: {'on, ' + MODEL if API_KEY else 'off'})", flush=True)
+    print("Keep this window open while you use the app. To stop it: Ctrl+C, or close the window.", flush=True)
+    if "--open" in args:
+        open_browser(url)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
         srv.server_close()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(sys.argv[1:]))

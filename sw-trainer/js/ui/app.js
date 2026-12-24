@@ -5,6 +5,8 @@
   var T = function (k, v) { return BI.i18n.t(k, v); };
   var esc = BI.util.esc, St, R = BI.rules, U = BI.util;
   var views = BI.views = BI.views || {};
+  /** The version people see; the same number as VERSION in sw.js (tests/pwa.test.js compares them). */
+  var APP_VERSION = '8.4.1';
   var state = { view: null, params: [], storage: null, timerTick: null, targetNotifiedFor: null };
 
   var NAV = [
@@ -99,7 +101,7 @@
       '<div class="app">' +
       '<header class="topbar"><button class="menu-btn btn-ghost" data-act="menu" aria-label="' + esc(T('menu')) + '" aria-expanded="false" aria-controls="nav">☰</button>' +
       histButtons() +
-      '<div class="brand"><span class="brand-mark" aria-hidden="true">SW</span><span class="hide-xs">SW Trainer <small>· Beyond ITI</small></span><span class="sr-only">SW Trainer</span></div>' +
+      '<div class="brand"><span class="brand-mark" aria-hidden="true">SW</span><span class="hide-xs">SW Trainer <small>· Beyond ITI · <span dir="ltr">v' + APP_VERSION + '</span></small></span><span class="sr-only">SW Trainer</span></div>' +
       '<div class="top-actions"><a class="btn btn-primary btn-sm" href="#/training">' + esc(T('continueTraining')) + '</a>' +
       '<a class="btn btn-sm hide-sm" href="#/weaknesses/reviews">' + esc(T('reviewsDue')) + ' <span class="badge ' + (due ? 'warn' : '') + '">' + due + '</span></a>' +
       '<a class="btn btn-sm hide-sm" href="#/labs">' + esc(T('lab')) + '</a>' +
@@ -107,7 +109,7 @@
       '<button class="btn-sm btn-ghost hide-xs" data-act="lang" aria-label="' + esc(T('switchLang')) + '">' + esc(T('language')) + '</button>' +
       '<button class="btn-sm btn-ghost hide-xs" data-act="theme" aria-label="' + esc(T('theme')) + '" title="' + esc(T('theme')) + '"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button></div></header>' +
       banner +
-      '<nav id="nav" class="nav" aria-label="' + esc(T('mainNav')) + '">' + nav + '<div class="nav-tools show-xs"><button class="btn-sm" data-act="lang">' + esc(T('language')) + '</button><button class="btn-sm" data-act="theme">' + esc(T('theme')) + '</button></div></nav>' +
+      '<nav id="nav" class="nav" aria-label="' + esc(T('mainNav')) + '">' + nav + '<div class="nav-tools show-xs"><button class="btn-sm" data-act="lang">' + esc(T('language')) + '</button><button class="btn-sm" data-act="theme">' + esc(T('theme')) + '</button></div><p class="nav-version" data-testid="app-version">' + esc(T('appVersion', { v: APP_VERSION })) + '</p></nav>' +
       '<main id="main" class="main" tabindex="-1"></main>' + tabBar() + '</div><div id="toasts" class="toasts" aria-live="polite"></div>';
   }
 
@@ -254,5 +256,5 @@
     });
   }
 
-  BI.app = { start: start, render: render, rerenderShell: rerenderShell, timerAction: timerAction, timer: timer, todayNetMs: todayNetMs, fmt: fmt, applyPrefs: applyPrefs, state: state };
+  BI.app = { version: APP_VERSION, start: start, render: render, rerenderShell: rerenderShell, timerAction: timerAction, timer: timer, todayNetMs: todayNetMs, fmt: fmt, applyPrefs: applyPrefs, state: state };
 })(typeof self !== 'undefined' ? self : this);

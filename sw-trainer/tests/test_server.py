@@ -2,17 +2,20 @@
 
     python -m unittest tests/test_server.py
 """
+import importlib.util
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import unittest
 import urllib.error
 import urllib.request
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote
 
@@ -179,6 +182,112 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(s, 503); self.assertFalse(j["ok"])
         s, j = self.post(self.on, {"task": "evaluate", "payload": {"q": "FAIL_PLEASE"}})
         self.assertEqual(s, 502); self.assertIn("model API error 500", j["error"])
+
+
+class StartTest(unittest.TestCase):
+    """Starting the app while another copy still runs: the browser would go on showing the old copy, so the server must say so."""
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("sw_trainer_server", HERE / "server.py")
+        cls.server = importlib.util.module_from_spec(spec); spec.loader.exec_module(cls.server)
+
+    def setUp(self):
+        self.port, self.procs, self.dir = free_port(), [], tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+
+    def tearDown(self):
+        for p in self.procs:
+            if p.poll() is None:
+                p.terminate()
+            p.wait(5)
+            if p.stdout:
+                p.stdout.close()
+
+    def old_copy(self, version="8-2"):
+        """A folder like an older download: this server beside the sw.js of another version. Returns its running process."""
+        old = Path(self.dir.name) / "old"; old.mkdir()
+        shutil.copy(HERE / "server.py", old); (old / "sw.js").write_text(f"var VERSION = 'swt-cache-v{version}';", encoding="utf-8")
+        p = self.run_server(old / "server.py", stdin=subprocess.DEVNULL)
+        for _ in range(60):
+            if self.server.who_answers(self.port):
+                return p
+            time.sleep(0.1)
+        self.fail("the old copy did not start")
+
+    def run_server(self, file, stdin, *args):
+        p = subprocess.Popen([sys.executable, "-I", str(file), *args], env=dict(os.environ, BI_PORT=str(self.port), ANTHROPIC_API_KEY=""), stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        self.procs.append(p); return p
+
+    def test_the_version_is_read_from_the_app(self):
+        self.assertRegex(self.server.app_version(), r"^\d+\.\d+(\.\d+)?$")
+        self.assertEqual([self.server.version_in(x) for x in ("var VERSION = 'swt-cache-v8-4';", "swt-cache-v8-4-1", "nothing")], ["8.4", "8.4.1", ""])
+
+    def test_nobody_an_old_copy_or_another_program_on_the_port(self):
+        self.assertIsNone(self.server.who_answers(self.port))
+        self.old_copy(); self.assertEqual(self.server.who_answers(self.port), "8.2")
+        other = ThreadingHTTPServer(("127.0.0.1", 0), type("Quiet", (SimpleHTTPRequestHandler,), {"log_message": lambda *a: None}))
+        threading.Thread(target=other.serve_forever, daemon=True).start()
+        try:
+            self.assertEqual(self.server.who_answers(other.server_address[1]), "")
+        finally:
+            other.shutdown(); other.server_close()
+        with socket.socket() as mute:                # it listens and never answers
+            mute.bind(("127.0.0.1", 0)); mute.listen()
+            self.assertEqual(self.server.who_answers(mute.getsockname()[1]), "")
+
+    def test_a_new_copy_does_not_start_silently_behind_an_old_one(self):
+        old = self.old_copy()
+        new = self.run_server(HERE / "server.py", subprocess.DEVNULL); out, _ = new.communicate(timeout=20)
+        self.assertEqual(new.returncode, 1)
+        self.assertIn("SW Trainer v8.2 is already running", out); self.assertIn("Close its black window", out); self.assertIn("v" + self.server.app_version(), out)
+        self.assertIsNone(old.poll(), "nothing is closed without asking"); self.assertEqual(self.server.who_answers(self.port), "8.2")
+
+    @unittest.skipUnless(os.name == "posix" and shutil.which("lsof"), "needs a terminal and lsof")
+    def test_enter_closes_the_old_copy_and_opens_the_new_one(self):
+        import pty
+        for key, keeps_old in (("n\n", True), ("\n", False)):
+            old = self.old_copy() if key == "n\n" else self.procs[0]
+            master, slave = pty.openpty()
+            try:
+                new = self.run_server(HERE / "server.py", slave); os.write(master, key.encode())
+                if keeps_old:
+                    new.wait(20); self.assertEqual(new.returncode, 1); self.assertIsNone(old.poll()); self.assertEqual(self.server.who_answers(self.port), "8.2")
+                else:
+                    old.wait(20)
+                    for _ in range(60):
+                        if self.server.who_answers(self.port) == self.server.app_version():
+                            break
+                        time.sleep(0.1)
+                    self.assertEqual(self.server.who_answers(self.port), self.server.app_version(), "the new copy answers now")
+                    self.assertIsNone(new.poll())
+            finally:
+                os.close(master); os.close(slave)
+
+    def test_another_program_is_named_and_never_closed(self):
+        other = ThreadingHTTPServer(("127.0.0.1", self.port), type("Quiet", (SimpleHTTPRequestHandler,), {"log_message": lambda *a: None}))
+        threading.Thread(target=other.serve_forever, daemon=True).start()
+        try:
+            new = self.run_server(HERE / "server.py", subprocess.DEVNULL); out, _ = new.communicate(timeout=20)
+            self.assertEqual(new.returncode, 1); self.assertIn("Another program uses port", out)
+        finally:
+            other.shutdown(); other.server_close()
+
+    def test_the_listening_process_is_found_in_any_language_of_windows(self):
+        head = "\r\nActive Connections\r\n\r\n  Proto  Local Address          Foreign Address        State           PID\r\n"
+        rows = lambda word: head + f"  TCP    0.0.0.0:135            0.0.0.0:0              {word}       1000\r\n  TCP    127.0.0.1:8770         0.0.0.0:0              {word}       4242\r\n" \
+            f"  TCP    127.0.0.1:8770         127.0.0.1:50111        ESTABLISHED     4242\r\n  TCP    127.0.0.1:50111        127.0.0.1:8770         ESTABLISHED     777\r\n" \
+            f"  TCP    127.0.0.1:18770        0.0.0.0:0              {word}       31\r\n  TCP    127.0.0.1:8770         0.0.0.0:0              {word}       5151\r\n"
+        for word in ("LISTENING", "ABHÖREN", "À L’ÉCOUTE", "ESCUCHANDO"):
+            self.assertEqual(self.server.netstat_pids(rows(word), 8770), [4242, 5151], word + ": two old copies on one port are both found, and nobody else")
+        self.assertEqual(self.server.netstat_pids(head, 8770), [])
+
+    def test_windows_never_lets_two_copies_share_the_port(self):
+        self.assertEqual(self.server.Server.allow_reuse_address, os.name != "nt")
+        bat, sh = (HERE / "START_SW_TRAINER.bat").read_bytes(), (HERE / "start_sw_trainer.sh").read_text(encoding="utf-8")
+        self.assertNotIn(b"http://127.0.0.1", bat, "the browser is opened by the server, when this copy is the one that answers")
+        self.assertEqual(bat.count(b"server.py --open"), 2); self.assertIn(b"if errorlevel 1 pause", bat); self.assertEqual(bat.count(b"\n"), bat.count(b"\r\n"))
+        self.assertIn("server.py --open", sh)
 
 
 if __name__ == "__main__":

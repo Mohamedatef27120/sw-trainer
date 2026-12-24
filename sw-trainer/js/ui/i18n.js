@@ -552,7 +552,7 @@
     plan_ph_own: ['your other subjects', 'باقي المواد'], plan_ph_done: ['finished', 'خلصت'], plan_cd_end: ['{n} to the end of your plan ({date})', 'فاضل {n} على آخر خطتك ({date})'],
     plan_ms_examOwn: ['The real CTFL exam ({r})', 'امتحان CTFL الحقيقي ({r})'],
     plan_msNoteOwn: ['Tick an item when it is done. Once you tick the real exam, the plan goes on to your other subjects.', 'علّم على الحاجة لما تخلص. ولما تعلّم على الامتحان الحقيقي، الخطة بتكمّل على باقي موادك.'],
-    planTitleOwn: ['My plan', 'خطتي'], planMine: ['When you finish', 'هتخلص إمتى'], planEndDay: ['If you keep to it, you finish everything on', 'لو التزمت بيها، هتخلص كل حاجة يوم'], planGot: ['{n} of {m} hours', '{n} من {m} ساعة'],
+    appVersion: ['Version {v}', 'نسخة {v}'], planTitleOwn: ['My plan', 'خطتي'], planMine: ['When you finish', 'هتخلص إمتى'], planEndDay: ['If you keep to it, you finish everything on', 'لو التزمت بيها، هتخلص كل حاجة يوم'], planGot: ['{n} of {m} hours', '{n} من {m} ساعة'],
     planLate: ['Missed some days?', 'فاتك كام يوم؟'], planAgain: ['Count the dates again from today', 'احسب المواعيد من النهارده'],
     planMineNote: ['You are on a plan you arranged yourself: the hours, the subjects and the days are your choice.', 'إنت ماشي على خطة رتّبتها بنفسك: الساعات والمواد والأيام كلها من اختيارك.'],
     planDone: ['You finished everything in this plan. Arrange a new one for what comes next.', 'خلصت كل اللي في الخطة دي. رتّب خطة جديدة للي جاي.'],

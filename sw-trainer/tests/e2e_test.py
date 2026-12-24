@@ -371,6 +371,10 @@ def own_plan(b, errors, a11y_js, shots):
     at(y, "2027-01-02"); goto(y, "plan"); y.click("[data-testid=plan-behind] [data-act=plan-shift]"); y.wait_for_timeout(400)
     check("ready plan: moved one week later, the mock exam of the first week still counts", "1/1" in was and "1/1" in y.inner_text("tr[data-row=mock1]") and y.evaluate(kv + ".start") == "2026-12-31", was)
 
+    # the version number is in the menu, so a learner (or a screenshot) can tell an old copy from a new one
+    label = y.evaluate("document.querySelector('[data-testid=app-version]').textContent"); served = y.evaluate("fetch('sw.js').then(r => r.text()).then(t => /swt-cache-v([\\d-]+)/.exec(t)[1].replace(/-/g, '.'))")
+    check("the menu shows the version that is really running", served in label and served == y.evaluate("BI.app.version"), f"{label} / {served}")
+
     # 9) the drawings: on every main page, in the three themes, never announced to a screen reader, and still when the system asks for less motion
     pages = ["dashboard", "training", "curriculum", "library", "bank", "flashcards", "labs", "testcases", "bugs", "speaking", "exams", "grade", "weaknesses", "gates", "readiness", "planner", "weekly", "analytics"]
     missing, wide = [], []

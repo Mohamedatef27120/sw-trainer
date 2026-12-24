@@ -71,7 +71,8 @@ Treat it as your first real bug report. [Open an issue](https://github.com/Moham
 ## Run it on your own computer
 
 1. Install Python 3. On Windows, tick *Add python.exe to PATH* during the setup.
-2. Run `sw-trainer/START_SW_TRAINER.bat` and open <http://127.0.0.1:8770>. On macOS or Linux, run `sh start_sw_trainer.sh` inside the `sw-trainer` folder.
+2. Run `sw-trainer/START_SW_TRAINER.bat`. It opens the app at <http://127.0.0.1:8770>; keep its black window open while you use the app. On macOS or Linux, run `sh start_sw_trainer.sh` inside the `sw-trainer` folder.
+   - Updating? If an older copy is still running, the window says so. Press Enter to close it and open the new one. The version number is at the end of the app's menu.
 3. For the ShopLab practice, run `lab/START_LAB.bat` and open <http://127.0.0.1:8765>. The requirements are in [lab/REQUIREMENTS.md](lab/REQUIREMENTS.md). Do not open its code before you test it.
 
 ## Folders
@@ -158,7 +159,8 @@ This is a personal study project. It is not an accredited course, and it is not 
 ### لو عايز تشغّله على جهازك
 
 1. نزّل Python 3، وعلى Windows علّم على *Add python.exe to PATH* وإنت بتسطّبه.
-2. شغّل `sw-trainer/START_SW_TRAINER.bat` وافتح <http://127.0.0.1:8770>
+2. شغّل `sw-trainer/START_SW_TRAINER.bat`، وهيفتح التطبيق لوحده على <http://127.0.0.1:8770>. سيب الشباك الأسود مفتوح طول ما إنت شغال.
+   - لو بتحدّث، والنسخة القديمة لسه شغالة، الشباك هيقولك. دوس Enter يقفلها ويفتح الجديدة. ورقم النسخة مكتوب في آخر قايمة التطبيق.
 3. لتدريب ShopLab شغّل `lab/START_LAB.bat` وافتح <http://127.0.0.1:8765>. المواصفات في [lab/REQUIREMENTS.md](lab/REQUIREMENTS.md)، ومتفتحش الكود بتاعه قبل ما تختبره.
 
 التفاصيل التقنية وطريقة تشغيل الاختبارات في [sw-trainer/README.md](sw-trainer/README.md).
