@@ -2,7 +2,7 @@
 
 > This file holds no learner answers or personal training data. Personal files stay out of this repo; see `.gitignore`.
 
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-26
 **Source of truth:** `main`. This repository starts at v8.3; never push from a clone made before 2026-12-23.
 **Commit identity:** commit as the repo owner, `Mohamedatef27120 <187138426+Mohamedatef27120@users.noreply.github.com>` (GitHub's private noreply address). No `Co-Authored-By` trailers.
 
@@ -39,6 +39,11 @@ The published app and this repository say nothing about one particular learner, 
 
 - `SEED_VERSION` stays `seed-2026-12-18-v7`: question text reaches everybody from `content.js`.
 - **Tests:** see `reports/TEST_RESULTS.md`.
+
+## v8.4.4: a tick on Today is saved (2026-12-26)
+
+- The parts of the day on Today (`todayPanel(date, { compact: true })`) had tick boxes that nothing answered: `plan-block` was a handler of the page My plan alone, and the shell looks in the page that is open and then in `BI.comp`. It is in `BI.comp.changes` now. **A control that is drawn on more than one page needs its handler in `BI.comp`.**
+- `tests/e2e_test.py` ticks a part on Today and opens the app again, and looks on 36 pages for a `data-act`, `data-change`, `data-form` or `data-input` that no code answers.
 
 ## v8.4.3: ShopLab opens from the link (2026-12-24)
 

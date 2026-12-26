@@ -1,17 +1,17 @@
-# نتايج الاختبارات (2026-12-24، تحديث v8.4.3)
+# نتايج الاختبارات (2026-12-26، تحديث v8.4.4)
 
-- الاختبارات اتشغلت على نسخة نضيفة من الريبو (من غير أي بيانات شخصية) يوم 2026-12-24.
+- الاختبارات اتشغلت على نسخة نضيفة من الريبو (من غير أي بيانات شخصية) يوم 2026-12-26.
 - الأرقام تحت حقيقية من التشغيل المحلي. ونفس الاختبارات بتشتغل على GitHub مع كل push، ونتيجتها في صفحة Actions.
 
 ## النتيجة
 
-| Suite | Command | Local (v8.4.3) |
+| Suite | Command | Local (v8.4.4) |
 |---|---|---|
 | Rebuild | `python3 -I tools/seed_bank.py && python3 -I tools/build_content.py ..` | No warnings. 708 questions (693 in the seed + 15 from the log), 32 lessons, 100 flashcards; two builds give the same `content.js` except `builtAt` |
 | MCQ length check (in the rebuild) | `seed_bank.py` | Longest option right 24%, shortest 17% (chance 25%) |
 | Unit (Node) | `node --test tests/*.test.js` | 164 tests: 163 pass, 1 skipped, 0 fail (v8.4.3: 3 new, for ShopLab in the browser) |
 | Server + SQL + Java + C/C++ + problem solving + data structures | `python3 -W error::ResourceWarning -m unittest tests/test_server.py tests/test_sql_answers.py tests/test_java_answers.py tests/test_cpp_answers.py tests/test_ps_answers.py tests/test_dsa_answers.py` | 38/38 pass (v8.4.1: 7 new, for starting while an old copy or another program has the port; v8.4.2: 1 new, for a browser that knows the old copy's files) |
-| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 199/199 pass, no JS errors (v8.4.3: 3 new) |
+| End-to-end (Chrome) | `python3 tests/e2e_test.py --chrome /usr/bin/google-chrome` | 201/201 pass, no JS errors (v8.4.4: 2 new) |
 | Privacy guard | tracked logs, backups, `.env`, keys, PDFs, extracted text | Clean |
 
 فحوصات زيادة بـPlaywright (مش في الـCI):
@@ -24,6 +24,7 @@
 | All 708 questions opened and answered at 360 px | No answer or explanation runs off the screen |
 | Start card: 108 views (Arabic/English × light/dark/black × 360/390/1280 px × 3 states) | No overflow, contrast or label problem |
 | 15 deliberate breaks in the new code (start question, restore, private sources, updates) | All 15 caught by the unit tests |
+| v8.4.4: the old mistake put back (a tick on Today that nothing saves) | Both new checks catch it; on the 36 pages it was the only control without code behind it |
 | v8.4.3: 1,560 requests sent to the browser ShopLab and to `lab/server.py` (in the unit tests, so on GitHub too) | Same status and same answer every time |
 | v8.4 and again v8.4.2: 300 views of the plan screens (Arabic/English × light/dark/black × 320/360/390/768/1280 px × 10 states) | No sideways scroll, no cut text, every text has enough contrast |
 | v8.4.2: every main page opened by somebody new, in Arabic and English (31 pages each) | All counts are zero; no date, round or name of another learner |

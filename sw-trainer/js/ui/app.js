@@ -6,7 +6,7 @@
   var esc = BI.util.esc, St, R = BI.rules, U = BI.util;
   var views = BI.views = BI.views || {};
   /** The version people see; the same number as VERSION in sw.js (tests/pwa.test.js compares them). */
-  var APP_VERSION = '8.4.3';
+  var APP_VERSION = '8.4.4';
   var state = { view: null, params: [], storage: null, timerTick: null, targetNotifiedFor: null };
 
   var NAV = [

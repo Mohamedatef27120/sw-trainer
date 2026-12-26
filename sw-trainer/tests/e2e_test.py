@@ -92,6 +92,20 @@ def start_question(b, errors, a11y_js, shots):
           and v1.evaluate("!!document.activeElement.closest('[data-testid=plan-today]')"), f"{head}")
     reload(v1)
     check("the chosen day survives a reload and the question does not come back", v1.evaluate(start) == "2027-02-20" and shown(v1, start_card=0, start_confirm=0, plan_today=1))
+    # Today shows the same parts of the day as My plan, and a tick there is kept
+    goto(v1, "today"); v1.check("#pb-prog"); v1.wait_for_timeout(300); reload(v1); kept = v1.is_checked("#pb-prog"); goto(v1, "plan")
+    check("a part of the plan ticked on Today is saved, and My plan shows it", kept and v1.is_checked("#pb-prog"))
+    # a name in data-act, data-change, data-form or data-input that no code answers is a button that does nothing
+    shell = re.findall(r"^    '?([\w-]+)'?: function", (HERE.parent / "js/ui/app.js").read_text(encoding="utf-8").split("var GLOBAL = {")[1].split("\n  };")[0], re.M)
+    dead = """shell => { const v = BI.app.state.view || {}, kinds = { act: 'actions', change: 'changes', form: 'forms', input: 'inputs' }, out = new Set();
+        for (const k in kinds) document.querySelectorAll('[data-' + k + ']').forEach(e => { const n = e.getAttribute('data-' + k), m = kinds[k]; if (!((v[m] || {})[n] || BI.comp[m][n] || (k === 'act' && shell.includes(n)))) out.add(k + ':' + n); });
+        return [...out]; }"""
+    silent = {}
+    for r in ("today", "plan", "plan/day/2027-02-25", "dashboard", "training", "curriculum", "library", "library/lesson/L-GENAI", "bank", "bank/new", "bank/CT-905", "bank/HR-9601", "bank/SQL-101", "flashcards", "labs", "labs/LAB-001",
+              "labs/ext", "labs/sql", "labs/api", "labs/run", "testcases", "bugs", "bugs/new", "speaking", "speaking/SP-04", "exams", "grade", "weaknesses", "weaknesses/reviews", "gates", "readiness", "planner", "weekly", "analytics", "settings", "issues"):
+        goto(v1, r); found = v1.evaluate(dead, shell)
+        if found: silent[r] = found
+    check("every button, field and form on 36 pages has code behind it", len(shell) >= 6 and not silent, f"{len(shell)} {silent}")
     goto(v1, "planner"); v1_planner = v1.input_value("#ps")
     # Arabic that begins with an English term runs right to left; English next to it does not
     side = "sel => [...new Set([...document.querySelectorAll(sel)].map(e => getComputedStyle(e).direction))].join()"

@@ -626,6 +626,7 @@
 
   // Shared: open the question bank on a subject (and a CTFL chapter). Used here and on Today.
   BI.comp = BI.comp || { actions: {}, forms: {}, changes: {}, inputs: {} };
+  BI.comp.changes['plan-block'] = views.plan.changes['plan-block'];   // a part of the day is ticked on Today as well
   BI.comp.actions['plan-bank'] = function (el) {
     var f = { id: 'ui:bankFilter', subject: el.dataset.subject || '' };
     if (el.dataset.ch) f.chapter = el.dataset.ch;
